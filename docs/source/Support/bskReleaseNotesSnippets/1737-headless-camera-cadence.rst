@@ -1,0 +1,2 @@
+- Fixed division by zero in :ref:`vizInterface` for unwritten camera configurations and zero ``renderRate`` values in headless and live-stream modes. Documented cadence units, delayed camera configuration, retained images, and the headless startup exchange (#1737).
+- Resolve the shared zlib dependency once for CFITSIO and protobuf, removing duplicate archive entries and the macOS linker warning exposed by native camera-cadence tests (#1737).
