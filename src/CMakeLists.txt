@@ -68,6 +68,11 @@ set(BSK_CUSTOM_CMAKE_FILES ${BSK_CMAKE_FILES})
 list(FILTER BSK_CUSTOM_CMAKE_FILES INCLUDE REGEX "(^|/)Custom\\.cmake$")
 
 # Find necessary packages
+# Resolve zlib in the common parent scope so CFITSIO and protobuf share one
+# imported target. Separate directory-local targets for the same archive can
+# otherwise put duplicate libz entries on native executable link lines.
+find_package(ZLIB REQUIRED QUIET CONFIG)
+
 find_package(Python3 ${PYTHON_VERSION} EXACT REQUIRED COMPONENTS Interpreter Development.Module OPTIONAL_COMPONENTS Development.SABIModule)
 
 # Enforce the package's supported Python range and warn on deprecated versions.
@@ -1199,6 +1204,10 @@ if(BUILD_TESTING)
   endif()
   if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/simulation/communication/linkBudget/_UnitTest/CMakeLists.txt")
     add_subdirectory("simulation/communication/linkBudget/_UnitTest")
+  endif()
+  if(BUILD_VIZINTERFACE AND
+     EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/simulation/vizard/vizInterface/_UnitTest/CMakeLists.txt")
+    add_subdirectory("simulation/vizard/vizInterface/_UnitTest")
   endif()
 endif()
 

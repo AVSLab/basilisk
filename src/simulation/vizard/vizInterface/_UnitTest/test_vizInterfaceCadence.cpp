@@ -1,0 +1,343 @@
+/*
+ ISC License
+
+ Copyright (c) 2026, Autonomous Vehicle Systems Lab, University of Colorado at Boulder
+
+ Permission to use, copy, modify, and/or distribute this software for any
+ purpose with or without fee is hereby granted, provided that the above
+ copyright notice and this permission notice appear in all copies.
+
+ THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES
+ WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF
+ MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR
+ ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES
+ WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN
+ ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF
+ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
+ */
+
+#include "simulation/vizard/vizInterface/vizInterface.h"
+#include <gtest/gtest.h>
+#include <zmq.hpp>
+
+#include <algorithm>
+#include <array>
+#include <atomic>
+#include <cstddef>
+#include <cstdint>
+#include <cstdio>
+#include <cstring>
+#include <exception>
+#include <future>
+#include <iostream>
+#include <stdexcept>
+#include <string>
+#include <thread>
+#include <utility>
+#include <vector>
+
+namespace {
+
+constexpr uint64_t stepDuration = 1000000000; // [ns]
+constexpr int lastStep = 21;
+constexpr int64_t cameraId = 7;
+const std::array<char, 4> imageBytes = { 'B', 'S', 'K', '\0' };
+
+/*! @brief Throw on a malformed request so a protocol failure cannot look like a successful exchange.
+ *  @param condition Expected protocol condition.
+ *  @param description Error reported if the condition is false.
+ */
+void require(bool condition, const char* description)
+{
+    if (!condition) {
+        throw std::runtime_error(description);
+    }
+}
+
+/*! @brief Minimal Vizard peer; its socket is created, used, and destroyed on the worker thread.
+ *  @note Read the captured exchanges only after stop() joins the worker. CTest's process timeout
+ *        bounds failures that leave VizInterface waiting for a response.
+ */
+class MockVizard
+{
+  public:
+    MockVizard()
+    {
+        auto ready = this->addressPromise.get_future();
+        this->worker = std::thread([this] { this->serve(); });
+        try {
+            this->address = ready.get();
+        } catch (...) {
+            this->worker.join();
+            throw;
+        }
+    }
+
+    ~MockVizard() { this->stop(); }
+
+    void stop()
+    {
+        this->stopRequested = true;
+        if (this->worker.joinable()) {
+            this->worker.join();
+        }
+    }
+
+    std::string address;
+    std::string error;
+    std::vector<uint64_t> updateTimes;                       // [ns]
+    std::vector<uint64_t> inputTimes;                        // [ns]
+    std::vector<std::pair<uint64_t, int64_t>> imageRequests; // [ns, camera ID]
+
+  private:
+    void serve()
+    {
+        bool ready = false;
+        try {
+            zmq::context_t context(1);
+            zmq::socket_t socket(context, zmq::socket_type::rep);
+            const int receiveTimeout = 100; // [ms]
+            const int sendTimeout = 1000;   // [ms]
+            const int linger = 0;           // [ms]
+            socket.set(zmq::sockopt::rcvtimeo, receiveTimeout);
+            socket.set(zmq::sockopt::sndtimeo, sendTimeout);
+            socket.set(zmq::sockopt::linger, linger);
+            socket.bind("tcp://127.0.0.1:*");
+            this->addressPromise.set_value(socket.get(zmq::sockopt::last_endpoint));
+            ready = true;
+
+            uint64_t currentTime = 0; // [ns]
+            while (!this->stopRequested) {
+                std::vector<std::string> frames;
+                do {
+                    zmq::message_t frame;
+                    if (!socket.recv(frame)) {
+                        require(frames.empty(), "Incomplete request from VizInterface");
+                        break;
+                    }
+                    frames.push_back(frame.to_string());
+                } while (socket.get(zmq::sockopt::rcvmore));
+                if (frames.empty()) {
+                    continue;
+                }
+
+                const auto send = [&socket](const void* data, std::size_t size, zmq::send_flags flags) {
+                    require(socket.send(zmq::const_buffer(data, size), flags).has_value(), "Mock response timed out");
+                };
+                if (frames[0] == "SIM_UPDATE") {
+                    require(frames.size() == 4 && frames[1].empty() && frames[2].empty(), "Invalid SIM_UPDATE framing");
+                    vizProtobufferMessage::VizMessage update;
+                    require(update.ParseFromString(frames[3]), "Invalid SIM_UPDATE protobuf");
+                    currentTime = static_cast<uint64_t>(update.currenttime().simtimeelapsed());
+                    this->updateTimes.push_back(currentTime);
+                    send("OK", 2, zmq::send_flags::none);
+                } else {
+                    require(frames.size() == 1, "Unexpected multipart request");
+                    if (frames[0] == "PING") {
+                        send("PONG", 4, zmq::send_flags::none);
+                    } else if (frames[0] == "REQUEST_INPUT") {
+                        this->inputTimes.push_back(currentTime);
+                        // An empty protobuf is a valid VizInput with no user events.
+                        send("VIZARD_INPUT", 12, zmq::send_flags::sndmore);
+                        send("", 0, zmq::send_flags::none);
+                    } else {
+                        const std::string prefix = "REQUEST_IMAGE_";
+                        require(frames[0].compare(0, prefix.size(), prefix) == 0, "Unknown VizInterface request");
+                        const int64_t requestedId = std::stoll(frames[0].substr(prefix.size()));
+                        this->imageRequests.emplace_back(currentTime, requestedId);
+                        // Vizard sends a network-order 32-bit length followed by image bytes.
+                        const std::array<unsigned char, 4> length = { 0, 0, 0, 4 };
+                        send(length.data(), length.size(), zmq::send_flags::sndmore);
+                        send(imageBytes.data(), imageBytes.size(), zmq::send_flags::none);
+                    }
+                }
+            }
+        } catch (const std::exception& exception) {
+            if (!ready) {
+                this->addressPromise.set_exception(std::current_exception());
+            } else {
+                this->error = exception.what();
+                // Preserve the reason even if the module blocks until CTest terminates it.
+                std::cerr << "Mock Vizard: " << this->error << std::endl;
+            }
+        }
+    }
+
+    std::atomic<bool> stopRequested{ false };
+    std::promise<std::string> addressPromise;
+    std::thread worker;
+};
+
+enum class CameraSetup
+{
+    Unwritten,
+    ZeroOff,
+    ZeroOn,
+    Configured,
+    Disabled,
+    Delayed,
+    MixedActiveFirst,
+    MixedUnwrittenFirst,
+    PauseResume
+};
+
+/*! @brief Check public input/output messages and wire requests in headless and live-stream modes. */
+class VizInterfaceCadence : public testing::TestWithParam<bool>
+{
+  protected:
+    /*! @brief Run past startup and compare against explicit expected image times, not a copy of the cadence predicate.
+     *  @param setup Camera configuration, registration order, and publication schedule.
+     *  @param imageSteps Simulation steps at which the configured camera should produce a new image.
+     */
+    void checkScenario(CameraSetup setup, const std::vector<int>& imageSteps)
+    {
+        MockVizard peer;
+        Message<CameraConfigMsgPayload> camera;
+        Message<CameraConfigMsgPayload> unwrittenCamera;
+        VizInterface viz;
+        const bool mixedCameras = setup == CameraSetup::MixedActiveFirst || setup == CameraSetup::MixedUnwrittenFirst;
+        if (setup == CameraSetup::MixedUnwrittenFirst) {
+            viz.addCamMsgToModule(&unwrittenCamera);
+        }
+        const std::size_t cameraIndex = viz.opnavImageOutMsgs.size();
+        viz.addCamMsgToModule(&camera);
+        if (setup == CameraSetup::MixedActiveFirst) {
+            viz.addCamMsgToModule(&unwrittenCamera);
+        }
+        auto imageReader = viz.opnavImageOutMsgs[cameraIndex]->addSubscriber();
+
+        CameraConfigMsgPayload payload = {};
+        payload.cameraID = cameraId;
+        payload.isOn = setup != CameraSetup::Disabled && setup != CameraSetup::ZeroOff;
+        payload.renderRate = 3 * stepDuration; // [ns]
+        payload.fieldOfView = 0.5;             // [rad]
+        payload.resolution[0] = 8;
+        payload.resolution[1] = 8;
+        std::snprintf(payload.parentName, sizeof(payload.parentName), "%s", "spacecraft");
+        if (setup == CameraSetup::ZeroOn || setup == CameraSetup::ZeroOff) {
+            payload.renderRate = 0; // [ns]
+        }
+        if (setup != CameraSetup::Unwritten && setup != CameraSetup::Delayed) {
+            camera.write(&payload, 0, 0);
+        }
+
+        const bool liveStream = GetParam();
+        viz.liveStream = liveStream;
+        viz.noDisplay = !liveStream;
+        viz.reqComAddress = "127.0.0.1";
+        viz.reqPortNumber = peer.address.substr(peer.address.rfind(':') + 1);
+        viz.Reset(0);
+
+        uint64_t lastImageTime = 0; // [ns]
+        for (int step = 0; step <= lastStep; ++step) {
+            SCOPED_TRACE(step);
+            const uint64_t currentTime = static_cast<uint64_t>(step) * stepDuration; // [ns]
+            if (setup == CameraSetup::PauseResume && step == 8) {
+                payload.renderRate = 0; // [ns]
+                camera.write(&payload, 0, currentTime);
+            }
+            // Publish after the 11 startup updates, at a time between image deadlines.
+            if ((setup == CameraSetup::Delayed || setup == CameraSetup::PauseResume) && step == 14) {
+                payload.renderRate = 3 * stepDuration; // [ns]
+                camera.write(&payload, 0, currentTime);
+            }
+            viz.UpdateState(currentTime);
+
+            if (std::find(imageSteps.begin(), imageSteps.end(), step) != imageSteps.end()) {
+                lastImageTime = currentTime;
+            }
+            ASSERT_EQ(imageReader.isWritten(), lastImageTime != 0);
+            if (lastImageTime != 0) {
+                const auto image = imageReader();
+                EXPECT_EQ(imageReader.timeWritten(), lastImageTime);
+                EXPECT_EQ(image.timeTag, lastImageTime);
+                EXPECT_EQ(image.cameraID, cameraId);
+                EXPECT_EQ(image.valid, 1);
+                ASSERT_EQ(image.imageBufferLength, static_cast<int>(imageBytes.size()));
+                ASSERT_NE(image.imagePointer, nullptr);
+                EXPECT_EQ(std::memcmp(image.imagePointer, imageBytes.data(), imageBytes.size()), 0);
+            }
+            if (mixedCameras) {
+                const std::size_t unwrittenCameraIndex = cameraIndex == 0 ? 1 : 0;
+                EXPECT_FALSE(viz.opnavImageOutMsgs[unwrittenCameraIndex]->addSubscriber().isWritten());
+            }
+        }
+
+        peer.stop();
+        EXPECT_TRUE(peer.error.empty()) << peer.error;
+        std::vector<std::pair<uint64_t, int64_t>> expectedImages;
+        for (const int step : imageSteps) {
+            expectedImages.emplace_back(static_cast<uint64_t>(step) * stepDuration, cameraId);
+        }
+        EXPECT_EQ(peer.imageRequests, expectedImages);
+
+        std::vector<uint64_t> expectedUpdates; // [ns]
+        for (int step = 1; step <= lastStep; ++step) {
+            if (liveStream || step <= 11 || std::find(imageSteps.begin(), imageSteps.end(), step) != imageSteps.end()) {
+                expectedUpdates.push_back(static_cast<uint64_t>(step) * stepDuration);
+            }
+        }
+        EXPECT_EQ(peer.updateTimes, expectedUpdates);
+        EXPECT_EQ(peer.inputTimes, liveStream ? expectedUpdates : std::vector<uint64_t>{});
+    }
+};
+
+/*! @brief An unwritten input must not cause division by zero or produce image messages. */
+TEST_P(VizInterfaceCadence, UnwrittenConfiguration)
+{
+    this->checkScenario(CameraSetup::Unwritten, {});
+}
+
+/*! @brief Zero cadence is safe even when an explicitly configured camera is disabled. */
+TEST_P(VizInterfaceCadence, ZeroCadenceCameraOff)
+{
+    this->checkScenario(CameraSetup::ZeroOff, {});
+}
+
+/*! @brief Zero cadence suppresses requests even when an explicitly configured camera is enabled. */
+TEST_P(VizInterfaceCadence, ZeroCadenceCameraOn)
+{
+    this->checkScenario(CameraSetup::ZeroOn, {});
+}
+
+/*! @brief Positive cadence keeps its timing through and beyond the startup exchange. */
+TEST_P(VizInterfaceCadence, PositiveCadence)
+{
+    this->checkScenario(CameraSetup::Configured, { 3, 6, 9, 12, 15, 18, 21 });
+}
+
+/*! @brief A disabled camera does not request images even with a positive cadence. */
+TEST_P(VizInterfaceCadence, DisabledCamera)
+{
+    this->checkScenario(CameraSetup::Disabled, {});
+}
+
+/*! @brief A late first configuration starts images at the next matching simulation timestamp. */
+TEST_P(VizInterfaceCadence, DelayedConfiguration)
+{
+    this->checkScenario(CameraSetup::Delayed, { 15, 18, 21 });
+}
+
+/*! @brief An unwritten second camera neither divides by zero nor suppresses an active camera. */
+TEST_P(VizInterfaceCadence, MixedCamerasActiveFirst)
+{
+    this->checkScenario(CameraSetup::MixedActiveFirst, { 3, 6, 9, 12, 15, 18, 21 });
+}
+
+/*! @brief An unwritten first camera must not prevent a later active camera from producing images. */
+TEST_P(VizInterfaceCadence, MixedCamerasUnwrittenFirst)
+{
+    this->checkScenario(CameraSetup::MixedUnwrittenFirst, { 3, 6, 9, 12, 15, 18, 21 });
+}
+
+/*! @brief Zero cadence pauses output writes without clearing the last image; positive cadence resumes them. */
+TEST_P(VizInterfaceCadence, PauseAndResume)
+{
+    this->checkScenario(CameraSetup::PauseResume, { 3, 6, 15, 18, 21 });
+}
+
+INSTANTIATE_TEST_SUITE_P(Modes, VizInterfaceCadence, testing::Bool(), [](const testing::TestParamInfo<bool>& info) {
+    return info.param ? "LiveStream" : "Headless";
+});
+
+} // namespace
