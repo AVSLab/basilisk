@@ -20,6 +20,7 @@ import ast
 from glob import glob
 import os
 from pathlib import Path
+import re
 import sys
 
 import numpy as np
@@ -43,6 +44,40 @@ def crawler(tmp_path, monkeypatch):
     exec(compile(module, str(conf), "exec"), namespace)
     monkeypatch.setattr(sys, "path", sys.path.copy())
     return namespace["fileCrawler"](newFiles=True, documentation_root=tmp_path / "docs")
+
+
+@pytest.mark.parametrize("folder_name", ["_UnitTest", "_GeneralModuleFiles", "helpers"])
+@pytest.mark.parametrize("second_has_header", [False, True])
+@pytest.mark.parametrize("reverse_order", [False, True])
+def test_repeated_directory_names_keep_separate_doxygen_projects(
+    crawler, tmp_path, folder_name, second_has_header, reverse_order
+):
+    """Keep each generated header page connected to its own Doxygen inputs."""
+    first = tmp_path / "src/simulation/first" / folder_name
+    second = tmp_path / "src/simulation/second" / folder_name
+    for directory in (first, second):
+        directory.mkdir(parents=True)
+    for filename in ("firstHelper.h", "extraHelper.h"):
+        (first / filename).write_text("", encoding="utf8")
+    (second / "secondHelper.cpp").write_text("", encoding="utf8")
+    if second_has_header:
+        (second / "secondHelper.h").write_text("", encoding="utf8")
+
+    directories = (second, first) if reverse_order else (first, second)
+    for directory in directories:
+        crawler.run(str(directory) + os.sep)
+
+    projects = crawler.breathe_projects_source
+    assert len(projects) == 2
+    for directory in (first, second):
+        for header in directory.glob("*.h"):
+            page = tmp_path / "docs" / header.relative_to(tmp_path / "src").with_suffix(".rst")
+            contents = page.read_text(encoding="utf8")
+            project = re.search(r"^\s*:project: (.+)$", contents, re.MULTILINE)
+            assert project is not None, contents
+            source, inputs = projects[project.group(1)]
+            assert Path(source) == directory
+            assert header.name in inputs
 
 
 def make_module(tmp_path, language="C", category="fswAlgorithms/attControl", tests=2):

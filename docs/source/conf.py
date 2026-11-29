@@ -420,7 +420,6 @@ class fileCrawler():
     def __init__(self, newFiles=False, rust_header_dir=None, documentation_root="./Documentation"):
         self.newFiles = newFiles
         self.breathe_projects_source = {}
-        self.counter = 0
         self.rust_header_dir = Path(rust_header_dir).resolve() if rust_header_dir else None
         self.documentation_root = Path(documentation_root)
 
@@ -849,6 +848,8 @@ class fileCrawler():
         if not c_file_paths == []:
             # Identify where the module lives relative to source
             src_path = os.path.dirname(c_file_path)
+            # Repeated folder names, such as _UnitTest, need separate projects.
+            project_name = self._sourceRelativePath(src_path)
             module_files = []
             sources = {}
             for c_file_basename in c_file_basenames:
@@ -895,12 +896,9 @@ class fileCrawler():
                 # Populate the module's .rst
                 for module_file in module_files_temp:
                     if ".h" in module_file:
-                        if name == "_GeneralModuleFiles":
-                            name += str(self.counter)
-                            self.counter += 1
                         lines += (
                             f".. doxygenfile:: {module_file}\n"
-                            f"   :project: {name}"
+                            f"   :project: {project_name}"
                         )
                         if module_file == "bsk_rust_module.h":
                             lines += (
@@ -914,7 +912,7 @@ class fileCrawler():
                     with open(os.path.join(path,  c_file_basename + ".rst"), "w") as f:
                         f.write(lines)
 
-            sources.update({name: (src_path, module_files)})
+            sources.update({project_name: (src_path, module_files)})
 
         # Create the .rst file for the python module
         if not py_file_paths == []:
