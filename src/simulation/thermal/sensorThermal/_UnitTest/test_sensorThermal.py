@@ -35,7 +35,6 @@ splitPath = path.split(bskName)
 
 # Import all of the modules that we are going to be called in this simulation
 from Basilisk.utilities import SimulationBaseClass
-from Basilisk.utilities import unitTestSupport                  # general support file with common unit test functions
 from Basilisk.simulation import sensorThermal                    # import the module that is to be tested
 from Basilisk.architecture import messaging                      # import the message definitions
 from Basilisk.utilities import macros
@@ -59,17 +58,16 @@ def test_sensorThermal(show_plots, accuracy):
     r"""
     **Validation Test Description**
 
-    This unit test script tests the temperature modeling of a sensor with an insulated back and a power input as it
-    radiates to the outside environment and takes in heat from the sun. This module tests temperature change in three
-    separate cases:
+    This test checks the change in temperature from electrical heating and thermal radiation for a sensor with an
+    insulated back. The sensor normal is perpendicular to the incoming sunlight, so there is no solar absorption.
+    The test uses three starting temperatures:
 
     - Zero: The starting temperature is zero degrees Celsius.
-    - Hot: The starting temperature is the converged hot temperature case at approximately 98 degrees Celsius.
-    - Cold: the starting temperature is the converged cold temperature case at approximately -75 degrees Celsius.
+    - Hot: The starting temperature is approximately 98 degrees Celsius.
+    - Cold: The starting temperature is approximately -75 degrees Celsius.
 
     The thermal sensor is set to match the parameters in `scenarioSensorThermal.py`, which assumes a 2 kg aluminum
-    sensor with the reflectivity and absorptivity coefficients of kapton tape. The sensor is in orbit about the Earth
-    and is set to point directly in the direction of the sun.
+    sensor with the emissivity and absorptivity coefficients of Kapton tape.
 
     **Test Parameters**
 
@@ -82,17 +80,8 @@ def test_sensorThermal(show_plots, accuracy):
 
     - ``sensorTemp``
 
-    which represents the temperature of the sensor. This array is compared to the ``truthTemp`` array, which contains
-    the true values of the temperature.
+    which represents the temperature of the sensor. This array is compared to the analytical ``trueTemp`` array.
     """
-    [testResults, testMessage] = sensorThermalTest(show_plots, accuracy)
-    assert testResults < 1, testMessage
-
-
-def sensorThermalTest(show_plots, accuracy):
-    testFailCount = 0  # zero unit test result counter
-    testMessages = []  # create empty list to store test log messages
-
     # Create simulation variable names
     unitTaskName = "unitTask"  # arbitrary name (don't change)
     unitProcessName = "TestProcess"  # arbitrary name (don't change)
@@ -144,7 +133,8 @@ def sensorThermalTest(show_plots, accuracy):
     sensorThermalModel.sensorMass = 2.0  # kg
     sensorThermalModel.sensorSpecificHeat = 890
     sensorThermalModel.sensorPowerDraw = 30.0  # W
-    sensorThermalModel.T_0 = 0  # [ºC]
+    initialTemperatures = np.array([0.0, 97.961, -74.8505])  # [deg C]
+    sensorThermalModel.T_0 = initialTemperatures[0]
     sensorThermalModel.sunInMsg.subscribeTo(sunMsg)
     sensorThermalModel.stateInMsg.subscribeTo(scStateMsg)
     sensorThermalModel.sensorStatusInMsg.subscribeTo(sensorStatusMsg)
@@ -163,30 +153,25 @@ def sensorThermalTest(show_plots, accuracy):
     #
 
     unitTestSim.InitializeSimulation()
-    numTests = 0
-
     # run the first test (nominal)
     unitTestSim.ConfigureStopTime(simulationTime)
     unitTestSim.ExecuteSimulation()
-    numTests += 1
 
-    # sensorThermalModel the test conditions
-    sensorThermalModel.T_0 = 97.961
+    # Reset to the hot initial temperature.
+    sensorThermalModel.T_0 = initialTemperatures[1]
     sensorThermalModel.Reset(simulationTime)
 
     # run the second test (hot case)
     unitTestSim.ConfigureStopTime(2*simulationTime)
     unitTestSim.ExecuteSimulation()
-    numTests += 1
 
     # change the test conditions
-    sensorThermalModel.T_0 = -74.8505
+    sensorThermalModel.T_0 = initialTemperatures[2]
     sensorThermalModel.Reset(2*simulationTime)
 
-    # run the second test (cold case)
+    # Run the cold case.
     unitTestSim.ConfigureStopTime(3*simulationTime)
     unitTestSim.ExecuteSimulation()
-    numTests += 1
 
     #
     # retrieve the logged data
@@ -198,25 +183,19 @@ def sensorThermalTest(show_plots, accuracy):
     # set the truth vectors
     #
 
-    trueTemp = np.array([0.0, -0.0443986873, 97.7691478, -74.8506601])
+    # Calculate one Euler step for each initial temperature, using the 2022 CODATA value.
+    stefanBoltzmann = 5.670374419e-8  # [W/(m^2 K^4)]
+    temperaturesKelvin = initialTemperatures + 273.15  # [K]
+    radiatedPower = (
+        sensorThermalModel.sensorArea * sensorThermalModel.sensorEmissivity * stefanBoltzmann * temperaturesKelvin**4
+    )
+    heatCapacity = sensorThermalModel.sensorMass * sensorThermalModel.sensorSpecificHeat
+    stepSeconds = simulationTime * macros.NANO2SEC
+    temperatureChange = (sensorThermalModel.sensorPowerDraw - radiatedPower) * stepSeconds / heatCapacity
+    trueTemp = np.concatenate(([initialTemperatures[0]], initialTemperatures + temperatureChange))
 
-    #
-    # compare the module results to the true values
-    #
-
-    # do the comparison
-    for i in range(numTests):
-        # check a vector values
-        if not unitTestSupport.isDoubleEqual(sensorTemp[i], trueTemp[i], accuracy):
-            testFailCount += 1
-            testMessages.append("FAILED: Sensor Temperature Test failed test " + str(i+1) + "\n")
-
-    if not testFailCount:
-        print("PASSED")
-
-    # each test method requires a single assert method to be called
-    # this check below just makes sure no sub-test failures were found
-    return [testFailCount, ''.join(testMessages)]
+    assert sensorTemp.shape == trueTemp.shape
+    np.testing.assert_allclose(sensorTemp, trueTemp, rtol=0.0, atol=accuracy)
 
 
 #
