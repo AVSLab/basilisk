@@ -17,12 +17,12 @@ SensorThermal::SensorThermal()
     this->sensorEmissivity = -1;
 
     // Initialize the optional parameters
-    this->sensorMass = 1;              //! - Default to 1 kg
-    this->sensorSpecificHeat = 890;    //! - Specific heat of aluminum
-    this->T_0 = 30;                    //! - Initial temperature of 30 deg C
-    this->sensorPowerDraw = 0.0;       //! - Assuming 0 power draw
-    this->S = 1366;                    //! - Solar constant at 1AU
-    this->boltzmannConst = 5.76051e-8; //! -  Boltzmann constant
+    this->sensorMass = 1;                  //! - Default to 1 kg
+    this->sensorSpecificHeat = 890;        //! - Specific heat of aluminum
+    this->T_0 = 30;                        //! - Initial temperature of 30 deg C
+    this->sensorPowerDraw = 0.0;           //! - Assuming 0 power draw
+    this->S = 1366;                        //! - Solar constant at 1AU
+    this->boltzmannConst = 5.670374419e-8; //! - Stefan-Boltzmann constant [W/(m^2 K^4)]
     this->CurrentSimSecondsOld = 0;
     this->sensorPowerStatus = 1; //! - Default is sensor turned on (0 for off)
     return;
