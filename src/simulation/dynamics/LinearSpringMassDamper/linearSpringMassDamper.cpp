@@ -72,7 +72,7 @@ LinearSpringMassDamper::~LinearSpringMassDamper()
     return;
 }
 
-/*! Method for spring mass damper particle to access the states that it needs. It needs gravity and the hub states
+/*! @brief Link the spacecraft center-of-mass properties when attached directly to the hub.
  *
  * @param[in] states Dynamic parameter manager containing the required states.
  */
@@ -81,11 +81,24 @@ void LinearSpringMassDamper::linkInStates(DynParamManager& states)
     // - Grab access to gravity
     this->g_N = states.getPropertyReference(this->propName_vehicleGravity);
 
-    // - Grab access to c_B and cPrime_B
-    this->c_B = states.getPropertyReference(this->propName_centerOfMassSC);
-    this->cPrime_B = states.getPropertyReference(this->propName_centerOfMassPrimeSC);
+    if (!this->propName_centerOfMassSC.empty()) {
+        this->c_B = states.getPropertyReference(this->propName_centerOfMassSC);
+    }
+    if (!this->propName_centerOfMassPrimeSC.empty()) {
+        this->cPrime_B = states.getPropertyReference(this->propName_centerOfMassPrimeSC);
+    }
 
     return;
+}
+
+void LinearSpringMassDamper::linkInPrescribedMotionProperties(DynParamManager& states)
+{
+    this->prescribedPositionProperty = states.getPropertyReference(this->propName_prescribedPosition);
+    this->prescribedVelocityProperty = states.getPropertyReference(this->propName_prescribedVelocity);
+    this->prescribedAccelerationProperty = states.getPropertyReference(this->propName_prescribedAcceleration);
+    this->prescribedAttitudeProperty = states.getPropertyReference(this->propName_prescribedAttitude);
+    this->prescribedAngVelocityProperty = states.getPropertyReference(this->propName_prescribedAngVelocity);
+    this->prescribedAngAccelerationProperty = states.getPropertyReference(this->propName_prescribedAngAcceleration);
 }
 
 /*! This is the method for the spring mass damper particle to register its states: rho and rhoDot
@@ -114,6 +127,8 @@ void LinearSpringMassDamper::registerStates(DynParamManager& states)
 
     return;
 }
+
+// Create method linkInPrescribedMotionProperties
 
 /*! This is the method for the SMD to add its contributions to the mass props and mass prop rates of the vehicle
  *
@@ -192,6 +207,8 @@ void LinearSpringMassDamper::updateContributions(double integTime [[maybe_unused
                                                  Eigen::Vector3d omega_BN_B,
                                                  Eigen::Vector3d g_N [[maybe_unused]])
 {
+    this->omega_BN_B = omega_BN_B;
+
     if (this->massSMD <= 0.0) {
         this->aRho.setZero();
         this->bRho.setZero();
@@ -205,19 +222,9 @@ void LinearSpringMassDamper::updateContributions(double integTime [[maybe_unused
         return;
     }
 
-    // - Find dcm_BN
-    Eigen::MRPd sigmaLocal_BN;
-    Eigen::Matrix3d dcm_BN;
-    Eigen::Matrix3d dcm_NB;
-    sigmaLocal_BN = sigma_BN;
-    dcm_NB = sigmaLocal_BN.toRotationMatrix();
-    dcm_BN = dcm_NB.transpose();
-
     // - Map gravity to body frame
-    Eigen::Vector3d gLocal_N;
-    Eigen::Vector3d g_B;
-    gLocal_N = *this->g_N;
-    g_B = dcm_BN * gLocal_N;
+    Eigen::Matrix3d dcm_BN = sigma_BN.toRotationMatrix().transpose();
+    Eigen::Vector3d g_B = dcm_BN * *this->g_N;
 
     // - Define aRho
     this->aRho = -this->pHat_B;
@@ -226,11 +233,10 @@ void LinearSpringMassDamper::updateContributions(double integTime [[maybe_unused
     this->bRho = this->pHat_B.cross(this->r_PcB_B);
 
     // - Define cRho
-    Eigen::Vector3d omega_BN_B_local = omega_BN_B;
     cRho = 1.0 / (this->massSMD) *
            (this->pHat_B.dot(this->massSMD * g_B) - this->k * this->rho - this->c * this->rhoDot -
-            2 * this->massSMD * this->pHat_B.dot(omega_BN_B_local.cross(this->rPrime_PcB_B)) -
-            this->massSMD * this->pHat_B.dot(omega_BN_B_local.cross(omega_BN_B_local.cross(this->r_PcB_B))));
+            2 * this->massSMD * this->pHat_B.dot(this->omega_BN_B.cross(this->rPrime_PcB_B)) -
+            this->massSMD * this->pHat_B.dot(this->omega_BN_B.cross(this->omega_BN_B.cross(this->r_PcB_B))));
 
     // - Compute matrix/vector contributions
     backSubContr.matrixA = this->massSMD * this->pHat_B * this->aRho.transpose();
@@ -238,7 +244,7 @@ void LinearSpringMassDamper::updateContributions(double integTime [[maybe_unused
     backSubContr.matrixC = -this->massSMD * this->bRho * this->aRho.transpose();
     backSubContr.matrixD = -this->massSMD * this->bRho * this->bRho.transpose();
     backSubContr.vecTrans = -this->massSMD * this->cRho * this->pHat_B;
-    backSubContr.vecRot = -this->massSMD * omega_BN_B_local.cross(this->r_PcB_B.cross(this->rPrime_PcB_B)) +
+    backSubContr.vecRot = -this->massSMD * this->omega_BN_B.cross(this->r_PcB_B.cross(this->rPrime_PcB_B)) +
                           this->massSMD * this->cRho * this->bRho;
     return;
 }
@@ -279,6 +285,61 @@ void LinearSpringMassDamper::computeDerivatives(double integTime [[maybe_unused]
     this->massState->setDerivative(conv);
 
     return;
+}
+
+void LinearSpringMassDamper::addPrescribedMotionCouplingContributions(BackSubMatrices& backSubContr)
+{
+    // SMD frame is denoted with T and prescribed frame is denoted with P within the scope of this method
+
+    // Access prescribed motion properties
+    Eigen::Vector3d r_PB_B = (Eigen::Vector3d) * this->prescribedPositionProperty;
+    Eigen::Vector3d rPrime_PB_B = (Eigen::Vector3d) * this->prescribedVelocityProperty;
+    Eigen::Vector3d rPrimePrime_PB_B = (Eigen::Vector3d) * this->prescribedAccelerationProperty;
+    Eigen::MRPd sigma_PB(this->prescribedAttitudeProperty->data());
+    Eigen::Vector3d omega_PB_P = (Eigen::Vector3d) * this->prescribedAngVelocityProperty;
+    Eigen::Vector3d omegaPrime_PB_P = (Eigen::Vector3d) * this->prescribedAngAccelerationProperty;
+    Eigen::Matrix3d dcm_PB = sigma_PB.toRotationMatrix().transpose();
+
+    // Prescribed motion coupling contributions
+    Eigen::Vector3d tHat_P = this->pHat_B;
+    Eigen::Vector3d r_PB_P = dcm_PB * r_PB_B;
+    Eigen::Matrix3d rTilde_PB_P = eigenTilde(r_PB_P);
+    backSubContr.matrixB += -this->massSMD * tHat_P * this->aRho.transpose() * rTilde_PB_P;
+
+    Eigen::Matrix3d omegaTilde_PB_P = eigenTilde(omega_PB_P);
+    Eigen::Vector3d rPPrime_TP_P = this->rPrime_PcB_B;
+    Eigen::Matrix3d omegaPrimeTilde_PB_P = eigenTilde(omegaPrime_PB_P);
+    Eigen::Vector3d r_TP_P = this->r_PcB_B;
+    Eigen::Vector3d rPrimePrime_PB_P = dcm_PB * rPrimePrime_PB_B;
+    Eigen::Vector3d omega_BN_P = this->omega_BN_B - omega_PB_P;
+    Eigen::Matrix3d omegaTilde_BN_P = eigenTilde(omega_BN_P);
+    Eigen::Vector3d rPrime_PB_P = dcm_PB * rPrime_PB_B;
+    Eigen::Vector3d term1 = 2.0 * omegaTilde_PB_P * rPPrime_TP_P + omegaPrimeTilde_PB_P * r_TP_P +
+                            omegaTilde_PB_P * omegaTilde_PB_P * r_TP_P + rPrimePrime_PB_P;
+    Eigen::Vector3d term2 =
+        rPrimePrime_PB_P + 2.0 * omegaTilde_BN_P * rPrime_PB_P + omegaTilde_BN_P * omegaTilde_BN_P * r_PB_P;
+    Eigen::Vector3d term3 = omegaPrime_PB_P + omegaTilde_BN_P * omega_PB_P;
+    backSubContr.vecTrans += -this->massSMD * term1 - this->massSMD * this->aRho.transpose() * term2 * tHat_P -
+                             this->massSMD * this->bRho.transpose() * term3 * tHat_P;
+
+    // Prescribed motion rotation coupling contributions
+    backSubContr.matrixC += this->massSMD * rTilde_PB_P * tHat_P * this->aRho.transpose();
+
+    Eigen::Vector3d r_TB_P = r_TP_P + r_PB_P;
+    Eigen::Matrix3d rTilde_TB_P = eigenTilde(r_TB_P);
+    backSubContr.matrixD += +this->massSMD * rTilde_PB_P * tHat_P * this->bRho.transpose() -
+                            this->massSMD * rTilde_TB_P * tHat_P * this->aRho.transpose() * rTilde_PB_P;
+
+    Eigen::Matrix3d rTilde_TP_P = eigenTilde(r_TP_P);
+
+    Eigen::Vector3d vecRotTerm1 = -this->massSMD * rTilde_TB_P * term1;
+    Eigen::Vector3d vecRotTerm2 =
+        -this->massSMD * (omegaTilde_BN_P * rTilde_PB_P - omegaTilde_PB_P * rTilde_TP_P) * rPPrime_TP_P -
+        this->massSMD * omegaTilde_BN_P * rTilde_TB_P * (omegaTilde_PB_P * r_TP_P + rPrime_PB_P);
+    Eigen::Vector3d vecRotTerm3 = -this->massSMD * this->cRho * rTilde_PB_P * tHat_P;
+    Eigen::Vector3d vecRotTerm4 = -this->massSMD * rTilde_TB_P * tHat_P * (this->aRho.transpose() * term2) -
+                                  this->massSMD * rTilde_TB_P * tHat_P * (this->bRho.transpose() * term3);
+    backSubContr.vecRot += vecRotTerm1 + vecRotTerm2 + vecRotTerm3 + vecRotTerm4;
 }
 
 /*! This method is for the SMD to add its contributions to energy and momentum

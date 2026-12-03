@@ -63,8 +63,9 @@ class LinearSpringMassDamper final
     Eigen::Matrix3d rPrimeTilde_PcB_B; //!< [m/s] Tilde matrix of rPrime_PcB_B
     Eigen::Vector3d aRho;              //!< Term needed for back-sub method
     Eigen::Vector3d bRho;              //!< Term needed for back-sub method
-    Eigen::MatrixXd* g_N;              //!< [m/s^2] Gravitational acceleration in N frame components
+    Eigen::Vector3d omega_BN_B{};      //!< [rad/s] Hub inertial angular velocity in B frame components
     StateData* rhoState;               //!< state data for spring mass damper displacement from equilibrium
+    Eigen::MatrixXd* g_N;              //!< [m/s^2] Gravitational acceleration in N frame components
     Eigen::MatrixXd* c_B;              //!< [m] Vector from point B to CoM of s/c in B frame components
     Eigen::MatrixXd* cPrime_B;         //!< [m/s] Body time derivative of vector c_B in B frame components
     StateData* rhoDotState;            //!< state data for time derivative of rho;
@@ -76,6 +77,8 @@ class LinearSpringMassDamper final
     void Reset(uint64_t CurrentSimNanos) override;
     void registerStates(DynParamManager& states) override; //!< Method for SMD to register its states
     void linkInStates(DynParamManager& states) override;   //!< Method for SMD to get access of other states
+    void linkInPrescribedMotionProperties(
+        DynParamManager& states) override; //!< Method for SMD to get access to prescribed motion properties
     void retrieveMassValue(double integTime) override;
     void calcForceTorqueOnBody(double integTime, Eigen::Vector3d omega_BN_B)
         override; //!< Force and torque on s/c due to linear spring mass damper
@@ -93,6 +96,8 @@ class LinearSpringMassDamper final
                             Eigen::Vector3d rDDot_BN_N,
                             Eigen::Vector3d omegaDot_BN_B,
                             Eigen::MRPd sigma_BN) override; //!< Method for each stateEffector to calculate derivatives
+    void addPrescribedMotionCouplingContributions(BackSubMatrices& backSubContr)
+        override; //!< Method for adding coupling contributions for state effector branching on prescribed motion
 };
 
 #endif /* LINEAR_SPRING_MASS_DAMPER_H */
