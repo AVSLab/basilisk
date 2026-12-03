@@ -66,10 +66,10 @@ void StateEffector::updateContributions(double integTime [[maybe_unused]],
 }
 
 /*! This method must be implemented to attach a state effector to a prescribed motion state effector. The additional
- coupling terms required to attach the state effector to the prescribed component are computed in this method. Similar
- to how the spacecraft module calls updateContributions for all its attached effectors, the prescribed motion module
- calls this method for all its attached state effectors.
- */
+ coupling terms required to attach the state effector to the prescribed component are computed in this method and
+ are expressed in the prescribed parent frame P. Similar to how the spacecraft module calls updateContributions()
+ for all its attached effectors, the prescribed motion module calls this method for all its attached state
+ effectors and transforms the returned contributions into hub B frame components. */
 void StateEffector::addPrescribedMotionCouplingContributions(BackSubMatrices& backSubContr [[maybe_unused]])
 {
     return;
@@ -120,7 +120,11 @@ void StateEffector::addDynamicEffector(DynamicEffector* newDynamicEffector [[may
     bskLogger.bskError("StateEffector: This effector is not compatible with attached effectors");
 }
 
-/*! This method allows the state effector to link in prescribed motion properties */
+/*! This method allows the state effector to link in the parent's prescribed motion properties relative to the
+ spacecraft hub. The hub-relative prescribed properties include prescribed position, velocity, acceleration,
+ attitude, angular velocity, and angular acceleration. The prescribed parent assigns the property names during
+ attachment and registers the properties before calling this method. This method is only used for prescribed
+ motion attachments. */
 void StateEffector::linkInPrescribedMotionProperties(DynParamManager& properties [[maybe_unused]])
 {
     bskLogger.bskError("StateEffector: This effector is not compatible for attachment to prescribed motion.");

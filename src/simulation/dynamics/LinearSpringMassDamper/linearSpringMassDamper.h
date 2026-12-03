@@ -96,7 +96,7 @@ class LinearSpringMassDamper final
                             Eigen::Vector3d omegaDot_BN_B,
                             Eigen::MRPd sigma_BN) override; //!< Method for each stateEffector to calculate derivatives
     void addPrescribedMotionCouplingContributions(BackSubMatrices& backSubContr)
-        override; //!< Method for adding coupling contributions for state effector branching on prescribed motion
+        override; //!< Method to add additional contributions for branching attachments to a prescribed motion effector
 };
 
 #endif /* LINEAR_SPRING_MASS_DAMPER_H */
