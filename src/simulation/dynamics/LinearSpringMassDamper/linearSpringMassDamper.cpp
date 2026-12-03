@@ -125,8 +125,6 @@ void LinearSpringMassDamper::registerStates(DynParamManager& states)
     return;
 }
 
-// Create method linkInPrescribedMotionProperties
-
 /*! This is the method for the SMD to add its contributions to the mass props and mass prop rates of the vehicle
  *
  * @param[in] integTime [s] Current integration time.
@@ -284,6 +282,15 @@ void LinearSpringMassDamper::computeDerivatives(double integTime [[maybe_unused]
     return;
 }
 
+/*! @brief This method adds the required coupling terms for attachment of this effector to a prescribed motion
+ * effector. Note that because the parent body for all effectors was originally restricted to the spacecraft hub
+ * effector with frame B, the member variables for this effector are explicitly named using the hub frame B. If this
+ * effector is attached instead to a prescribed motion effector, the member variables of the effector are actually
+ * expressed in the parent prescribed effector frame P. Local variables are used in this method to indicate more
+ * clearly which frames variables are expressed in.
+ *
+ * @param[in,out] backSubContr Backsubstitution contributions.
+ */
 void LinearSpringMassDamper::addPrescribedMotionCouplingContributions(BackSubMatrices& backSubContr)
 {
     // SMD frame is denoted with T and prescribed frame is denoted with P within the scope of this method

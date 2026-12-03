@@ -396,7 +396,12 @@ void LinearTranslationOneDOFStateEffector::computeBackSubContributions(BackSubMa
                           (this->r_F0B_B + this->rho * this->fHat_B).cross(this->dcm_FB.transpose() * attBodyForce_F);
 }
 
-/*! @brief Add prescribed-motion coupling terms.
+/*! @brief This method adds the required coupling terms for attachment of this effector to a prescribed motion
+ * effector. Note that because the parent body for all effectors was originally restricted to the spacecraft hub
+ * effector with frame B, the member variables for this effector are explicitly named using the hub frame B. If this
+ * effector is attached instead to a prescribed motion effector, the member variables of the effector are actually
+ * expressed in the parent prescribed effector frame P. Local variables are used in this method to indicate more
+ * clearly which frames variables are expressed in.
  *
  * @param[in,out] backSubContr Backsubstitution contributions.
  */
