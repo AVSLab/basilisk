@@ -78,9 +78,6 @@ LinearSpringMassDamper::~LinearSpringMassDamper()
  */
 void LinearSpringMassDamper::linkInStates(DynParamManager& states)
 {
-    // - Grab access to gravity
-    this->g_N = states.getPropertyReference(this->propName_vehicleGravity);
-
     if (!this->propName_centerOfMassSC.empty()) {
         this->c_B = states.getPropertyReference(this->propName_centerOfMassSC);
     }
@@ -205,7 +202,7 @@ void LinearSpringMassDamper::updateContributions(double integTime [[maybe_unused
                                                  BackSubMatrices& backSubContr,
                                                  Eigen::MRPd sigma_BN,
                                                  Eigen::Vector3d omega_BN_B,
-                                                 Eigen::Vector3d g_N [[maybe_unused]])
+                                                 Eigen::Vector3d g_N)
 {
     this->omega_BN_B = omega_BN_B;
 
@@ -224,7 +221,7 @@ void LinearSpringMassDamper::updateContributions(double integTime [[maybe_unused
 
     // - Map gravity to body frame
     Eigen::Matrix3d dcm_BN = sigma_BN.toRotationMatrix().transpose();
-    Eigen::Vector3d g_B = dcm_BN * *this->g_N;
+    Eigen::Vector3d g_B = dcm_BN * g_N;
 
     // - Define aRho
     this->aRho = -this->pHat_B;
