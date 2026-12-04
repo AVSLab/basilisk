@@ -1,0 +1,114 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 920" role="img" aria-labelledby="chart-title chart-description">
+<title id="chart-title">Basilisk package and repository usage</title>
+<desc id="chart-description">Recorded requests for known .whl files from all clients except identified mirrors, including repeat and partial requests, with coverage dates, followed by seven-day trailing means of daily BSK wheel requests and GitHub clone activity. Only complete windows of seven observed days are shown.</desc>
+<style>
+            .background { fill: #ffffff; }
+            .total-card { fill: #f6f8fa; stroke: #d8dee4; }
+            .chart-frame { fill: none; stroke: #8c959f; stroke-width: 1; }
+            .grid-line { stroke: #d8dee4; stroke-width: 1; }
+            .axis-tick { stroke: #57606a; stroke-width: 1; }
+            .chart-title, .panel-title, .axis-title, .axis-text, .legend-text, .total-count {
+                fill: #24292f;
+                font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+            }
+            .chart-title { font-size: 22px; font-weight: 600; }
+            .total-count { font-size: 40px; font-weight: 700; }
+            .chart-subtitle { fill: #57606a; font-size: 12px; }
+            .panel-title { font-size: 16px; font-weight: 600; }
+            .axis-title { font-size: 12px; font-weight: 600; }
+            .axis-text, .legend-text { font-size: 11px; }
+            .data-line, .legend-line {
+                fill: none;
+                stroke-linejoin: round;
+                stroke-linecap: round;
+                stroke-width: 2.5;
+                vector-effect: non-scaling-stroke;
+            }
+            .wheel-requests { stroke: #0969da; }
+            .github-clones { stroke: #1a7f37; }
+            .github-unique { stroke: #8250df; }
+            @media (prefers-color-scheme: dark) {
+                .background { fill: #0d1117; }
+                .total-card { fill: #161b22; stroke: #30363d; }
+                .chart-frame { stroke: #6e7681; }
+                .grid-line { stroke: #30363d; }
+                .axis-tick { stroke: #8b949e; }
+                .chart-title, .panel-title, .axis-title, .axis-text, .legend-text, .total-count {
+                    fill: #e6edf3;
+                }
+                .chart-subtitle { fill: #8b949e; }
+                .wheel-requests { stroke: #58a6ff; }
+                .github-clones { stroke: #3fb950; }
+                .github-unique { stroke: #bc8cff; }
+            }
+        </style>
+<rect class="background" width="1000" height="920" />
+<text id="chart-title-text" class="chart-title" x="30" y="34">Basilisk usage</text>
+<text class="chart-title chart-subtitle" x="970" y="32" text-anchor="end">Updated 2026-12-04T14:49:57+00:00</text>
+<rect class="total-card" x="30" y="55" width="940" height="134" rx="10" />
+<text class="panel-title" x="54" y="84">Recorded wheel download requests</text>
+<text class="total-count" x="54" y="133">72,881</text>
+<text class="axis-text" x="54" y="165">Known .whl files; mirrors excluded; repeat and partial requests included</text>
+<text class="axis-title" x="510" y="110">2025-08-27 through 2026-12-03 (UTC)</text>
+<text class="axis-text" x="510" y="133">463 observed days; missing dates excluded</text>
+<text class="panel-title" x="90.0" y="226.0">Daily BSK wheel download requests — 7-day trailing mean</text>
+<rect class="chart-frame" x="90.0" y="250.0" width="875.0" height="225.0" />
+<line class="grid-line" x1="90.0" y1="475.0" x2="965.0" y2="475.0" />
+<text class="axis-text" x="80.0" y="479.0" text-anchor="end">0</text>
+<line class="grid-line" x1="90.0" y1="418.8" x2="965.0" y2="418.8" />
+<text class="axis-text" x="80.0" y="422.8" text-anchor="end">1,250</text>
+<line class="grid-line" x1="90.0" y1="362.5" x2="965.0" y2="362.5" />
+<text class="axis-text" x="80.0" y="366.5" text-anchor="end">2,500</text>
+<line class="grid-line" x1="90.0" y1="306.2" x2="965.0" y2="306.2" />
+<text class="axis-text" x="80.0" y="310.2" text-anchor="end">3,750</text>
+<line class="grid-line" x1="90.0" y1="250.0" x2="965.0" y2="250.0" />
+<text class="axis-text" x="80.0" y="254.0" text-anchor="end">5,000</text>
+<line class="axis-tick" x1="90.0" y1="475.0" x2="90.0" y2="481.0" />
+<text class="axis-text" x="90.0" y="498.0" text-anchor="middle">2025-09-02</text>
+<line class="axis-tick" x1="308.3" y1="475.0" x2="308.3" y2="481.0" />
+<text class="axis-text" x="308.3" y="498.0" text-anchor="middle">2025-12-25</text>
+<line class="axis-tick" x1="526.5" y1="475.0" x2="526.5" y2="481.0" />
+<text class="axis-text" x="526.5" y="498.0" text-anchor="middle">2026-04-18</text>
+<line class="axis-tick" x1="746.7" y1="475.0" x2="746.7" y2="481.0" />
+<text class="axis-text" x="746.7" y="498.0" text-anchor="middle">2026-08-11</text>
+<line class="axis-tick" x1="965.0" y1="475.0" x2="965.0" y2="481.0" />
+<text class="axis-text" x="965.0" y="498.0" text-anchor="middle">2026-12-03</text>
+<text class="axis-title" x="527.5" y="520.0" text-anchor="middle">UTC date</text>
+<text class="axis-title" x="22" y="362.5" text-anchor="middle" transform="rotate(-90 22 362.5)">Requests/day</text>
+<line class="legend-line wheel-requests" x1="770.0" y1="221.0" x2="798.0" y2="221.0" />
+<text class="legend-text" x="806.0" y="225.0">BSK wheels</text>
+<path class="data-line wheel-requests" d="M90.0,475.0 l0,0 L91.9,475.0 L93.8,475.0 L95.7,475.0 L97.7,475.0 L99.6,475.0 L101.5,475.0 L103.4,475.0 L105.3,475.0 L107.2,475.0 L109.1,475.0 L111.1,475.0 L113.0,475.0 L114.9,475.0 L116.8,475.0 L118.7,475.0 L120.6,475.0 L122.5,475.0 L124.5,475.0 L126.4,475.0 L128.3,475.0 L130.2,475.0 L132.1,475.0 L134.0,475.0 L136.0,475.0 L137.9,475.0 L139.8,475.0 L141.7,475.0 L143.6,475.0 L145.5,475.0 L147.4,475.0 L149.4,475.0 L151.3,475.0 L153.2,475.0 L155.1,475.0 L157.0,475.0 L158.9,475.0 L160.8,475.0 L162.8,475.0 L164.7,475.0 L166.6,475.0 L168.5,475.0 L170.4,475.0 L172.3,475.0 L174.2,475.0 L176.2,475.0 L178.1,475.0 L180.0,475.0 L181.9,475.0 L183.8,475.0 L185.7,475.0 L187.6,475.0 L189.6,475.0 L191.5,475.0 L193.4,475.0 L195.3,475.0 L197.2,475.0 L199.1,475.0 L201.1,475.0 L203.0,475.0 L204.9,475.0 L206.8,475.0 L208.7,475.0 L210.6,475.0 L212.5,475.0 L214.5,475.0 L216.4,475.0 L218.3,475.0 L220.2,475.0 L222.1,475.0 L224.0,475.0 L225.9,475.0 L227.9,475.0 L229.8,475.0 L231.7,475.0 L233.6,475.0 L235.5,475.0 L237.4,475.0 L239.3,475.0 L241.3,475.0 L243.2,475.0 L245.1,475.0 L247.0,475.0 L248.9,475.0 L250.8,475.0 L252.7,475.0 L254.7,475.0 L256.6,475.0 L258.5,475.0 L260.4,475.0 L262.3,475.0 L264.2,475.0 L266.1,475.0 L268.1,475.0 L270.0,475.0 L271.9,475.0 L273.8,475.0 L275.7,475.0 L277.6,475.0 L279.6,475.0 L281.5,475.0 L283.4,475.0 L285.3,475.0 L287.2,475.0 L289.1,475.0 L291.0,475.0 L293.0,475.0 L294.9,475.0 L296.8,475.0 L298.7,475.0 L300.6,475.0 L302.5,475.0 L304.4,475.0 L306.4,475.0 L308.3,475.0 L310.2,475.0 L312.1,475.0 L314.0,475.0 L315.9,475.0 L317.8,475.0 L319.8,475.0 L321.7,475.0 L323.6,475.0 L325.5,475.0 L327.4,475.0 L329.3,475.0 L331.2,475.0 L333.2,475.0 L335.1,475.0 L337.0,474.9 L338.9,474.9 L340.8,474.9 L342.7,474.9 L344.6,474.8 L346.6,474.7 L348.5,474.7 L350.4,474.7 L352.3,474.7 L354.2,474.7 L356.1,474.7 L358.1,474.8 L360.0,474.8 L361.9,474.9 L363.8,474.9 L365.7,474.9 M381.0,472.6 l0,0 L382.9,472.8 L384.9,472.6 L386.8,472.4 L388.7,472.4 L390.6,473.8 L392.5,473.9 L394.4,472.4 L396.3,472.4 L398.3,472.2 L400.2,472.0 L402.1,471.9 L404.0,471.9 L405.9,471.7 L407.8,473.4 L409.7,473.2 L411.7,473.4 L413.6,473.5 L415.5,473.5 L417.4,473.4 L419.3,472.3 L421.2,471.8 L423.2,471.7 L425.1,471.8 L427.0,471.8 L428.9,471.8 L430.8,471.7 L432.7,472.9 L434.6,473.2 L436.6,473.1 L438.5,473.0 L440.4,473.2 L442.3,473.2 L444.2,473.4 L446.1,473.4 L448.0,473.5 L450.0,473.5 L451.9,473.4 L453.8,473.4 L455.7,473.4 L457.6,473.4 L459.5,473.3 L461.4,473.5 L463.4,473.8 L465.3,474.0 L467.2,474.0 L469.1,474.1 L471.0,474.1 L472.9,473.7 L474.8,473.7 L476.8,473.7 L478.7,473.7 L480.6,473.5 L482.5,472.9 L484.4,472.7 L486.3,472.9 L488.2,473.0 L490.2,472.5 L492.1,472.5 L494.0,472.7 L495.9,473.1 L497.8,471.2 L499.7,471.1 L501.7,470.9 L503.6,471.3 L505.5,471.1 L507.4,471.0 L509.3,471.1 L511.2,473.0 L513.1,472.1 L515.1,472.2 L517.0,472.3 L518.9,472.2 L520.8,472.4 L522.7,472.5 L524.6,472.8 L526.5,473.1 L528.5,472.4 L530.4,472.0 L532.3,469.8 L534.2,468.9 L536.1,468.7 L538.0,468.6 L539.9,469.3 L541.9,467.9 L543.8,468.0 L545.7,470.3 L547.6,471.0 L549.5,471.0 L551.4,471.0 L553.3,471.1 L555.3,473.2 L557.2,473.3 L559.1,473.2 L561.0,473.2 L562.9,472.7 L564.8,471.3 L566.8,471.2 L568.7,471.0 L570.6,471.1 L572.5,470.8 L574.4,471.0 L576.3,471.3 L578.2,472.0 L580.2,472.1 L582.1,471.9 L584.0,471.9 L585.9,471.6 L587.8,471.6 L589.7,471.5 L591.6,472.0 L593.6,472.0 L595.5,471.9 L597.4,472.0 L599.3,472.6 L601.2,472.5 L603.1,472.7 L605.0,472.9 L607.0,472.8 L608.9,473.1 L610.8,472.6 L612.7,472.7 L614.6,472.9 L616.5,472.9 L618.4,472.7 L620.4,471.6 L622.3,470.7 L624.2,471.1 L626.1,471.3 L628.0,471.1 L629.9,471.1 L631.8,471.2 L633.8,472.4 L635.7,473.2 L637.6,472.8 L639.5,472.6 L641.4,472.7 L643.3,472.7 L645.3,472.8 L647.2,472.9 L649.1,472.9 L651.0,473.2 L652.9,473.2 L654.8,473.0 L656.7,473.2 L658.7,472.9 L660.6,472.9 L662.5,472.8 L664.4,472.6 L666.3,472.4 L668.2,472.2 L670.1,472.2 L672.1,472.2 L674.0,471.9 L675.9,471.9 L677.8,472.2 L679.7,472.3 L681.6,472.3 L683.5,469.8 L685.5,469.6 L687.4,469.8 L689.3,469.4 L691.2,468.8 L693.1,468.9 L695.0,469.0 L696.9,471.3 L698.9,471.5 L700.8,471.5 L702.7,471.7 L704.6,472.1 L706.5,471.5 L708.4,471.1 L710.4,470.9 L712.3,470.2 L714.2,469.8 L716.1,469.6 L718.0,466.8 L719.9,466.4 L721.8,466.6 L723.8,466.7 L725.7,467.0 L727.6,467.3 L729.5,467.6 L731.4,470.5 L733.3,471.3 L735.2,471.2 L737.2,470.6 L739.1,470.3 L741.0,470.3 L742.9,470.2 L744.8,469.5 L746.7,468.8 L748.6,468.7 L750.6,469.4 L752.5,469.6 L754.4,469.7 L756.3,469.9 L758.2,469.9 L760.1,470.1 L762.0,470.0 L764.0,469.5 L765.9,469.6 L767.8,469.3 L769.7,469.2 L771.6,469.5 L773.5,469.3 L775.4,469.2 L777.4,469.3 L779.3,469.6 L781.2,469.6 L783.1,469.7 L785.0,469.6 L786.9,469.7 L788.9,469.7 L790.8,469.7 L792.7,469.5 L794.6,469.7 L796.5,469.6 L798.4,470.0 L800.3,469.8 L802.3,469.9 L804.2,469.6 L806.1,469.3 L808.0,469.3 L809.9,469.4 L811.8,469.0 L813.7,469.3 L815.7,469.4 L817.6,469.4 L819.5,469.7 L821.4,469.6 L823.3,469.7 L825.2,467.5 L827.1,467.0 L829.1,466.9 L831.0,467.2 L832.9,466.5 L834.8,466.0 L836.7,463.9 L838.6,465.7 L840.5,466.4 L842.5,466.0 L844.4,465.9 L846.3,466.0 L848.2,466.3 L850.1,462.9 L852.0,462.3 L853.9,462.0 L855.9,461.5 L857.8,459.9 L859.7,457.5 L861.6,456.9 L863.5,461.4 L865.4,460.3 L867.4,458.3 L869.3,456.0 L871.2,456.4 L873.1,458.2 L875.0,457.8 L876.9,458.1 L878.8,458.1 L880.8,457.3 L882.7,457.4 L884.6,456.6 L886.5,453.9 L888.4,453.4 L890.3,443.3 L892.2,438.5 L894.2,439.8 L896.1,439.9 L898.0,439.7 L899.9,441.1 L901.8,441.7 L903.7,448.0 L905.6,452.6 L907.6,452.2 L909.5,450.1 L911.4,449.6 L913.3,449.2 L915.2,448.2 L917.1,451.9 L919.0,448.5 L921.0,447.6 L922.9,447.0 L924.8,441.6 L926.7,437.1 L928.6,420.1 L930.5,404.2 L932.5,393.8 L934.4,388.3 L936.3,383.9 L938.2,381.7 L940.1,382.0 L942.0,396.1 L943.9,408.0 L945.9,418.4 L947.8,422.5 L949.7,425.3 L951.6,428.7 L953.5,431.2 L955.4,430.9 L957.3,425.7 L959.3,425.2 L961.2,424.3 L963.1,428.6 L965.0,429.4" />
+<text class="panel-title" x="90.0" y="561.0">Daily GitHub clone activity — 7-day trailing mean</text>
+<rect class="chart-frame" x="90.0" y="585.0" width="875.0" height="225.0" />
+<line class="grid-line" x1="90.0" y1="810.0" x2="965.0" y2="810.0" />
+<text class="axis-text" x="80.0" y="814.0" text-anchor="end">0</text>
+<line class="grid-line" x1="90.0" y1="753.8" x2="965.0" y2="753.8" />
+<text class="axis-text" x="80.0" y="757.8" text-anchor="end">1,250</text>
+<line class="grid-line" x1="90.0" y1="697.5" x2="965.0" y2="697.5" />
+<text class="axis-text" x="80.0" y="701.5" text-anchor="end">2,500</text>
+<line class="grid-line" x1="90.0" y1="641.2" x2="965.0" y2="641.2" />
+<text class="axis-text" x="80.0" y="645.2" text-anchor="end">3,750</text>
+<line class="grid-line" x1="90.0" y1="585.0" x2="965.0" y2="585.0" />
+<text class="axis-text" x="80.0" y="589.0" text-anchor="end">5,000</text>
+<line class="axis-tick" x1="90.0" y1="810.0" x2="90.0" y2="816.0" />
+<text class="axis-text" x="90.0" y="833.0" text-anchor="middle">2026-08-28</text>
+<line class="axis-tick" x1="306.5" y1="810.0" x2="306.5" y2="816.0" />
+<text class="axis-text" x="306.5" y="833.0" text-anchor="middle">2026-09-21</text>
+<line class="axis-tick" x1="523.0" y1="810.0" x2="523.0" y2="816.0" />
+<text class="axis-text" x="523.0" y="833.0" text-anchor="middle">2026-10-15</text>
+<line class="axis-tick" x1="748.5" y1="810.0" x2="748.5" y2="816.0" />
+<text class="axis-text" x="748.5" y="833.0" text-anchor="middle">2026-11-09</text>
+<line class="axis-tick" x1="965.0" y1="810.0" x2="965.0" y2="816.0" />
+<text class="axis-text" x="965.0" y="833.0" text-anchor="middle">2026-12-03</text>
+<text class="axis-title" x="527.5" y="855.0" text-anchor="middle">UTC date</text>
+<text class="axis-title" x="22" y="697.5" text-anchor="middle" transform="rotate(-90 22 697.5)">Events/day</text>
+<line class="legend-line github-clones" x1="580.0" y1="556.0" x2="608.0" y2="556.0" />
+<text class="legend-text" x="616.0" y="560.0">Clones</text>
+<path class="data-line github-clones" d="M90.0,800.5 l0,0 L99.0,787.9 L108.0,787.5 L117.1,787.3 L126.1,786.4 L135.1,785.5 L144.1,786.7 L153.1,787.2 L162.2,798.9 L171.2,795.6 L180.2,796.6 L189.2,796.8 L198.2,796.6 L207.3,790.7 L216.3,789.7 L225.3,789.4 L234.3,793.0 L243.4,773.2 L252.4,773.8 L261.4,774.9 L270.4,780.6 L279.4,781.1 L288.5,781.8 L297.5,781.4 L306.5,800.4 L315.5,793.5 L324.5,790.7 L333.6,789.3 L342.6,789.7 L351.6,790.0 L360.6,790.4 L369.6,790.8 L378.7,796.2 L387.7,796.8 L396.7,797.5 L405.7,796.5 L414.7,796.6 L423.8,796.2 L432.8,795.7 L441.8,796.4 L450.8,795.6 L459.8,795.4 L468.9,794.5 L477.9,784.4 L486.9,785.1 L495.9,785.6 L504.9,780.8 L514.0,772.9 L523.0,749.4 L532.0,736.2 L541.0,738.4 L550.1,737.4 L559.1,736.9 L568.1,729.5 L577.1,719.0 L586.1,741.7 L595.2,694.8 L604.2,686.2 L613.2,681.9 L622.2,673.4 L631.2,685.5 L640.3,703.6 L649.3,704.7 L658.3,762.1 L667.3,778.0 L676.3,777.7 L685.4,774.7 L694.4,773.8 L703.4,775.4 L712.4,774.8 L721.4,778.9 L730.5,779.3 L739.5,784.1 L748.5,792.4 L757.5,786.1 L766.5,768.5 L775.6,767.0 L784.6,742.0 L793.6,731.1 L802.6,728.6 L811.6,730.2 L820.7,721.8 L829.7,738.9 L838.7,734.7 L847.7,757.6 L856.8,767.2 L865.8,758.4 L874.8,754.6 L883.8,760.5 L892.8,757.2 L901.9,762.7 L910.9,761.5 L919.9,751.8 L928.9,761.8 L937.9,755.2 L947.0,765.5 L956.0,771.0 L965.0,771.5" />
+<line class="legend-line github-unique" x1="770.0" y1="556.0" x2="798.0" y2="556.0" />
+<text class="legend-text" x="806.0" y="560.0">Unique cloners</text>
+<path class="data-line github-unique" d="M90.0,807.9 l0,0 L99.0,807.8 L108.0,807.7 L117.1,807.8 L126.1,807.6 L135.1,807.2 L144.1,807.1 L153.1,807.2 L162.2,807.0 L171.2,807.0 L180.2,807.2 L189.2,807.4 L198.2,807.6 L207.3,807.0 L216.3,806.8 L225.3,806.7 L234.3,806.6 L243.4,806.6 L252.4,806.5 L261.4,806.6 L270.4,807.1 L279.4,807.3 L288.5,807.1 L297.5,807.0 L306.5,806.7 L315.5,805.6 L324.5,805.4 L333.6,805.2 L342.6,805.3 L351.6,805.6 L360.6,805.7 L369.6,806.0 L378.7,806.4 L387.7,806.5 L396.7,806.6 L405.7,806.5 L414.7,806.6 L423.8,806.5 L432.8,806.0 L441.8,806.5 L450.8,806.4 L459.8,806.5 L468.9,806.4 L477.9,806.2 L486.9,806.4 L495.9,806.8 L504.9,806.7 L514.0,806.1 L523.0,805.9 L532.0,805.6 L541.0,805.3 L550.1,805.0 L559.1,804.7 L568.1,804.3 L577.1,804.8 L586.1,805.0 L595.2,805.2 L604.2,804.1 L613.2,804.0 L622.2,803.6 L631.2,803.8 L640.3,803.8 L649.3,804.0 L658.3,804.0 L667.3,805.4 L676.3,805.5 L685.4,805.7 L694.4,805.8 L703.4,805.8 L712.4,805.2 L721.4,805.2 L730.5,805.2 L739.5,805.2 L748.5,805.7 L757.5,805.6 L766.5,803.2 L775.6,803.4 L784.6,802.3 L793.6,800.4 L802.6,799.6 L811.6,798.8 L820.7,798.1 L829.7,799.8 L838.7,798.4 L847.7,799.0 L856.8,800.5 L865.8,801.1 L874.8,801.5 L883.8,802.2 L892.8,802.8 L901.9,804.7 L910.9,805.3 L919.9,805.7 L928.9,805.0 L937.9,805.6 L947.0,805.9 L956.0,806.4 L965.0,806.2" />
+<text class="axis-text" x="30" y="883">Known .whl files only; identified mirrors excluded. Counts include repeat and partial requests.</text>
+<text class="axis-text" x="30" y="905">pypi: ok; last success 2026-12-04T14:49:57+00:00; github: ok; last success 2026-12-04T14:49:57+00:00</text>
+</svg>
