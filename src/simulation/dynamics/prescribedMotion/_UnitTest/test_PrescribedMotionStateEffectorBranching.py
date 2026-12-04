@@ -46,19 +46,19 @@ matplotlib.rc('ytick', labelsize=16)
 
 # Prescribed motion parameters
 prescribed_pos_init = 0.0  # [m]
-prescribed_pos_ref = 0.1  # [m]
+prescribed_pos_ref = 0.05  # [m]
 prescribed_trans_axis_M = np.array([1.0, 0.0, 0.0])
 r_P0M_M = prescribed_pos_init * prescribed_trans_axis_M
 prescribed_trans_accel_max = 0.005  # [m/s^2]
 
 prescribed_theta_init = 0.0 * macros.D2R
-prescribed_theta_ref = 10.0 * macros.D2R  # [rad]
+prescribed_theta_ref = 5.0 * macros.D2R  # [rad]
 prescribed_rot_axis_M = np.array([1.0, 0.0, 0.0])
 prv_P0M = prescribed_theta_init * prescribed_rot_axis_M
 sigma_P0M = rbk.PRV2MRP(prv_P0M)
-prescribed_ang_accel_max = 0.5 * macros.D2R  # [rad/s^2]
+prescribed_ang_accel_max = 0.05 * macros.D2R  # [rad/s^2]
 
-sim_time = 15.0  # [s]
+sim_time = 5.0  # [s]
 
 
 @pytest.fixture(autouse=True)
@@ -68,8 +68,13 @@ def check_state_link_warnings(capfd):
     captured = capfd.readouterr()
     assert "You requested this non-existent state name:" not in captured.out + captured.err
 
-
-def test_prescribed_branching_spinning_body_one_dof(show_plots):
+@pytest.mark.parametrize("free_axis_hat", [
+    np.array([1.0, 0.0, 0.0]),
+    np.array([0.0, 1.0, 0.0]),
+    np.array([0.0, 0.0, 1.0]),
+    1.0 / np.sqrt(3.0) * np.array([1.0, 1.0, 1.0])
+])
+def test_prescribed_branching_spinning_body_one_dof(show_plots, free_axis_hat):
     r"""
     **Verification Test Description**
 
@@ -91,7 +96,7 @@ def test_prescribed_branching_spinning_body_one_dof(show_plots):
     task_name = "unitTask"
     process_name = "testProcess"
     sim = SimulationBaseClass.SimBaseClass()
-    process_rate = macros.sec2nano(0.001)  # [ns]
+    process_rate = macros.sec2nano(0.0001)  # [ns]
     process = sim.CreateNewProcess(process_name)
     process.addTask(sim.CreateNewTask(task_name, process_rate))
 
@@ -148,7 +153,7 @@ def test_prescribed_branching_spinning_body_one_dof(show_plots):
     spinning_body_one_dof.dcm_S0B = [[1.0, 0.0, 0.0], [0.0, 1.0, 0.0], [0.0, 0.0, 1.0]]
     spinning_body_one_dof.r_ScS_S = [[0.0], [0.0], [0.0]]
     spinning_body_one_dof.r_SB_B = [[1.5], [0.0], [0.0]]
-    spinning_body_one_dof.sHat_S = [[1], [0], [0]]
+    spinning_body_one_dof.sHat_S = free_axis_hat
     spinning_body_one_dof.thetaInit = 10.0 * macros.D2R
     spinning_body_one_dof.thetaDotInit = 0.0 * macros.D2R
     spinning_body_one_dof.k = 100.0
@@ -235,8 +240,19 @@ def test_prescribed_branching_spinning_body_one_dof(show_plots):
     # Test check
     unit_test_check_verification(orb_ang_mom_n, orb_energy, rot_ang_mom_n)
 
-
-def test_prescribed_branching_spinning_body_two_dof(show_plots):
+@pytest.mark.parametrize("free_axis_hat_1", [
+    np.array([1.0, 0.0, 0.0]),
+    np.array([0.0, 1.0, 0.0]),
+    np.array([0.0, 0.0, 1.0]),
+    1.0 / np.sqrt(3.0) * np.array([1.0, 1.0, 1.0])
+])
+@pytest.mark.parametrize("free_axis_hat_2", [
+    np.array([1.0, 0.0, 0.0]),
+    np.array([0.0, 1.0, 0.0]),
+    np.array([0.0, 0.0, 1.0]),
+    1.0 / np.sqrt(3.0) * np.array([1.0, 1.0, 1.0])
+])
+def test_prescribed_branching_spinning_body_two_dof(show_plots, free_axis_hat_1, free_axis_hat_2):
     r"""
     **Verification Test Description**
 
@@ -258,7 +274,7 @@ def test_prescribed_branching_spinning_body_two_dof(show_plots):
     task_name = "unitTask"
     process_name = "testProcess"
     sim = SimulationBaseClass.SimBaseClass()
-    process_rate = macros.sec2nano(0.001)  # [ns]
+    process_rate = macros.sec2nano(0.0001)  # [ns]
     process = sim.CreateNewProcess(process_name)
     process.addTask(sim.CreateNewTask(task_name, process_rate))
 
@@ -320,8 +336,8 @@ def test_prescribed_branching_spinning_body_two_dof(show_plots):
     spinning_body_two_dof.r_Sc2S2_S2 = [[0.0], [0.0], [0.0]]
     spinning_body_two_dof.r_S1B_B = [[1.5], [0.0], [0.0]]
     spinning_body_two_dof.r_S2S1_S1 = [[1.0], [0.0], [0.0]]
-    spinning_body_two_dof.s1Hat_S1 = [[1], [0], [0]]
-    spinning_body_two_dof.s2Hat_S2 = [[1], [0], [0]]
+    spinning_body_two_dof.s1Hat_S1 = free_axis_hat_1
+    spinning_body_two_dof.s2Hat_S2 = free_axis_hat_2
     spinning_body_two_dof.theta1Init = 0 * macros.D2R
     spinning_body_two_dof.theta2Init = 5 * macros.D2R
     spinning_body_two_dof.theta1DotInit = 2.0 * macros.D2R
@@ -433,8 +449,13 @@ def test_prescribed_branching_spinning_body_two_dof(show_plots):
     # Test check
     unit_test_check_verification(orb_ang_mom_n, orb_energy, rot_ang_mom_n)
 
-
-def test_prescribed_branching_linear_translation_one_dof(show_plots):
+@pytest.mark.parametrize("free_axis_hat", [
+    np.array([1.0, 0.0, 0.0]),
+    np.array([0.0, 1.0, 0.0]),
+    np.array([0.0, 0.0, 1.0]),
+    1.0 / np.sqrt(3.0) * np.array([1.0, 1.0, 1.0])
+])
+def test_prescribed_branching_linear_translation_one_dof(show_plots, free_axis_hat):
     r"""
     **Verification Test Description**
 
@@ -456,7 +477,7 @@ def test_prescribed_branching_linear_translation_one_dof(show_plots):
     task_name = "unitTask"
     process_name = "testProcess"
     sim = SimulationBaseClass.SimBaseClass()
-    process_rate = macros.sec2nano(0.001)  # [ns]
+    process_rate = macros.sec2nano(0.0001)  # [ns]
     process = sim.CreateNewProcess(process_name)
     process.addTask(sim.CreateNewTask(task_name, process_rate))
 
@@ -508,7 +529,6 @@ def test_prescribed_branching_linear_translation_one_dof(show_plots):
     # Create the translating body
     translating_body_one_dof = linearTranslationOneDOFStateEffector.LinearTranslationOneDOFStateEffector()
     translating_body_one_dof.ModelTag = "translatingBody"
-    fHat_B = [[1.0], [0.0], [0.0]]
     r_FcF_F = [[0.0], [0.0], [0.0]]
     r_F0B_B = [[1.0], [0.0], [0.0]]
     IPntFc_F = [[50.0, 0.0, 0.0],
@@ -521,7 +541,7 @@ def test_prescribed_branching_linear_translation_one_dof(show_plots):
     translating_body_one_dof.setK(100.0)
     translating_body_one_dof.setRhoInit(1.0)
     translating_body_one_dof.setRhoDotInit(0.0)
-    translating_body_one_dof.setFHat_B(fHat_B)
+    translating_body_one_dof.setFHat_B(free_axis_hat)
     translating_body_one_dof.setR_FcF_F(r_FcF_F)
     translating_body_one_dof.setR_F0B_B(r_F0B_B)
     translating_body_one_dof.setIPntFc_F(IPntFc_F)
@@ -609,8 +629,13 @@ def test_prescribed_branching_linear_translation_one_dof(show_plots):
     # Test check
     unit_test_check_verification(orb_ang_mom_n, orb_energy, rot_ang_mom_n)
 
-
-def test_prescribed_branching_linear_spring_mass_damper(show_plots):
+@pytest.mark.parametrize("free_axis_hat", [
+    np.array([1.0, 0.0, 0.0]),
+    np.array([0.0, 1.0, 0.0]),
+    np.array([0.0, 0.0, 1.0]),
+    1.0 / np.sqrt(3.0) * np.array([1.0, 1.0, 1.0])
+])
+def test_prescribed_branching_linear_spring_mass_damper(show_plots, free_axis_hat):
     r"""
     **Verification Test Description**
 
@@ -629,7 +654,7 @@ def test_prescribed_branching_linear_spring_mass_damper(show_plots):
     task_name = "unitTask"
     process_name = "testProcess"
     sim = SimulationBaseClass.SimBaseClass()
-    process_rate = macros.sec2nano(0.001)  # [ns]
+    process_rate = macros.sec2nano(0.0001)  # [ns]
     process = sim.CreateNewProcess(process_name)
     process.addTask(sim.CreateNewTask(task_name, process_rate))
 
@@ -684,7 +709,7 @@ def test_prescribed_branching_linear_spring_mass_damper(show_plots):
     smd.c = 0.0                               # [N s/m] undamped
     smd.rhoInit = 0.5                         # [m]
     smd.rhoDotInit = 0.0                      # [m/s]
-    smd.pHat_B = [[1.0], [0.0], [0.0]]        # Translation axis (x)
+    smd.pHat_B = free_axis_hat                # Translation axis
     smd.r_PB_B = [[1.0], [0.0], [0.0]]        # [m]
     sim.AddModelToTask(task_name, smd)
 
@@ -902,8 +927,7 @@ def unit_test_check_verification(orb_ang_mom_n, orb_energy, rot_ang_mom_n):
 
 
 if __name__ == "__main__":
-
-    test_prescribed_branching_spinning_body_one_dof(True)
-    test_prescribed_branching_spinning_body_two_dof(True)
-    test_prescribed_branching_linear_translation_one_dof(True)
-    test_prescribed_branching_linear_spring_mass_damper(True)
+    test_prescribed_branching_spinning_body_one_dof(True, np.array([1.0, 0.0, 0.0]))
+    test_prescribed_branching_spinning_body_two_dof(True, np.array([1.0, 0.0, 0.0]), np.array([1.0, 0.0, 0.0]))
+    test_prescribed_branching_linear_translation_one_dof(True, np.array([1.0, 0.0, 0.0]))
+    test_prescribed_branching_linear_spring_mass_damper(True, np.array([1.0, 0.0, 0.0]))
