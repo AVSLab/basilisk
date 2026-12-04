@@ -458,8 +458,8 @@ void LinearTranslationOneDOFStateEffector::addPrescribedMotionCouplingContributi
     Eigen::Vector3d vecRotTerm1 = -IPntFc_P * omegaPrime_PB_P - omegaTilde_PN_P * IPntFc_P * omega_PB_P;
     Eigen::Vector3d vecRotTerm2 = -this->mass * rTilde_FcB_P * term1;
     Eigen::Vector3d vecRotTerm3 =
-        -this->mass * (omegaTilde_BN_P * rTilde_PB_P - omegaTilde_PB_P * rTilde_FcP_P) * rPPrime_FcP_P;
-    -this->mass * omegaTilde_BN_P * rTilde_FcB_P*(omegaTilde_PB_P * r_FcP_P + rPrime_PB_P);
+        -this->mass * (omegaTilde_BN_P * rTilde_PB_P - omegaTilde_PB_P * rTilde_FcP_P) * rPPrime_FcP_P -
+        this->mass * omegaTilde_BN_P * rTilde_FcB_P * (omegaTilde_PB_P * r_FcP_P + rPrime_PB_P);
     Eigen::Vector3d vecRotTerm4 = -this->mass * this->cRho * rTilde_PB_P * fHat_P;
     Eigen::Vector3d vecRotTerm5 = -this->mass * rTilde_FcB_P * fHat_P * (this->aRho.transpose() * term2) -
                                   this->mass * rTilde_FcB_P * fHat_P * (this->bRho.transpose() * term3);
