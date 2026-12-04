@@ -198,11 +198,22 @@
 </div>
 <section id="executive-summary">
 <h2>Executive Summary<a class="headerlink" href="#executive-summary" title="Link to this heading"></a></h2>
-<p>This class in an instantiation of the state effector class and implements an effector representing a oscillating particle</p>
+<p>This class is an instantiation of the state effector class and implements an effector representing an oscillating
+spring-mass-damper particle. This effector can attach directly to the spacecraft hub or to a
+<a class="reference internal" href="../prescribedMotion/prescribedMotionStateEffector.html#prescribedmotionstateeffector"><span class="std std-ref">C++ Module: prescribedMotionStateEffector</span></a>.</p>
 <p>The module
 <a class="reference download internal" download="" href="../../../../_downloads/fa70dd7101ab829dcd16b01113a41e7c/Basilisk-LINEARSPRINGMASSDAMPER-20180102.pdf"><code class="xref download docutils literal notranslate"><span class="pre">PDF</span> <span class="pre">Description</span></code></a>
 contains further information on this module’s function,
 how to run it, as well as testing.</p>
+</section>
+<section id="module-assumptions-and-limitations">
+<h2>Module Assumptions and Limitations<a class="headerlink" href="#module-assumptions-and-limitations" title="Link to this heading"></a></h2>
+<p>The particle has one translational degree of freedom along the unit vector <code class="docutils literal notranslate"><span class="pre">pHat_B</span></code>.
+<code class="docutils literal notranslate"><span class="pre">rho</span></code> measures displacement from the spring equilibrium point, and the spring and damping
+forces are <code class="docutils literal notranslate"><span class="pre">-k</span> <span class="pre">*</span> <span class="pre">rho</span></code> and <code class="docutils literal notranslate"><span class="pre">-c</span> <span class="pre">*</span> <span class="pre">rhoDot</span></code> along that axis.</p>
+<p>Prescribed-motion attachments support constant particle mass. Nested variable-mass effectors
+are not supported: a particle whose mass is depleted through <a class="reference internal" href="../FuelTank/fuelTank.html#fueltank"><span class="std std-ref">C++ Module: fuelTank</span></a> must be attached
+directly to <a class="reference internal" href="../spacecraft/spacecraft.html#spacecraft"><span class="std std-ref">C++ Module: spacecraft</span></a>.</p>
 </section>
 <section id="message-connection-descriptions">
 <h2>Message Connection Descriptions<a class="headerlink" href="#message-connection-descriptions" title="Link to this heading"></a></h2>
@@ -218,6 +229,26 @@ task. Invalid input raises <code class="docutils literal notranslate"><span clas
 integrated displacement, velocity, or mass. In particular, it does not restore depleted mass
 from <code class="docutils literal notranslate"><span class="pre">massInit</span></code>. Initial values are applied during state registration.
 See <a class="reference internal" href="../../../../Learn/makingModules/writingEffectors.html#effectorinitialization"><span class="std std-ref">Initialization and Configuration Validation</span></a>.</p>
+</section>
+<section id="user-guide">
+<h2>User Guide<a class="headerlink" href="#user-guide" title="Link to this heading"></a></h2>
+<p>For direct hub attachment, express <code class="docutils literal notranslate"><span class="pre">pHat_B</span></code> and <code class="docutils literal notranslate"><span class="pre">r_PB_B</span></code> in hub frame components and call
+<code class="docutils literal notranslate"><span class="pre">scObject.addStateEffector(particle)</span></code>. The PDF description above covers this configuration.</p>
+<section id="attachment-to-a-prescribed-body">
+<h3>Attachment to a Prescribed Body<a class="headerlink" href="#attachment-to-a-prescribed-body" title="Link to this heading"></a></h3>
+<p>The public variable names retain their direct-attachment spelling. For attachment to a prescribed motion
+effector, the public variables are instead expressed in the prescribed body frame:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">pHat_B</span></code> is the particle’s linear displacement unit direction expressed in prescribed frame components.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">r_PB_B</span></code> is the position vector from the prescribed body’s origin to the particle’s equilibrium
+point, expressed in prescribed frame components.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">rhoInit</span></code> and <code class="docutils literal notranslate"><span class="pre">rhoDotInit</span></code> are the initial displacement and displacement rate relative
+to that equilibrium point along <code class="docutils literal notranslate"><span class="pre">pHat_B</span></code>.</p></li>
+</ul>
+<p>To move the prescribed parent, connect kinematic profiler messages to its <code class="docutils literal notranslate"><span class="pre">prescribedTranslationInMsg</span></code>
+and/or <code class="docutils literal notranslate"><span class="pre">prescribedRotationInMsg</span></code> as described in <a class="reference internal" href="../prescribedMotion/prescribedMotionStateEffector.html#prescribedmotionstateeffector"><span class="std std-ref">C++ Module: prescribedMotionStateEffector</span></a>.
+The particle’s spring and damper motion remains dynamically coupled to the spacecraft while
+the prescribed parent translates and rotates.</p>
 <hr class="docutils" />
 <dl class="cpp class">
 <dt class="sig sig-object cpp" id="_CPPv422LinearSpringMassDamper">
@@ -268,12 +299,18 @@ See <a class="reference internal" href="../../../../Learn/makingModules/writingE
 <dt class="sig sig-object cpp" id="_CPPv4N22LinearSpringMassDamper12linkInStatesER15DynParamManager">
 <span id="_CPPv3N22LinearSpringMassDamper12linkInStatesER15DynParamManager"></span><span id="_CPPv2N22LinearSpringMassDamper12linkInStatesER15DynParamManager"></span><span id="LinearSpringMassDamper::linkInStates__DynParamManagerR"></span><span class="target" id="class_linear_spring_mass_damper_1a1d501bb0ec0c7f622c3b1426b64c0065"></span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">linkInStates</span></span></span><span class="sig-paren">(</span><a class="reference internal" href="../_GeneralModuleFiles/dynParamManager.html#_CPPv415DynParamManager" title="DynParamManager"><span class="n"><span class="pre">DynParamManager</span></span></a><span class="w"> </span><span class="p"><span class="pre">&amp;</span></span><span class="n sig-param"><span class="pre">states</span></span><span class="sig-paren">)</span><span class="w"> </span><span class="k"><span class="pre">override</span></span><a class="headerlink" href="#_CPPv4N22LinearSpringMassDamper12linkInStatesER15DynParamManager" title="Link to this definition"></a><br /></dt>
 <dd><p>Method for SMD to get access of other states. </p>
-<p>Method for spring mass damper particle to access the states that it needs. It needs gravity and the hub states</p>
+<p>Link the spacecraft center-of-mass properties when attached directly to the hub.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><p><strong>states</strong> – <strong>[in]</strong> Dynamic parameter manager containing the required states. </p>
 </dd>
 </dl>
+</dd></dl>
+
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4N22LinearSpringMassDamper32linkInPrescribedMotionPropertiesER15DynParamManager">
+<span id="_CPPv3N22LinearSpringMassDamper32linkInPrescribedMotionPropertiesER15DynParamManager"></span><span id="_CPPv2N22LinearSpringMassDamper32linkInPrescribedMotionPropertiesER15DynParamManager"></span><span id="LinearSpringMassDamper::linkInPrescribedMotionProperties__DynParamManagerR"></span><span class="target" id="class_linear_spring_mass_damper_1a7873d493e62005c62b2a29b898bc407f"></span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">linkInPrescribedMotionProperties</span></span></span><span class="sig-paren">(</span><a class="reference internal" href="../_GeneralModuleFiles/dynParamManager.html#_CPPv415DynParamManager" title="DynParamManager"><span class="n"><span class="pre">DynParamManager</span></span></a><span class="w"> </span><span class="p"><span class="pre">&amp;</span></span><span class="n sig-param"><span class="pre">states</span></span><span class="sig-paren">)</span><span class="w"> </span><span class="k"><span class="pre">override</span></span><a class="headerlink" href="#_CPPv4N22LinearSpringMassDamper32linkInPrescribedMotionPropertiesER15DynParamManager" title="Link to this definition"></a><br /></dt>
+<dd><p>Method for SMD to get access to prescribed motion properties. </p>
 </dd></dl>
 
 <dl class="cpp function">
@@ -362,6 +399,18 @@ See <a class="reference internal" href="../../../../Learn/makingModules/writingE
 <li><p><strong>omegaDot_BN_B</strong> – <strong>[in]</strong> [rad/s^2] Hub angular acceleration expressed in body-frame components. </p></li>
 <li><p><strong>sigma_BN</strong> – <strong>[in]</strong> Hub attitude relative to the inertial frame. </p></li>
 </ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4N22LinearSpringMassDamper40addPrescribedMotionCouplingContributionsER15BackSubMatrices">
+<span id="_CPPv3N22LinearSpringMassDamper40addPrescribedMotionCouplingContributionsER15BackSubMatrices"></span><span id="_CPPv2N22LinearSpringMassDamper40addPrescribedMotionCouplingContributionsER15BackSubMatrices"></span><span id="LinearSpringMassDamper::addPrescribedMotionCouplingContributions__BackSubMatricesR"></span><span class="target" id="class_linear_spring_mass_damper_1aee064795c1b7cc27ac8526b9067acfb0"></span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">addPrescribedMotionCouplingContributions</span></span></span><span class="sig-paren">(</span><a class="reference internal" href="../_GeneralModuleFiles/stateEffector.html#_CPPv415BackSubMatrices" title="BackSubMatrices"><span class="n"><span class="pre">BackSubMatrices</span></span></a><span class="w"> </span><span class="p"><span class="pre">&amp;</span></span><span class="n sig-param"><span class="pre">backSubContr</span></span><span class="sig-paren">)</span><span class="w"> </span><span class="k"><span class="pre">override</span></span><a class="headerlink" href="#_CPPv4N22LinearSpringMassDamper40addPrescribedMotionCouplingContributionsER15BackSubMatrices" title="Link to this definition"></a><br /></dt>
+<dd><p>Method to add additional contributions for branching attachments to a prescribed motion effector. </p>
+<p>This method adds the required coupling terms for attachment of this effector to a prescribed motion effector. Note that because the parent body for all effectors was originally restricted to the spacecraft hub effector with frame B, the member variables for this effector are explicitly named using the hub frame B. If this effector is attached instead to a prescribed motion effector, the member variables of the effector are actually expressed in the parent prescribed effector frame P. Local variables are used in this method to indicate more clearly which frames variables are expressed in.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>backSubContr</strong> – <strong>[inout]</strong> Backsubstitution contributions. </p>
 </dd>
 </dl>
 </dd></dl>
@@ -515,9 +564,9 @@ See <a class="reference internal" href="../../../../Learn/makingModules/writingE
 </dd></dl>
 
 <dl class="cpp var">
-<dt class="sig sig-object cpp" id="_CPPv4N22LinearSpringMassDamper3g_NE">
-<span id="_CPPv3N22LinearSpringMassDamper3g_NE"></span><span id="_CPPv2N22LinearSpringMassDamper3g_NE"></span><span id="LinearSpringMassDamper::g_N__Eigen::MatrixXdP"></span><span class="target" id="class_linear_spring_mass_damper_1a9e3fe28afd53533a2bb058b9c7824145"></span><a class="reference internal" href="../../mujocoDynamics/_GeneralModuleFiles/MJSpec.html#_CPPv45Eigen" title="Eigen"><span class="n"><span class="pre">Eigen</span></span></a><span class="p"><span class="pre">::</span></span><span class="n"><span class="pre">MatrixXd</span></span><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="sig-name descname"><span class="n"><span class="pre">g_N</span></span></span><a class="headerlink" href="#_CPPv4N22LinearSpringMassDamper3g_NE" title="Link to this definition"></a><br /></dt>
-<dd><p>[m/s^2] Gravitational acceleration in N frame components </p>
+<dt class="sig sig-object cpp" id="_CPPv4N22LinearSpringMassDamper10omega_BN_BE">
+<span id="_CPPv3N22LinearSpringMassDamper10omega_BN_BE"></span><span id="_CPPv2N22LinearSpringMassDamper10omega_BN_BE"></span><span id="LinearSpringMassDamper::omega_BN_B__Eigen::Vector3d"></span><span class="target" id="class_linear_spring_mass_damper_1ac1d7a2ce6eef021da2c7b43bac36bfa0"></span><a class="reference internal" href="../../mujocoDynamics/_GeneralModuleFiles/MJSpec.html#_CPPv45Eigen" title="Eigen"><span class="n"><span class="pre">Eigen</span></span></a><span class="p"><span class="pre">::</span></span><span class="n"><span class="pre">Vector3d</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">omega_BN_B</span></span></span><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="p"><span class="pre">{</span></span><span class="p"><span class="pre">}</span></span><a class="headerlink" href="#_CPPv4N22LinearSpringMassDamper10omega_BN_BE" title="Link to this definition"></a><br /></dt>
+<dd><p>[rad/s] Hub inertial angular velocity in B frame components </p>
 </dd></dl>
 
 <dl class="cpp var">
@@ -528,13 +577,13 @@ See <a class="reference internal" href="../../../../Learn/makingModules/writingE
 
 <dl class="cpp var">
 <dt class="sig sig-object cpp" id="_CPPv4N22LinearSpringMassDamper3c_BE">
-<span id="_CPPv3N22LinearSpringMassDamper3c_BE"></span><span id="_CPPv2N22LinearSpringMassDamper3c_BE"></span><span id="LinearSpringMassDamper::c_B__Eigen::MatrixXdP"></span><span class="target" id="class_linear_spring_mass_damper_1a6735dc405461864e974ea2ae95893445"></span><a class="reference internal" href="../../mujocoDynamics/_GeneralModuleFiles/MJSpec.html#_CPPv45Eigen" title="Eigen"><span class="n"><span class="pre">Eigen</span></span></a><span class="p"><span class="pre">::</span></span><span class="n"><span class="pre">MatrixXd</span></span><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="sig-name descname"><span class="n"><span class="pre">c_B</span></span></span><a class="headerlink" href="#_CPPv4N22LinearSpringMassDamper3c_BE" title="Link to this definition"></a><br /></dt>
+<span id="_CPPv3N22LinearSpringMassDamper3c_BE"></span><span id="_CPPv2N22LinearSpringMassDamper3c_BE"></span><span id="LinearSpringMassDamper::c_B__Eigen::MatrixXdP"></span><span class="target" id="class_linear_spring_mass_damper_1a6735dc405461864e974ea2ae95893445"></span><a class="reference internal" href="../../mujocoDynamics/_GeneralModuleFiles/MJSpec.html#_CPPv45Eigen" title="Eigen"><span class="n"><span class="pre">Eigen</span></span></a><span class="p"><span class="pre">::</span></span><span class="n"><span class="pre">MatrixXd</span></span><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="sig-name descname"><span class="n"><span class="pre">c_B</span></span></span><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="k"><span class="pre">nullptr</span></span><a class="headerlink" href="#_CPPv4N22LinearSpringMassDamper3c_BE" title="Link to this definition"></a><br /></dt>
 <dd><p>[m] Vector from point B to CoM of s/c in B frame components </p>
 </dd></dl>
 
 <dl class="cpp var">
 <dt class="sig sig-object cpp" id="_CPPv4N22LinearSpringMassDamper8cPrime_BE">
-<span id="_CPPv3N22LinearSpringMassDamper8cPrime_BE"></span><span id="_CPPv2N22LinearSpringMassDamper8cPrime_BE"></span><span id="LinearSpringMassDamper::cPrime_B__Eigen::MatrixXdP"></span><span class="target" id="class_linear_spring_mass_damper_1a6e82bda3fe40343b2a97e164c7f4c7e3"></span><a class="reference internal" href="../../mujocoDynamics/_GeneralModuleFiles/MJSpec.html#_CPPv45Eigen" title="Eigen"><span class="n"><span class="pre">Eigen</span></span></a><span class="p"><span class="pre">::</span></span><span class="n"><span class="pre">MatrixXd</span></span><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="sig-name descname"><span class="n"><span class="pre">cPrime_B</span></span></span><a class="headerlink" href="#_CPPv4N22LinearSpringMassDamper8cPrime_BE" title="Link to this definition"></a><br /></dt>
+<span id="_CPPv3N22LinearSpringMassDamper8cPrime_BE"></span><span id="_CPPv2N22LinearSpringMassDamper8cPrime_BE"></span><span id="LinearSpringMassDamper::cPrime_B__Eigen::MatrixXdP"></span><span class="target" id="class_linear_spring_mass_damper_1a6e82bda3fe40343b2a97e164c7f4c7e3"></span><a class="reference internal" href="../../mujocoDynamics/_GeneralModuleFiles/MJSpec.html#_CPPv45Eigen" title="Eigen"><span class="n"><span class="pre">Eigen</span></span></a><span class="p"><span class="pre">::</span></span><span class="n"><span class="pre">MatrixXd</span></span><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="sig-name descname"><span class="n"><span class="pre">cPrime_B</span></span></span><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="k"><span class="pre">nullptr</span></span><a class="headerlink" href="#_CPPv4N22LinearSpringMassDamper8cPrime_BE" title="Link to this definition"></a><br /></dt>
 <dd><p>[m/s] Body time derivative of vector c_B in B frame components </p>
 </dd></dl>
 
@@ -556,6 +605,7 @@ See <a class="reference internal" href="../../../../Learn/makingModules/writingE
 </div>
 </dd></dl>
 
+</section>
 </section>
 </section>
 

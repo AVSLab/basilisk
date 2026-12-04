@@ -103,9 +103,10 @@ capability is provided in the following conference paper
     L. Kiner, and H. Schaub, `“Backsubstitution Method For Prescribed Motion Actuators With Attached Dynamic Sub-Components”  <https://www.researchgate.net/publication/394150919_Backsubstitution_Method_for_Prescribed_Motion_Actuators_with_Attached_Dynamic_Sub-Components>`_,
     AAS Astrodynamics Specialist Conference, Boston, Massachusetts, August 10–14, 2025
 
-Currently, this branching capability has only been configured for the spinningBodyOneDOF, spinningBodyTwoDOF, and
-linearTranslationOneDOF state effectors. See the User Guide section for how to connect these effectors to the
-prescribed motion effector. The scenario scripts :ref:`scenarioPrescribedMotionWithRotationBranching`
+This branching capability supports :ref:`spinningBodyOneDOFStateEffector`,
+:ref:`spinningBodyTwoDOFStateEffector`, :ref:`linearTranslationOneDOFStateEffector`, and
+:ref:`linearSpringMassDamper`. See the User Guide section for attachment instructions. The scenario
+scripts :ref:`scenarioPrescribedMotionWithRotationBranching`
 and :ref:`scenarioPrescribedMotionWithTranslationBranching` are more complex examples demonstrating how to connect
 multiple state effectors to the prescribed motion effector. Nested
 variable-mass state effectors are not supported and must instead be attached
@@ -128,13 +129,14 @@ are conserved for the duration of the simulation to verify the module dynamics.
 
 Branching Test
 ^^^^^^^^^^^^^^
-The branching test script for this module has three separate test functions. All tests configure an identical spacecraft
+The branching test script for this module has four separate test functions. All tests configure an identical spacecraft
 hub an actuating prescribed motion component. The first test connects a free :ref:`spinningBodyOneDOFStateEffector`
 to the prescribed component. The second test connects a free :ref:`spinningBodyTwoDOFStateEffector` to the
 prescribed component. The third test connects a free :ref:`linearTranslationOneDOFStateEffector` to the prescribed
-component. All tests check that the quantities of spacecraft orbital energy, orbital angular momentum, rotational
-angular momentum are conserved for the duration of the simulation.
-
+component. The fourth test connects a free :ref:`linearSpringMassDamper` to the prescribed component.
+All tests check that the quantities of spacecraft orbital energy, orbital angular momentum, rotational
+angular momentum are conserved for the duration of the simulation. The spacecraft rotational energy is not checked
+for conservation because the prescribed component does work.
 
 User Guide
 ----------
