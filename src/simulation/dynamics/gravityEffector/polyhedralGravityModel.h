@@ -46,8 +46,9 @@ class PolyhedralGravityModel : public GravityModel
      * Previous facet and edge dyads are discarded on every call, including retries.
      *
      * @return An empty optional on success, or an error message if vertex or facet
-     * data is missing or the total signed volume is non-positive or non-finite.
-     * @note A positive total volume does not validate mesh closure or local facet winding.
+     * data is missing, a vertex index is out of range, an edge is not shared by exactly
+     * two distinct facets, or the total signed volume is non-positive or non-finite.
+     * @note These checks do not validate non-degenerate geometry or local facet winding.
      */
     std::optional<std::string> initializeParameters() override;
 
@@ -58,8 +59,9 @@ class PolyhedralGravityModel : public GravityModel
      *
      * @param body Body supplying the gravitational parameter.
      * @return An empty optional on success, or an error message if vertex or facet
-     * data is missing or the total signed volume is non-positive or non-finite.
-     * @note A positive total volume does not validate mesh closure or local facet winding.
+     * data is missing, a vertex index is out of range, an edge is not shared by exactly
+     * two distinct facets, or the total signed volume is non-positive or non-finite.
+     * @note These checks do not validate non-degenerate geometry or local facet winding.
      */
     std::optional<std::string> initializeParameters(const GravBodyData& body) override;
 
@@ -90,9 +92,19 @@ class PolyhedralGravityModel : public GravityModel
     bool dependsOnOrientation() const override { return true; }
 
   private:
-    void initializeFacets();
+    /** @brief Build facet data and validate vertex indices and edge connectivity.
+     * @return An empty optional on success, or an error message for invalid mesh connectivity.
+     */
+    std::optional<std::string> initializeFacets();
     void initializeEdges();
-    bool addEdge(Eigen::Vector2i edge, Eigen::Index idx_edge, int idx_facet);
+
+    /** @brief Record an edge without exceeding storage or overwriting a second facet.
+     * @param edge Zero-based vertex indices of the edge.
+     * @param[in,out] idxEdge Number of unique edges stored; incremented for a new edge.
+     * @param idxFacet Zero-based index of the facet containing the edge.
+     * @return An empty optional on success, or an error message for invalid edge connectivity.
+     */
+    std::optional<std::string> addEdge(Eigen::Vector2i edge, Eigen::Index& idxEdge, int idxFacet);
 
   public:
     double muBody = 0; /**< [m^3/s^2] Gravitation parameter for the planet */
