@@ -40,6 +40,21 @@ same simulation timestamp. Encoded image buffers are copied before the next
 simulation step; recording a ``CameraImageMsgPayload`` alone does not retain
 its pixels.
 
+.. warning::
+
+   The clean image is a real-time Unity rendering. When Unity uses a shadow
+   map, the target may cover only a few samples in that map even if it fills
+   the instrument camera's frame. As the viewing geometry changes, the shadow
+   of a rigid solar panel can appear to ripple, jump, or change shape.
+   Narrowing the camera's field of view can make this artifact easier to see.
+   Check the spacecraft attitude history before interpreting a moving shadow
+   as target motion.
+
+   Thin features can also flicker as they move between image pixels. Highlight
+   brightness depends on the scene lighting and the spacecraft model's materials.
+   Predicting detector counts or signal-to-noise ratio requires calibrated
+   scene radiance, optics, and detector response.
+
 Simulation message flow
 -----------------------
 The diagram is generated from the configured Basilisk message subscriptions.
