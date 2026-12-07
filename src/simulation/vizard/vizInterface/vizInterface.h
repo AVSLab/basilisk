@@ -19,6 +19,7 @@
 #define VIZ_INTERFACE_H
 
 #include "utilities/vizProtobuffer/vizMessage.pb.h"
+#include <chrono>
 #include <cstddef>
 #include <cstdint>
 #include <ctime>
@@ -54,6 +55,17 @@ class VizInterface : public SysModel
     ~VizInterface();
     void Reset(uint64_t CurrentSimNanos);
     void UpdateState(uint64_t CurrentSimNanos);
+    /** @brief Complete the two-way startup handshake after Reset has sent its first PING.
+     *  @param timeoutMs Maximum wait in milliseconds. Zero polls and -1 uses only the shared communication deadline.
+     *  @return True once Vizard has replied, or false when either limit expires.
+     */
+    bool waitForConnection(int timeoutMs);
+    /** @brief Set a shared deadline for the pending handshake and subsequent two-way simulation messages.
+     *  @param timeoutMs Wall-clock milliseconds from this call. Use -1 to restore unlimited waits.
+     */
+    void setCommunicationDeadline(int timeoutMs);
+    /** @brief Close the two-way socket and discard any pending handshake. Safe to call before or after Reset. */
+    void closeConnection();
     void ReadBSKMessages();
     void WriteProtobuffer(uint64_t CurrentSimNanos);
     void addCamMsgToModule(Message<CameraConfigMsgPayload>* tmpMsg);
@@ -68,9 +80,10 @@ class VizInterface : public SysModel
         opnavImageOutMsgs; //!< vector of vizard instrument camera output messages
     bool saveFile;         //!< [Bool] Set True if Vizard should save a file of the data.
 
-    bool liveStream;      //!< [Bool] Set True if Vizard should receive a live stream of BSK data.
-    bool broadcastStream; //!< [Bool] Set True if messages should be broadcast for listener Vizards to pick up.
-    bool noDisplay;       //!< [Bool] Set True if Vizard should run performance opNav (no Vizard display)
+    bool liveStream;              //!< [Bool] Set True if Vizard should receive a live stream of BSK data.
+    bool broadcastStream;         //!< [Bool] Set True if messages should be broadcast for listener Vizards to pick up.
+    bool noDisplay;               //!< [Bool] Set True if Vizard should run performance opNav (no Vizard display)
+    bool deferConnection = false; //!< Let the caller finish the handshake with waitForConnection() after Reset.
 
     std::vector<void*> bskImagePtrs; /*!< [RUN] vector of permanent pointers for the images to be used in BSK
                                           without relying on ZMQ because ZMQ will free it (whenever, who knows) */
@@ -102,8 +115,15 @@ class VizInterface : public SysModel
 
   private:
     // ZeroMQ State
-    void* requester_context; //!< 2-way context pointer (container for socket management)
-    void* requester_socket;  //!< 2-way socket pointer (ZMQ_REQ)
+    void* requester_context = nullptr; //!< 2-way context pointer (container for socket management)
+    void* requester_socket = nullptr;  //!< 2-way socket pointer (ZMQ_REQ)
+    bool connectionPending = false;    //!< The initial two-way PING is awaiting a reply.
+    bool pongPending = false;          //!< A handshake or headless keep-alive PONG precedes the next SIM_UPDATE.
+    std::chrono::steady_clock::time_point communicationDeadline = std::chrono::steady_clock::time_point::max();
+    int remainingCommunicationMs() const; //!< Milliseconds left on the shared deadline, or -1 for unlimited waits.
+    int waitForTransfer(short events);    //!< Wait for socket readiness and return the ZeroMQ transfer flags.
+    void sendRequest(zmq_msg_t* frame, int flags = 0);
+    int receiveReply(zmq_msg_t* frame);
     void* publisher_context; //!< Broadcast context pointer (container for socket management)
     void* publisher_socket;  //!< Broadcast socket pointer (ZMQ_PUB)
     int firstPass;           //!< Flag to intialize the viz at first timestep

@@ -67,11 +67,32 @@ to prepare the first simulation exchange. A simulation update consists of
 ``SIM_UPDATE``, two empty frames, and the serialized simulation protobuf. The
 module then waits for Vizard's ``OK`` response.
 
+To launch Vizard after Basilisk is ready, set ``viz.deferConnection = True``
+before initializing the simulation. In this mode, ``Reset`` sets up the
+two-way socket, queues the initial ``PING``, and returns. Start the renderer,
+then call ``viz.waitForConnection(timeoutMs)`` before advancing the simulation.
+It returns ``True`` when the handshake completes. A ``False`` result means the
+wait expired and the same handshake can be polled again. Zero polls immediately.
+After initialization, ``viz.setCommunicationDeadline(timeoutMs)`` sets a shared
+wall-clock deadline in milliseconds for the handshake and subsequent two-way
+messages. A handshake poll ends at the earlier of its own timeout and the
+shared deadline. Passing -1 to ``waitForConnection`` uses only the shared
+deadline. If that deadline expires, renew it before retrying the handshake.
+Set the deadline before launching the renderer to cover startup through the
+first frame. Renew it before the next capture, or pass -1 to
+``setCommunicationDeadline`` to restore unlimited transfers.
+Call ``viz.closeConnection()`` to discard a pending request when cancelling
+startup, or to close the socket when the session ends.
+
 In ``liveStream`` mode, ``REQUEST_INPUT`` requests user input from Vizard. The
 reply begins with a status string, followed by the serialized user-input
 protobuf. ``VIZARD_INPUT`` indicates success, while ``ERROR`` indicates a failed
 request. Camera image requests use ``REQUEST_IMAGE_<cameraID>``. Headless mode
 sends a keep-alive ``PING`` after each simulation exchange.
+
+If a camera request times out, its output message retains the last published
+image and timestamp. The module owns those pixels until it publishes the next
+image for that camera or is destroyed.
 
 See :ref:`vizardCameraCadence` for image timing and startup behavior. For more
 specifics in message packaging and handling, see the source code for this module.

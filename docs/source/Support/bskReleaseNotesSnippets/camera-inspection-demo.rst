@@ -1,1 +1,2 @@
 - Simulation message graphs now show the spacecraft state and effector messages consumed by :ref:`vizInterface` through its per-spacecraft readers.
+- :ref:`vizInterface` supports deferred startup and a shared wall-clock deadline for the handshake and two-way frame exchanges. A failed image request preserves the last published frame.
