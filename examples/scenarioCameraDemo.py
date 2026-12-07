@@ -21,6 +21,8 @@ This scenario demonstrates imaging a nearby satellite with a spacecraft-mounted
 camera, based on :ref:`scenarioFormationBasic`. The target satellite follows
 the same circular Earth orbit, 40 m ahead of a reaction-wheel-controlled
 servicer. Hill-frame guidance points the servicer's camera along track.
+Vizard's fixed directional light illuminates the target. Near-zero ambient
+light keeps surfaces facing away from the light in deep shadow.
 The demo compares synthetic camera images and sensor effects; it does not
 use the images for relative-orbit control or attitude feedback.
 
@@ -502,7 +504,7 @@ def run(
     for feature in ("vizInterface", "opNav"):
         if not hasBuildFeature(feature):
             raise RuntimeError(f"This demo requires Basilisk built with {feature} enabled.")
-    from Basilisk.simulation import camera, vizInterface
+    from Basilisk.simulation import camera
 
     sim = SimulationBaseClass.SimBaseClass()
     task_name = "inspectionTask"
@@ -601,16 +603,9 @@ def run(
                             (control, 50), (motor, 40)]:
         sim.AddModelToTask(task_name, model, priority)
 
-    light = vizInterface.Light()
-    light.label = "Inspection light"
-    light.position = [0.0, 0.0, 2.0]  # [m]
-    light.normalVector = [0.0, 0.0, 1.0]
-    light.fieldOfView = np.deg2rad(30.0)  # [rad]
-    light.range = 150.0  # [m]
-    light.color = vizInterface.IntVector(vizSupport.toRGBA255("white"))
     viz = vizSupport.enableUnityVisualization(
         sim, task_name, [servicer, target],
-        rwEffectorList=[wheels, None], lightList=[[light], None],
+        rwEffectorList=[wheels, None],
         liveStream=mode == "live", noDisplay=mode == "headless",
         # saveFile=__file__,
     )
@@ -618,7 +613,9 @@ def run(
     viz.reqPortNumber = str(port)
     viz.deferConnection = vizard_path is not None
     viz.settings.skyBox = "black"
-    viz.settings.ambient = 0.25  # [-] Supplemental scene illumination
+    viz.settings.ambient = 0.01  # [-] Scene ambient light
+    viz.settings.spacecraftShadowBrightness = 0.0  # [-] Disable ambient fill on spacecraft
+    viz.settings.sunIntensity = 2.0  # [-] Directional-light intensity multiplier
     viz.settings.orbitLinesOn = -1
     viz.settings.trueTrajectoryLinesOn = -1
     viz.settings.viewCameraViewHUD = 1
