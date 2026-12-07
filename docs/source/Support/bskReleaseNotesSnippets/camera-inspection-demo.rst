@@ -1,0 +1,1 @@
+- Simulation message graphs now show the spacecraft state and effector messages consumed by :ref:`vizInterface` through its per-spacecraft readers.

@@ -344,6 +344,7 @@ def _shouldInspectMessageAttribute(obj, name):
     messageContainerNames = {
         "gravBodies",
         "gravField",
+        "scData",  # VizInterface stores one set of message readers per spacecraft.
     }
     return "Msg" in name or name in messageContainerNames
 
@@ -361,6 +362,14 @@ def _iterCollection(obj):
         return
 
     if _isSimpleValue(obj) or _hasBskMessageShape(obj):
+        return
+
+    if (hasattr(obj, "this") and _hasCallable(obj, "push_back")
+            and hasattr(obj, "__getitem__") and hasattr(obj, "__len__")):
+        # SWIG vector iteration can return copies. Indexing preserves the native
+        # elements that own readers such as VizSpacecraftData.scStateInMsg.
+        for index in range(len(obj)):
+            yield f"[{index}]", obj[index]
         return
 
     try:
@@ -458,7 +467,8 @@ def _walkMessageLeaves(obj, name, depthRemaining, visited):
     objIdentity = id(obj)
     if objIdentity in visited:
         return
-    visited.add(objIdentity)
+    # Keep proxy objects alive so a later sibling cannot reuse a visited Python id.
+    visited[objIdentity] = obj
 
     if depthRemaining <= 0:
         return
@@ -492,7 +502,7 @@ def _walkMessageLeaves(obj, name, depthRemaining, visited):
 
 def _iterMessageLeaves(obj, name="", maxDepth=4):
     """Yield ``(path, message)`` pairs found below ``obj``."""
-    yield from _walkMessageLeaves(obj, name, maxDepth, set())
+    yield from _walkMessageLeaves(obj, name, maxDepth, {})
 
 
 def _isSubscribedTo(inputMessage, sourceMessage):
