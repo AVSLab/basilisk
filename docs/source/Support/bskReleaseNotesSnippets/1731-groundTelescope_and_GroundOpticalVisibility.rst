@@ -1,0 +1,2 @@
+- Added the Python :ref:`groundTelescope` module for continuous azimuth/elevation tracking with configurable rate and travel limits, proportional control, native message subscriptions, and automatic hold/resume, with tests and example.
+- Added the Python ``groundOpticalVisibility`` module with configurable station darkness, target/Sun separation, sunlight fraction, native message gating, and geometry diagnostics.
