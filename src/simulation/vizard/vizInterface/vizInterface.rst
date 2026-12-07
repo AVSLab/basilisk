@@ -83,6 +83,7 @@ first frame. Renew it before the next capture, or pass -1 to
 ``setCommunicationDeadline`` to restore unlimited transfers.
 Call ``viz.closeConnection()`` to discard a pending request when cancelling
 startup, or to close the socket when the session ends.
+See :ref:`scenarioCameraDemo` for an example that also checks the renderer process.
 
 In ``liveStream`` mode, ``REQUEST_INPUT`` requests user input from Vizard. The
 reply begins with a status string, followed by the serialized user-input
