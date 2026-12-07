@@ -42,10 +42,15 @@ tetrahedra formed by a face and the origin may have negative signed volumes.
 
 The module requires the standard gravity parameter to be provided by the user. Then, the body volume is internally computed from the polyhedron data to ensure consistency with the shape.
 
-Initialization rejects a non-finite, zero, or negative total signed volume. For a
-closed, consistently oriented surface, a negative total indicates inward-pointing
-normals. A positive total alone does not establish mesh validity: callers remain
-responsible for closure, non-degenerate faces, and consistent local winding.
+Initialization rejects facet vertex indices outside ``[1, number of vertices]``
+before accessing vertex data. It also rejects open meshes and edges that are not
+shared by exactly two distinct facets, checking edge storage capacity before
+inserting a new edge. Invalid connectivity is reported before edge dyads are built.
+
+Initialization also rejects a non-finite, zero, or negative total signed volume.
+For a closed, consistently oriented surface, a negative total indicates
+inward-pointing normals. These checks do not establish full geometric validity:
+callers remain responsible for non-degenerate faces and consistent local winding.
 
 Detailed Module Description
 ---------------------------
