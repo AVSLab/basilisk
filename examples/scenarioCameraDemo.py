@@ -21,6 +21,10 @@ This scenario demonstrates imaging a nearby satellite with a spacecraft-mounted
 camera, based on :ref:`scenarioFormationBasic`. The target satellite follows
 the same circular Earth orbit, 40 m ahead of a reaction-wheel-controlled
 servicer. Hill-frame guidance points the servicer's camera along track.
+Vizard renders the target using the textured Aura spacecraft model from
+:ref:`scenarioDataToViz`. The camera's 20-degree field of view gives a close
+view of the spacecraft bus. The long solar array can extend beyond the frame.
+The target dynamics use the demo's rigid-body model.
 Vizard's fixed directional light illuminates the target. Near-zero ambient
 light keeps surfaces facing away from the light in deep shadow.
 The demo compares synthetic camera images and sensor effects; it does not
@@ -144,8 +148,8 @@ with the same sensor effects. The sliders change the settings during the run.
 .. figure:: /_images/static/scenarioCameraDemo.jpg
    :align: center
    :width: 100%
-   :alt: Nearby satellite shown in clean color, degraded color, and monochrome,
-         with live noise, blur, and bloom sliders beneath the images.
+   :alt: Aura's spacecraft bus and blue solar array in clean color, degraded
+         color, and monochrome, with live sliders beneath the images.
 
    Static capture of the camera demo window with its three image views and
    interactive effect controls. All views use the same returned Vizard frame.
@@ -504,7 +508,7 @@ def run(
     for feature in ("vizInterface", "opNav"):
         if not hasBuildFeature(feature):
             raise RuntimeError(f"This demo requires Basilisk built with {feature} enabled.")
-    from Basilisk.simulation import camera
+    from Basilisk.simulation import camera, vizInterface
 
     sim = SimulationBaseClass.SimBaseClass()
     task_name = "inspectionTask"
@@ -609,6 +613,13 @@ def run(
         liveStream=mode == "live", noDisplay=mode == "headless",
         # saveFile=__file__,
     )
+    aura = vizInterface.CustomModel()
+    aura.modelPath = str(Path(__file__).resolve().parent / "dataForExamples" / "Aura_27.obj")
+    aura.simBodiesToModify = vizInterface.StringVector([target.ModelTag])
+    aura.rotation = np.deg2rad([180.0, 0.0, -90.0]).tolist()  # [rad] Align the mesh to the target body axes.
+    aura.scale = [1.0, 1.0, 1.0]
+    aura.shader = 1  # Unity Standard Shader
+    viz.settings.customModelList = vizInterface.CustomModelConfig([aura])
     viz.reqComAddress = "127.0.0.1"
     viz.reqPortNumber = str(port)
     viz.deferConnection = vizard_path is not None
