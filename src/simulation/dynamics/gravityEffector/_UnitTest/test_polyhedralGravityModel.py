@@ -23,6 +23,8 @@ cube models and their point-mass limits. Stored Eros results check compatibility
 with a mesh whose tetrahedral contributions are all positive (issue 1681).
 Potential gradients, inertial-frame evaluations, and spacecraft energy checks
 cover the sign and reference-frame corrections in issue 1689.
+Malformed vertex indices, open meshes, and invalid edge connectivity are rejected
+through both initialization entry points (issue 1744).
 """
 
 from collections import Counter
@@ -105,21 +107,28 @@ def _make_model(vertices, facets, mu=MU):
     return model
 
 
-def _make_invalid_mesh(invalid_volume):
-    """Return a closed mesh with an invalid signed volume.
+def _make_invalid_mesh(invalid_mesh):
+    """Return a mesh with invalid volume or connectivity.
 
-    :param invalid_volume: Mesh modification producing a non-positive or non-finite volume.
+    :param invalid_mesh: Mesh modification producing invalid volume or connectivity.
     :return: Vertices in meters and zero-based triangular facets.
     """
     vertices, facets, _ = _make_mesh({(0, 0, 0)})
-    if invalid_volume == "reversed":
+    if invalid_mesh == "reversed":
         facets = facets[:, ::-1]
-    elif invalid_volume == "zero":
+    elif invalid_mesh == "zero":
         # A flat tetrahedral surface has zero volume but no zero-area triangles.
         vertices = SIDE_LENGTH * np.array([[-1., -1., 0.], [1., -1., 0.], [1., 1., 0.], [-1., 1., 0.]])
         facets = np.array([[0, 2, 1], [0, 1, 3], [1, 2, 3], [2, 0, 3]])
+    elif invalid_mesh == "invalid_index":
+        # The helper returns zero-based facets, so this becomes a zero input index.
+        facets[-1, 2] = -1
+    elif invalid_mesh == "open":
+        facets = facets[:-1]
+    elif invalid_mesh == "nonmanifold":
+        facets = np.vstack((facets, facets[0]))
     else:
-        vertices[0, 0] = {"nan": np.nan, "infinite": np.inf, "negative_infinite": -np.inf}[invalid_volume]
+        vertices[0, 0] = {"nan": np.nan, "infinite": np.inf, "negative_infinite": -np.inf}[invalid_mesh]
     return vertices, facets
 
 
@@ -212,10 +221,85 @@ def test_invalid_volume_is_rejected(invalid_volume, through_body):
         assert message in error
 
 
-@pytest.mark.parametrize("invalid_volume", ["reversed", "zero", "nan", "infinite", "negative_infinite"])
+@pytest.mark.parametrize("vertex_index", [0, -1, -(2**31), 9, 2**31 - 1])
+@pytest.mark.parametrize("column", [0, 1, 2])
+@pytest.mark.parametrize("through_body", [False, True], ids=["direct", "body"])
+def test_invalid_facet_vertex_index_is_rejected(vertex_index, column, through_body):
+    """Reject invalid one-based indices before subtraction or vertex-table access.
+
+    :param vertex_index: Invalid one-based index, including signed integer limits.
+    :param column: Vertex position within the final triangle to corrupt.
+    :param through_body: Whether to initialize through ``GravBodyData``.
+    """
+    vertices, facets, _ = _make_mesh({(0, 0, 0)})
+    assert len(vertices) == 8
+    model = _make_model(vertices, facets)
+    one_based_facets = facets + 1
+    one_based_facets[-1, column] = vertex_index
+    model.orderFacet = one_based_facets.tolist()
+    message = r"facet 12 has a vertex index outside \[1, 8\]"
+    if through_body:
+        body = gravityEffector.GravBodyData()
+        body.planetName = "invalid_polyhedron"
+        body.mu = MU
+        body.gravityModel = model
+        with pytest.raises(BasiliskError, match=message):
+            body.initBody(0)
+    else:
+        assert model.initializeParameters() == (
+            "Could not initialize polyhedral data: facet 12 has a vertex index outside [1, 8]."
+        )
+
+
+@pytest.mark.parametrize(
+    "mesh_kind", ["single_triangle", "one_missing_triangle", "missing_face", "nonmanifold", "hole_and_duplicate"]
+)
+@pytest.mark.parametrize("through_body", [False, True], ids=["direct", "body"])
+def test_invalid_edge_connectivity_is_rejected(mesh_kind, through_body):
+    """Reject open surfaces and edges shared by more than two facets.
+
+    The hole-and-duplicate case fits the closed-mesh edge capacity but still has
+    boundary edges and edges shared by three facets. A capacity check alone
+    cannot validate this mesh.
+
+    :param mesh_kind: Modification of a cube's triangular surface.
+    :param through_body: Whether to initialize through ``GravBodyData``.
+    """
+    vertices, facets, _ = _make_mesh({(0, 0, 0)})
+    if mesh_kind == "single_triangle":
+        facets = facets[:1]
+    elif mesh_kind == "one_missing_triangle":
+        facets = facets[:-1]
+    elif mesh_kind == "missing_face":
+        facets = facets[:-2]
+    elif mesh_kind == "nonmanifold":
+        facets = np.vstack((facets, facets[0]))
+    else:
+        facets[-1] = facets[0]
+        edges = {tuple(sorted(edge)) for facet in facets for edge in zip(facet, np.roll(facet, -1))}
+        assert len(edges) == 3 * len(facets) // 2
+    model = _make_model(vertices, facets)
+    message = "exactly two distinct facets" if mesh_kind in ("nonmanifold", "hole_and_duplicate") else "not closed"
+    if through_body:
+        body = gravityEffector.GravBodyData()
+        body.planetName = "invalid_polyhedron"
+        body.mu = MU
+        body.gravityModel = model
+        with pytest.raises(BasiliskError, match=message):
+            body.initBody(0)
+    else:
+        error = model.initializeParameters()
+        assert isinstance(error, str)
+        assert message in error
+
+
+@pytest.mark.parametrize(
+    "invalid_mesh",
+    ["reversed", "zero", "nan", "infinite", "negative_infinite", "invalid_index", "open", "nonmanifold"],
+)
 @pytest.mark.parametrize("through_body", [False, True], ids=["direct", "body"])
 @pytest.mark.parametrize("previously_initialized", [False, True], ids=["new", "initialized"])
-def test_initialization_retry_matches_fresh_model(invalid_volume, through_body, previously_initialized):
+def test_initialization_retry_matches_fresh_model(invalid_mesh, through_body, previously_initialized):
     """Recover from a rejected mesh without retaining facet or edge dyads.
 
     After rejection, replace the mesh with a valid cube and compare acceleration
@@ -224,7 +308,7 @@ def test_initialization_retry_matches_fresh_model(invalid_volume, through_body, 
     rebuild. Cyclically permuting the earlier vertices changes the cached dyads
     associated with each index while preserving a valid, outward-oriented cube.
 
-    :param invalid_volume: Rejected mesh configuration.
+    :param invalid_mesh: Rejected mesh configuration.
     :param through_body: Whether all initialization attempts use ``GravBodyData``.
     :param previously_initialized: Whether to initialize a valid mesh before rejection.
     """
@@ -245,10 +329,14 @@ def test_initialization_retry_matches_fresh_model(invalid_volume, through_body, 
     if previously_initialized:
         assert initialize() is None
 
-    invalid_vertices, invalid_facets = _make_invalid_mesh(invalid_volume)
+    invalid_vertices, invalid_facets = _make_invalid_mesh(invalid_mesh)
     model.xyzVertex = invalid_vertices.tolist()
     model.orderFacet = (invalid_facets + 1).tolist()
-    message = "signed volume must be finite and positive"
+    message = {
+        "invalid_index": "vertex index outside",
+        "open": "not closed",
+        "nonmanifold": "exactly two distinct facets",
+    }.get(invalid_mesh, "signed volume must be finite and positive")
     if through_body:
         with pytest.raises(BasiliskError, match=message):
             initialize()
