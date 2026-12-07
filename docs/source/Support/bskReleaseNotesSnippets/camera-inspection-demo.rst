@@ -1,2 +1,3 @@
+- Added :ref:`scenarioCameraDemo` to image a nearby satellite with Vizard, compare clean color, degraded color, and monochrome views with live noise, blur, and bloom sliders, and optionally save synchronized images, timestamps, and per-frame effect settings.
 - Simulation message graphs now show the spacecraft state and effector messages consumed by :ref:`vizInterface` through its per-spacecraft readers.
-- :ref:`vizInterface` supports deferred startup and a shared wall-clock deadline for the handshake and two-way frame exchanges. A failed image request preserves the last published frame.
+- :ref:`vizInterface` supports deferred startup and a shared wall-clock deadline for the handshake and two-way frame exchanges. A failed image request preserves the last published frame. The camera demo reports incomplete headless captures and preserves their scheduled frame numbers.
