@@ -51,6 +51,7 @@ sys.path.append(path + '/../../examples/')
 @pytest.mark.parametrize("scenarioCase", [
                                         'scenarioGroundLocationImaging'
                                         , 'scenarioGroundDownlink'
+                                        , 'scenarioGroundTelescope'
                                         , 'scenarioMtbMomentumManagement'
                                         , 'scenarioMtbMomentumManagementSimple'
                                         , 'scenarioSmallBodyNav'

@@ -382,6 +382,15 @@ Small Body Navigation Simulations
     Landmarks-based Navigation <scenarioSmallBodyLandmarks>
 
 
+Ground Telescope Simulation
+---------------------------
+
+.. toctree::
+   :maxdepth: 1
+
+   Tracking a LEO Target During an Optical Visibility Window <scenarioGroundTelescope>
+
+
 ``bskSim()`` Architecture
 -------------------------
 

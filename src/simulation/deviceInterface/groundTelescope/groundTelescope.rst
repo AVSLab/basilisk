@@ -158,6 +158,23 @@ Read ``mount.getStatus()`` to see the current state. When it is ``WAITING``,
 ``mount.getReason()`` identifies the cause. The mount state and diagnostics
 are read-only.
 
+Example
+~~~~~~~
+
+Run :ref:`scenarioGroundTelescope` to see a 1200 s pass of a synthetic
+LEO target over a fixed station near Boulder, Colorado. The scenario uses
+SPICE for Earth orientation and Sun position. In the default run, the target
+rises at about 173 s. The telescope waits until the target is far enough from
+the Sun at 292 s, begins tracking at 316 s, and holds position when the target
+enters eclipse at about 622 s.
+
+The plots show mount motion alongside access, visibility, and illumination.
+Call ``run(show_plots=False)`` to obtain the figure dictionary without opening
+a plot window. Use ``run_with_diagnostics(show_plots=False)`` to obtain the
+telescope, log and figure for further analysis. To explore a different
+observing window, change the start epoch, station location, initial orbital
+phase or illumination threshold.
+
 Validation
 ----------
 
@@ -178,3 +195,6 @@ reachable direction or a hold. Tests also change each stop during a
 run and verify that a rejected update preserves the mount state and output
 timestamp, that a corrected update respects the rate limit, and that reset
 accepts limits containing the initial angles.
+
+The shared scenario test runs the default pass and saves the figure shown
+in :ref:`scenarioGroundTelescope`.
