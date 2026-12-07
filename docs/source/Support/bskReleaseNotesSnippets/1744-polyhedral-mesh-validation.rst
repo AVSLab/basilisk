@@ -1,0 +1,1 @@
+- Fixed :ref:`polyhedralGravityModel` initialization to reject out-of-range facet vertex indices and open meshes before accessing vertex data or exceeding edge storage (issue 1744). Each edge must belong to exactly two distinct facets; initialization errors propagate through the existing gravity-body error path.
