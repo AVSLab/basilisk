@@ -61,8 +61,8 @@ class RegulationConfig:
         self.minimumOnTime = 0.01  # [s], uses pulse resolution when unset
         self.thrForces = [2.5] * self.numThrusters  # [N]
         self.maxJointTorques = [5.0] * self.numJoints  # [N*m]
-        self.controlWeight = 1.0  # [-]
-        self.thrustWeight = 1e-6  # [-]
+        self.controlWeight = 1.0  # First 3 diagonal entries: [1/N^2]; last 3: [1/(N*m)^2]
+        self.thrustWeight = 1e-6  # [1/N]
         self.thetaWeight = None   # [-]
         self.useThetaAllocPenalty = False
         self.allocationMaxIterations = None  # [-], use allocator default when unset
@@ -70,9 +70,9 @@ class RegulationConfig:
         self.useJointMotionCompensation = True
         self.useJointProfiler = False
         self.jointProfileType = None
-        self.jointProfileCutoffFrequency = None
-        self.jointProfileFilterTimeStep = None
-        self.jointProfileDuration = None
+        self.jointProfileCutoffFrequency = None  # [rad/s]
+        self.jointProfileFilterTimeStep = None  # [s]
+        self.jointProfileDuration = None  # [s]
         self.jointProfileUseShortestPath = True
         self.jointProfileWrapStart = -np.pi  # [rad], None leaves output angles unwrapped
 
@@ -100,7 +100,7 @@ class RegulationConfig:
         hubInertiaZ = (
             self.hubMass * (hubHalfLengthX ** 2 + hubHalfLengthY ** 2) / 3.0
         )  # [kg*m^2]
-        self.kiRot = -1.0  # [N*m/s]
+        self.kiRot = -1.0  # [N*m], negative disables integral feedback
 
         translationTimeConstant = 25.0  # [s]
         attitudeTimeConstant = 15.0  # [s]
@@ -115,10 +115,10 @@ class RegulationConfig:
         self.kRot = self.pRot ** 2 / (4.0 * hubInertiaZ)  # [N*m]
         self.kTheta = (
             np.pi ** 2 * np.eye(self.numJoints)
-        ).flatten().tolist()  # [N*m/rad]
+        ).flatten().tolist()  # [1/s^2]
         self.pTheta = (
             2.0 * 1.5 * np.pi * np.eye(self.numJoints)
-        ).flatten().tolist()  # [N*m*s/rad]
+        ).flatten().tolist()  # [1/s]
 
         # Thruster-arm mass, joint-tree, and geometry data for the allocator.
         self.r_BcB_B = [0.0, 0.0, 0.0]  # [m]
