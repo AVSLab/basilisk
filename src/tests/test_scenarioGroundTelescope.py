@@ -21,6 +21,10 @@ import numpy as np
 import pytest
 
 
+# Resolve rise, penumbra, and setting without repeating the fine-step tracking test.
+EVENT_STEP = 0.5  # [s]
+
+
 def load_scenario():
     """Load the example from the checkout using installed Basilisk modules."""
     path = Path(__file__).resolve().parents[2] / "examples/scenarioGroundTelescope.py"
@@ -34,7 +38,7 @@ def test_scenario_ground_telescope():
     """Use dated SPICE states to track a sunlit target until eclipse closes the gate."""
     scenario = load_scenario()
     model, log, figure = scenario.run(
-        show_plots=False, duration=240.0, initial_phase=-0.08
+        show_plots=False, duration=240.0, initial_phase=-0.08, step=EVENT_STEP
     )
     assert model.accessInMsg.isLinked() and model.visibilityInMsg.isLinked()
     assert model.status == "WAITING" and model.reason == "invisible"
@@ -91,7 +95,7 @@ def test_scenario_illumination_threshold():
             show_plots=False,
             duration=240.0,
             initial_phase=-0.08,
-            step=0.1,
+            step=EVENT_STEP,
             min_illumination_fraction=threshold,
         )
         closed = np.flatnonzero(~np.array(log["visible"]))
@@ -138,7 +142,7 @@ def test_scenario_daylight_epoch():
 
 def test_scenario_wait_for_rise():
     """Wait without moving, acquire automatically, then hold through eclipse and setting."""
-    model, log, figure = load_scenario().run(show_plots=False, step=0.1)
+    model, log, figure = load_scenario().run(show_plots=False, step=EVENT_STEP)
     assert log["time"][-1] == 1200.0
     assert log["configuration"]["initial_phase"] == -0.6
     assert model.accessInMsg.isLinked() and model.visibilityInMsg.isLinked()
