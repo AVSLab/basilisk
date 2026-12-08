@@ -553,6 +553,39 @@ def test_independent_message_age(older):
     assert (model.status, model.reason) == ("WAITING", "stale_input")
 
 
+@pytest.mark.parametrize("older", ["access", "visibility"])
+@pytest.mark.parametrize(
+    "max_age_ns, written_ns",  # [ns] input age limit and initial message timestamp
+    [(1_000_000_000, 3_100_000_000), (100_000_000, 200_000_000)],
+)
+def test_message_age_boundary_preserves_motion(older, max_age_ns, written_ns):
+    """Keep slewing with exact-age inputs at nonzero epochs; reject one ns beyond.
+
+    Exercise each input independently with one-second and tenth-second age limits.
+    Integer timestamps ensure the boundary is exact throughout consecutive updates.
+    """
+    model, access, visibility = make_model()
+    model.maxInputAge = max_age_ns / 1_000_000_000  # [s]
+    geometry = access.read()
+    geometry.azimuth = 0.5  # [rad] remain in the saturated slew for all samples
+    gate = visibility.read()
+    step_ns = 100_000_000  # [ns]
+    for index in range(10):
+        now_ns = written_ns + max_age_ns + index * step_ns  # [ns]
+        access.write(geometry, now_ns - max_age_ns if older == "access" else now_ns)
+        visibility.write(gate, now_ns - max_age_ns if older == "visibility" else now_ns)
+        model.UpdateState(now_ns)
+        assert (model.status, model.reason) == ("SLEWING", "")
+        expected_angle = index * step_ns / 1_000_000_000 * model.maxRate[0]  # [rad]
+        assert model.angles[0] == pytest.approx(expected_angle, abs=1e-12)  # [rad]
+        assert model.rates == pytest.approx([model.maxRate[0], 0.0])  # [rad/s]
+
+    previous_angles = list(model.angles)
+    model.UpdateState(now_ns + 1)  # [ns] only the older input is now stale
+    assert (model.status, model.reason) == ("WAITING", "stale_input")
+    assert model.angles == previous_angles and model.rates == [0.0, 0.0]
+
+
 def test_delayed_two_axis_target():
     """Follow both moving axes using a still-valid sample from half a second ago."""
     model, access, visibility = make_model()

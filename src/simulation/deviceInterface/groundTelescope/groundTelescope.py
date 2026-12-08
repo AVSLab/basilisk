@@ -119,10 +119,11 @@ class GroundTelescope(sysModel.SysModel):
         self.pointingError = math.nan  # [rad]
         self._write(CurrentSimNanos)
 
-    def _target_state(self, now):
+    def _target_state(self, time_ns):
         access, visibility = self.accessInMsg, self.visibilityInMsg
         for reader in (access, visibility):
-            age = now - reader.timeWritten() * 1e-9  # [s]
+            # Subtract integer timestamps before converting to preserve age boundaries.
+            age = (time_ns - reader.timeWritten()) / 1_000_000_000  # [s]
             if not reader.isWritten() or age < 0 or age > self.maxInputAge:
                 return None, "stale_input"
         data = access()
@@ -135,7 +136,7 @@ class GroundTelescope(sysModel.SysModel):
             for x in (data.azimuth, data.elevation, data.az_dot, data.el_dot)
         ):
             return None, "invalid_geometry"
-        age = now - access.timeWritten() * 1e-9  # [s]
+        age = (time_ns - access.timeWritten()) / 1_000_000_000  # [s]
         azimuth = data.azimuth + data.az_dot * age  # [rad]
         elevation = data.elevation + data.el_dot * age  # [rad]
         lower, upper = self.azimuthLimits
@@ -215,7 +216,7 @@ class GroundTelescope(sysModel.SysModel):
         sources = self._input_sources()
         target = None
         if all(sources):
-            target, self.reason = self._target_state(now)
+            target, self.reason = self._target_state(CurrentSimNanos)
         elif any(sources):
             self.reason = (
                 "missing_access" if sources[0] is None else "missing_visibility"
