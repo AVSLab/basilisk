@@ -86,7 +86,7 @@ def test_scenario_illumination_threshold():
     """Lowering the illumination threshold delays rejection within penumbra."""
     scenario = load_scenario()
     closing_times = []
-    for threshold in (0.99, 0.6):
+    for threshold in (0.99, 0.6):  # [-] minimum illumination fraction
         _, log, figure = scenario.run(
             show_plots=False,
             duration=240.0,
@@ -192,5 +192,6 @@ def test_scenario_rounded_task_period():
 
 
 def test_scenario_zero_nanosecond_period():
+    """Reject a positive task period that rounds to zero nanoseconds."""
     with pytest.raises(ValueError, match="rounds to zero nanoseconds"):
-        load_scenario().run(show_plots=False, duration=1e-9, step=1e-10)
+        load_scenario().run(show_plots=False, duration=1e-9, step=1e-10)  # [s]

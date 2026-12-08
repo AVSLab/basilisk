@@ -25,12 +25,12 @@ def write_inputs(
     access,
     visibility,
     now,
-    azimuth=0.0,
-    elevation=0.4,
+    azimuth=0.0,  # [rad]
+    elevation=0.4,  # [rad]
     visible=True,
     has_access=True,
-    az_rate=0.0,
-    el_rate=0.0,
+    az_rate=0.0,  # [rad/s]
+    el_rate=0.0,  # [rad/s]
 ):
     """Publish geometry [rad, rad/s] and an optical gate at simulation time [s]."""
     payload = messaging.AccessMsgPayload()
@@ -69,11 +69,13 @@ def advance(model, access, visibility, start, stop, **kwargs):
 
 
 @pytest.mark.parametrize(
-    "distance, expected", [(0.0, 0.0), (0.1, 0.5), (0.8, 4.0), (-0.8, 4.0)]
+    "distance, expected",  # distance [rad], expected duration [s]
+    [(0.0, 0.0), (0.1, 0.5), (0.8, 4.0), (-0.8, 4.0)],
 )
 def test_analytic_slew(distance, expected):
     """Check the kinematic slew-time lower bound against displacement divided by rate."""
-    assert GroundTelescope.slew_duration(distance, 0.2) == pytest.approx(expected)
+    max_rate = 0.2  # [rad/s]
+    assert GroundTelescope.slew_duration(distance, max_rate) == pytest.approx(expected)
 
 
 def test_disconnected_mount():
@@ -196,7 +198,7 @@ def test_input_recovery(unavailable):
 
 
 @pytest.mark.parametrize(
-    "azimuth, elevation, rate, reason",
+    "azimuth, elevation, rate, reason",  # azimuth/elevation [rad], rate [rad/s]
     [
         (0.0, -0.1, 0.0, "travel_limit"),
         (0.0, 0.4, 0.2, "tracking_rate_limit"),
@@ -254,18 +256,18 @@ def test_scheduler():
 @pytest.mark.parametrize(
     "attribute, value",
     [
-        ("maxRate", [0.0, 0.1]),
-        ("trackingGain", [0.0, 0.5]),
-        ("trackingGain", [math.nan, 0.5]),
-        ("trackingGain", [0.5]),
-        ("rateTolerance", 0.0),
-        ("maxInputAge", 0.0),
-        ("azimuthLimits", [1.0, -1.0]),
-        ("pointingTolerance", 0.0),
-        ("pointingTolerance", math.nan),
-        ("elevationLimits", [0.5, 0.1]),
-        ("initialAngles", [0.0, -0.1]),
-        ("maxRate", [math.inf, 0.1]),
+        ("maxRate", [0.0, 0.1]),  # [rad/s]
+        ("trackingGain", [0.0, 0.5]),  # [1/s]
+        ("trackingGain", [math.nan, 0.5]),  # [1/s]
+        ("trackingGain", [0.5]),  # [1/s]
+        ("rateTolerance", 0.0),  # [rad/s]
+        ("maxInputAge", 0.0),  # [s]
+        ("azimuthLimits", [1.0, -1.0]),  # [rad]
+        ("pointingTolerance", 0.0),  # [rad]
+        ("pointingTolerance", math.nan),  # [rad]
+        ("elevationLimits", [0.5, 0.1]),  # [rad]
+        ("initialAngles", [0.0, -0.1]),  # [rad]
+        ("maxRate", [math.inf, 0.1]),  # [rad/s]
     ],
 )
 def test_configuration(attribute, value):
@@ -403,7 +405,7 @@ def test_live_links_in_scheduler():
     assert recorder.theta[-1] == pytest.approx(model.angles[0])
 
 
-@pytest.mark.parametrize("angle", [0.5, -0.5, 0.05, -0.05])
+@pytest.mark.parametrize("angle", [0.5, -0.5, 0.05, -0.05])  # [rad]
 def test_proportional_approach(angle):
     """Match the stationary analytic solution and approach without overshooting."""
     model, access, visibility = make_model()
@@ -431,7 +433,7 @@ def test_proportional_approach(angle):
     assert 0 < abs(model.rates[0]) < model.rateTolerance  # No snapping to the endpoint.
 
 
-@pytest.mark.parametrize("rate", [-0.03, 0.03])
+@pytest.mark.parametrize("rate", [-0.03, 0.03])  # [rad/s]
 def test_target_rate_feedforward(rate):
     """An aligned moving target needs no persistent proportional pointing lag."""
     model, access, visibility = make_model()
@@ -520,7 +522,9 @@ def test_large_step_crosses_proportional_boundary():
 
 
 @pytest.mark.parametrize("threshold", ["pointingTolerance", "rateTolerance"])
-@pytest.mark.parametrize("offset", [-1e-8, 0.0, 1e-8])
+@pytest.mark.parametrize(
+    "offset", [-1e-8, 0.0, 1e-8]  # [rad] for pointing, [rad/s] for rate
+)
 def test_tracking_thresholds(threshold, offset):
     """Each tolerance independently accepts equality and rejects excess error."""
     model, access, visibility = make_model()

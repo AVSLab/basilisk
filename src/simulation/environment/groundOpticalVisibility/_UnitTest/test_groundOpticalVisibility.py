@@ -93,9 +93,9 @@ def test_geometry_and_defaults():
 @pytest.mark.parametrize(
     "attribute, diagnostic, delta",
     [
-        ("maxSunElevation", "sunElevation", -1e-8),
-        ("minSunSeparation", "sunSeparation", 1e-8),
-        ("minIlluminationFraction", "illuminationFraction", 1e-8),
+        ("maxSunElevation", "sunElevation", -1e-8),  # [rad]
+        ("minSunSeparation", "sunSeparation", 1e-8),  # [rad]
+        ("minIlluminationFraction", "illuminationFraction", 1e-8),  # [-]
     ],
 )
 def test_settable_thresholds(attribute, diagnostic, delta):
@@ -145,7 +145,7 @@ def test_native_link_lifecycle(name):
 
 
 @pytest.mark.parametrize(
-    "fraction, expected_reason",
+    "fraction, expected_reason",  # fraction [-]
     [
         (0.0, "insufficient_illumination"),
         (0.5, "insufficient_illumination"),
@@ -189,10 +189,10 @@ def test_zero_illumination_threshold():
 @pytest.mark.parametrize(
     "name, field, value",
     [
-        ("groundState", "rHat_LP_N", [0, 0, 0]),
-        ("targetState", "r_BN_N", [0, 0, 0]),
-        ("sun", "PositionVector", [1000, 0, 0]),
-        ("sun", "PositionVector", [math.nan, 0, 0]),
+        ("groundState", "rHat_LP_N", [0, 0, 0]),  # [-]
+        ("targetState", "r_BN_N", [0, 0, 0]),  # [m]
+        ("sun", "PositionVector", [1000, 0, 0]),  # [m]
+        ("sun", "PositionVector", [math.nan, 0, 0]),  # [m]
     ],
 )
 def test_invalid_geometry(name, field, value):
@@ -210,11 +210,11 @@ def test_invalid_geometry(name, field, value):
 @pytest.mark.parametrize(
     "name, value",
     [
-        ("maxSunElevation", math.pi),
-        ("minSunSeparation", -0.1),
-        ("minIlluminationFraction", 1.1),
-        ("maxInputAge", 0),
-        ("maxInputAge", math.nan),
+        ("maxSunElevation", math.pi),  # [rad]
+        ("minSunSeparation", -0.1),  # [rad]
+        ("minIlluminationFraction", 1.1),  # [-]
+        ("maxInputAge", 0),  # [s]
+        ("maxInputAge", math.nan),  # [s]
     ],
 )
 def test_invalid_configuration(name, value):
