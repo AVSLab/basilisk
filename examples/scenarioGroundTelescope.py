@@ -251,10 +251,9 @@ def _run(
         sim.ConfigureStopTime(now_ns)
         sim.ExecuteSimulation()
         access = station.accessOutMsgs[0].read()
-        cosine = math.sin(telescope.angles[1]) * math.sin(access.elevation) + math.cos(
-            telescope.angles[1]
-        ) * math.cos(access.elevation) * math.cos(telescope.angles[0] - access.azimuth)
-        sky_error = math.acos(max(-1.0, min(1.0, cosine)))  # [rad]
+        sky_error = telescope.angular_separation(
+            telescope.angles, (access.azimuth, access.elevation)
+        )  # [rad]
         log["time"].append(now_ns / 1_000_000_000)
         log["azimuth"].append(telescope.angles[0])
         log["elevation"].append(telescope.angles[1])

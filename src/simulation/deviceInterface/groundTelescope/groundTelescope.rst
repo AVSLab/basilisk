@@ -107,6 +107,11 @@ lower and upper bound [rad]. Set ``pointingTolerance`` [rad] and
 ``rateTolerance`` [rad/s] to define tracking accuracy, and ``maxInputAge`` [s]
 to define how long an input remains usable.
 
+``angular_separation(first_angles, second_angles)`` returns the sky separation
+[rad] between two azimuth/elevation pairs [rad]. Both the mount's pointing-error
+diagnostic and the example use this calculation, which retains accuracy for
+small angular separations.
+
 Schedule spacecraft and ephemeris updates first, then ground geometry and
 eclipse, optical visibility, the telescope, and finally any output recorders.
 Read ``mount.status`` to see the current state. When it is ``WAITING``,
@@ -132,10 +137,11 @@ Validation
 
 Unit tests cover connecting and switching targets, holding and resuming,
 message freshness, and tracking tolerance boundaries. They verify that standalone
-writers and native producers remain alive until a source switch is observed and
-that updates and resets release unlinked producers. They compare mount motion
-with the analytical controller response and check independent axis settings,
-azimuth wrapping, and all four travel stops.
+writers and native producers remain alive until a source switch is observed,
+that updates and resets release unlinked producers, and that pointing errors
+remain accurate near alignment and zenith. They compare mount motion with the
+analytical controller response and check independent axis settings, azimuth
+wrapping, and all four travel stops.
 
 Scenario tests exercise the complete tracking chain during target rise,
 acquisition, eclipse, and setting. They also check daylight rejection and

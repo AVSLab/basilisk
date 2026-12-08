@@ -649,6 +649,43 @@ def test_tracking_thresholds(threshold, offset):
     assert model.status == ("SLEWING" if offset < 0 else "TRACKING")
 
 
+@pytest.mark.parametrize(
+    "initial_angles, target_angles, expected_error, expected_status",  # angles/errors [rad]
+    [
+        ([0.0, 0.009], [0.0, 0.009], 0.0, "TRACKING"),
+        ([0.0, 0.0], [1e-8, 0.0], 1e-8, "SLEWING"),
+        ([0.0, 0.0], [0.0, 1e-8], 1e-8, "SLEWING"),
+        ([0.0, 0.0], [5e-10, 0.0], 5e-10, "TRACKING"),
+        ([0.0, 0.0], [math.pi, 0.0], math.pi, "SLEWING"),
+        ([0.0, math.pi / 2], [math.pi, math.pi / 2], 0.0, "TRACKING"),
+        (
+            [0.0, math.pi / 2 - 1e-8],
+            [math.pi, math.pi / 2 - 1e-8],
+            2e-8,
+            "SLEWING",
+        ),
+    ],
+)
+def test_small_angle_pointing_accuracy(
+    initial_angles, target_angles, expected_error, expected_status
+):
+    """Resolve small sky errors and exact alignment without losing wide-angle accuracy.
+
+    Horizon cases isolate each axis. Zenith cases check that large azimuth
+    differences represent small sky separations, while antipodal directions
+    retain a half-turn separation.
+    """
+    model, access, visibility = make_model()
+    model.initialAngles = initial_angles
+    model.pointingTolerance = 1e-9  # [rad]
+    model.rateTolerance = 1.0  # [rad/s] isolate sky pointing while azimuth slews near zenith
+    model.Reset(0)
+    write_inputs(access, visibility, 0.0, *target_angles)  # [s], [rad]
+    model.UpdateState(0)
+    assert model.pointingError == pytest.approx(expected_error, rel=1e-7, abs=1e-15)  # [rad]
+    assert model.status == expected_status
+
+
 @pytest.mark.parametrize("older", ["access", "visibility"])
 def test_independent_message_age(older):
     """Accept the exact age limit and hold one nanosecond beyond it."""

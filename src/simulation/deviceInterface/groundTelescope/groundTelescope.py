@@ -95,6 +95,36 @@ class GroundTelescope(sysModel.SysModel):
         )
 
     @staticmethod
+    def angular_separation(first_angles, second_angles):
+        """Return the sky separation of two azimuth/elevation directions.
+
+        Use the cross-product magnitude and dot product in ``atan2`` to retain
+        accuracy near alignment and for widely separated directions.
+
+        :param first_angles: First direction's azimuth and elevation [rad].
+        :param second_angles: Second direction's azimuth and elevation [rad].
+        :return: Angular separation in the interval [0, pi] [rad].
+        """
+        directions = []
+        for azimuth, elevation in (first_angles, second_angles):
+            cos_elevation = math.cos(elevation)
+            directions.append(
+                (
+                    cos_elevation * math.cos(azimuth),
+                    cos_elevation * math.sin(azimuth),
+                    math.sin(elevation),
+                )
+            )
+        first, second = directions
+        cross = (
+            first[1] * second[2] - first[2] * second[1],
+            first[2] * second[0] - first[0] * second[2],
+            first[0] * second[1] - first[1] * second[0],
+        )
+        dot = sum(a * b for a, b in zip(first, second))
+        return math.atan2(math.hypot(*cross), dot)
+
+    @staticmethod
     def slew_duration(distance, max_rate):
         """Return a kinematic lower bound for a stationary single-axis slew.
 
@@ -262,9 +292,7 @@ class GroundTelescope(sysModel.SysModel):
             self.pointingError = math.nan  # [rad] no usable pointing reference
             self.status = "WAITING" if any(sources) else "IDLE"
         else:
-            cosine = (math.sin(self.angles[1]) * math.sin(target[0][1]) +
-                      math.cos(self.angles[1]) * math.cos(target[0][1]) * math.cos(self.angles[0] - target[0][0]))
-            self.pointingError = math.acos(max(-1.0, min(1.0, cosine)))
+            self.pointingError = self.angular_separation(self.angles, target[0])
             tracking = self.pointingError <= self.pointingTolerance and all(
                 abs(a - b) <= self.rateTolerance for a, b in zip(self.rates, target[1])
             )
