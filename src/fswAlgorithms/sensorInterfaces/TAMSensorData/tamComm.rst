@@ -1,6 +1,8 @@
 Executive Summary
 -----------------
-This module reads in a message of type :ref:`TAMSensorBodyMsgPayload`, outputs the magnetometer measurement vector in vehicle's body coordinates ``tam_B`` to the output message ``tamOutMsg``.
+This module converts magnetometer measurements from sensor to body coordinates.
+It reads :ref:`TAMSensorMsgPayload` through ``tamInMsg`` and writes
+:ref:`TAMSensorBodyMsgPayload` through ``tamOutMsg``.
 
 Module Assumptions and Limitations
 ----------------------------------
