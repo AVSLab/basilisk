@@ -41,14 +41,14 @@ This section is to outline the steps needed to setup the ``hingedJointArrayMotor
 
 #. Set the control gains::
 
-    Ktheta = 10.0 * np.eye(numJoints * numSpacecraft)
-    Ptheta = 2.0 * np.sqrt(10.0) * np.eye(numJoints * numSpacecraft)
+    Ktheta = 10.0 * np.eye(numJoints * numSpacecraft)  # [1/s^2]
+    Ptheta = 2.0 * np.sqrt(10.0) * np.eye(numJoints * numSpacecraft)  # [1/s]
     module.setKtheta(Ktheta.flatten().tolist())
     module.setPtheta(Ptheta.flatten().tolist())
 
 #. (Optional) set the maximum motor torque values::
 
-    uMax = [0.03] * (numJoints * numSpacecraft)
+    uMax = [0.03] * (numJoints * numSpacecraft)  # [N*m]
     module.setUMax(uMax)
 
 #. For each hinged joint in the system, add a hinged joint to the module::

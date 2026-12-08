@@ -84,7 +84,7 @@ class HingedJointArrayMotor : public SysModel
   private:
     int numHingedJoints = 0;                    //!< number of hinged joints in the system
     Eigen::MatrixXd Ktheta = Eigen::MatrixXd{}; //!< [1/s^2] proportional gain for hinged joints
-    Eigen::MatrixXd Ptheta = Eigen::MatrixXd{}; //!< [1/s] proportional gain for hinged joints
+    Eigen::MatrixXd Ptheta = Eigen::MatrixXd{}; //!< [1/s] rate feedback gain for hinged joints
     std::vector<double> uMax = {};              //!< [Nm] (optional) maximum joint motor torque
     struct TreeInfo
     {
