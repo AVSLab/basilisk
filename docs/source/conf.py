@@ -754,6 +754,12 @@ class fileCrawler():
                     "templates. Select a module name to open its documentation. "
                     "Some modules require optional build features; see the module "
                     "guide for requirements.\n\n"
+                    "Use **Search modules** to search by module name, topic, or "
+                    "message payload type. "
+                    "Results include modules whose documentation mentions the "
+                    "payload; check each module's I/O table for input and output "
+                    "ports. See :ref:`findModulesByPayload` for a worked "
+                    "connection example.\n\n"
                     ".. bsk-module-catalog::\n\n"
                 )
             calledNames = []
