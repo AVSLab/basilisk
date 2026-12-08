@@ -99,8 +99,8 @@ def test_hingedJointArrayMotor(nonActForces, maxTorque, numJoints, numSpacecraft
     # setup module to be tested
     module = hingedJointArrayMotor.HingedJointArrayMotor()
     module.ModelTag = "hingedJointArrayMotorTag"
-    Ktheta = 10.0 * np.eye(numJoints * numSpacecraft)
-    Ptheta = 2.0 * np.sqrt(10.0) * np.eye(numJoints * numSpacecraft)
+    Ktheta = 10.0 * np.eye(numJoints * numSpacecraft)  # [1/s^2]
+    Ptheta = 2.0 * np.sqrt(10.0) * np.eye(numJoints * numSpacecraft)  # [1/s]
     module.setKtheta(Ktheta.flatten().tolist())
     module.setPtheta(Ptheta.flatten().tolist())
 
@@ -112,21 +112,22 @@ def test_hingedJointArrayMotor(nonActForces, maxTorque, numJoints, numSpacecraft
     np.testing.assert_allclose(module.getKtheta(), Ktheta)
     np.testing.assert_allclose(module.getPtheta(), Ptheta)
     if maxTorque:
-        uMax = [0.03] * (numJoints * numSpacecraft)
+        uMax = [0.03] * (numJoints * numSpacecraft)  # [N*m]
         module.setUMax(uMax)
     for sc in range(numSpacecraft):
         for j in range(numJoints):
             module.addHingedJoint()
     unitTestSim.AddModelToTask(unitTaskName, module)
 
-    # create mass matrix input message
+    # Mass-matrix blocks: translation [kg], translation-angle coupling [kg*m],
+    # and angular inertia [kg*m^2].
     rng = np.random.default_rng(12345)
     M = np.zeros(((6 + numJoints) * numSpacecraft, (6 + numJoints) * numSpacecraft), dtype=float)
     for sc in range(numSpacecraft):
         startIdx = sc * (6 + numJoints)
         endIdx = startIdx + 6 + numJoints
-        m = 10.0
-        I = np.diag([8.0, 6.0, 4.0])
+        m = 10.0  # [kg]
+        I = np.diag([8.0, 6.0, 4.0])  # [kg*m^2]
         A = rng.standard_normal((6 + numJoints, 6 + numJoints))
         SPD = A @ A.T + 1e-3 * np.eye(6 + numJoints)
         SPD[0:3,0:3] = m * np.eye(3)
@@ -139,11 +140,11 @@ def test_hingedJointArrayMotor(nonActForces, maxTorque, numJoints, numSpacecraft
 
     # create the joint states input messages vectors
     if numJoints == 1:
-        theta = [0.1]
-        thetaDot = [0.5]
+        theta = [0.1]  # [rad]
+        thetaDot = [0.5]  # [rad/s]
     elif numJoints == 4:
-        theta = [0.1, -0.5, 0.3, 0.7]
-        thetaDot = [0.5, -0.2, 0.1, -0.3]
+        theta = [0.1, -0.5, 0.3, 0.7]  # [rad]
+        thetaDot = [0.5, -0.2, 0.1, -0.3]  # [rad/s]
     jointStatesInMsgDataList = []
     jointStateDotsInMsgDataList = []
     for sc in range(numSpacecraft):
@@ -187,6 +188,8 @@ def test_hingedJointArrayMotor(nonActForces, maxTorque, numJoints, numSpacecraft
         for j in range(numJoints):
             jointDOFStart.append(currentDOF)
             currentDOF += 1
+    # Generalized force entries use [N] for translation and [N*m] for rotation
+    # and hinged joints in each spacecraft block.
     if nonActForces:
         biasForces = [-2.0] * ((6 + numJoints) * numSpacecraft)
     else:
