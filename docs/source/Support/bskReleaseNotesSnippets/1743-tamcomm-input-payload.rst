@@ -1,0 +1,1 @@
+- Corrected the :ref:`tamComm` summary to distinguish its sensor-frame input payload from its body-frame output payload.
