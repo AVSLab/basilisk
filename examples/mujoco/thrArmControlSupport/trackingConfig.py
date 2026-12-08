@@ -70,9 +70,12 @@ class TrackingConfig:
         self.minimumOnTime = 0.01  # [s], uses pulse resolution when unset
         self.thrForces = [0.25] * self.numThrusters  # [N]
         self.maxJointTorques = [2.5] * self.numJoints  # [N*m]
-        self.maxPreTorques = None
-        self.controlWeight = [1.0, 1.0, 1.0, 1.0, 1.0, 1.0]  # [-]
-        self.thrustWeight = 1e-4  # [-]
+        self.maxPreTorques = None  # [N*m]
+        self.controlWeight = [
+            1.0, 1.0, 1.0,  # [1/N^2] force weights
+            1.0, 1.0, 1.0,  # [1/(N*m)^2] torque weights
+        ]
+        self.thrustWeight = 1e-4  # [1/N]
         self.thetaWeight = None   # [-]
         self.useThetaAllocPenalty = False
         self.allocationMaxIterations = None  # [-], use allocator default when unset
@@ -80,20 +83,20 @@ class TrackingConfig:
         self.useJointMotionCompensation = True
         self.useJointProfiler = False
         self.jointProfileType = None
-        self.jointProfileCutoffFrequency = None
-        self.jointProfileFilterTimeStep = None
-        self.jointProfileDuration = None
+        self.jointProfileCutoffFrequency = None  # [rad/s]
+        self.jointProfileFilterTimeStep = None  # [s]
+        self.jointProfileDuration = None  # [s]
         self.jointProfileUseShortestPath = True
         self.jointProfileWrapStart = -np.pi  # [rad], None leaves output angles unwrapped
 
         # Tracking feedback gains for translation, attitude, and joint motion.
         self.kRot = 1.75  # [N*m]
         self.pRot = 15.0  # [N*m*s]
-        self.kiRot = -1.0  # [N*m/s]
+        self.kiRot = -1.0  # [N*m], negative disables integral feedback
         self.kTrans = (0.00002 * self.scMass * np.eye(3)).flatten().tolist()  # [N/m]
         self.pTrans = (0.05 * self.scMass * np.eye(3)).flatten().tolist()  # [N*s/m]
-        self.kTheta = (22.0 * np.eye(self.numJoints)).flatten().tolist()  # [N*m/rad]
-        self.pTheta = (14.0 * np.eye(self.numJoints)).flatten().tolist()  # [N*m*s/rad]
+        self.kTheta = (22.0 * np.eye(self.numJoints)).flatten().tolist()  # [1/s^2]
+        self.pTheta = (14.0 * np.eye(self.numJoints)).flatten().tolist()  # [1/s]
 
         # MuJoCo body, joint, and actuator names used by the shared models.
         self.hubName = "hub"
