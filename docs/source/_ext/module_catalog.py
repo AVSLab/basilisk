@@ -170,7 +170,7 @@ def _controls(entries):
     return f"""
 <form class="bsk-catalog-controls" hidden role="search" aria-label="Module catalog">
   <label class="bsk-catalog-search">Search modules
-    <input type="search" name="query" placeholder="Name or topic, e.g. attitude" autocomplete="off">
+    <input type="search" name="query" placeholder="Name, topic, or payload" autocomplete="off">
   </label>
   <label>Category
     <select name="category"><option value="">All categories</option>{category_options}</select>

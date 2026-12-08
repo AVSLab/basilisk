@@ -1,0 +1,1 @@
+- Expanded :ref:`Learning Basilisk <learningBasilisk>` and the :ref:`module catalog <Folder_Documentation>` with guidance on finding modules by message payload, checking message compatibility, and locating example usage (issue #1743).
