@@ -94,8 +94,11 @@ To stop tracking and remove both links::
     mount.visibilityInMsg.unsubscribe()
 
 Change subscriptions between simulation execution calls. Each reader follows
-one writer at a time. Keep the writers alive while connected. Reset restores
-the initial angles and zero rates while preserving subscriptions.
+one writer at a time. Keep the writers alive while connected. The mount retains
+copies of its input readers and their storage owners, including native producer
+modules, until the next update or reset. This prevents a new writer from reusing
+a previous writer's address before a switch is detected.
+Reset restores the initial angles and zero rates while preserving subscriptions.
 
 Set mount properties before initialization. For ``maxRate`` [rad/s],
 ``trackingGain`` [1/s], and ``initialAngles`` [rad], specify azimuth first and
@@ -128,9 +131,11 @@ Validation
 ----------
 
 Unit tests cover connecting and switching targets, holding and resuming,
-message freshness, and tracking tolerance boundaries. They compare mount
-motion with the analytical controller response and check independent axis
-settings, azimuth wrapping, and all four travel stops.
+message freshness, and tracking tolerance boundaries. They verify that standalone
+writers and native producers remain alive until a source switch is observed and
+that updates and resets release unlinked producers. They compare mount motion
+with the analytical controller response and check independent axis settings,
+azimuth wrapping, and all four travel stops.
 
 Scenario tests exercise the complete tracking chain during target rise,
 acquisition, eclipse, and setting. They also check daylight rejection and

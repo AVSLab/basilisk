@@ -13,10 +13,13 @@
 
 """Validate continuous tracking, explicit connections, and availability gating."""
 
+import gc
 import math
+import weakref
 
 import pytest
 from Basilisk.architecture import messaging
+from Basilisk.simulation import groundLocation
 from Basilisk.simulation.groundTelescope import GroundTelescope
 from Basilisk.utilities import SimulationBaseClass, macros
 
@@ -337,6 +340,112 @@ def test_resubscribe_without_unlink(port):
     # Ordinary updates from the same writer do not keep resetting motion.
     advance(model, writer_access, writer_visibility, 1.15, 10.0, azimuth=angle)
     assert model.status == "TRACKING" and model.angles[0] == pytest.approx(angle)
+
+
+@pytest.mark.parametrize("port", ["accessInMsg", "visibilityInMsg"])
+def test_source_address_reuse_is_prevented(port):
+    """Retain the previous writer until a switch is observed, preventing address reuse.
+
+    Release all caller references after unlinking. A live writer cannot have its
+    storage reused by the replacement, so this check is independent of allocator
+    behavior. The old writer must be released after the next update.
+    """
+    model, access, visibility = make_model()
+    advance(model, access, visibility, 0.0, 1.0, azimuth=0.5)  # [s], [rad]
+    previous_angles = list(model.angles)
+    reader = getattr(model, port)
+    previous_address = int(reader.GetPointers().payload)
+    previous_writer = weakref.ref(access if port == "accessInMsg" else visibility)
+    reader.unsubscribe()
+    if port == "accessInMsg":
+        del access
+    else:
+        del visibility
+    gc.collect()
+    assert previous_writer() is not None
+
+    if port == "accessInMsg":
+        access = messaging.AccessMsg()
+        reader.subscribeTo(access)
+        target_azimuth = -0.5  # [rad]
+    else:
+        visibility = messaging.DeviceStatusMsg()
+        reader.subscribeTo(visibility)
+        target_azimuth = 0.5  # [rad]
+    assert int(reader.GetPointers().payload) != previous_address
+    write_inputs(access, visibility, 10.0, azimuth=target_azimuth)  # [s], [rad]
+    model.UpdateState(macros.sec2nano(10.0))  # [s]
+    assert model.angles == previous_angles
+    gc.collect()
+    assert previous_writer() is None
+
+    advance(model, access, visibility, 10.05, 10.05, azimuth=target_azimuth)  # [s], [rad]
+    expected_delta = -0.005 if port == "accessInMsg" else 0.005  # [rad]
+    assert model.angles[0] == pytest.approx(previous_angles[0] + expected_delta)
+
+    replacement_writer = weakref.ref(access if port == "accessInMsg" else visibility)
+    reader.unsubscribe()
+    if port == "accessInMsg":
+        del access
+    else:
+        del visibility
+    model.UpdateState(macros.sec2nano(10.1))  # [s]
+    gc.collect()
+    assert replacement_writer() is None
+
+
+@pytest.mark.parametrize("release_method", ["UpdateState", "Reset"])
+def test_native_source_address_reuse_is_prevented(release_method):
+    """Keep a borrowed output's native producer alive until its replacement is sampled.
+
+    A ``GroundLocation`` owns its access messages; retaining only a borrowed
+    message proxy cannot prevent the producer's storage from being reused.
+    Verify retention without depending on the allocator to reuse an address,
+    then check that switching producers does not apply elapsed time to the
+    replacement target. Both updates and resets must release unlinked producers.
+    """
+    model, access, visibility = make_model()
+    spacecraft = messaging.SCStatesMsg()
+    station = groundLocation.GroundLocation()
+    station.addSpacecraftToModel(spacecraft)
+    access = station.accessOutMsgs[0]
+    model.accessInMsg.subscribeTo(access)
+    advance(model, access, visibility, 0.0, 1.0, azimuth=0.5)  # [s], [rad]
+
+    # A fresh proxy for the same native message must not interrupt motion.
+    model.accessInMsg.subscribeTo(station.accessOutMsgs[0])
+    advance(model, access, visibility, 1.05, 1.05, azimuth=0.5)  # [s], [rad]
+    assert model.angles[0] == pytest.approx(0.105)  # [rad]
+    previous_angles = list(model.angles)
+    previous_address = int(model.accessInMsg.GetPointers().payload)
+    previous_station = weakref.ref(station)
+    model.accessInMsg.unsubscribe()
+    del access, station
+    gc.collect()
+    assert previous_station() is not None
+
+    station = groundLocation.GroundLocation()
+    station.addSpacecraftToModel(spacecraft)
+    access = station.accessOutMsgs[0]
+    model.accessInMsg.subscribeTo(access)
+    assert int(model.accessInMsg.GetPointers().payload) != previous_address
+    write_inputs(access, visibility, 10.0, azimuth=-0.5)  # [s], [rad]
+    model.UpdateState(macros.sec2nano(10.0))  # [s]
+    assert model.angles == previous_angles
+    gc.collect()
+    assert previous_station() is None
+
+    advance(model, access, visibility, 10.05, 10.05, azimuth=-0.5)  # [s], [rad]
+    assert model.angles[0] == pytest.approx(previous_angles[0] - 0.005)  # [rad]
+
+    replacement_station = weakref.ref(station)
+    model.accessInMsg.unsubscribe()
+    del access, station
+    gc.collect()
+    assert replacement_station() is not None
+    getattr(model, release_method)(macros.sec2nano(10.1))  # [s]
+    gc.collect()
+    assert replacement_station() is None
 
 
 def test_same_source_subscription_does_not_interrupt():

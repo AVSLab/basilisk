@@ -16,6 +16,7 @@
 import math
 
 from Basilisk.architecture import messaging, sysModel
+from Basilisk.architecture.messaging import _msgKeepAlive
 
 
 class GroundTelescope(sysModel.SysModel):
@@ -42,6 +43,8 @@ class GroundTelescope(sysModel.SysModel):
         self.accessInMsg = messaging.AccessMsgReader()
         self.visibilityInMsg = messaging.DeviceStatusMsgReader()
         self._last_sources = (None, None)
+        self._source_readers = ()
+        self._source_owners = ()
         self._was_available = False
         self._last_time = 0.0  # [s]
         self.angles = list(
@@ -55,13 +58,40 @@ class GroundTelescope(sysModel.SysModel):
         )  # status describes the operational state. reason explains a blockage or terminal outcome.
 
     def _input_sources(self):
-        """Identify each connected message by its payload address to detect source changes.
+        """Retain input-link snapshots and identify sources by their payload addresses.
 
-        Return None for unlinked inputs; addresses are compared, not read.
+        Retain both reader copies and their storage owners until the next sample.
+        Borrowed output proxies need their native producer to remain alive, too,
+        so a replacement cannot reuse an address before a switch is observed.
+        Return ``None`` for unlinked inputs; addresses are compared, not read.
         """
+        readers = tuple(
+            type(reader)(reader) for reader in (self.accessInMsg, self.visibilityInMsg)
+        )
+        owners = []
+        for reader in readers:
+            source = reader._get_source_owner()
+            parent_reference = _msgKeepAlive._instance_attributes(source).get(
+                "_bskMessageOwner"
+            )
+            if parent_reference is not None:
+                # Pin the original producer even if its output was redirected
+                # after subscription: this reader still points at the old storage.
+                owner = parent_reference()
+                if owner is None:
+                    raise ReferenceError(
+                        "The module owning a telescope input has been deleted"
+                    )
+            else:
+                # Embedded C messages require a transferable owner lease.
+                owner = _msgKeepAlive._retention_target(source)
+            owners.append(owner)
+        # Secure the new owners before releasing any previous snapshot.
+        self._source_readers = readers
+        self._source_owners = tuple(owners)
         return tuple(
             int(reader.GetPointers().payload) if reader.isLinked() else None
-            for reader in (self.accessInMsg, self.visibilityInMsg)
+            for reader in readers
         )
 
     @staticmethod
