@@ -814,9 +814,6 @@ void Spacecraft::postIntegration(uint64_t integrateToThisTimeNanos)
     this->calcForceTorqueFromStateEffectors(integrateToThisTime, this->hubOmega_BN_B->stateView());
 }
 
-/*! This method is used to find the total energy and momentum of the spacecraft. It finds the total orbital energy,
- total orbital angular momentum, total rotational energy and total rotational angular momentum. These values are used
- for validation purposes. */
 void Spacecraft::computeEnergyMomentum(double time)
 {
     if (this->pointMassTranslationalOnly) {
@@ -861,7 +858,7 @@ void Spacecraft::computeEnergyMomentum(double time)
     this->totRotEnergy = 0.0;
     this->rotEnergyContr = 0.0;
 
-    // - Get the hubs contribution
+    // Hub and effector contributions use the accepted state even when the gravity query is for another time.
     this->hub.updateEnergyMomContributions(
         this->timeBefore, this->rotAngMomPntCContr_B, this->rotEnergyContr, this->hubOmega_BN_B->stateView());
     totRotAngMomPntC_B += this->rotAngMomPntCContr_B;

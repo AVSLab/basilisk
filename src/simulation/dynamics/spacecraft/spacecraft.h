@@ -78,10 +78,15 @@ class Spacecraft : public DynamicObject
     Message<SCMassPropsMsgPayload> scMassOutMsg; //!< spacecraft mass properties output message
 
   public:
-    Spacecraft();                            //!< Constructor
-    ~Spacecraft();                           //!< Destructor
-    void computeEnergyMomentum(double time); //!< This method computes the total energy and momentum of the s/c
-    void updateSCMassProps(double time);     //!< This method computes the total mass properties of the s/c
+    Spacecraft();  //!< Constructor
+    ~Spacecraft(); //!< Destructor
+
+    /** @brief Compute orbital and rotational energy and angular momentum from the accepted spacecraft state.
+     * @param time Absolute simulation time at which to evaluate the gravitational potential [s].
+     * @note The hub and state effectors remain at the accepted spacecraft epoch during this calculation.
+     */
+    void computeEnergyMomentum(double time);
+    void updateSCMassProps(double time); //!< This method computes the total mass properties of the s/c
     void calcForceTorqueFromStateEffectors(
         double time,
         Eigen::Vector3d omega_BN_B); //!< This method computes the force and torque from the stateEffectors
