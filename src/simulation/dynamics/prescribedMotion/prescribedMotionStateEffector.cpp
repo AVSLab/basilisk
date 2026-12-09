@@ -204,7 +204,7 @@ void PrescribedMotionStateEffector::registerProperties(DynParamManager& states)
 /** @brief Evaluate prescribed motion relative to the parent at the requested epoch.
  * @param integTime [s] Time at which to evaluate the motion.
  */
-void PrescribedMotionStateEffector::updateRelativeKinematics(double integTime)
+void PrescribedMotionStateEffector::propagatePrescribedState(double integTime)
 {
     // The spacecraft first evaluates mass properties at its reset epoch, even for an unscheduled effector.
     if (!this->translationEpoch) {
@@ -221,7 +221,11 @@ void PrescribedMotionStateEffector::updateRelativeKinematics(double integTime)
     this->rPrime_PM_M = this->rPrimeEpoch_PM_M + (this->rPrimePrime_PM_M * dt);
     this->omega_PM_P = this->omegaEpoch_PM_P + this->omegaPrime_PM_P * (integTime - *this->rotationEpoch);
     this->sigma_PM = Eigen::MRPd(this->sigma_PMState->stateView().data());
+}
 
+void PrescribedMotionStateEffector::updateRelativeKinematics(double integTime)
+{
+    this->propagatePrescribedState(integTime);
     // Compute dcm_BM
     this->dcm_BM = this->sigma_MB.toRotationMatrix();
 
@@ -593,47 +597,47 @@ void PrescribedMotionStateEffector::computePrescribedMotionInertialStates()
 */
 void PrescribedMotionStateEffector::UpdateState(uint64_t currentSimNanos)
 {
-    const bool hasTranslation =
-        this->prescribedTranslationInMsg.isLinked() && this->prescribedTranslationInMsg.isWritten();
-    const bool hasRotation = this->prescribedRotationInMsg.isLinked() && this->prescribedRotationInMsg.isWritten();
-    // Read the translational input message if it is linked and written
-    if (hasTranslation) {
-        this->translationEpoch = epochSeconds(currentSimNanos);
-        PrescribedTranslationMsgPayload incomingPrescribedTransStates = this->prescribedTranslationInMsg();
-        this->r_PM_M = cArray2EigenVector3d(incomingPrescribedTransStates.r_PM_M);
-        this->rPrime_PM_M = cArray2EigenVector3d(incomingPrescribedTransStates.rPrime_PM_M);
-        this->rPrimePrime_PM_M = cArray2EigenVector3d(incomingPrescribedTransStates.rPrimePrime_PM_M);
-
-        // Save off the prescribed translational states at each dynamics time step
-        this->rEpoch_PM_M = cArray2EigenVector3d(incomingPrescribedTransStates.r_PM_M);
-        this->rPrimeEpoch_PM_M = cArray2EigenVector3d(incomingPrescribedTransStates.rPrime_PM_M);
+    const bool newTranslation = this->prescribedTranslationInMsg.isLinked() &&
+                                this->prescribedTranslationInMsg.isWritten() &&
+                                this->prescribedTranslationInMsg.timeWritten() != this->translationWriteTime;
+    const bool newRotation = this->prescribedRotationInMsg.isLinked() && this->prescribedRotationInMsg.isWritten() &&
+                             this->prescribedRotationInMsg.timeWritten() != this->rotationWriteTime;
+    if (newTranslation) {
+        this->translationWriteTime = this->prescribedTranslationInMsg.timeWritten();
+        this->translationEpoch = epochSeconds(*this->translationWriteTime);
+        auto sample = this->prescribedTranslationInMsg();
+        this->rEpoch_PM_M = cArray2EigenVector3d(sample.r_PM_M);
+        this->rPrimeEpoch_PM_M = cArray2EigenVector3d(sample.rPrime_PM_M);
+        this->rPrimePrime_PM_M = cArray2EigenVector3d(sample.rPrimePrime_PM_M);
     }
 
-    // Read the rotational input message if it is linked and written
-    if (hasRotation) {
-        this->rotationEpoch = epochSeconds(currentSimNanos);
-        PrescribedRotationMsgPayload incomingPrescribedRotStates = this->prescribedRotationInMsg();
-        this->omega_PM_P = cArray2EigenVector3d(incomingPrescribedRotStates.omega_PM_P);
-        this->omegaPrime_PM_P = cArray2EigenVector3d(incomingPrescribedRotStates.omegaPrime_PM_P);
-        this->sigma_PM = cArray2EigenMRPd(incomingPrescribedRotStates.sigma_PM);
-
-        // Save off the prescribed rotational states at each dynamics time step
-        this->omegaEpoch_PM_P = cArray2EigenVector3d(incomingPrescribedRotStates.omega_PM_P);
-        this->sigma_PMState->setState(this->sigma_PM.coeffs());
+    if (newRotation) {
+        this->rotationWriteTime = this->prescribedRotationInMsg.timeWritten();
+        this->rotationEpoch = epochSeconds(*this->rotationWriteTime);
+        auto sample = this->prescribedRotationInMsg();
+        this->omegaEpoch_PM_P = cArray2EigenVector3d(sample.omega_PM_P);
+        this->omegaPrime_PM_P = cArray2EigenVector3d(sample.omegaPrime_PM_P);
+        // Attitude is an integrated state. Apply the sampled attitude once, at receipt.
+        this->sigma_PMState->setState(cArray2EigenMRPd(sample.sigma_PM).coeffs());
     }
 
+    if (newTranslation || newRotation) {
+        const double time = epochSeconds(currentSimNanos); // [s]
+        if (this->inertialFrame && this->inertialFrame->acceptedTimeNanos == currentSimNanos) {
+            if (this->inertialFrame->originReady) {
+                this->refreshPrescribedKinematics(time);
+            } else {
+                this->updateRelativeKinematics(time);
+            }
+            this->sumMassProps();
+            *this->massPropsChangedByCommand = true;
+        } else {
+            // Relative outputs can use the new command while the hub still holds an earlier pose.
+            this->propagatePrescribedState(time);
+        }
+    }
     if (!this->inertialFrame) {
         this->computePrescribedMotionInertialStates();
-    } else if ((hasTranslation || hasRotation) && this->inertialFrame->acceptedTimeNanos == currentSimNanos) {
-        const double time = epochSeconds(currentSimNanos); // [s]
-        if (this->inertialFrame->originReady) {
-            // Combine the command with the hub pose and rate accepted at the same tick.
-            this->refreshPrescribedKinematics(time);
-        } else {
-            this->updateRelativeKinematics(time);
-        }
-        this->sumMassProps();
-        *this->massPropsChangedByCommand = true;
     }
 
     // Call the method to write the output messages

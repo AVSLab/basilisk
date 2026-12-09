@@ -135,9 +135,11 @@ def test_scheduled_rotation_applies_to_following_interval():
     # A command between spacecraft steps cannot revise the preceding inertial measurement.
     accepted = state()
     command.sigma_PM = [0.0, 0.0, 0.0]
-    source.write(command, tick + step // 2)
+    command.omegaPrime_PM_P = [0.0, 0.0, 0.2]  # [rad/s^2]
+    source.write(command, tick + step // 4)
     arm.UpdateState(tick + step // 2)
     np.testing.assert_array_equal(relative().sigma_PM, command.sigma_PM)
+    np.testing.assert_allclose(relative().omega_PM_P, [0.0, 0.0, 0.45])  # [rad/s] after 0.25 s
     assert state.timeWritten() == tick
     np.testing.assert_array_equal(state().sigma_BN, accepted.sigma_BN)
 
@@ -151,6 +153,48 @@ def _spacecraft_with_prescribed_body():
     arm.setIPntPc_P(np.diag([1.0, 2.0, 3.0]).tolist())  # [kg*m^2]
     sc.addStateEffector(arm)
     return sc, arm
+
+
+@pytest.mark.parametrize("epoch", [0, 120_000_000_000_000_000])  # [ns]
+def test_prescribed_commands_propagate_from_each_write_time(epoch):
+    """Late samples use their own write times, and held samples leave the integrated attitude free to advance."""
+    sc, arm = _spacecraft_with_prescribed_body()
+    step = macros.sec2nano(1.0)  # [ns]
+    translation = messaging.PrescribedTranslationMsgPayload()
+    translation.r_PM_M = [1.0, 0.0, 0.0]  # [m]
+    translation.rPrime_PM_M = [2.0, 0.0, 0.0]  # [m/s]
+    translation.rPrimePrime_PM_M = [0.5, 0.0, 0.0]  # [m/s^2]
+    position_source = messaging.PrescribedTranslationMsg().write(translation, epoch)
+    rotation_source = messaging.PrescribedRotationMsg()
+    arm.prescribedTranslationInMsg.subscribeTo(position_source)
+    arm.prescribedRotationInMsg.subscribeTo(rotation_source)
+    position = arm.prescribedTranslationOutMsg.addSubscriber()
+    rotation = arm.prescribedRotationOutMsg.addSubscriber()
+    sc.Reset(epoch)
+
+    # Position, speed, angle and angular rate at successive dynamics ticks [m, m/s, rad, rad/s].
+    expected = [(1.0, 2.0, 0.0, 0.0), (3.25, 2.5, 0.16, 0.12),
+                (8.4375, 0.75, 0.30, 0.16), (8.9375, 0.25, 0.48, 0.20)]
+    for index, (x, speed, angle, rate) in enumerate(expected):
+        tick = epoch + index * step  # [ns]
+        sc.UpdateState(tick)
+        if index == 1:
+            command = messaging.PrescribedRotationMsgPayload()
+            command.sigma_PM = [0.0, 0.0, np.tan(0.16 / 4)]  # 0.16 rad about z
+            command.omega_PM_P = [0.0, 0.0, 0.1]  # [rad/s]
+            command.omegaPrime_PM_P = [0.0, 0.0, 0.04]  # [rad/s^2]
+            rotation_source.write(command, tick - step // 2)
+        if index == 2:
+            translation.r_PM_M = [8.0, 0.0, 0.0]  # [m]
+            translation.rPrime_PM_M = [1.0, 0.0, 0.0]  # [m/s]
+            translation.rPrimePrime_PM_M = [-0.5, 0.0, 0.0]  # [m/s^2]
+            position_source.write(translation, tick - step // 2)
+        arm.UpdateState(tick)
+        assert position.timeWritten() == rotation.timeWritten() == tick
+        np.testing.assert_allclose(position().r_PM_M, [x, 0, 0])
+        np.testing.assert_allclose(position().rPrime_PM_M, [speed, 0, 0])
+        np.testing.assert_allclose(rotation().omega_PM_P, [0, 0, rate])
+        np.testing.assert_allclose(rotation().sigma_PM, [0, 0, np.tan(angle / 4)], rtol=0, atol=1e-6)
 
 
 @pytest.mark.parametrize("gravity_query_time", [1.0, 5.0])  # [s]
@@ -471,7 +515,6 @@ def test_prescribed_motion_state_effector(show_plots,
     prescribed_body.setSigma_PM(sigma_P0M)
     prescribed_body.setSigma_MB([0.0, 0.0, 0.0])
     sc_object.addStateEffector(prescribed_body)
-    sim.AddModelToTask(task_name, prescribed_body)
 
     # Create the prescribed rotational motion profiler
     ang_accel_max = 0.5 * macros.D2R  # [rad/s^2]
@@ -510,6 +553,7 @@ def test_prescribed_motion_state_effector(show_plots,
     prescribed_translation_msg = messaging.LinearTranslationRigidBodyMsg().write(prescribed_translation_msg_data)
     one_dof_translation_profiler.linearTranslationRigidBodyInMsg.subscribeTo(prescribed_translation_msg)
     prescribed_body.prescribedTranslationInMsg.subscribeTo(one_dof_translation_profiler.prescribedTranslationOutMsg)
+    sim.AddModelToTask(task_name, prescribed_body)
 
     # Add Earth gravity to the simulation
     earth_gravity = gravityEffector.GravBodyData()

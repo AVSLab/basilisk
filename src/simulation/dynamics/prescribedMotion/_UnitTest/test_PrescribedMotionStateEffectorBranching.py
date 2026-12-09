@@ -100,7 +100,6 @@ def test_prescribed_branching_spinning_body_one_dof(show_plots):
 
     # Create prescribed motion object
     prescribed_platform = create_prescribed_body(r_P0M_M, sigma_P0M)
-    sim.AddModelToTask(task_name, prescribed_platform)
     sc_object.addStateEffector(prescribed_platform)
 
     # Create rotational motion profiler
@@ -138,6 +137,7 @@ def test_prescribed_branching_spinning_body_one_dof(show_plots):
     prescribed_translation_msg = messaging.LinearTranslationRigidBodyMsg().write(prescribed_translation_msg_data)
     one_dof_translation_profiler.linearTranslationRigidBodyInMsg.subscribeTo(prescribed_translation_msg)
     prescribed_platform.prescribedTranslationInMsg.subscribeTo(one_dof_translation_profiler.prescribedTranslationOutMsg)
+    sim.AddModelToTask(task_name, prescribed_platform)
 
     # Create the spinning body
     spinning_body_one_dof = spinningBodyOneDOFStateEffector.SpinningBodyOneDOFStateEffector()
@@ -267,7 +267,6 @@ def test_prescribed_branching_spinning_body_two_dof(show_plots):
 
     # Create prescribed motion object
     prescribed_platform = create_prescribed_body(r_P0M_M, sigma_P0M)
-    sim.AddModelToTask(task_name, prescribed_platform)
     sc_object.addStateEffector(prescribed_platform)
 
     # Create rotational motion profiler
@@ -305,6 +304,7 @@ def test_prescribed_branching_spinning_body_two_dof(show_plots):
     prescribed_translation_msg = messaging.LinearTranslationRigidBodyMsg().write(prescribed_translation_msg_data)
     one_dof_translation_profiler.linearTranslationRigidBodyInMsg.subscribeTo(prescribed_translation_msg)
     prescribed_platform.prescribedTranslationInMsg.subscribeTo(one_dof_translation_profiler.prescribedTranslationOutMsg)
+    sim.AddModelToTask(task_name, prescribed_platform)
 
     # Create the spinning body
     spinning_body_two_dof = spinningBodyTwoDOFStateEffector.SpinningBodyTwoDOFStateEffector()
@@ -465,7 +465,6 @@ def test_prescribed_branching_linear_translation_one_dof(show_plots):
 
     # Create prescribed motion object
     prescribed_platform = create_prescribed_body(r_P0M_M, sigma_P0M)
-    sim.AddModelToTask(task_name, prescribed_platform)
     sc_object.addStateEffector(prescribed_platform)
 
     # Create the prescribed rotational motion profiler
@@ -503,6 +502,7 @@ def test_prescribed_branching_linear_translation_one_dof(show_plots):
     prescribed_translation_msg = messaging.LinearTranslationRigidBodyMsg().write(prescribed_translation_msg_data)
     one_dof_translation_profiler.linearTranslationRigidBodyInMsg.subscribeTo(prescribed_translation_msg)
     prescribed_platform.prescribedTranslationInMsg.subscribeTo(one_dof_translation_profiler.prescribedTranslationOutMsg)
+    sim.AddModelToTask(task_name, prescribed_platform)
 
     # Create the translating body
     translating_body_one_dof = linearTranslationOneDOFStateEffector.LinearTranslationOneDOFStateEffector()

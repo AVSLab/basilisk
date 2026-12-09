@@ -52,14 +52,16 @@ does not restore initial states or clear prescribed motion values, and it does n
 parent states. See :ref:`effectorInitialization`.
 
 The initial position, translational velocity, and angular velocity apply at the spacecraft's
-reset epoch. Prescribed accelerations propagate from that epoch until the effector reads a
-translation or rotation command. Each scheduled effector update reapplies the latest written
-sample for each connected input, using the current task time as that component's new epoch.
-On each command tick, let the spacecraft advance to that time before the effector reads the
-new sample. The effector's inertial output at that tick includes the new command, which
-also supplies the initial state for the following integration interval.
-Schedule the profiler to provide a fresh sample before the effector runs. A slower publisher
-causes the same sampled state to restart on intervening ticks.
+reset epoch. Each input is sampled independently. Give each new command on an input a distinct
+message write timestamp, including when writing messages from Python. The effector extrapolates
+position, translational velocity, and angular velocity from the corresponding message timestamp
+using the commanded accelerations. Motion continues between writes, so the publisher can run
+more slowly than the dynamics task.
+
+The effector applies the commanded attitude (``sigma_PM``) once when it reads a new rotation sample.
+The spacecraft integrates the attitude from that point. To apply an attitude at its intended tick,
+schedule the effector after both the spacecraft and the publisher. Its inertial output then includes
+the correction at that tick, and the following integration interval starts with the commanded attitude.
 
 
 Module Overview
