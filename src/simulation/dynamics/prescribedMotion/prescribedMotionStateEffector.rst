@@ -53,7 +53,9 @@ parent states. See :ref:`effectorInitialization`.
 
 At spacecraft reset, each written command stamped at or before the reset tick supplies that
 component's initial motion. Other components use their configured initial values. The spacecraft
-uses this motion to convert its initial center-of-mass position and velocity to the hub state.
+uses this motion and the hub's initial attitude and angular rate (from ``attRefInMsg`` when written)
+to convert its initial center-of-mass position and velocity to the hub state. A written
+``transRefInMsg`` supplies the hub position and velocity directly.
 Give each new command on an input a distinct write timestamp, including when writing messages
 from Python. The effector extrapolates
 position, translational velocity, and angular velocity from the corresponding message timestamp

@@ -214,6 +214,42 @@ def test_prescribed_initial_state_preserves_spacecraft_center_of_mass(initializa
         np.testing.assert_allclose(rotation_out().sigma_PM, attitude, rtol=0, atol=1e-14)
 
 
+@pytest.mark.parametrize("translation_reference", ["disconnected", "unwritten", "written"])
+def test_offset_arm_reset_with_hub_attitude_reference(translation_reference):
+    """A written hub attitude and rate orient the center-of-mass offset at reset."""
+    sc, arm = _spacecraft_with_prescribed_body()
+    sc.hub.r_CN_NInit = [100.0, 0.0, 0.0]  # [m]
+    sc.hub.v_CN_NInit = [10.0, 0.0, 0.0]  # [m/s]
+    epoch = macros.sec2nano(5.0)  # [ns]
+    motion = messaging.PrescribedTranslationMsgPayload()
+    motion.r_PM_M = [2.0, 0.0, 0.0]  # [m]
+    arm.prescribedTranslationInMsg.subscribeTo(messaging.PrescribedTranslationMsg().write(motion, epoch))
+    attitude = messaging.AttRefMsgPayload()
+    attitude.sigma_RN = [0.0, 0.0, np.tan(np.pi / 8)]  # [-] 90 degrees about inertial z
+    attitude.omega_RN_N = [0.5, 0.0, 0.0]  # [rad/s]
+    sc.attRefInMsg.subscribeTo(messaging.AttRefMsg().write(attitude, epoch))
+
+    # Equal masses put C one meter along inertial y from B. Its velocity relative to B is along z.
+    hub_position = [100.0, -1.0, 0.0]  # [m]
+    hub_velocity = [10.0, 0.0, -0.5]  # [m/s]
+    if translation_reference != "disconnected":
+        reference = messaging.TransRefMsg()
+        sc.transRefInMsg.subscribeTo(reference)
+        if translation_reference == "written":
+            hub_position = [20.0, 0.0, 0.0]  # [m]
+            hub_velocity = [3.0, 0.0, 0.0]  # [m/s]
+            translation = messaging.TransRefMsgPayload()
+            translation.r_RN_N, translation.v_RN_N = hub_position, hub_velocity
+            reference.write(translation, epoch)
+
+    sc.Reset(epoch)
+    state = sc.scStateOutMsg.read()
+    np.testing.assert_allclose(state.r_BN_N, hub_position, rtol=0, atol=1e-12)  # [m]
+    np.testing.assert_allclose(state.v_BN_N, hub_velocity, rtol=0, atol=1e-12)  # [m/s]
+    np.testing.assert_allclose(state.r_CN_N, np.add(hub_position, [0, 1, 0]), rtol=0, atol=1e-12)  # [m]
+    np.testing.assert_allclose(state.v_CN_N, np.add(hub_velocity, [0, 0, 0.5]), rtol=0, atol=1e-12)  # [m/s]
+
+
 @pytest.mark.parametrize("epoch", [0, 120_000_000_000_000_000])  # [ns]
 def test_prescribed_commands_propagate_from_each_write_time(epoch):
     """Late samples use their own write times, and held samples leave the integrated attitude free to advance."""

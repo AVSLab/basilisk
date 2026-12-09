@@ -356,6 +356,8 @@ void Spacecraft::registerDynamics()
     this->linkInStates(this->dynManager);
     this->gravField.linkInStates(this->dynManager);
     this->hub.linkInStates(this->dynManager);
+    // The center-of-mass offset and its inertial velocity depend on the initial hub attitude and rate.
+    this->applyPrescribedMotion();
 
     // - Update the mass properties of the spacecraft to retrieve c_B and cDot_B to update r_BN_N and v_BN_N
     if (this->pointMassTranslationalOnly) {
@@ -369,9 +371,9 @@ void Spacecraft::registerDynamics()
         this->updateSCMassProps(this->timeBefore);
     }
 
-    if (!this->pointMassTranslationalOnly) {
-        // - Edit r_BN_N and v_BN_N to take into account that point B and point C are not coincident
-        // - Pulling the state from the hub at this time gives us r_CN_N
+    // A written translation reference already specifies point B. Otherwise the initial state specifies point C.
+    const bool hubTranslationPrescribed = this->transRefInMsg.isLinked() && this->transRefInMsg.isWritten();
+    if (!this->pointMassTranslationalOnly && !hubTranslationPrescribed) {
         Eigen::Vector3d rInit_BN_N = this->hubR_N->stateView();
         Eigen::MRPd sigma_BN(this->hubSigma->stateView().data());
         Eigen::Matrix3d dcm_NB = sigma_BN.toRotationMatrix();
@@ -396,8 +398,6 @@ void Spacecraft::registerDynamics()
         (*dynIt)->linkInStates(this->dynManager);
     }
 
-    // If set, read in and prescribe attitude reference motion as initial states
-    this->applyPrescribedMotion();
     this->updateAcceptedInertialState();
 
     // Reset evaluates derivatives before the first synchronized update.
