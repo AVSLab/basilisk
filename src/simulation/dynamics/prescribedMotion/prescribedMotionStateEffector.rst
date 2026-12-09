@@ -51,9 +51,11 @@ Mass is also validated before state registration during spacecraft initializatio
 does not restore initial states or clear prescribed motion values, and it does not access
 parent states. See :ref:`effectorInitialization`.
 
-The initial position, translational velocity, and angular velocity apply at the spacecraft's
-reset epoch. Each input is sampled independently. Give each new command on an input a distinct
-message write timestamp, including when writing messages from Python. The effector extrapolates
+At spacecraft reset, each written command stamped at or before the reset tick supplies that
+component's initial motion. Other components use their configured initial values. The spacecraft
+uses this motion to convert its initial center-of-mass position and velocity to the hub state.
+Give each new command on an input a distinct write timestamp, including when writing messages
+from Python. The effector extrapolates
 position, translational velocity, and angular velocity from the corresponding message timestamp
 using the commanded accelerations. Motion continues between writes, so the publisher can run
 more slowly than the dynamics task.

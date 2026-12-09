@@ -178,6 +178,42 @@ def _spacecraft_with_prescribed_body():
     return sc, arm
 
 
+@pytest.mark.parametrize("initialization", ["setters", "messages"])
+def test_prescribed_initial_state_preserves_spacecraft_center_of_mass(initialization):
+    """Setters and commands written before reset give the same hub and center-of-mass motion."""
+    sc, arm = _spacecraft_with_prescribed_body()
+    sc.hub.r_CN_NInit = [100.0, 0.0, 0.0]  # [m]
+    sc.hub.v_CN_NInit = [10.0, 0.0, 0.0]  # [m/s]
+    position = [2.0, 0.0, 0.0]  # [m]
+    velocity = [4.0, 0.0, 0.0]  # [m/s]
+    attitude = [0.1, 0.0, 0.0]  # [-] MRPs
+    epoch = macros.sec2nano(5.0)  # [ns]
+    if initialization == "setters":
+        arm.setR_PM_M(position)
+        arm.setRPrime_PM_M(velocity)
+        arm.setSigma_PM(attitude)
+    else:
+        translation = messaging.PrescribedTranslationMsgPayload()
+        translation.r_PM_M, translation.rPrime_PM_M = position, velocity
+        rotation = messaging.PrescribedRotationMsgPayload()
+        rotation.sigma_PM = attitude
+        arm.prescribedTranslationInMsg.subscribeTo(messaging.PrescribedTranslationMsg().write(translation, epoch))
+        arm.prescribedRotationInMsg.subscribeTo(messaging.PrescribedRotationMsg().write(rotation, epoch))
+
+    rotation_out = arm.prescribedRotationOutMsg.addSubscriber()
+    for update, elapsed in ((sc.Reset, 0), (sc.UpdateState, 0), (sc.UpdateState, 1)):  # [s] since reset
+        tick = epoch + macros.sec2nano(elapsed)  # [ns]
+        update(tick)
+        state = sc.scStateOutMsg.read()
+        # Equal masses put the center of mass halfway between the hub and the moving arm.
+        np.testing.assert_allclose(state.r_BN_N, [99.0 + 8.0 * elapsed, 0, 0], rtol=0, atol=1e-12)  # [m]
+        np.testing.assert_allclose(state.v_BN_N, [8.0, 0, 0], rtol=0, atol=1e-12)  # [m/s]
+        np.testing.assert_allclose(state.r_CN_N, [100.0 + 10.0 * elapsed, 0, 0], rtol=0, atol=1e-12)  # [m]
+        np.testing.assert_allclose(state.v_CN_N, [10.0, 0, 0], rtol=0, atol=1e-12)  # [m/s]
+        assert rotation_out.timeWritten() == tick
+        np.testing.assert_allclose(rotation_out().sigma_PM, attitude, rtol=0, atol=1e-14)
+
+
 @pytest.mark.parametrize("epoch", [0, 120_000_000_000_000_000])  # [ns]
 def test_prescribed_commands_propagate_from_each_write_time(epoch):
     """Late samples use their own write times, and held samples leave the integrated attitude free to advance."""

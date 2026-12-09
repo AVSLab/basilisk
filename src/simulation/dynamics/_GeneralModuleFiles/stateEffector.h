@@ -186,8 +186,9 @@ class StateEffector
         Eigen::MRPd sigma_BN) = 0; //!< Method for each stateEffector to calculate derivatives
 
 #ifndef SWIG
-    /** @brief Apply eligible motion commands at an accepted integration boundary.
-     * @param epoch [ns] Accepted spacecraft time.
+    /** @brief Apply eligible motion commands at spacecraft initialization or an accepted step boundary.
+     * @param epoch [ns] Spacecraft reset or step-boundary time.
+     * @note During initialization this runs after state registration and before linkInStates().
      */
     virtual void applyPrescribedCommands(uint64_t epoch [[maybe_unused]]) {}
 

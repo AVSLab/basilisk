@@ -362,6 +362,10 @@ void Spacecraft::registerDynamics()
         (*this->m_SC)(0, 0) = this->hub.mHub;
         (*this->ISCPntB_B) = this->hub.IHubPntBc_B;
     } else {
+        // Use the prescribed pose and rates at reset when converting the initial center-of-mass state to the hub state.
+        for (StateEffector* effector : this->states) {
+            effector->applyPrescribedCommands(this->timeBeforeNanos);
+        }
         this->updateSCMassProps(this->timeBefore);
     }
 
