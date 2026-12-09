@@ -219,8 +219,9 @@ bool GravityEffector::ephemeridesReady() const
            });
 }
 
-void GravityEffector::loadEphemerides(bool atReset)
+const GravBodyData* GravityEffector::loadEphemerides(bool atReset)
 {
+    const GravBodyData* firstUnwrittenBody = nullptr;
     this->bodiesResolved = false;
     this->originReady = true;
     // Updates the central body
@@ -230,6 +231,9 @@ void GravityEffector::loadEphemerides(bool atReset)
             body->ephemerisReady = true; // Keep a manually configured initial planet state.
         } else {
             body->loadEphemeris();
+        }
+        if (!body->ephemerisReady && !firstUnwrittenBody) {
+            firstUnwrittenBody = body.get();
         }
 
         if (!body->isCentralBody)
@@ -246,6 +250,7 @@ void GravityEffector::loadEphemerides(bool atReset)
         }
     }
     this->bodiesResolved = true;
+    return firstUnwrittenBody;
 }
 
 void GravityEffector::writeOutputMessages(uint64_t currentSimNanos)

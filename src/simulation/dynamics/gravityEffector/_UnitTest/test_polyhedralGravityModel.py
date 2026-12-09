@@ -760,7 +760,8 @@ def test_reset_waits_for_planet_ephemerides(initially_written):
     payloads[0].PositionVector = [8000.0, 1000.0, -500.0]  # [m]
     payloads[1].PositionVector = [384.4e6, 0.0, 0.0]  # [m]
     messages = [messaging.SpicePlanetStateMsg(), messaging.SpicePlanetStateMsg()]
-    for i, body in enumerate([result.body, moon]):
+    bodies = (result.body, moon)
+    for i, body in enumerate(bodies):
         body.planetBodyInMsg.subscribeTo(messages[i])
         if i in initially_written:
             messages[i].write(payloads[i])
@@ -801,8 +802,14 @@ def test_reset_waits_for_planet_ephemerides(initially_written):
         assert result.sc.totRotEnergy == pytest.approx(expected_rotation)
         with pytest.raises(BasiliskError, match="orbital energy.*ephemeris"):
             result.sc.computeEnergyMomentum(0.0)
-        with pytest.raises(BasiliskError, match="ephemeris must be written"):
+        missing_body = moon if central_written else result.body
+        with pytest.raises(BasiliskError, match="ephemeris must be written") as error:
             result.sc.UpdateState(macros.sec2nano(1.0))
+        message = str(error.value)
+        assert f"spacecraft '{result.sc.ModelTag}'" in message
+        assert f"planet '{missing_body.planetName}'" in message
+        for i in initially_written:
+            assert bodies[i].planetName not in message
     for msg, payload in zip(messages, payloads):
         msg.write(payload)
     result.sim.ConfigureStopTime(macros.sec2nano(1.0))

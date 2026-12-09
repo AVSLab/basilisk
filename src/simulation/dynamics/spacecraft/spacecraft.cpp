@@ -684,14 +684,15 @@ void Spacecraft::equationsOfMotionDiffusion(double integTimeSeconds, double time
 void Spacecraft::prepareIntegrationInputs(uint64_t integrateToThisTimeNanos)
 {
     this->validateAttitudeReference();
-    this->gravField.loadEphemerides(false);
+    const auto* unwrittenBody = this->gravField.loadEphemerides(false);
     if (!this->gravField.originReady) {
         this->dynManager.inertialFrame.originReady = false;
     }
-    const bool ephemeridesReady = this->gravField.ephemeridesReady();
-    if (!ephemeridesReady && integrateToThisTimeNanos != this->timeBeforeNanos) {
+    if (unwrittenBody && integrateToThisTimeNanos != this->timeBeforeNanos) {
         this->bskLogger.bskError(
-            "spacecraft: a linked planet ephemeris must be written before advancing the dynamics.");
+            "spacecraft '%s', planet '%s': the linked ephemeris must be written before advancing the dynamics.",
+            this->ModelTag.c_str(),
+            unwrittenBody->planetName.c_str());
     }
     if (!this->getIntegrationOwner()) {
         // The primary samples first so that secondaries can read its forwarded ephemeris.

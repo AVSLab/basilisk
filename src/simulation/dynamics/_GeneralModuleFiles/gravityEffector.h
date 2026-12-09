@@ -240,7 +240,11 @@ class GravityEffector : public SysModel
     bool ephemeridesReady() const; //!< Check the current samples, including bodies refreshed by another spacecraft.
     bool bodiesResolved = false;   //!< The last scan completed and identified the integration origin.
     bool originReady = false;      //!< The last gravity sample included the integration origin.
-    void loadEphemerides(bool atReset);
+    /** @brief Sample the planet ephemerides and identify the integration origin.
+     * @param atReset Preserve the initial state of bodies with unlinked inputs during reset.
+     * @return First body with an unwritten linked ephemeris, or nullptr if all inputs are ready.
+     */
+    const GravBodyData* loadEphemerides(bool atReset);
     void updateInertialPosAndVelAtOffset(const Eigen::Vector3d& r_BF_N, const Eigen::Vector3d& rDot_BF_N, double dt);
 
     /** Writes to centralBodyOutMsg if it is linked and there is a central body */
