@@ -253,9 +253,8 @@ void SpinningBodyNDOFStateEffector::writeOutputStateMessages(uint64_t CurrentClo
         if (this->spinningBodyOutMsgs[spinningBodyIndex]->isLinked()) {
             HingedRigidBodyMsgPayload spinningBodyBuffer = this->spinningBodyOutMsgs[spinningBodyIndex]->zeroMsgPayload;
 
-            const auto stateIndex = static_cast<Eigen::Index>(spinningBodyIndex);
-            spinningBodyBuffer.theta = this->thetaState->stateView()(stateIndex);
-            spinningBodyBuffer.thetaDot = this->thetaDotState->stateView()(stateIndex);
+            spinningBodyBuffer.theta = spinningBody->theta;
+            spinningBodyBuffer.thetaDot = spinningBody->thetaDot;
             this->spinningBodyOutMsgs[spinningBodyIndex]->write(&spinningBodyBuffer, this->moduleID, CurrentClock);
         }
 

@@ -185,9 +185,6 @@ class DynamicObject : public SysModel
     /** @brief Run optional callbacks after the entire dynamics group has published. */
     virtual void runAcceptedStateCallbacks() {}
 
-    /** @brief Undo changes from step preparation or trial evaluation after a rejected step. */
-    virtual void restoreAfterFailedStep() {}
-
     /** @brief Reject changes that would invalidate the fixed state layout. */
     void requireMutableTopology(const char* operation) const;
 };

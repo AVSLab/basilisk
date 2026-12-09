@@ -185,9 +185,8 @@ void LinearTranslationNDOFStateEffector::writeOutputStateMessages(uint64_t Curre
     for (auto& translatingBody : this->translatingBodyVec) {
         if (this->translatingBodyOutMsgs[i]->isLinked()) {
             translatingBodyBuffer = this->translatingBodyOutMsgs[i]->zeroMsgPayload;
-            const auto stateIndex = static_cast<Eigen::Index>(i);
-            translatingBodyBuffer.rho = this->rhoState->stateView()(stateIndex);
-            translatingBodyBuffer.rhoDot = this->rhoDotState->stateView()(stateIndex);
+            translatingBodyBuffer.rho = translatingBody->rho;
+            translatingBodyBuffer.rhoDot = translatingBody->rhoDot;
             this->translatingBodyOutMsgs[i]->write(&translatingBodyBuffer, this->moduleID, CurrentClock);
         }
 

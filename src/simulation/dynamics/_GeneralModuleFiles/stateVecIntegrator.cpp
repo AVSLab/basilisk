@@ -20,7 +20,6 @@
 #include "stateVecIntegrator.h"
 #include "dynamicObject.h"
 #include <algorithm>
-#include <exception>
 
 StateVecIntegrator::StateVecIntegrator(DynamicObject* dynIn)
     : dynPtrs{ dynIn }
@@ -42,17 +41,6 @@ void StateVecIntegrator::validateFinalStates() const
 {
     for (DynamicObject* object : this->dynPtrs) {
         object->validateIntegratedState();
-    }
-}
-
-void StateVecIntegrator::restoreDynamicsAfterFailedStep() const
-{
-    for (DynamicObject* object : this->dynPtrs) {
-        try {
-            object->restoreAfterFailedStep();
-        } catch (const std::exception& error) {
-            object->bskLogger.bskLog(BSK_WARNING, "Failed to restore dynamics after a rejected step: %s", error.what());
-        }
     }
 }
 

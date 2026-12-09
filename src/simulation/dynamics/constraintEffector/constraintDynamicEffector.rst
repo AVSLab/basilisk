@@ -195,7 +195,6 @@ once per accepted timestamp.
 When scheduling the constraint for telemetry or status commands, use the spacecraft module's rate.
 Between accepted dynamics steps, its output retains the force, torques, violation, filtered values,
 and timestamp. A status command takes effect at the next dynamics evaluation.
-A rejected integration trial leaves the previous constraint message available.
 ``Fc_N`` is the force on endpoint 1 in inertial frame components. Endpoint 2 receives its negative.
 The torques ``L1_B1`` and ``L2_B2`` are expressed in their respective endpoint frames.
 

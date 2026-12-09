@@ -131,8 +131,8 @@ def test_unitThrusters(testFixture, show_plots, thrustNumber, initialConditions,
 
 
 @pytest.mark.parametrize("mount", ["hub", "hub-message", "external"])
-def test_accepted_thrust_after_rejected_rkf45_step(mount):
-    """Nozzle loads follow the accepted thrust factor and mount pose through rejection and retry."""
+def test_accepted_thrust_after_rkf45_step(mount):
+    """Nozzle loads follow the accepted thrust factor and mount pose on successive RKF45 steps."""
     sc = spacecraft.Spacecraft()
     sc.hub.mHub = 10.0  # [kg]
     sc.hub.IHubPntBc_B = (100.0 * np.eye(3)).tolist()  # [kg*m^2]
@@ -165,7 +165,7 @@ def test_accepted_thrust_after_rejected_rkf45_step(mount):
         force = np.array([0, 2.5, 0])  # [N]
         torque = np.array([0, 0.3, 5])  # [N*m] nozzle at (2, 0, 0) m in the hub frame
     elif mount == "hub-message":
-        # A mount coincident with the moving hub must still have zero offset after a rejected trial.
+        # A mount coincident with the moving hub must still have zero offset at publication.
         thrusters.addThruster(nozzle, sc.scStateOutMsg)
     else:
         thrusters.addThruster(nozzle)
@@ -201,31 +201,18 @@ def test_accepted_thrust_after_rejected_rkf45_step(mount):
     sc.UpdateState(step)
     check(step)
     thrusters.UpdateState(step)
-    factors = rk.safetyFactorForNextStepSize, rk.minimumFactorDecreaseForNextStepSize
-    rk.safetyFactorForNextStepSize = rk.minimumFactorDecreaseForNextStepSize = 0.0
-    with pytest.raises(RuntimeError, match="representable forward progress"):
-        sc.UpdateState(2 * step)
-    check(step)
     if mount == "external":
-        # Even a replacement stamped at the accepted tick cannot be sampled against a rejected hub pose.
         pose.r_BN_N = [10, 1, 3]  # [m] mount origin is 3 m along hub +Z
         pose.sigma_BN = [0, 0, 0]  # [-] mount +X now points along hub -Y
-        mount_msg.write(pose, step)
-    thrusters.moduleID += 1  # Distinguish a fresh write at the accepted tick from the previous message.
-    thrusters.UpdateState(step)
-    assert output.moduleID() == thrusters.moduleID
-    check(step)
-    if mount == "external":
         mount_msg.write(pose, 2 * step)
         force = np.array([0, -2.5, 0])  # [N]
         torque = np.array([7.5, -0.3, -5])  # [N*m] nozzle at (2, 0, 3) m in the hub frame
-    rk.safetyFactorForNextStepSize, rk.minimumFactorDecreaseForNextStepSize = factors
     sc.UpdateState(2 * step)
     check(2 * step)
 
 
-def test_thruster_first_timestamps_after_rejected_rkf45_step():
-    """A thruster scheduled before its spacecraft publishes the accepted tick through rejection and retry."""
+def test_thruster_first_timestamps_at_accepted_tick():
+    """A thruster scheduled before its spacecraft publishes the accepted tick on successive RKF45 steps."""
     step = macros.sec2nano(1.0)  # [ns]
     sim = SimulationBaseClass.SimBaseClass()
     sim.CreateNewProcess("dynamics").addTask(sim.CreateNewTask("dynamicsTask", step))
@@ -255,17 +242,9 @@ def test_thruster_first_timestamps_after_rejected_rkf45_step():
     accepted_factor = output().thrustFactor
     assert accepted_factor == pytest.approx(math.exp(-1.0))
 
-    factors = rk.safetyFactorForNextStepSize, rk.minimumFactorDecreaseForNextStepSize
-    rk.safetyFactorForNextStepSize = rk.minimumFactorDecreaseForNextStepSize = 0.0
-    with pytest.raises(RuntimeError, match="representable forward progress"):
-        sim.TotalSim.SingleStepProcesses()
-    assert output.timeWritten() == sc.timeBeforeNanos == step
-    assert output().thrustFactor == accepted_factor
-
-    rk.safetyFactorForNextStepSize, rk.minimumFactorDecreaseForNextStepSize = factors
     sim.TotalSim.SingleStepProcesses()
-    # The recorder sees the effector's own write before the spacecraft on both attempts.
-    np.testing.assert_array_equal(before_spacecraft.timesWritten(), [0, 0, step, step])
+    # The recorder sees the effector's own write before the spacecraft advances.
+    np.testing.assert_array_equal(before_spacecraft.timesWritten(), [0, 0, step])
     assert output.timeWritten() == sc.timeBeforeNanos == 2 * step
     assert output().thrustFactor == pytest.approx(math.exp(-2.0))
 

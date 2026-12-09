@@ -172,7 +172,6 @@ inertial state and timestamp even if another spacecraft has since refreshed a sh
 Its mass-state message also carries the accepted timestamp.
 Schedule articulated effectors at their parent spacecraft module's rate. Their inertial outputs use
 the spacecraft's accepted pose and timestamp, including when the hub follows a prescribed reference.
-A rejected integration trial leaves the previously published inertial messages available.
 A secondary subscribed to its primary's ``centralBodyOutMsg`` uses the sample forwarded at
 the start of the same integration step, with the original source timestamp.
 
@@ -193,8 +192,7 @@ Write every linked ephemeris before advancing simulation time. While a linked ce
 is unwritten, the spacecraft and its articulated bodies defer their inertial state messages.
 Mass properties and relative joint states can already be read.
 State-effector reaction forces and torques retain their initial zero values until the spacecraft
-evaluates the derivatives with a complete gravity sample. After a rejected integration trial,
-queries retain the last accepted reaction loads until the next successful update.
+evaluates the derivatives with a complete gravity sample.
 Hinge reaction forces and torques use the accepted hub angular velocity, including a written
 attitude reference, and the hinge acceleration from the last dynamics evaluation.
 A missing perturbing-body input alone does not prevent publication of the inertial state.
@@ -206,8 +204,6 @@ Its kinetic energy and momentum include prescribed-body commands read at the acc
 At a zero-duration update with a pending ephemeris, ``totOrbEnergy`` and ``orbPotentialEnergyContr``
 are ``NaN``. An advance rejected for a missing ephemeris leaves the stored diagnostics intact.
 Direct energy queries raise ``BasiliskError`` if any required body has an unavailable sample.
-If an integration error leaves effector data at a trial stage, direct spacecraft energy queries
-also raise ``BasiliskError``. The last reported energy remains available until the next successful spacecraft update.
 The public C++ method ``GravityEffector.updateEnergyContributions()`` also checks sample
 availability before adding to the caller's accumulator.
 Spacecraft sharing a ``GravBodyData`` see the same sample validity. After a missing ephemeris

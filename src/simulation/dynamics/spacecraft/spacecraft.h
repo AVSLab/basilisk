@@ -106,9 +106,6 @@ class Spacecraft : public DynamicObject
   private:
     std::vector<StateEffector*> states;         //!< Vector of state effectors attached to dynObject
     std::vector<DynamicEffector*> dynEffectors; //!< Vector of dynamic effectors attached to dynObject
-    StateBufferSegment rollbackSegment;         //!< Hub and effector states that preparation can change.
-    Eigen::VectorXd stateBeforePreparation;     //!< Accepted state before applying references or joint locks.
-    bool hasPreparationSnapshot = false;        //!< This attempt saved the state before preparation.
 
     template<typename Type>
     /** Assign the state engine state and parameter names to an effector */
@@ -176,7 +173,6 @@ class Spacecraft : public DynamicObject
     void prepareIntegrationInputs(uint64_t callTimeNanos) final;
     // A stage callback can connect a reference after the group has sampled its inputs.
     void validateIntegratedState() final { this->validateAttitudeReference(); }
-    void restoreAfterFailedStep() final;
     void refreshInitialDerivatives() final;
     void updateSystemTime(double stageTime);
     void prepareConstraintEndpoints(double time) final;

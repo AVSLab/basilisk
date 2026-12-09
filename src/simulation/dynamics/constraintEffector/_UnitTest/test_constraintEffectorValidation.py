@@ -127,7 +127,7 @@ def test_synchronized_constraint_at_time_zero(integrator_name, late_input):
         assert secondary.scStateOutMsg.read().v_BN_N[0] < 0.0
 
 
-def _run_constraint_with_central_origin(integrator_name, attachments, translated, pending=(), interruption=None):
+def _run_constraint_with_central_origin(integrator_name, attachments, translated, pending=(), replace_origin=False):
     """Return both hub accelerations at zero and their central-body-relative velocities after one step."""
     sim = SimulationBaseClass.SimBaseClass()
     process = sim.CreateNewProcess("process")
@@ -171,9 +171,6 @@ def _run_constraint_with_central_origin(integrator_name, attachments, translated
         sim.AddModelToTask("task", sc)
     sim.AddModelToTask("task", constraint)
     telemetry = constraint.constraintElements.addSubscriber()
-    if interruption == "rejected-trial":
-        hub_state = secondary.scStateOutMsg.addSubscriber()
-        branch_state = branches[-1].spinningBodyConfigLogOutMsg.addSubscriber()
     sim.InitializeSimulation()
     sim.ConfigureStopTime(0)
     sim.ExecuteSimulation()
@@ -182,7 +179,7 @@ def _run_constraint_with_central_origin(integrator_name, attachments, translated
     assert telemetry.isWritten() == (not pending)
     accelerations = [np.ravel(sc.dynManager.getStateObject(sc.hub.nameOfHubVelocity).getStateDeriv())
                      for sc in vehicles]
-    if interruption == "unwritten-origin":
+    if replace_origin:
         replacement = messaging.SpicePlanetStateMsg()
         center.planetBodyInMsg.subscribeTo(replacement)
         with pytest.raises(BasiliskError, match="ephemeris must be written"):
@@ -191,34 +188,11 @@ def _run_constraint_with_central_origin(integrator_name, attachments, translated
         constraint.writeOutputStateMessage(step)
         assert telemetry.timeWritten() == 0
         replacement.write(sample, 0)
-    elif interruption == "rejected-trial":
-        accepted_error = list(telemetry().psi_N)
-        accepted_positions = [list(reader().r_BN_N) for reader in (hub_state, branch_state)]
-        settings = (integrator.relTol, integrator.absTol, integrator.safetyFactorForNextStepSize,
-                    integrator.minimumFactorDecreaseForNextStepSize)
-        # Force a rejected candidate and prevent a smaller retry.
-        integrator.relTol = integrator.absTol = 1e-15
-        integrator.safetyFactorForNextStepSize = integrator.minimumFactorDecreaseForNextStepSize = 0.0
-        with pytest.raises(RuntimeError, match="representable forward progress"):
-            primary.UpdateState(step)
-        constraint.UpdateState(step)
-        assert telemetry.timeWritten() == 0
-        np.testing.assert_array_equal(telemetry().psi_N, accepted_error)
-        secondary.UpdateState(step)
-        branches[-1].UpdateState(step)
-        for reader, position in zip((hub_state, branch_state), accepted_positions):
-            assert reader.timeWritten() == 0
-            np.testing.assert_array_equal(reader().r_BN_N, position)
-        (integrator.relTol, integrator.absTol, integrator.safetyFactorForNextStepSize,
-         integrator.minimumFactorDecreaseForNextStepSize) = settings
     for i in pending:
         sources[i].write(sample, 0)
     sim.ConfigureStopTime(step)
     sim.ExecuteSimulation()
     assert telemetry.isWritten() and telemetry.timeWritten() == step
-    if interruption == "rejected-trial":
-        assert hub_state.timeWritten() == branch_state.timeWritten() == step
-        np.testing.assert_allclose(branch_state().r_BN_N, hub_state().r_BN_N)
     velocities = [np.array(sc.scStateOutMsg.read().v_BN_N) - sample.VelocityVector for sc in vehicles]
     positions = [np.array(sc.scStateOutMsg.read().r_BN_N) for sc in vehicles]
     # These endpoints coincide with their hub origins and have zero angular velocity.
@@ -337,12 +311,7 @@ def test_hub_constraint_at_planetary_distance(origin, boost, second_offset, seco
 @pytest.mark.parametrize("integrator_name", ["svIntegratorRKF45", "svStochasticIntegratorSOSRI"])
 def test_rejected_constraint_step_invalidates_replaced_origin(integrator_name):
     """Retain the last message during an origin outage and recover on the next successful advance."""
-    _run_constraint_with_central_origin(integrator_name, ("hub", "branch"), True, interruption="unwritten-origin")
-
-
-def test_constraint_retains_accepted_message_after_rejected_trial():
-    """A rejected RKF45 candidate must not overwrite the last accepted constraint measurement."""
-    _run_constraint_with_central_origin("svIntegratorRKF45", ("branch", "branch"), True, interruption="rejected-trial")
+    _run_constraint_with_central_origin(integrator_name, ("hub", "branch"), True, replace_origin=True)
 
 
 @pytest.mark.parametrize("integrator_name", ["svIntegratorRKF45", "svStochasticIntegratorSOSRI"])

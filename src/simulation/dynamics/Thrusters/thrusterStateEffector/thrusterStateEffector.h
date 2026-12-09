@@ -145,7 +145,6 @@ class ThrusterStateEffector final
     void validateRegisteredCount(); //!< Reject changes to the number of registered thrust-factor states
     std::optional<std::size_t> registeredThrusterCount; //!< Thruster count after successful state registration
     std::vector<BodyToHubInfo> acceptedMounts;          //!< Last accepted mount-to-hub transforms for nozzle telemetry.
-    uint64_t outputTimeNanos = 0;                       //!< [ns] Last published epoch, retained after a rejected step.
 
     THRArrayOnTimeCmdMsgPayload incomingCmdBuffer; //!< One-time allocation for savings
 

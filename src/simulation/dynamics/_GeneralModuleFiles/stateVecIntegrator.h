@@ -82,8 +82,6 @@ class StateVecIntegrator
     friend class integrator_step_test::StateVecIntegratorTestAccess;
     /** @brief Prepare workspace and execute the numerical method. */
     void integrate(double currentTime, double timeStep, std::optional<uint64_t> endTick = std::nullopt);
-    /** @brief Let each model undo step preparation and restore its accepted outputs after a failure. */
-    void restoreDynamicsAfterFailedStep() const;
     void prepareConstraintEndpoints(double time);
     std::optional<uint64_t> scheduledEndTick; ///< [ns] Exact scheduler target when available.
     std::optional<uint64_t> fixedStageTick;   ///< [ns] Active fixed-step start, midpoint, or end.

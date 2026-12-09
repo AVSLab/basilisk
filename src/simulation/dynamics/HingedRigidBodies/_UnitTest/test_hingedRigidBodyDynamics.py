@@ -20,7 +20,7 @@ import numpy as np
 import pytest
 
 from Basilisk.architecture import messaging
-from Basilisk.simulation import extForceTorque, gravityEffector, hingedRigidBodyStateEffector, spacecraft, svIntegrators
+from Basilisk.simulation import extForceTorque, gravityEffector, hingedRigidBodyStateEffector, spacecraft
 from Basilisk.utilities import SimulationBaseClass, macros
 
 
@@ -169,46 +169,6 @@ def test_hinge_reaction_uses_accepted_hub_rate():
     moment_b = np.cross(np.ravel(panel.r_HB_B) + arm, force) - np.cross(omega, inertia * joint.thetaDot * axis)  # [N*m]
     moment_c = moment_b - np.cross(np.ravel(body.hub.r_BcB_B), force)  # [N*m]
     np.testing.assert_allclose(scheduled - loads(), [force, moment_b, moment_c], rtol=1e-12, atol=1e-12)
-
-
-def test_hinge_reaction_survives_rejected_step(monkeypatch):
-    """Retain the accepted loads after rejection and match an uninterrupted RKF45 step on retry."""
-    step = 1.0  # [s]
-
-    def loads(panel):
-        return np.array([panel.forceOnBody_B, panel.torqueOnBodyPntB_B, panel.torqueOnBodyPntC_B])
-
-    final = []
-    for reject_trial in (False, True):
-        sim, body, panels, _ = _make_spacecraft(step, 40.0, (0.0, 0.0))  # [N*m/rad], [N*m*s/rad]
-        panel = panels[0]
-        panel.thetaDotInit = 1.0  # [rad/s]
-        body.hub.omega_BN_BInit = [0.3, 0.4, 0.5]  # [rad/s]
-        integrator = svIntegrators.svIntegratorRKF45(body)
-        body.setIntegrator(integrator)
-        state = body.scStateOutMsg.addSubscriber()
-        sim.InitializeSimulation()
-        sim.ConfigureStopTime(0)
-        sim.ExecuteSimulation()
-
-        accepted = loads(panel)
-        if reject_trial:
-            with monkeypatch.context() as trial:
-                trial.setattr(integrator, "relTol", 1e-15)
-                trial.setattr(integrator, "absTol", 1e-15)
-                trial.setattr(integrator, "safetyFactorForNextStepSize", 0.0)
-                trial.setattr(integrator, "minimumFactorDecreaseForNextStepSize", 0.0)
-                with pytest.raises(RuntimeError, match="representable forward progress"):
-                    body.UpdateState(macros.sec2nano(step))
-            body.calcForceTorqueFromStateEffectors(0.0, body.hub.omega_BN_BInit)
-            assert state.isWritten() and state.timeWritten() == 0
-            np.testing.assert_array_equal(loads(panel), accepted)
-
-        body.UpdateState(macros.sec2nano(step))
-        assert state.timeWritten() == macros.sec2nano(step)
-        final.append(loads(panel))
-        assert all(not np.allclose(new, old) for new, old in zip(final[-1], accepted))
-    np.testing.assert_allclose(final[1], final[0], rtol=1e-12, atol=1e-12, equal_nan=False)
 
 
 @pytest.mark.parametrize("case", ["gravity", "no_gravity", "damping"])

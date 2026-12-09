@@ -346,10 +346,6 @@ void Spacecraft::registerDynamics()
     }
 
     this->dynManager.finalizeStates();
-    const auto& registry = this->dynManager.getStateRegistry();
-    const auto& last = registry.getStateLayouts().back();
-    this->rollbackSegment = registry.getStateSegment(0, last.stateOffset + last.stateCount);
-    this->stateBeforePreparation.resize(static_cast<Eigen::Index>(this->rollbackSegment.count));
 
     // - Link in states for the Spacecraft, gravity and the hub
     this->linkInStates(this->dynManager);
@@ -701,22 +697,6 @@ void Spacecraft::prepareIntegrationInputs(uint64_t integrateToThisTimeNanos)
         // The primary samples first so that secondaries can read its forwarded ephemeris.
         this->gravField.writeOutputMessages(integrateToThisTimeNanos);
     }
-    // Same-tick references and joint locks can change states before the numerical method saves its entry state.
-    this->hasPreparationSnapshot = !this->states.empty() || integrateToThisTimeNanos == this->timeBeforeNanos;
-    if (this->hasPreparationSnapshot) {
-        this->stateBeforePreparation = this->dynManager.getStateRegistry().segmentView(this->rollbackSegment);
-    }
-}
-
-void Spacecraft::restoreAfterFailedStep()
-{
-    if (this->hasPreparationSnapshot) {
-        this->dynManager.getStateRegistry().segmentView(this->rollbackSegment) = this->stateBeforePreparation;
-        this->dynManager.inertialFrame.acceptedTimeNanos.reset(); // Effector caches may still hold trial values.
-        for (StateEffector* effector : this->states) {
-            effector->restoreRelativeMotion(this->timeBefore);
-        }
-    }
 }
 
 /*! @brief Prepare the spacecraft state after the group has sampled its inputs.
@@ -940,7 +920,7 @@ void Spacecraft::computeEnergyMomentum(double time)
  are calculated in the intergrator calls */
 void Spacecraft::calcForceTorqueFromStateEffectors(double time, Eigen::Vector3d omega_BN_B)
 {
-    // A rejected trial can leave stage derivatives in the state effectors.
+    // Hinge loads require derivatives evaluated with complete gravity inputs.
     if (!this->dynManager.inertialFrame.acceptedTimeNanos || !this->stateEffectorDerivativesReady ||
         !this->gravField.ephemeridesReady()) {
         return;

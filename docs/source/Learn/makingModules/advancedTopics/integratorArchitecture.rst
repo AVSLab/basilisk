@@ -235,8 +235,8 @@ Candidate assembly has a small internal protocol:
 Those phases describe scratch-buffer validity, not model registration. They prevent a
 method from accepting an incomplete candidate or mixing sparse and final assembly.
 On an attempted-step failure, the numerical method restores its step-entry state values before propagating the error.
-The restored states let MuJoCo scenes republish their scene-owned messages at the entry epoch.
-The noise generator, derivatives, and other callback effects retain their latest values.
+This exception ends the current simulation run. Stage messages, effector caches, derivatives,
+and the noise generator can retain trial values. Start a fresh simulation after correcting the cause.
 
 BSM and MuJoCo adapters
 -----------------------

@@ -171,9 +171,11 @@ bool ThrusterStateEffector::ReadInputs()
 void ThrusterStateEffector::writeOutputStateMessages(uint64_t CurrentClock)
 {
     this->validateRegisteredCount();
-    // The effector can run before the spacecraft. A rejected step clears the frame epoch until retry succeeds.
-    this->outputTimeNanos =
-        this->inertialFrame ? this->inertialFrame->acceptedTimeNanos.value_or(this->outputTimeNanos) : CurrentClock;
+    // The effector can run before the spacecraft has advanced to the current task tick.
+    if (this->inertialFrame && !this->inertialFrame->acceptedTimeNanos) {
+        return;
+    }
+    const uint64_t outputTimeNanos = this->inertialFrame ? *this->inertialFrame->acceptedTimeNanos : CurrentClock;
     const auto epoch = this->inertialOutputEpoch(CurrentClock);
     if (this->kappaState && epoch) {
         // Sampling for publication must not change the mounts used by the dynamics between scheduled updates.
@@ -191,7 +193,7 @@ void ThrusterStateEffector::writeOutputStateMessages(uint64_t CurrentClock)
         eigenVector3d2CArray(it->thrDir_B, tmpThruster.thrusterDirection);
         tmpThruster.maxThrust = it->MaxThrust;
         if (this->kappaState) {
-            // The integrator may have accepted or restored a state different from its last derivative sample.
+            // The integrator may have accepted a state different from its last derivative sample.
             tmpThruster.thrustFactor = this->kappaState->stateView()(static_cast<Eigen::Index>(idx), 0);
             const auto load = nozzleLoad(*it, this->acceptedMounts[idx], tmpThruster.thrustFactor);
             eigenVector3d2CArray(load.force_B, tmpThruster.thrustForce_B);
@@ -203,7 +205,7 @@ void ThrusterStateEffector::writeOutputStateMessages(uint64_t CurrentClock)
         }
         tmpThruster.thrustForce = v3Norm(tmpThruster.thrustForce_B);
 
-        this->thrusterOutMsgs[idx]->write(&tmpThruster, this->moduleID, this->outputTimeNanos);
+        this->thrusterOutMsgs[idx]->write(&tmpThruster, this->moduleID, outputTimeNanos);
 
         idx++;
     }

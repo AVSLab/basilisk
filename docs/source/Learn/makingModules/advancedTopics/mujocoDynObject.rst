@@ -32,8 +32,7 @@ rounded down if the midpoint falls between nanoseconds.
 After a step, the scene clock and its scene, site, mass, and scalar-joint messages describe the
 accepted state. The message timestamps retain the exact integer tick even at multi-year epochs.
 A synchronized scene publishes when its primary advances it. The integrator checks each scene's
-final body masses before accepting the step. On rejection, all scenes return to their entry
-states and refresh their own outputs at that epoch. Models on the dynamics tasks can still
+final body masses before accepting the step. Models on the dynamics tasks can
 read trial states during integration. With ``extraEoMCall = True``, optional drift and diffusion
 callbacks run after every synchronized scene has published. They can read their peers' accepted
 outputs even when those peers have ``extraEoMCall = False``. A synchronized :ref:`spacecraft`
@@ -41,9 +40,8 @@ also publishes its hub state and mass properties and calls each attached state e
 ``writeOutputStateMessages()`` before these callbacks. Outputs produced in an effector's own
 ``UpdateState()`` follow its task schedule.
 
-If an optional callback raises after editing a joint, the scene publishes the valid joint edits
-at the accepted tick before propagating the exception. If a callback supplies invalid body
-masses, the scene restores the last masses accepted by MuJoCo.
+An error in a dynamics task or an optional callback propagates to the caller. For the scope
+of the numerical integrator's state restoration, see :ref:`integratorArchitecture`.
 
 Installation
 ------------
