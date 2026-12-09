@@ -245,6 +245,13 @@ class GravityEffector : public SysModel
      * @return First body with an unwritten linked ephemeris, or nullptr if all inputs are ready.
      */
     const GravBodyData* loadEphemerides(bool atReset);
+
+    /** @brief Update the spacecraft's inertial position and velocity from its state relative to the integration origin.
+     * @param r_BF_N Spacecraft position relative to the integration origin, in inertial components [m].
+     * @param rDot_BF_N Spacecraft velocity relative to the integration origin, in inertial components [m/s].
+     * @param dt Signed offset from the central body's ephemeris write time to the evaluation time [s].
+     *           A negative value extrapolates the central body's position backward from that epoch.
+     */
     void updateInertialPosAndVelAtOffset(const Eigen::Vector3d& r_BF_N, const Eigen::Vector3d& rDot_BF_N, double dt);
 
     /** Writes to centralBodyOutMsg if it is linked and there is a central body */
