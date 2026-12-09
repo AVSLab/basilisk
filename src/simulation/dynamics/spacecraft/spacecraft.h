@@ -72,11 +72,7 @@ class Spacecraft : public DynamicObject
     HubEffector hub;                      //!< The spacecraft plus needs access to the spacecraft hub
     GravityEffector gravField;            //!< Gravity effector for gravitational field experienced by spacecraft
     bool pointMassTranslationalOnly = false; //!< -- If true, integrate only translational point-mass dynamics
-  private:
-    bool stateEffectorDerivativesReady = false; //!< The last dynamics evaluation computed state-effector derivatives.
-    bool useAcceptedEnergyEpoch = false;        //!< Supply the accepted tick to the scheduled virtual energy callback.
 
-  public:
     BSKLogger bskLogger;                         //!< BSK Logging
     Message<SCStatesMsgPayload> scStateOutMsg;   //!< spacecraft state output message
     Message<SCMassPropsMsgPayload> scMassOutMsg; //!< spacecraft mass properties output message
@@ -161,6 +157,9 @@ class Spacecraft : public DynamicObject
     std::string propName_inertiaPrimeSC;      //!< property name of inertiaPrimeSC
     std::string propName_centerOfMassPrimeSC; //!< property name of centerOfMassPrimeSC
     std::string propName_centerOfMassDotSC;   //!< property name of centerOfMassDotSC
+
+    bool stateEffectorDerivativesReady = false; //!< The last dynamics evaluation computed state-effector derivatives.
+    bool useAcceptedEnergyEpoch = false;        //!< Supply the accepted tick to the scheduled virtual energy callback.
 
   private:
     void registerDynamics();         //!< Register and link dynamics during Reset
