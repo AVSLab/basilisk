@@ -24,7 +24,7 @@ provides information on what this message is used for.
     :caption: GravityEffector Module I/O Messages
 
     output centralBodyOutMsg SpicePlanetStateMsgPayload
-        Central planet body state output message.
+        Central planet state. A connected ephemeris is forwarded after its first write and retains its source timestamp.
 
 The gravity effector contains a list of ``GravBodyData`` objects which contain the planet mass and size properties etc.
 The following table lists the Spice planet ephemeris input message that can be connected to a ``GravBodyData`` object.
@@ -129,21 +129,20 @@ requested simulation time. Like acceleration evaluation, it uses the loaded
 planet ephemeris and advances its orientation from the message timestamp.
 An absent or all-zero orientation uses the same identity fallback as acceleration.
 
-The spacecraft's reported ``totOrbEnergy`` includes mass times the specific
-potential. Planet positions and orientations for this calculation are evaluated
-at the output epoch, even when the integrator's last stage occurs earlier.
 For an isolated, static polyhedral body, orbital energy is conserved up to
 integration error. A rotating, non-axisymmetric body can exchange energy with
 the orbit. For uniform rotation about a fixed axis through the body's center,
 the conserved quantity is the Jacobi integral
 :math:`E/m-\boldsymbol{\omega}\cdot(\mathbf{r}\times\mathbf{v})`, using position
 and velocity relative to that center in an inertial frame.
+For scheduled spacecraft energy output and direct queries, see :ref:`spacecraft-energy-queries`.
 
 Custom C++ gravity models must follow the body-fixed position and negative
 potential-energy convention of ``GravityModel.computePotentialEnergy()``.
 The C++ ``GravityEffector.updateEnergyContributions()`` method also requires the
 evaluation time in nanoseconds so it does not depend on a cached integrator-stage
-time. Python calls to individual gravity models retain their existing signatures,
+time. It checks that the required ephemerides are available before adding to the caller's accumulator.
+Python calls to individual gravity models retain their existing signatures,
 including the ``positionWrtPlanet_N`` keyword on the ``GravityModel`` base-class
 wrapper and the point-mass and spherical-harmonic potential methods. This
 historical keyword still takes a body-fixed position despite its ``_N`` suffix.
@@ -159,3 +158,22 @@ evaluated field by a relative error of order :math:`(\omega\,\Delta t)^2`.
 The advanced orientation and its time derivative at the same epoch are stored as the state-engine properties
 ``[planetName].J20002Pfix`` and ``[planetName].J20002Pfix_dot``, both in the :math:`[PN]` convention of the
 planet state message.
+When spacecraft share a ``GravBodyData``, each spacecraft updates the planet position, velocity,
+gravitational parameter, orientation, and orientation derivative in its own state manager.
+Spacecraft sharing a ``GravBodyData`` see the same sample validity. After a missing ephemeris
+is written, sampling it on either spacecraft makes that body's data available to both.
+
+For spacecraft dynamics, gravity extrapolates planet position and orientation to the signed stage
+time supplied by the integrator in double-precision seconds. SOSRI can evaluate a stage before time
+zero. When the spacecraft accepts a state, the central body is extrapolated to the
+accepted clock tick. Subtracting the integer output and message timestamps before conversion to
+seconds preserves small offsets even years into a mission.
+A secondary subscribed to its primary's ``centralBodyOutMsg`` uses the sample forwarded at
+the start of the same integration step, with the original source timestamp.
+
+With ``planetBodyInMsg`` unlinked, reset preserves a manually assigned ``localPlanet``.
+The next ephemeris read replaces it with the zero payload, even on an update at the reset tick.
+To use a nonzero planet state throughout the simulation, write a ``SpicePlanetStateMsg`` before
+reset and subscribe the body's ``planetBodyInMsg`` to it.
+
+For spacecraft initialization and synchronized outputs, see :ref:`spacecraft-ephemeris-timing`.

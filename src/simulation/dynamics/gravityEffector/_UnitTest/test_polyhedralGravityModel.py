@@ -28,6 +28,7 @@ through both initialization entry points (issue 1744).
 """
 
 from collections import Counter
+from fractions import Fraction
 from types import SimpleNamespace
 
 import numpy as np
@@ -47,6 +48,8 @@ from Basilisk.utilities.supportDataTools.dataFetcher import DataFile, get_path
 
 SIDE_LENGTH = 1000.0  # [m]
 MU = 4.46e5  # [m^3/s^2]
+# Five Julian years plus a few nanoseconds that a double absolute epoch cannot retain.
+MISSION_EPOCH_NS = 5 * 31_557_600 * 1_000_000_000 + 3  # [ns]
 
 
 def _make_mesh(cells):
@@ -472,6 +475,7 @@ def test_inertial_potential_uses_requested_orientation(c_shape, orientation, off
         np.asarray(body.computeGravityInertial(position.tolist(), evaluation_time)).ravel(),
         expected_acceleration, rtol=1e-13, atol=0.0,
     )
+    np.testing.assert_allclose(manager.getPropertyReference("energy_test.J20002Pfix"), dcm_PN, rtol=0, atol=1e-13)
 
 
 def _make_energy_simulation(model_kind, frame, integrator_name, spin_rate, moving_body, time_step):
@@ -587,6 +591,32 @@ def test_reported_energy_uses_body_frame_and_output_epoch(model_kind, frame, int
         expected_energy = result.sc.hub.mHub * (0.5 * velocity.dot(velocity) + potential)
         absolute_tolerance = 1e-8  # [J]
         assert energy == pytest.approx(expected_energy, rel=1e-12, abs=absolute_tolerance)
+
+
+@pytest.mark.parametrize("epoch_ns", [0, MISSION_EPOCH_NS])
+def test_gravity_at_negative_sosri_stage(epoch_ns):
+    """Evaluate a moving, rotating body at SOSRI's second drift stage at launch and five years later."""
+    spin_rate = 0.2  # [rad/s]
+    step = 1.0  # [s]
+    stage_time = epoch_ns / 1_000_000_000 - 0.04199224421316468 * step  # [s] second SOSRI drift stage
+    result = _make_energy_simulation("polyhedral", "inertial", "svStochasticIntegratorSOSRI", spin_rate, True, step)
+    result.message.write(result.payload, epoch_ns)
+    result.sc.gravField.UpdateState(epoch_ns)
+    result.sc.equationsOfMotion(stage_time, step)
+
+    # Subtract the exact values of the integrator's double and the message's integer timestamp.
+    dt = float(Fraction(stage_time) - Fraction(epoch_ns, 1_000_000_000))  # [s]
+    position = np.asarray(result.payload.PositionVector) + dt * np.asarray(result.payload.VelocityVector)
+    dcm = _body_rotation(result.angle + spin_rate * dt)
+    relative = np.asarray(result.sc.hub.r_CN_NInit).ravel() - position
+    acceleration = dcm.T @ np.asarray(result.model.computeField((dcm @ relative).tolist())).ravel()
+    manager = result.sc.dynManager
+    body_position = np.ravel(manager.getPropertyReference("energy_body.r_PN_N"))
+    np.testing.assert_allclose(body_position, position, rtol=0, atol=1e-12)
+    np.testing.assert_allclose(manager.getPropertyReference("energy_body.J20002Pfix"), dcm, rtol=0, atol=1e-13)
+    np.testing.assert_allclose(np.ravel(manager.getPropertyReference("g_N")), acceleration, rtol=1e-11, atol=1e-14)
+    clock = np.ravel(manager.getPropertyReference("systemTime"))
+    np.testing.assert_array_equal(clock, [round(stage_time * 1e9), stage_time])
 
 
 @pytest.mark.parametrize("spin_rate", [0.0, 0.0004])  # [rad/s]

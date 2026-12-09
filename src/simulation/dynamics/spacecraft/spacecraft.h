@@ -26,8 +26,12 @@
 #include "simulation/dynamics/_GeneralModuleFiles/dynamicObject.h"
 #include "simulation/dynamics/_GeneralModuleFiles/gravityEffector.h"
 #include "simulation/dynamics/_GeneralModuleFiles/stateEffector.h"
+#include "simulation/dynamics/_GeneralModuleFiles/stateRegistry.h"
 #include "simulation/dynamics/_GeneralModuleFiles/stateVecIntegrator.h"
+#include <Eigen/Core>
+#include <optional>
 #include <stdint.h>
+#include <string>
 #include <vector>
 
 #include "architecture/msgPayloadDefC/AttRefMsgPayload.h"
@@ -46,10 +50,10 @@ class Spacecraft : public DynamicObject
     std::string sysTimePropertyName;               //!< Name of the system time property
     ReadFunctor<AttRefMsgPayload> attRefInMsg;     //!< (optional) reference attitude input message name
     ReadFunctor<TransRefMsgPayload> transRefInMsg; //!< (optional) reference translation input message name
-    double totOrbEnergy;                           //!< [J] Total orbital kinetic energy
+    double totOrbEnergy;                           //!< [J] Total orbital energy.
     double totRotEnergy;                           //!< [J] Total rotational energy
     double rotEnergyContr;                         //!< [J] Contribution of stateEffector to total rotational energy
-    double orbPotentialEnergyContr;                //!< [J] Contribution of stateEffector to total rotational energy
+    double orbPotentialEnergyContr;                //!< [m^2/s^2] Specific orbital potential.
     BackSubMatrices backSubContributions;          //!< class variable
     Eigen::Vector3d sumForceExternal_N;            //!< [N] Sum of forces given in the inertial frame
     Eigen::Vector3d sumForceExternal_B;            //!< [N] Sum of forces given in the body frame
@@ -68,16 +72,22 @@ class Spacecraft : public DynamicObject
     Eigen::Vector3d rotAngMomPntCContr_B; //!< [kg m^2/s] Contribution of stateEffector to total rotational angular mom.
     HubEffector hub;                      //!< The spacecraft plus needs access to the spacecraft hub
     GravityEffector gravField;            //!< Gravity effector for gravitational field experienced by spacecraft
-    bool pointMassTranslationalOnly = false;     //!< -- If true, integrate only translational point-mass dynamics
+    bool pointMassTranslationalOnly = false; //!< -- If true, integrate only translational point-mass dynamics
+
     BSKLogger bskLogger;                         //!< BSK Logging
     Message<SCStatesMsgPayload> scStateOutMsg;   //!< spacecraft state output message
     Message<SCMassPropsMsgPayload> scMassOutMsg; //!< spacecraft mass properties output message
 
   public:
-    Spacecraft();                            //!< Constructor
-    ~Spacecraft();                           //!< Destructor
-    void computeEnergyMomentum(double time); //!< This method computes the total energy and momentum of the s/c
-    void updateSCMassProps(double time);     //!< This method computes the total mass properties of the s/c
+    Spacecraft();  //!< Constructor
+    ~Spacecraft(); //!< Destructor
+
+    /** @brief Compute orbital and rotational energy and angular momentum from the accepted spacecraft state.
+     * @param time Absolute simulation time at which to evaluate the gravitational potential [s].
+     * @note The hub and state effectors remain at the accepted spacecraft epoch during this calculation.
+     */
+    void computeEnergyMomentum(double time);
+    void updateSCMassProps(double time); //!< This method computes the total mass properties of the s/c
     void calcForceTorqueFromStateEffectors(
         double time,
         Eigen::Vector3d omega_BN_B); //!< This method computes the force and torque from the stateEffectors
@@ -122,7 +132,7 @@ class Spacecraft : public DynamicObject
         effector->setPropName_vehicleGravity(this->gravField.vehicleGravityPropName);
     }
 
-    StateData* hubR_N;                         //!< State data accesss to inertial position for the hub
+    StateData* hubR_N = nullptr;               //!< Hub position state, available after dynamics registration.
     StateData* hubV_N;                         //!< State data access to inertial velocity for the hub
     StateData* hubOmega_BN_B;                  //!< State data access to the attitude rate of the hub
     StateData* hubSigma;                       //!< State data access to sigmaBN for the hub
@@ -139,7 +149,7 @@ class Spacecraft : public DynamicObject
     Eigen::MatrixXd* cDot_B;         //!< [m/s] Inertial time derivative of c_B
     Eigen::MatrixXd* ISCPntBPrime_B; //!< [kg m^2/s] Body time derivative of ISCPntB_B
     Eigen::MatrixXd* g_N;            //!< [m/s^2] Gravitational acceleration in N frame components
-    Eigen::MatrixXd* sysTime;        //!< [s] System time
+    Eigen::MatrixXd* sysTime;        //!< Integration stage time in rounded nanoseconds and seconds, both signed
     double mDotDynamics = 0.0;       //!< [kg/s] Aggregate mass rate substituted into generic rate-dependent terms
     Eigen::Vector3d cPrimeEffectorDynamics_B = Eigen::Vector3d::Zero(); //!< [m/s] Dynamics effector CoM rate
     Eigen::Matrix3d ISCPntBPrimeDynamics_B = Eigen::Matrix3d::Zero();   //!< [kg m^2/s] Dynamics inertia rate
@@ -154,10 +164,31 @@ class Spacecraft : public DynamicObject
     std::string propName_centerOfMassPrimeSC; //!< property name of centerOfMassPrimeSC
     std::string propName_centerOfMassDotSC;   //!< property name of centerOfMassDotSC
 
+    bool stateEffectorDerivativesReady = false; //!< The last dynamics evaluation computed state-effector derivatives.
+
   private:
-    void registerDynamics();   //!< Register and link dynamics during Reset
-    void readOptionalRefMsg(); //!< Read the optional attitude or translational reference input message and set the
-                               //!< reference states
+    void registerDynamics(); //!< Register and link dynamics during Reset
+    void sumMassProps();     //!< Sum stored contributions so diagnostics leave pending joint locks untouched.
+    /** @brief Compute energy and momentum from the accepted state.
+     * @param gravityQueryTime Direct query epoch [s]. Scheduled updates omit it to use the exact accepted tick.
+     */
+    void computeAcceptedStateEnergyMomentum(std::optional<double> gravityQueryTime);
+    /** @brief Refresh the hub and articulated poses at the accepted epoch. */
+    void updateAcceptedInertialState();
+    void publishIntegratedState(uint64_t tick) final;
+    void writeAcceptedStateMessages();
+    void prepareIntegrationInputs(uint64_t callTimeNanos) final;
+    // A stage callback can connect a reference after the group has sampled its inputs.
+    void validateIntegratedState() final { this->validateAttitudeReference(); }
+    void refreshInitialDerivatives() final;
+    /** @brief Store the signed stage time in the spacecraft system-time property.
+     * @param stageTime Absolute simulation time of the integrator stage [s].
+     */
+    void updateSystemTime(double stageTime);
+    void prepareConstraintEndpoints(double time) final;
+    void refreshArticulatedEndpoints(double time);
+    void validateAttitudeReference();
+    void applyPrescribedMotion();    //!< Apply written attitude and translation references to the hub.
     bool useHubOnlyFastPath() const; //!< Return true if direct fixed-mass hub-only equations can be used
 };
 

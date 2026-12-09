@@ -76,41 +76,22 @@ This section outlines the steps needed to setup a Constraint Dynamic Effector in
     constraintEffector.setK_a(alpha**2)
     constraintEffector.setC_a(2*beta)
 
-#. Add the effector to both spacecraft::
+#. Attach the effector to both spacecraft. Attachment order defines endpoints 1 and 2 for
+   the connection geometry and the reported loads::
 
     scObject1.addDynamicEffector(constraintEffector)
     scObject2.addDynamicEffector(constraintEffector)
 
    See :ref:`spacecraft` documentation on how to set up a spacecraft object.
 
-#. Add the spacecraft and module to the task list::
+#. Either synchronized spacecraft can run first. To publish ``constraintElements`` for the current
+   tick, schedule the effector after both spacecraft on the same dynamics task::
 
         Sim.AddModelToTask(TaskName, scObject1)
         Sim.AddModelToTask(TaskName, scObject2)
         Sim.AddModelToTask(TaskName, constraintEffector)
 
-   .. important::
-
-      The order in which the spacecraft are solved in the task **MUST** compute
-      spacecraft 1 first and spacecraft 2 second. Regardless of what your spacecraft objects are
-      named, the spacecraft considered "1" and "2" are dictated when setting ``R_P1B1_B1``, ``R_P2B2_B2``,
-      and ``R_P2P1_B1Init`` where spacecraft 1 hosts connection point P1 and parent frame B1, and
-      spacecraft 2 hosts connection point P2 and parent frame B2.
-
-      When using the :ref:`SimulationBaseClass` ``AddModelToTask()`` model priority to set the order of execution, ensure that spacecraft 1 is
-      set to be solved before spacecraft 2. Note that model priority execution is from highest
-      value to lowest value, with the default being -1 when unspecified. When using the model
-      priority, the setup could look like::
-
-         Sim.AddModelToTask(TaskName, scObject2, ModelPriority=5) # spacecraft 2 solved second
-         Sim.AddModelToTask(TaskName, scObject1, ModelPriority=10) # spacecraft 1 solved first
-
-      When not setting any model priority, and therefore letting all models default to a -1
-      model priority, models of the same priority are computed in the order that they are added.
-      So if not setting a model priority, the setup MUST look like::
-
-         Sim.AddModelToTask(TaskName, scObject1) # spacecraft 1 solved first
-         Sim.AddModelToTask(TaskName, scObject2) # spacecraft 2 solved second
+   If setting explicit task priorities, give the constraint effector a lower priority than both spacecraft.
 
 #. Ensure that the dynamics integration is synced between the connected spacecraft. For best results use a variable timestep integrator::
 
@@ -120,15 +101,15 @@ This section outlines the steps needed to setup a Constraint Dynamic Effector in
 
 #. (Optional) Retrieve the constraint effector's physical parameters, gain tuning parameters, or exact gains for the direction and attitude constraints::
 
-    constraintEffector.getR_P1B1_B1(r_P1B1_B1)
-    constraintEffector.getR_P2B2_B2(r_P2B2_B2)
-    constraintEffector.getR_P2P1_B1Init(r_P2P1_B1Init)
-    constraintEffector.getAlpha(1E2)
-    constraintEffector.getBeta(1e3)
-    constraintEffector.getK_d(alpha**2)
-    constraintEffector.getC_d(2*beta)
-    constraintEffector.getK_a(alpha**2)
-    constraintEffector.getC_a(2*beta)
+    r_P1B1_B1 = constraintEffector.getR_P1B1_B1()
+    r_P2B2_B2 = constraintEffector.getR_P2B2_B2()
+    r_P2P1_B1Init = constraintEffector.getR_P2P1_B1Init()
+    alpha = constraintEffector.getAlpha()
+    beta = constraintEffector.getBeta()
+    k_d = constraintEffector.getK_d()
+    c_d = constraintEffector.getC_d()
+    k_a = constraintEffector.getK_a()
+    c_a = constraintEffector.getC_a()
 
 #. (Optional) Define a input device status message.(1 means constraintEffector is connected.0 means constraintEffector is disconnected). If not set, it defaults to being connected::
 
@@ -137,9 +118,12 @@ This section outlines the steps needed to setup a Constraint Dynamic Effector in
     effectorStatusMsg = messaging.DeviceStatusMsg().write(effectorStatusMsgPayload)
     constraintEffector.effectorStatusInMsg.subscribeTo(effectorStatusMsg)
 
-#. (Optional) Setup Low Pass Filtering for the Constraint Forces and Torques acting on the two satellites. Define a positive cut-off frequency wc for the low-pass filter. If not set, defaults to 0::
+#. To filter the constraint force and torque magnitudes, specify the positive cutoff frequency
+   ``wc`` in rad/s and the damping coefficient ``k`` in 1/s. Set the sampling interval ``h`` to the
+   spacecraft dynamics task period in seconds. The filter advances once per accepted spacecraft
+   timestamp, including when the integrator takes multiple internal steps::
 
-    constraintEffector.setFilterData(wc)
+    constraintEffector.setFilter_Data(wc, h, k)
 
 #. The constraintEffector output message records the raw and filtered constraint forces and torques acting on the two spacecraft using the variable ``constraintElements``.
 
@@ -177,6 +161,27 @@ Each gain without an explicit override is derived as ``k_d = k_a = alpha**2`` or
 This setup occurs while the parent states or properties are linked, so it does not depend on separately
 scheduling the effector.
 
+For endpoints on different synchronized spacecraft, each vehicle receives the force and torque
+for its own endpoint, including when a delayed gravity input defers the other vehicle's initial derivatives.
+For two hubs with the same integration-origin position and velocity, the constraint subtracts
+their integrated states directly. A distant central body's inertial position therefore does
+not reduce the precision of the hub separation.
+For distinct origins or articulated endpoints, the separation is limited by the precision of
+the inertial parent positions and velocities. In both cases the constraint adds the attachment
+offsets after subtracting the parent states.
+Time-zero reference updates and subsequent integrator stages refresh both endpoints before evaluating either load.
+While either central-body ephemeris is unwritten, the constraint applies zero load and defers its output
+message. Once both origins are known, the next dynamics evaluation uses both updated endpoints.
+The output uses the two accepted poses and their common spacecraft timestamp. If a load changes at that
+same tick, its filtered magnitude is recomputed using the preceding samples. The filter history advances
+once per accepted timestamp.
+When scheduling the constraint for telemetry or status commands, use the spacecraft module's rate.
+Between accepted dynamics steps, its output retains the force, torques, violation, filtered values,
+and timestamp. A status command takes effect at the next dynamics evaluation.
+``Fc_N`` reports the force on the second attachment in inertial frame components, regardless of which
+parent the integrator evaluates last. The first attachment receives the equal and opposite force.
+The torques ``L1_B1`` and ``L2_B2`` are expressed in their respective endpoint frames.
+
 The effector records which individual gain setters have been called. Changing ``alpha`` or ``beta``
 and then calling ``Reset()`` refreshes every derived gain while preserving explicit overrides, even
 when an override equals a previously derived value. Individual gain setters take effect immediately;
@@ -205,9 +210,13 @@ endpoints, and either or both of them may be a state effector rather than a hub:
 
 The endpoint added first becomes body 1 of the constraint and the one added second becomes body 2,
 so ``r_P1B1_B1`` and ``r_P2B2_B2`` are each measured in the frame their own endpoint belongs to, the
-parent segment's frame for a state effector and the hub body frame for a spacecraft. Adding two
+parent segment's frame for a state effector and the hub body frame for a spacecraft. This also
+applies when a hub and its own articulated branch form the two endpoints. Adding two
 state effectors connects two appendages directly, with no hub as an endpoint. The ``segment``
 argument is omitted for a parent with a single degree of freedom.
 
 Both the parent and the child are still added to the task in the usual way, the same as when the
 child is attached to the hub.
+
+Custom C++ parents that support dynamic effectors assign the parent property names and then store
+the pointer returned by ``forAttachment(false)`` for linking and force evaluation.
