@@ -26,7 +26,6 @@
 #include <cmath>
 #include <limits>
 #include <optional>
-#include <utility>
 
 namespace {
 constexpr double unavailableEnergy = std::numeric_limits<double>::quiet_NaN();
@@ -793,16 +792,7 @@ void Spacecraft::postIntegration(uint64_t integrateToThisTimeNanos)
     this->updateAcceptedInertialState();
 
     // - Compute Energy and Momentum
-    {
-        // Preserve virtual dispatch for spacecraft subclasses and clear the context if a callback throws.
-        struct ClearEnergyEpoch
-        {
-            bool& active;
-            ~ClearEnergyEpoch() { active = false; }
-        } clear{ this->useAcceptedEnergyEpoch };
-        this->useAcceptedEnergyEpoch = true;
-        this->computeEnergyMomentum(integrateToThisTime);
-    }
+    this->computeAcceptedStateEnergyMomentum(std::nullopt);
 
     // - Loop over stateEffectors to call modifyStates
     std::vector<StateEffector*>::iterator it;
@@ -816,13 +806,17 @@ void Spacecraft::postIntegration(uint64_t integrateToThisTimeNanos)
 
 void Spacecraft::computeEnergyMomentum(double time)
 {
+    this->computeAcceptedStateEnergyMomentum(time);
+}
+
+void Spacecraft::computeAcceptedStateEnergyMomentum(std::optional<double> gravityQueryTime)
+{
     if (this->pointMassTranslationalOnly) {
         this->bskLogger.bskError(
             "spacecraft: computeEnergyMomentum is unavailable in pointMassTranslationalOnly mode.");
     }
-    const bool atAcceptedEpoch = std::exchange(this->useAcceptedEnergyEpoch, false) && time == this->timeBefore;
     const bool ephemeridesReady = this->hubR_N != nullptr && this->gravField.ephemeridesReady();
-    if (!atAcceptedEpoch && !ephemeridesReady) {
+    if (gravityQueryTime.has_value() && !ephemeridesReady) {
         this->bskLogger.bskError("spacecraft: orbital energy requires initialized dynamics and a sample from every "
                                  "linked planet ephemeris.");
     }
@@ -891,10 +885,10 @@ void Spacecraft::computeEnergyMomentum(double time)
     Eigen::Vector3d rLocal_CN_N = this->hubR_N->stateView() + dcmLocal_NB * (*this->c_B);
     if (!ephemeridesReady) {
         this->orbPotentialEnergyContr = unavailableEnergy;
-    } else if (atAcceptedEpoch) {
-        this->gravField.updateEnergyContributions(rLocal_CN_N, this->orbPotentialEnergyContr, this->timeBeforeNanos);
+    } else if (gravityQueryTime.has_value()) {
+        this->gravField.updateEnergyContributionsAtTime(rLocal_CN_N, this->orbPotentialEnergyContr, *gravityQueryTime);
     } else {
-        this->gravField.updateEnergyContributionsAtTime(rLocal_CN_N, this->orbPotentialEnergyContr, time);
+        this->gravField.updateEnergyContributions(rLocal_CN_N, this->orbPotentialEnergyContr, this->timeBeforeNanos);
     }
     this->totOrbEnergy += (*this->m_SC)(0, 0) * this->orbPotentialEnergyContr;
 

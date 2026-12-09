@@ -29,6 +29,7 @@
 #include "simulation/dynamics/_GeneralModuleFiles/stateRegistry.h"
 #include "simulation/dynamics/_GeneralModuleFiles/stateVecIntegrator.h"
 #include <Eigen/Core>
+#include <optional>
 #include <stdint.h>
 #include <string>
 #include <vector>
@@ -164,12 +165,15 @@ class Spacecraft : public DynamicObject
     std::string propName_centerOfMassDotSC;   //!< property name of centerOfMassDotSC
 
     bool stateEffectorDerivativesReady = false; //!< The last dynamics evaluation computed state-effector derivatives.
-    bool useAcceptedEnergyEpoch = false;        //!< Supply the accepted tick to the scheduled virtual energy callback.
 
   private:
     void registerDynamics();         //!< Register and link dynamics during Reset
     void refreshAcceptedMassProps(); //!< Recompute stale mass properties at the accepted epoch.
     void sumMassProps();             //!< Combine the stored hub and effector mass properties.
+    /** @brief Compute energy and momentum from the accepted state.
+     * @param gravityQueryTime Direct query epoch [s]. Scheduled updates omit it to use the exact accepted tick.
+     */
+    void computeAcceptedStateEnergyMomentum(std::optional<double> gravityQueryTime);
     /** @brief Refresh the hub and articulated poses at the accepted epoch. */
     void updateAcceptedInertialState();
     void publishIntegratedState(uint64_t tick) final;
