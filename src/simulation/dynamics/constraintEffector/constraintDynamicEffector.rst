@@ -195,7 +195,8 @@ once per accepted timestamp.
 When scheduling the constraint for telemetry or status commands, use the spacecraft module's rate.
 Between accepted dynamics steps, its output retains the force, torques, violation, filtered values,
 and timestamp. A status command takes effect at the next dynamics evaluation.
-``Fc_N`` is the force on endpoint 1 in inertial frame components. Endpoint 2 receives its negative.
+``Fc_N`` reports the force on the second attachment in inertial frame components, regardless of which
+parent the integrator evaluates last. The first attachment receives the equal and opposite force.
 The torques ``L1_B1`` and ``L2_B2`` are expressed in their respective endpoint frames.
 
 The effector records which individual gain setters have been called. Changing ``alpha`` or ``beta``

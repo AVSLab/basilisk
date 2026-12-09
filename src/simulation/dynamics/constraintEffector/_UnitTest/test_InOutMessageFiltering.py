@@ -235,7 +235,7 @@ def run_test(show_plots, CutOffFreq, useConstEffector):
     # Compute constraint violations
         check_psi_N = np.empty(r_B1N_N_hist.shape)
         psiPrime_N = np.empty(r_B1N_N_hist.shape)
-        check_FcN = np.empty(r_B1N_N_hist.shape)
+        force_on_1_N = np.empty(r_B1N_N_hist.shape)
         check_LB1 = np.empty(r_B1N_N_hist.shape)
         check_LB2 = np.empty(r_B1N_N_hist.shape)
         check_filtered_FcN = np.zeros(r_B1N_N_hist.shape[0])
@@ -257,13 +257,13 @@ def run_test(show_plots, CutOffFreq, useConstEffector):
             check_psi_N[i,:] = r_P2P1_N - dcm_NB1@r_P2P1_B1Init
             omega_B1N_N = dcm_NB1@omega_B1N_B1_hist[i,:]
             psiPrime_N[i,:] = rDot_P2P1_N - np.cross(omega_B1N_N,r_P2P1_N)
-            check_FcN[i,:] = k_d*check_psi_N[i,:]+c_d*psiPrime_N[i,:]
+            force_on_1_N[i,:] = k_d*check_psi_N[i,:]+c_d*psiPrime_N[i,:]
 
             omega_B1N_B2 = dcm_B2N@omega_B1N_N
             omega_B2B1_B2 = omega_B2N_B2_hist[i,:]-omega_B1N_B2
-            Fc_B1 = dcm_B1N@check_FcN[i,:]
+            Fc_B1 = dcm_B1N@force_on_1_N[i,:]
             L_B1_len = np.cross(r_P1B1_B1,Fc_B1)
-            Fc_B2 = dcm_B2N@check_FcN[i,:]
+            Fc_B2 = dcm_B2N@force_on_1_N[i,:]
             L_B2_len = -np.cross(r_P2B2_B2,Fc_B2)
             dcm_B1B2 = dcm_B1N@dcm_NB2
             L_B2_att = -k_d*sigma_B2B1[i,:]-c_d*0.25*RigidBodyKinematics.BmatMRP(sigma_B2B1[i,:])@omega_B2B1_B2
@@ -272,7 +272,7 @@ def run_test(show_plots, CutOffFreq, useConstEffector):
             check_LB1[i,:] = L_B1_len+L_B1_att
 
         final_psi_compare = np.linalg.norm(psi_N_hist[-1,:]-check_psi_N[-1,:])
-        final_FcN_compare = np.linalg.norm(Fc_N_hist[-1,:]-check_FcN[-1,:])
+        final_FcN_compare = np.linalg.norm(Fc_N_hist[-1,:] + force_on_1_N[-1,:])
         final_L_B1_compare = np.linalg.norm(L_B1_hist[-1,:]-check_LB1[-1,:])
         final_L_B2_compare = np.linalg.norm(L_B2_hist[-1,:]-check_LB2[-1,:])
 

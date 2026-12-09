@@ -524,7 +524,8 @@ void ConstraintDynamicEffector::writeConstraintMessage(uint64_t epoch)
 {
     ConstDynEffectorMsgPayload outputForces;
     outputForces = this->constraintElements.zeroMsgPayload;
-    eigenVector3d2CArray(this->Fc_N, outputForces.Fc_N);
+    // The message reports the reaction on the second attachment. Fc_N is the force on the first.
+    eigenVector3d2CArray(-this->Fc_N, outputForces.Fc_N);
     eigenVector3d2CArray(this->T_B1, outputForces.L1_B1);
     eigenVector3d2CArray(this->T_B2, outputForces.L2_B2);
     eigenVector3d2CArray(this->psi_N, outputForces.psi_N);

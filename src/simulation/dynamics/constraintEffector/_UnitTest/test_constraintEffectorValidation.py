@@ -127,14 +127,15 @@ def test_synchronized_constraint_at_time_zero(integrator_name, late_input):
         assert secondary.scStateOutMsg.read().v_BN_N[0] < 0.0
 
 
-def _run_constraint_with_central_origin(integrator_name, attachments, translated, pending=(), replace_origin=False):
+def _run_constraint_with_central_origin(integrator_name, attachments, translated, pending=(), replace_origin=False,
+                                        *, reverse_integration=False):
     """Return both hub accelerations at zero and their central-body-relative velocities after one step."""
     sim = SimulationBaseClass.SimBaseClass()
     process = sim.CreateNewProcess("process")
     step = macros.sec2nano(0.1)  # [ns]
     process.addTask(sim.CreateNewTask("task", step))
     vehicles = [spacecraft.Spacecraft(), spacecraft.Spacecraft()]
-    primary, secondary = vehicles
+    primary, secondary = reversed(vehicles) if reverse_integration else vehicles
     integrator = getattr(svIntegrators, integrator_name)(primary)
     primary.setIntegrator(integrator)
     primary.syncDynamicsIntegration(secondary)
@@ -199,8 +200,13 @@ def _run_constraint_with_central_origin(integrator_name, attachments, translated
     error = positions[1] - positions[0] - np.ravel(constraint.getR_P2P1_B1Init())
     expected_force = constraint.getK_d() * error + constraint.getC_d() * (velocities[1] - velocities[0])
     np.testing.assert_allclose(telemetry().psi_N, error, rtol=0.0, atol=1e-12)  # [m]
-    np.testing.assert_allclose(telemetry().Fc_N, expected_force, rtol=0.0, atol=1e-11)  # [N] on endpoint 1
+    np.testing.assert_allclose(telemetry().Fc_N, -expected_force, rtol=0.0, atol=1e-11)  # [N] on endpoint 2
     return np.array(accelerations), np.array(velocities)
+
+
+def test_logged_force_when_endpoint_one_is_evaluated_last():
+    """Log the force on the second attachment even when the integrator visits it first."""
+    _run_constraint_with_central_origin("svIntegratorRKF45", ("hub", "hub"), False, reverse_integration=True)
 
 
 @pytest.mark.parametrize("integrator_name", ["svIntegratorRKF45", "svStochasticIntegratorSOSRI"])
@@ -300,7 +306,7 @@ def test_hub_constraint_at_planetary_distance(origin, boost, second_offset, seco
     constraint.UpdateState(epoch)
     assert telemetry.isWritten() and telemetry.timeWritten() == epoch
     np.testing.assert_allclose(telemetry().psi_N, expected_error, rtol=0.0, atol=1e-14)  # [m]
-    np.testing.assert_allclose(telemetry().Fc_N, expected_force, rtol=0.0, atol=1e-10)  # [N]
+    np.testing.assert_allclose(telemetry().Fc_N, -expected_force, rtol=0.0, atol=1e-10)  # [N] on endpoint 2
     check_acceleration(primary, expected_force)
     check_acceleration(secondary, -expected_force)
     for sc, x in ((primary, origin), (secondary, origin + second_offset)):
