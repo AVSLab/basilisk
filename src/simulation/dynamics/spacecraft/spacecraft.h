@@ -167,9 +167,8 @@ class Spacecraft : public DynamicObject
     bool stateEffectorDerivativesReady = false; //!< The last dynamics evaluation computed state-effector derivatives.
 
   private:
-    void registerDynamics();         //!< Register and link dynamics during Reset
-    void refreshAcceptedMassProps(); //!< Recompute stale mass properties at the accepted epoch.
-    void sumMassProps();             //!< Combine the stored hub and effector mass properties.
+    void registerDynamics(); //!< Register and link dynamics during Reset
+    void sumMassProps();     //!< Sum stored contributions so diagnostics leave pending joint locks untouched.
     /** @brief Compute energy and momentum from the accepted state.
      * @param gravityQueryTime Direct query epoch [s]. Scheduled updates omit it to use the exact accepted tick.
      */

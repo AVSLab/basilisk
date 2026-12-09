@@ -152,7 +152,10 @@ void Spacecraft::writeOutputStateMessages(uint64_t clockTime)
     if (!this->dynManager.inertialFrame.acceptedTimeNanos) {
         return;
     }
-    this->refreshAcceptedMassProps();
+    // Translation-only mode publishes the fixed hub properties initialized at reset.
+    if (!this->pointMassTranslationalOnly) {
+        this->sumMassProps();
+    }
     SCMassPropsMsgPayload massStateOut = this->scMassOutMsg.zeroMsgPayload;
     massStateOut.massSC = (*this->m_SC)(0, 0);
     eigenMatrixXd2CArray(*this->c_B, massStateOut.c_B);
@@ -405,15 +408,6 @@ void Spacecraft::refreshInitialDerivatives()
     this->equationsOfMotion(this->timeBefore, initialDerivativeTimeStep);
 }
 
-void Spacecraft::refreshAcceptedMassProps()
-{
-    if (this->dynManager.massPropsChangedByCommand) {
-        // The commanded body has updated its contribution. Re-evaluating other effectors here can apply a
-        // pending joint lock during an energy query or message write.
-        this->sumMassProps();
-    }
-}
-
 /*! This method is used to update the mass properties of the entire spacecraft using contributions from stateEffectors
  */
 void Spacecraft::updateSCMassProps(double time)
@@ -475,7 +469,6 @@ void Spacecraft::sumMassProps()
     Eigen::Vector3d omegaLocal_BN_B = hubOmega_BN_B->stateView();
     Eigen::Vector3d cLocal_B = (*this->c_B);
     (*this->cDot_B) = (*this->cPrime_B) + omegaLocal_BN_B.cross(cLocal_B);
-    this->dynManager.massPropsChangedByCommand = false;
 }
 
 /*! Return true if the spacecraft can use direct rigid-hub equations instead of
@@ -830,7 +823,7 @@ void Spacecraft::computeAcceptedStateEnergyMomentum(std::optional<double> gravit
     if (!this->dynManager.inertialFrame.acceptedTimeNanos) {
         this->bskLogger.bskError("spacecraft: energy and momentum require an accepted spacecraft state.");
     }
-    this->refreshAcceptedMassProps();
+    this->sumMassProps();
 
     // - Grab values from state Manager
     Eigen::Vector3d rLocal_BN_N = hubR_N->stateView();

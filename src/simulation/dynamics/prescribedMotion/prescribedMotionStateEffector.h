@@ -121,7 +121,6 @@ class PrescribedMotionStateEffector final
                                    const Eigen::MRPd& sigma_BN,
                                    const Eigen::Vector3d& omega_BN_B) override;
     void validateMass(double candidateMass);      //!< Reject invalid mass without changing configuration or states
-    bool* massPropsChangedByCommand = nullptr;    //!< Borrowed flag shared by effectors on this spacecraft.
     std::optional<double> translationEpoch;       //!< [s] Epoch of the configured or sampled translation.
     std::optional<double> rotationEpoch;          //!< [s] Epoch of the configured or sampled rotation.
     std::optional<uint64_t> translationWriteTime; //!< [ns] Last applied translation command.

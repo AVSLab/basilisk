@@ -148,7 +148,6 @@ void PrescribedMotionStateEffector::writeOutputStateMessages(uint64_t currentClo
 */
 void PrescribedMotionStateEffector::linkInStates(DynParamManager& states)
 {
-    this->massPropsChangedByCommand = &states.massPropsChangedByCommand;
     // Get access to the hub states needed for dynamic coupling
     this->inertialPositionProperty = states.getPropertyReference(this->propName_inertialPosition);
     this->inertialVelocityProperty = states.getPropertyReference(this->propName_inertialVelocity);
@@ -628,7 +627,6 @@ void PrescribedMotionStateEffector::applyPrescribedCommands(uint64_t epoch)
                 this->updateRelativeKinematics(time);
             }
             this->sumMassProps();
-            *this->massPropsChangedByCommand = true;
         } else {
             this->propagatePrescribedState(time);
         }
