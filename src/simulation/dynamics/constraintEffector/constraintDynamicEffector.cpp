@@ -319,7 +319,7 @@ DynamicEffector* ConstraintDynamicEffector::forAttachment(bool hub)
     // Hub attitude and rate names are stored separately from articulated-body names.
     // For a mixed pair, each parent therefore uses the first entry of its kind.
     const bool firstIsHub = !this->endpoints[0].getStateNameOfSigma().empty();
-    const std::size_t typeIndex = index == 1 && firstIsHub == hub ? 1 : 0;
+    const std::size_t typeIndex = ((index == 1) && (firstIsHub == hub)) ? 1 : 0;
     if (hub) {
         endpoint.setStateNameOfPosition(this->stateNameOfPosition);
         endpoint.setStateNameOfVelocity(this->stateNameOfVelocity);
@@ -415,8 +415,8 @@ void ConstraintDynamicEffector::Endpoint::computeForceTorque(double time [[maybe
 {
     this->owner.appliedStatus = this->owner.effectorStatus;
     this->owner.evaluateConstraint();
-    this->forceExternal_N = this->index == 0 ? this->owner.Fc_N : -this->owner.Fc_N;
-    this->torqueExternalPntB_B = this->index == 0 ? this->owner.T_B1 : this->owner.T_B2;
+    this->forceExternal_N = (this->index == 0) ? this->owner.Fc_N : -this->owner.Fc_N;
+    this->torqueExternalPntB_B = (this->index == 0) ? this->owner.T_B1 : this->owner.T_B2;
     this->owner.forceExternal_N = this->forceExternal_N;
     this->owner.torqueExternalPntB_B = this->torqueExternalPntB_B;
     this->owner.directEndpoint = 1 - this->index;
