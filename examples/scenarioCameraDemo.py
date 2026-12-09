@@ -30,15 +30,12 @@ light keeps surfaces facing away from the light in deep shadow.
 The demo compares synthetic camera images and sensor effects; it does not
 use the images for relative-orbit control or attitude feedback.
 
-Vizard renders one instrument camera. Its ``opnavImageOutMsgs[0]`` supplies
-both the clean image and the input to the Basilisk :ref:`camera` module.
-That module applies Gaussian noise, box blur, dark current, and bad pixels.
-Python adds soft Gaussian blur and a highlight bloom approximation to the
-degraded view, then derives a monochrome view using linear-light luminance.
-The display shows clean color, degraded color, and degraded monochrome at the
-same simulation timestamp. Encoded image buffers are copied before the next
-simulation step; recording a ``CameraImageMsgPayload`` alone does not retain
-its pixels.
+Vizard renders two instrument cameras with the same position, orientation,
+field of view, resolution, and BSK request times. The left panel shows the raw
+color image from camera 1. The center panel uses the same image, adds sensor
+noise, blur, and highlight bloom, and converts it to monochrome. The right
+panel shows the depth map returned by camera 2. A surface in shadow can be
+hard to see in color while still appearing clearly in depth.
 
 .. warning::
 
@@ -60,8 +57,11 @@ Simulation message flow
 The diagram is generated from the configured Basilisk message subscriptions.
 Follow the two spacecraft state outputs into ``vizMessenger``, which sends the
 scene to Vizard. The returned image on ``opnavImageOutMsgs[0]`` supplies the
-clean view and feeds ``degradedInspectionCamera``. Python uses those two images
-to draw the three views in the panel below.
+clean view and feeds ``degradedInspectionCamera``, the Basilisk :ref:`camera`
+module used for the monochrome view. The second camera uses ``renderMode=1``
+and returns packed depth on ``opnavImageOutMsgs[1]``. Python copies all image
+buffers before the next simulation step and displays replies for the same BSK
+request time. Recording a ``CameraImageMsgPayload`` alone does not retain its pixels.
 
 .. figure:: /_images/Scenarios/scenarioCameraDemoMessageConnectionsGraphviz.svg
    :align: center
@@ -95,25 +95,28 @@ SciPy, and Matplotlib with a GUI backend.
    DirectComm, choose **Live Display**, and click **Start Visualization**.
    If playback is paused, press Play to start the camera stream.
 
-The defaults are 120 s of simulated motion, 512 x 512 pixels, and one image
-every 0.2 s (5 Hz in simulation time). Choose a ``--frame-interval`` that is a
-multiple of the 0.1 s dynamics step and a ``--duration`` that is a multiple of
-that interval. For example, ``--frame-interval 4.1 --duration 8.2`` requests
-images at 4.1 s and 8.2 s. Wall-clock throughput depends on the renderer and
-display. Close the comparison window to stop early. After the run, the final
+The default run advances the dynamics every 0.1 s (10 Hz) and requests a pair
+of 512 x 512 images every 0.2 s (5 Hz), for 600 pairs in 120 s of simulation
+time. Each pair is separated by two dynamics steps.
+
+Set ``--frame-interval`` to a multiple of 0.1 s and choose a ``--duration``
+that is a multiple of that interval. For example, ``--frame-interval 1``
+requests one image pair per simulated second.
+Wall-clock throughput depends on the renderer and display.
+Close the comparison window to stop early. After the run, the final
 three views stay visible until the window is closed.
 
 The comparison window includes sliders for noise strength, soft blur, bloom
-strength, bloom spread, and bloom threshold. Changes take effect together on
-the next captured frame; the clean view remains the rendering reference.
+strength, bloom spread, and bloom threshold. Changes appear in the center
+monochrome panel on the next captured frame.
 ``Reset effects`` restores the command-line starting values. Controls become
 inactive when the simulation finishes. With ``--output-dir``, ``frames.csv``
-records the settings used for each frame alongside its timestamp. Without a
+records the settings used for each frame alongside ``bsk_request_time_s``. Without a
 display (``--no-show``), the command-line settings remain fixed.
 
 Examples::
 
-    # Save three synchronized PNG streams, metadata, and the comparison figure.
+    # Save camera and depth PNGs, request times, and the comparison figure.
     python examples/scenarioCameraDemo.py --output-dir /tmp/inspection
 
     # For an unattended headless capture, let the script launch Vizard.
@@ -134,8 +137,13 @@ Examples::
     # Check dynamics and camera geometry without connecting to Vizard.
     python examples/scenarioCameraDemo.py --mode offline --duration 10
 
-``offline`` produces no images. ``headless`` still requires a rendering-capable
-Vizard installation; it uses ``-noDisplay``, not Unity's ``-nographics`` mode.
+``offline`` runs the dynamics only. For unattended capture, ``headless``
+launches Vizard with ``-batchmode -directComm`` and requires a graphics
+device. This uses the same instrument-camera renderer as **Live Display**.
+Vizard 2.4's **No Display** renderer returns ordinary color for depth requests.
+The demo disables Vizard's periodic screenshot files. Use ``--output-dir``
+to save the returned camera images together in the directory you choose.
+
 The output directory must be empty or new. The demo starts writing on the
 first valid frame, so a failed launch can be retried with the same directory.
 Use a separate name such as ``--flowchart /tmp/inspection/flow.svg`` for the
@@ -143,8 +151,9 @@ message graph. The graph and its DOT source must have paths distinct from
 ``frames.csv``, ``comparison.png``, and the numbered stream images.
 In headless mode, missing frames leave gaps in the PNG and CSV frame numbers.
 The demo saves the frames it received, reports the missing simulation times,
-and exits with an error. A black image returned during scene loading counts
-as a captured frame.
+and exits with an error. Blank depth images during scene loading count as
+received frames. If the entire capture contains no usable depth, the demo
+reports an error after saving the received frames.
 
 With ``--vizard``, Basilisk prepares the comparison window and DirectComm
 socket before starting the renderer. If Vizard exits before connecting, the
@@ -156,18 +165,53 @@ Starting Vizard manually leaves the connection wait open.
 
 Camera comparison window
 ------------------------
-The window below shows the nearby satellite in three synchronized views:
-the clean Vizard rendering, the degraded color image, and a monochrome image
-with the same sensor effects. The sliders change the settings during the run.
+Compare the solar panel's outline across the raw color, degraded monochrome,
+and depth views. The depth color scale is fixed across frames and gives the
+distance in meters along the camera's optical axis. Black denotes background
+with no surface inside the depth camera's clipping planes.
 
 .. figure:: /_images/static/scenarioCameraDemo.jpg
    :align: center
    :width: 100%
-   :alt: Aura's spacecraft bus and blue solar array in clean color, degraded
-         color, and monochrome, with live sliders beneath the images.
+   :alt: Aura in raw color on the left, monochrome in the middle, and
+         color-coded depth in meters on the right, with live sliders below.
 
-   Static capture of the camera demo window with its three image views and
-   interactive effect controls. All views use the same returned Vizard frame.
+   Color, monochrome, and decoded depth at 20 s in a run with ``--frame-interval 5``.
+
+The time above the panels and ``bsk_request_time_s`` in the CSV give the
+simulation time at which Basilisk requested the images. Vizard replies with
+pixels and supplies no separate time for the rendered pose. Consecutive requests
+can return identical color and depth images even while the simulated target
+attitude changes. The demo retains these repeated frames and their request times.
+
+Reading the depth map
+---------------------
+Vizard 2.4 displays camera 2's packed depth bytes as RGB colors, which gives
+the satellite a striped appearance. The Python window decodes those bytes and
+shows depth in meters. You can leave both Vizard panels open or close
+**Servicer Instrument Camera 2** with the **×** in its title bar.
+
+The depth camera clips the scene at 25 m and 50 m, bracketing the nominal
+38 m camera-to-target-center range. Each valid pixel measures depth to the
+visible surface. This can differ from the range to the target center shown
+above the panels. Depth comes from scene geometry and is independent of the
+brightness and sensor effects in the other views.
+
+With ``--output-dir``, ``depth/`` contains Vizard's original RGB-packed depth
+PNGs. The three channels encode one depth value. Use ``decode_depth`` with
+the clipping distances from ``frames.csv`` to recover meters. White
+background pixels decode to ``NaN``. For example::
+
+    from pathlib import Path
+    import numpy as np
+    from PIL import Image
+    from examples.scenarioCameraDemo import decode_depth
+
+    frame = Path("/tmp/inspection/depth/frame_000003.png")
+    with Image.open(frame) as image:
+        depth_m = decode_depth(np.array(image.convert("RGB")), near_m=25.0, far_m=50.0)  # [m]
+
+See :ref:`vizardSettings` for Vizard's depth encoding and precision limits.
 
 Image effects
 -------------
@@ -182,8 +226,9 @@ scene so hot pixels and cosmic rays do not become optical glare sources.
 The Python effects assume the incoming RGB image is sRGB and perform blur,
 halo addition, and luminance weighting in linear light. The monochrome image
 is stored as a single-channel 8-bit PNG and displayed on a fixed black/white
-scale, with no per-frame contrast stretching. The three streams are saved
-under ``clean/``, ``degraded/``, and ``monochrome/`` with matching filenames.
+scale, with no per-frame contrast stretching. The ``clean/``, ``monochrome/``,
+and ``depth/`` directories use matching frame filenames. The intermediate
+degraded color image is also available in ``degraded/``.
 
 Vizard's exposed camera post-processing parameters configure depth of field;
 this script implements its adjustable bloom in Python after image return.
@@ -223,7 +268,10 @@ from Basilisk.utilities import SimulationBaseClass, macros, orbitalMotion
 from Basilisk.utilities import simIncludeGravBody, simIncludeRW, vizSupport
 
 
-_STREAM_NAMES = ("clean", "degraded", "monochrome")
+_STREAM_NAMES = ("clean", "degraded", "monochrome", "depth")
+_DYNAMICS_STEP_S = 0.1  # [s]
+_DEFAULT_FRAME_INTERVAL_S = 0.2  # [s] 5 Hz
+_DEPTH_CLIP_M = (25.0, 50.0)  # [m] Bracket the target around its nominal 38 m range.
 
 
 def _chart_in_capture(chart, output):
@@ -272,27 +320,39 @@ def decode_image(payload):
         return np.array(decoded.convert("RGB"))
 
 
-def image_pair(clean_payload, degraded_payload, previous_time_ns):
-    """Decode a new matching pair, rejecting stale or mismatched messages.
-
-    :param clean_payload: Vizard camera output payload.
-    :param degraded_payload: Camera filter output payload.
-    :param previous_time_ns: Timestamp of the last displayed pair in nanoseconds.
-    :return: Tuple of clean and degraded RGB arrays, or ``None``.
-    """
-    if (not clean_payload.valid or not degraded_payload.valid
-            or clean_payload.timeTag <= previous_time_ns):
+def synchronized_frames(clean_payload, degraded_payload, depth_payload, request_time_ns):
+    """Copy the color, filtered color, and packed depth replies for this BSK request time."""
+    if (not clean_payload.valid or not degraded_payload.valid or not depth_payload.valid
+            or clean_payload.timeTag != request_time_ns or depth_payload.timeTag != request_time_ns):
         return None
     if (clean_payload.timeTag != degraded_payload.timeTag
             or clean_payload.cameraID != degraded_payload.cameraID):
         raise RuntimeError("Clean and degraded camera messages do not describe the same frame.")
-    clean = decode_image(clean_payload)
-    degraded = decode_image(degraded_payload)
-    if clean is None or degraded is None:
+    if clean_payload.cameraID != 1 or depth_payload.cameraID != 2:
+        raise RuntimeError("Expected color camera ID 1 and depth camera ID 2.")
+    frames = tuple(decode_image(payload) for payload in (clean_payload, degraded_payload, depth_payload))
+    if any(frame is None for frame in frames):
         raise RuntimeError("A valid camera message contains no image data.")
-    if clean.shape != degraded.shape:
-        raise RuntimeError("Clean and degraded image dimensions differ.")
-    return clean, degraded
+    if any(frame.shape != frames[0].shape for frame in frames[1:]):
+        raise RuntimeError("Color, filtered color, and depth image dimensions differ.")
+    return frames
+
+
+def decode_depth(packed_rgb, near_m, far_m):
+    """Decode a Vizard RGB depth PNG to optical-axis depth in meters, with NaN for the background."""
+    # A cleared render texture can arrive while Vizard loads the scene.
+    if not packed_rgb.any():
+        return np.full(packed_rgb.shape[:2], np.nan)
+    # A color frame from Vizard's No Display renderer can also be a valid RGB PNG.
+    # Check the most significant digit against the requested near plane before decoding.
+    if packed_rgb[:, :, 0].min() < np.floor(255 * near_m / far_m):
+        raise ValueError("Depth pixels fall in front of the near clipping plane. "
+                         "Select Receive & Reply and Live Display in Vizard to stream instrument-camera depth.")
+    # Vizard packs linear depth in base 255, most significant digit first.
+    red, green, blue = packed_rgb.astype(np.float64).transpose(2, 0, 1)
+    depth_m = (red + (green + blue / 255.0) / 255.0) * (far_m / 255.0)
+    depth_m[depth_m >= far_m] = np.nan
+    return depth_m
 
 
 def _validate_image_effects(soft_blur, bloom_strength, bloom_radius, bloom_threshold):
@@ -417,10 +477,8 @@ def _launch_vizard(path, mode, port):
         raise FileNotFoundError(f"Vizard executable not found: {executable}")
     command = [str(executable)]
     if mode == "headless":
-        command.extend(["-batchmode", "-noDisplay"])
-    else:
-        command.append("-directComm")
-    command.append(f"tcp://127.0.0.1:{port}")
+        command.append("-batchmode")
+    command.extend(["-directComm", f"tcp://127.0.0.1:{port}"])
     return subprocess.Popen(command)
 
 
@@ -442,7 +500,7 @@ def run(
     *,
     mode="live",
     duration=120.0,  # [s]
-    frame_interval=0.2,  # [s]
+    frame_interval=_DEFAULT_FRAME_INTERVAL_S,
     resolution=512,
     vizard_path=None,
     startup_timeout=30.0,  # [s]
@@ -464,7 +522,7 @@ def run(
     :param show_images: Display live sliders and images, then retain the final window.
     :param mode: ``live``, ``headless``, or ``offline`` (dynamics only).
     :param duration: Simulation duration in seconds; a multiple of frame_interval.
-    :param frame_interval: Capture interval in seconds; a multiple of 0.1 s.
+    :param frame_interval: BSK request interval in multiples of 0.1 s, default 0.2 s.
     :param resolution: Width and height of the square camera image in pixels.
     :param vizard_path: Optional executable or macOS application bundle to launch.
     :param startup_timeout: Wall-clock seconds from automatic launch to the first frame,
@@ -481,20 +539,22 @@ def run(
     :param bloom_strength: Nonnegative highlight-halo gain; zero disables bloom.
     :param bloom_radius: Positive Gaussian halo standard deviation in pixels.
     :param bloom_threshold: Highlight threshold in normalized linear luminance.
-    :return: Dictionary containing geometry histories, frame times, and the last
-        clean/degraded RGB and monochrome arrays. Pixel histories are streamed
-        to disk only when output_dir is supplied, keeping memory use bounded.
+    :return: Dictionary containing geometry histories, BSK request times for received
+        frames (``bsk_request_times_s``, also available as ``frame_times_s``), and the
+        last clean/degraded RGB, monochrome, and decoded ``depth_m`` arrays.
+        Pixel histories are streamed to disk when ``output_dir`` is supplied.
     """
     if mode not in ("live", "headless", "offline"):
         raise ValueError("mode must be live, headless, or offline")
-    step_s = 0.1  # [s]
-    if not np.isfinite([duration, frame_interval]).all() or frame_interval < step_s:
-        raise ValueError("duration and frame_interval must be finite; frame_interval must be >= 0.1 s")
-    step_ns = macros.sec2nano(step_s)
+    if not np.isfinite([duration, frame_interval]).all() or frame_interval < _DYNAMICS_STEP_S:
+        raise ValueError(f"duration and frame_interval must be finite and frame_interval "
+                         f"must be at least {_DYNAMICS_STEP_S:g} s")
+    step_ns = macros.sec2nano(_DYNAMICS_STEP_S)
     frame_ns = macros.sec2nano(frame_interval)
     duration_ns = macros.sec2nano(duration)
     if frame_ns % step_ns or duration_ns < frame_ns or duration_ns % frame_ns:
-        raise ValueError("frame_interval must be a multiple of 0.1 s and duration a positive multiple of it")
+        raise ValueError(f"frame_interval must be a multiple of {_DYNAMICS_STEP_S:g} s and "
+                         "duration a positive multiple of frame_interval")
     if not isinstance(resolution, int) or resolution < 8:
         raise ValueError("resolution must be an integer >= 8 pixels")
     if not isinstance(blur, int) or blur < 0 or (blur > 0 and blur % 2 == 0):
@@ -528,7 +588,10 @@ def run(
     sim = SimulationBaseClass.SimBaseClass()
     task_name = "inspectionTask"
     process = sim.CreateNewProcess("inspectionProcess")
-    process.addTask(sim.CreateNewTask(task_name, step_ns))
+    # Vizard initializes ground tracks from two scene states. If the first regular
+    # tick requests an image, send one earlier state before waiting for that image.
+    initial_step_ns = step_ns // 2 if mode != "offline" and frame_ns == step_ns else step_ns
+    process.addTask(sim.CreateNewTask(task_name, initial_step_ns))
 
     # Preserve the formation example's rigid hubs and reaction-wheel control.
     servicer = spacecraft.Spacecraft()
@@ -625,7 +688,7 @@ def run(
     viz = vizSupport.enableUnityVisualization(
         sim, task_name, [servicer, target],
         rwEffectorList=[wheels, None],
-        liveStream=mode == "live", noDisplay=mode == "headless",
+        liveStream=mode != "offline",
         # saveFile=__file__,
     )
     aura = vizInterface.CustomModel()
@@ -638,6 +701,7 @@ def run(
     viz.reqComAddress = "127.0.0.1"
     viz.reqPortNumber = str(port)
     viz.deferConnection = vizard_path is not None
+    viz.saveCameraImagesInVizard = False
     viz.settings.skyBox = "black"
     viz.settings.ambient = 0.01  # [-] Scene ambient light
     viz.settings.spacecraftShadowBrightness = 0.0  # [-] Disable ambient fill on spacecraft
@@ -646,16 +710,20 @@ def run(
     viz.settings.trueTrajectoryLinesOn = -1
     viz.settings.viewCameraViewHUD = 1
     camera_position_B = np.array([0.0, 0.0, 2.0])  # [m]
-    camera_config, camera_msg = vizSupport.createCameraConfigMsg(
-        viz, cameraID=1, parentName=servicer.ModelTag,
+    camera_geometry = dict(
+        parentName=servicer.ModelTag,
         fieldOfView=np.deg2rad(20.0),  # [rad]
         resolution=[resolution, resolution],
         cameraPos_B=camera_position_B.tolist(), sigma_CB=[0.0, 0.0, 0.0],
         skyBox="black", postProcessingOn=-1, showHUDElementsInImage=-1,
     )
-    camera_config.isOn = 1
-    camera_config.renderRate = frame_ns  # [ns] Same integer interval as the capture loop.
-    camera_msg.write(camera_config)
+    camera_config, camera_msg = vizSupport.createCameraConfigMsg(viz, cameraID=1, **camera_geometry)
+    depth_config, depth_msg = vizSupport.createCameraConfigMsg(
+        viz, cameraID=2, renderMode=1, depthMapClippingPlanes=list(_DEPTH_CLIP_M), **camera_geometry)
+    for config, msg in ((camera_config, camera_msg), (depth_config, depth_msg)):
+        config.isOn = 1
+        config.renderRate = frame_ns  # [ns] Same integer interval as the capture loop.
+        msg.write(config)
     degraded_camera = camera.Camera()
     degraded_camera.ModelTag = "degradedInspectionCamera"
     degraded_camera.imageInMsg.subscribeTo(viz.opnavImageOutMsgs[0])
@@ -665,7 +733,6 @@ def run(
     degraded_camera.saltPepper = salt_pepper
     degraded_camera.cosmicRays = cosmic_rays
     # Viz runs at priority 0. Process its fresh frame in the same task tick.
-    # Only camera_msg configures Vizard; this filter does not request a second view.
     sim.AddModelToTask(task_name, degraded_camera, -10)
 
     def save_flowchart():
@@ -673,15 +740,16 @@ def run(
         sim.ShowMessageConnectionFigure(
             renderer="graphviz", fileName=str(flowchart),
             graphvizFormat=flowchart.suffix.lstrip("."),
-            extraMessages={"vehicleConfigMsg": vehicle_msg, "rwConfigMsg": wheel_msg, "cameraConfigMsg": camera_msg},
+            extraMessages={"vehicleConfigMsg": vehicle_msg, "rwConfigMsg": wheel_msg,
+                           "cameraConfigMsg": camera_msg, "depthCameraConfigMsg": depth_msg},
             includeUnlinked=False,
         )
 
     if flowchart is not None and not chart_in_capture:
         save_flowchart()
     results = {"time_s": [], "range_m": [], "boresight_error_deg": [],
-               "target_sigma": [], "frame_times_s": [], "clean": None,
-               "degraded": None, "monochrome": None, "field_of_view_rad": camera_config.fieldOfView}
+               "target_sigma": [], "bsk_request_times_s": [], "clean": None,
+               "degraded": None, "monochrome": None, "depth_m": None, "field_of_view_rad": camera_config.fieldOfView}
     effect_settings = {"gaussian": gaussian, "soft_blur": soft_blur,
                        "bloom_strength": bloom_strength, "bloom_radius": bloom_radius,
                        "bloom_threshold": bloom_threshold}
@@ -690,21 +758,25 @@ def run(
     last_frame_effects = None
     metadata_file = None
     renderer = None
-    previous_time_ns = -1  # [ns] No image received yet
+    has_usable_depth = False
     missing_times_ns = []
     stopped_by_user = False
     try:
         if mode != "offline":
-            flag = "-directComm" if mode == "live" else "-noDisplay"
-            print(f"Vizard connection: {flag} tcp://127.0.0.1:{port}", flush=True)
+            print(f"Vizard connection: -directComm tcp://127.0.0.1:{port}", flush=True)
             if show_images or output_path:
                 figure, axes = plt.subplots(1, 3, figsize=(15, 8) if show_images else (15, 6))
                 figure.canvas.manager.set_window_title("BSK nearby satellite camera demo")
                 blank = np.zeros((resolution, resolution, 3), dtype=np.uint8)
-                artists = [axis.imshow(blank, interpolation="nearest", vmin=0, vmax=255) for axis in axes[:2]]
-                artists.append(axes[2].imshow(blank[:, :, 0], cmap="gray", interpolation="nearest", vmin=0, vmax=255))
-                for axis, title in zip(axes, ["Clean color | Vizard", "Degraded color | blur + bloom",
-                                              "Monochrome | same sensor effects"]):
+                clean_artist = axes[0].imshow(blank, interpolation="nearest")
+                mono_artist = axes[1].imshow(blank[:, :, 0], cmap="gray", interpolation="nearest", vmin=0, vmax=255)
+                depth_artist = axes[2].imshow(np.full(blank.shape[:2], np.nan),
+                                              cmap=plt.get_cmap("viridis").with_extremes(bad="black"),
+                                              interpolation="nearest", vmin=_DEPTH_CLIP_M[0], vmax=_DEPTH_CLIP_M[1])
+                depth_scale = axes[2].inset_axes([0.08, -0.09, 0.84, 0.025])
+                figure.colorbar(depth_artist, cax=depth_scale, orientation="horizontal")
+                for axis, title in zip(axes, ["Clean color | Vizard", "Monochrome | sensor effects",
+                                              "Depth [m] | Vizard"]):
                     axis.set_title(title)
                     axis.set_axis_off()
                 status = figure.suptitle("Waiting for Vizard camera frames")
@@ -734,7 +806,7 @@ def run(
                 break
             if renderer is not None and renderer.poll() is not None:
                 raise RuntimeError(f"Vizard exited with status {renderer.returncode}.")
-            if renderer is not None and previous_time_ns >= 0:
+            if renderer is not None and results["bsk_request_times_s"]:
                 viz.setCommunicationDeadline(timeout_ms)
             # GUI callbacks run between simulation chunks. Freeze one set of
             # values for native noise, Python image effects, and exported metadata.
@@ -747,6 +819,8 @@ def run(
                 if renderer is not None and renderer.poll() is not None:
                     raise RuntimeError(f"Vizard exited with status {renderer.returncode} during capture.") from error
                 raise
+            if frame_number == 1 and initial_step_ns != step_ns:
+                process.updateTaskPeriod(task_name, step_ns)
             servicer_state = servicer.scStateOutMsg.read()
             target_state = target.scStateOutMsg.read()
             dcm_BN = rbk.MRP2C(servicer_state.sigma_BN)
@@ -762,47 +836,52 @@ def run(
                 continue
             clean_payload = viz.opnavImageOutMsgs[0].read()
             degraded_payload = degraded_camera.imageOutMsg.read()
-            pair = image_pair(clean_payload, degraded_payload, previous_time_ns)
-            if mode == "headless" and (pair is None or clean_payload.timeTag != stop_ns):
+            depth_payload = viz.opnavImageOutMsgs[1].read()
+            frames = synchronized_frames(clean_payload, degraded_payload, depth_payload, stop_ns)
+            if mode == "headless" and frames is None:
                 missing_times_ns.append(stop_ns)
-            elif pair is not None:
+            elif frames is not None:
                 last_frame_effects = frame_effects
-                previous_time_ns = clean_payload.timeTag
-                time_s = previous_time_ns*macros.NANO2SEC
-                results["frame_times_s"].append(time_s)
-                views = camera_views(*pair, soft_blur=frame_effects["soft_blur"],
-                                     bloom_strength=frame_effects["bloom_strength"],
-                                     bloom_radius=frame_effects["bloom_radius"],
-                                     bloom_threshold=frame_effects["bloom_threshold"])
-                results.update(zip(_STREAM_NAMES, views))
+                request_time_s = stop_ns*macros.NANO2SEC
+                results["bsk_request_times_s"].append(request_time_s)
+                clean, filtered, packed_depth = frames
+                clean, degraded, mono = camera_views(clean, filtered, soft_blur=frame_effects["soft_blur"],
+                                                      bloom_strength=frame_effects["bloom_strength"],
+                                                      bloom_radius=frame_effects["bloom_radius"],
+                                                      bloom_threshold=frame_effects["bloom_threshold"])
+                depth_m = decode_depth(packed_depth, *_DEPTH_CLIP_M)
+                has_usable_depth = has_usable_depth or np.isfinite(depth_m).any()
+                results.update(clean=clean, degraded=degraded, monochrome=mono, depth_m=depth_m)
                 if output_path:
                     if metadata_file is None:
                         output_path.mkdir(parents=True, exist_ok=True)
                         metadata_file = (output_path / "frames.csv").open("x", newline="", encoding="utf-8")
                         metadata = csv.writer(metadata_file)
-                        metadata.writerow(["frame", "time_s", "camera_id", "range_m", "boresight_error_deg",
+                        metadata.writerow(["frame", "bsk_request_time_s", "camera_id", "range_m", "boresight_error_deg",
                                            "gaussian", "soft_blur_px", "bloom_strength", "bloom_radius_px",
-                                           "bloom_threshold"])
+                                           "bloom_threshold", "depth_camera_id", "depth_near_m", "depth_far_m"])
                         for name in _STREAM_NAMES:
                             (output_path / name).mkdir()
                     filename = f"frame_{frame_number:06d}.png"
-                    for name, pixels in zip(_STREAM_NAMES, views):
+                    for name, pixels in zip(_STREAM_NAMES, (clean, degraded, mono, packed_depth)):
                         Image.fromarray(pixels).save(output_path / name / filename)
-                    metadata.writerow([frame_number, time_s, clean_payload.cameraID, range_m, error_deg,
+                    metadata.writerow([frame_number, request_time_s, clean_payload.cameraID, range_m, error_deg,
                                        frame_effects["gaussian"], frame_effects["soft_blur"],
                                        frame_effects["bloom_strength"], frame_effects["bloom_radius"],
-                                       frame_effects["bloom_threshold"]])
+                                       frame_effects["bloom_threshold"], depth_payload.cameraID, *_DEPTH_CLIP_M])
                     metadata_file.flush()
                 if figure is not None:
-                    for artist, pixels in zip(artists, views):
-                        artist.set_data(pixels)
-                    status.set_text(f"t = {time_s:.1f} s | frame {frame_number} | camera range = {range_m:.1f} m")
+                    clean_artist.set_data(clean)
+                    mono_artist.set_data(mono)
+                    depth_artist.set_data(depth_m)
+                    status.set_text(f"BSK request time = {request_time_s:.1f} s | frame {frame_number} | "
+                                    f"camera range = {range_m:.1f} m")
                     if show_images:
                         figure.canvas.draw_idle()
             if figure is not None and show_images:
                 plt.pause(0.001)  # [s] Service GUI events between simulation chunks
 
-        if mode == "live" and not results["frame_times_s"] and not stopped_by_user:
+        if mode == "live" and not results["bsk_request_times_s"] and not stopped_by_user:
             raise RuntimeError("No camera frames received. Check Vizard playback and the camera configuration.")
         if controls is not None:
             sliders, reset_button = controls
@@ -812,15 +891,20 @@ def run(
                 slider.set_active(False)
             reset_button.set_active(False)
             control_status.set_text("Simulation stopped. Controls show the last frame's settings; close to exit.")
-        if output_path and figure is not None and results["frame_times_s"]:
+        if output_path and figure is not None and results["bsk_request_times_s"]:
             figure.savefig(output_path / "comparison.png", dpi=150)
             if chart_in_capture:
                 save_flowchart()
+        capture_errors = []
         if missing_times_ns:
             times = ", ".join(f"{ns * macros.NANO2SEC:.1f} s" for ns in missing_times_ns)
-            raise RuntimeError(f"Incomplete headless capture. Missing camera frames at {times}.")
-        print(f"Finished: {len(results['frame_times_s'])} frames received; "
-              "three synchronized views per frame.", flush=True)
+            capture_errors.append(f"Incomplete headless capture. Missing camera frames at {times}.")
+        if results["bsk_request_times_s"] and not has_usable_depth:
+            capture_errors.append("No usable depth in any received frame. "
+                                  "Check the Vizard depth camera and its clipping planes.")
+        if capture_errors:
+            raise RuntimeError(" ".join(capture_errors))
+        print(f"Finished: received color and depth at {len(results['bsk_request_times_s'])} BSK request times.", flush=True)
         if figure is not None and show_images and plt.fignum_exists(figure.number):
             plt.show(block=True)
     finally:
@@ -837,15 +921,16 @@ def run(
             except subprocess.TimeoutExpired:
                 renderer.kill()
                 renderer.wait()
-    for key in ("time_s", "range_m", "boresight_error_deg", "target_sigma", "frame_times_s"):
+    for key in ("time_s", "range_m", "boresight_error_deg", "target_sigma", "bsk_request_times_s"):
         results[key] = np.asarray(results[key])
+    results["frame_times_s"] = results["bsk_request_times_s"]
     return results
 
 
 def main():
     """Parse command-line settings and run the camera inspection demo."""
     parser = argparse.ArgumentParser(
-        description="Nearby satellite imaging: clean, degraded, and monochrome camera streams."
+        description="View a nearby satellite in raw color, degraded monochrome, and depth."
     )
     parser.add_argument("--mode", choices=("live", "headless", "offline"), default="live")
     parser.add_argument("--vizard", dest="vizard_path", help="Vizard executable or macOS .app bundle")
@@ -853,7 +938,8 @@ def main():
                         help="Seconds from automatic launch to the first frame and per later capture (default: 30)")
     parser.add_argument("--port", type=int, default=5556, help="Local Vizard DirectComm port")
     parser.add_argument("--duration", type=float, default=120.0, help="Simulation duration [s]")  # [s]
-    parser.add_argument("--frame-interval", type=float, default=0.2, help="Capture interval [s]")  # [s]
+    parser.add_argument("--frame-interval", type=float, default=_DEFAULT_FRAME_INTERVAL_S,
+                        help=f"BSK request interval in multiples of {_DYNAMICS_STEP_S:g} s (default: %(default)g s)")
     parser.add_argument("--resolution", type=int, default=512, help="Square image width/height [pixel]")
     parser.add_argument("--gaussian", type=float, default=2.0, help="Native Gaussian-noise parameter")  # [-]
     parser.add_argument("--blur", type=int, default=3, help="Odd box-filter width; 0 disables [pixel]")  # [pixel]
@@ -864,7 +950,7 @@ def main():
     parser.add_argument("--bloom-strength", type=float, default=0.6, help="Halo gain; 0 disables bloom")  # [-]
     parser.add_argument("--bloom-radius", type=float, default=5.0, help="Gaussian halo sigma [pixel]")  # [pixel]
     parser.add_argument("--bloom-threshold", type=float, default=0.65, help="Linear highlight threshold [0, 1]")  # [-]
-    parser.add_argument("--output-dir", type=Path, help="Save three PNG streams, frames.csv, and comparison.png")
+    parser.add_argument("--output-dir", type=Path, help="Save camera and packed depth PNGs, frames.csv, and comparison.png")
     parser.add_argument("--flowchart", type=Path, metavar="FILE", help="Save the message graph, e.g. flow.svg")
     parser.add_argument("--no-show", dest="show_images", action="store_false", help="Disable the comparison window")
     arguments = parser.parse_args()

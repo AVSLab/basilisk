@@ -84,6 +84,7 @@ class VizInterface : public SysModel
     bool broadcastStream;         //!< [Bool] Set True if messages should be broadcast for listener Vizards to pick up.
     bool noDisplay;               //!< [Bool] Set True if Vizard should run performance opNav (no Vizard display)
     bool deferConnection = false; //!< Let the caller finish the handshake with waitForConnection() after Reset.
+    bool saveCameraImagesInVizard = true; //!< Forward camera intervals for Vizard's periodic screenshot files.
 
     std::vector<void*> bskImagePtrs; /*!< [RUN] vector of permanent pointers for the images to be used in BSK
                                           without relying on ZMQ because ZMQ will free it (whenever, who knows) */

@@ -82,9 +82,10 @@ def test_scenarioCameraDemo(tmp_path, vizard_executable, port):
 
     Validation Test Description
     ---------------------------
-    Use the public launcher to capture four 64 x 64 frames at 4.1 s intervals. Check synchronized
-    clean, degraded, and single-channel monochrome PNGs, capture intervals,
-    visible scene content, and a measurable sensor-processing effect.
+    Use the public launcher at its default cadence to capture four 64 x 64 frames. Check synchronized
+    color, monochrome, and packed depth PNGs at the BSK request times. Check
+    the depth against the inspection geometry and compare the moving target's
+    silhouette across the color and depth views.
 
     Test Parameter Discussion
     -------------------------
@@ -94,14 +95,14 @@ def test_scenarioCameraDemo(tmp_path, vizard_executable, port):
     """
     output_dir = tmp_path / "frames"
     demo_log = tmp_path / "demo.log"
-    duration_s = 16.4  # [s]
-    interval_s = 4.1  # [s] Truncating to integer nanoseconds would miss the camera ticks.
+    duration_s = 0.8  # [s]
+    interval_s = 0.2  # [s] Expected default camera interval.
     timeout_s = 45.0  # [s]
     resolution = 64
     environment = os.environ.copy()
     environment["MPLBACKEND"] = "Agg"
     command = [sys.executable, "-u", str(Path(demo.__file__).resolve()), "--mode", "headless", "--no-show",
-               "--port", str(port), "--duration", str(duration_s), "--frame-interval", str(interval_s),
+               "--port", str(port), "--duration", str(duration_s),
                "--resolution", str(resolution), "--output-dir", str(output_dir), "--vizard", str(vizard_executable)]
     with demo_log.open("wb") as log, subprocess.Popen(command, stdout=log, stderr=subprocess.STDOUT,
                                                       env=environment) as bsk:
@@ -116,12 +117,13 @@ def test_scenarioCameraDemo(tmp_path, vizard_executable, port):
         frames = list(csv.DictReader(metadata))
     expected_count = round(duration_s/interval_s)
     assert len(frames) == expected_count
-    np.testing.assert_allclose([float(frame["time_s"]) for frame in frames],
+    np.testing.assert_allclose([float(frame["bsk_request_time_s"]) for frame in frames],
                                np.arange(1, expected_count + 1)*interval_s)
     assert all(int(frame["camera_id"]) == 1 for frame in frames)
+    assert all(int(frame["depth_camera_id"]) == 2 for frame in frames)
     names = [f"frame_{index:06d}.png" for index in range(1, expected_count + 1)]
     images = {}
-    for stream in ("clean", "degraded", "monochrome"):
+    for stream in ("clean", "degraded", "monochrome", "depth"):
         files = sorted((output_dir / stream).glob("*.png"))
         assert [path.name for path in files] == names
         images[stream] = []
@@ -131,12 +133,27 @@ def test_scenarioCameraDemo(tmp_path, vizard_executable, port):
                 assert image.mode == ("L" if stream == "monochrome" else "RGB")
                 images[stream].append(np.array(image))
 
-    # Ignore black startup frames when checking for a changing visible scene.
-    visible = [i for i, clean in enumerate(images["clean"]) if np.count_nonzero(clean.max(axis=2) > 25) > 10]
+    # Bright pixels identify the illuminated part of the target against the black sky.
+    lit_masks = [clean.max(axis=2) > 25 for clean in images["clean"]]
+    visible = [i for i, lit in enumerate(lit_masks) if lit.sum() > 10]
     assert len({images["clean"][i].tobytes() for i in visible}) >= 2, "Expected two distinct visible Vizard frames"
     last = visible[-1]
     assert not np.array_equal(images["clean"][last], images["degraded"][last])
     assert np.ptp(images["monochrome"][last]) > 25
+    depth_silhouettes = set()
+    for i in visible:
+        depth = demo.decode_depth(images["depth"][i], float(frames[i]["depth_near_m"]),
+                                  float(frames[i]["depth_far_m"]))
+        surface = np.isfinite(depth)
+        if not surface.any():  # Vizard can return a blank depth frame during startup.
+            continue
+        lit = lit_masks[i]
+        # Allow shadows and pixel-edge differences between the two render passes.
+        assert (lit & surface).sum() > 0.5 * (lit | surface).sum(), f"Misaligned depth in {names[i]}"
+        assert depth[resolution // 2, resolution // 2] == pytest.approx(float(frames[i]["range_m"]), abs=5.0)  # [m]
+        assert np.nanmax(depth) - np.nanmin(depth) > 1.0  # [m]
+        depth_silhouettes.add(surface.tobytes())
+    assert len(depth_silhouettes) >= 2, "Expected the depth silhouette to change as the target moves"
     assert (output_dir / "comparison.png").is_file()
 
 
@@ -148,30 +165,37 @@ def fixed_scene(tmp_path, monkeypatch):
     source_path = tmp_path / "scene.png"
     Image.fromarray(pixels).save(source_path)
     source = camera.Camera()
+    depth_source = camera.Camera()
+    depth_source.ModelTag = "testDepthCamera"
+    depth_pixels = np.full_like(pixels, 255)
+    depth_pixels[24:40, 24:40] = [185, 10, 1]
+    depth_path = tmp_path / "depth.png"
+    Image.fromarray(depth_pixels).save(depth_path)
+    sources = (source, depth_source)
+    source.cameraID = 1
     source.filename = str(source_path)
+    depth_source.cameraID = 2
+    depth_source.filename = str(depth_path)
     camera_messages = []
-
-    def configure_source(msg):
-        source.cameraID = msg.read().cameraID
-        camera_messages.append(msg)
-
-    viz = SimpleNamespace(settings=SimpleNamespace(), opnavImageOutMsgs=[source.imageOutMsg],
-                          addCamMsgToModule=configure_source, closeConnection=lambda: None,
+    viz = SimpleNamespace(settings=SimpleNamespace(), opnavImageOutMsgs=[s.imageOutMsg for s in sources],
+                          addCamMsgToModule=camera_messages.append, closeConnection=lambda: None,
                           setCommunicationDeadline=Mock(), waitForConnection=lambda ms: time.sleep(ms / 1000))
 
     def use_fixed_scene(sim, task_name, *_args, **_kwargs):
         """Replace the external renderer with a scheduled BSK image source."""
-        sim.AddModelToTask(task_name, source)
+        for producer in sources:
+            sim.AddModelToTask(task_name, producer)
         return viz
 
     monkeypatch.setattr(demo.vizSupport, "enableUnityVisualization", use_fixed_scene)
-    return SimpleNamespace(pixels=pixels, source=source, camera_messages=camera_messages, viz=viz)
+    return SimpleNamespace(pixels=pixels, depth_source=depth_source, camera_messages=camera_messages, viz=viz)
 
 
 def test_failed_launch_can_retry(tmp_path, monkeypatch, fixed_scene):
     """Reap failed renderers and reuse the same output path for a successful capture."""
     output = tmp_path / "capture"
-    options = dict(mode="headless", duration=0.4, resolution=64, output_dir=output,  # duration [s]
+    options = dict(mode="headless", duration=0.2, frame_interval=0.1,  # [s]
+                   resolution=64, output_dir=output,
                    flowchart=output / "flow.dot", vizard_path=sys.executable)
     failures = [
         ("raise SystemExit(17)", 5.0, RuntimeError, "exited with status 17"),  # timeout [s]
@@ -203,16 +227,20 @@ def test_failed_launch_can_retry(tmp_path, monkeypatch, fixed_scene):
     monkeypatch.setattr(demo, "_launch_vizard", launch)
     execute = demo.SimulationBaseClass.SimBaseClass.ExecuteSimulation
     deadlines_at_capture = []
+    scene_ticks = []
 
     def capture(sim):
         deadlines_at_capture.append(deadline.call_count)
         deadline.assert_called_with(timeout_ms)
-        return execute(sim)
+        execute(sim)
+        scene_ticks.append(fixed_scene.depth_source.CallCounts)
 
     monkeypatch.setattr(demo.SimulationBaseClass.SimBaseClass, "ExecuteSimulation", capture)
     result = demo.run(False, startup_timeout=timeout_ms / 1000, **options)
     assert deadlines_at_capture == [1, 2]
-    assert result["frame_times_s"] == pytest.approx([0.2, 0.4])  # [s]
+    assert scene_ticks == [3, 4]  # Ticks at 0, 0.05 and 0.1 s before capture, then at 0.2 s.
+    assert result["bsk_request_times_s"] == pytest.approx([0.1, 0.2])  # [s]
+    assert result["frame_times_s"] is result["bsk_request_times_s"]
     assert (output / "clean" / "frame_000001.png").is_file()
     assert (output / "flow.dot").is_file()
 
@@ -221,7 +249,7 @@ def test_flowchart_capture_paths(tmp_path):
     """Reject collisions before starting the renderer or creating capture files."""
     output = tmp_path / "capture.dot"
     for chart in (output / "comparison.png", output / "frames.csv",
-                  output / "clean" / "frame_000001.png", output.with_suffix(".svg")):
+                  output / "depth" / "frame_000001.png", output.with_suffix(".svg")):
         with pytest.raises(ValueError, match="Flowchart conflicts"):
             demo.run(False, mode="headless", output_dir=output, flowchart=chart,
                      vizard_path=tmp_path / "missing-vizard")
@@ -229,11 +257,11 @@ def test_flowchart_capture_paths(tmp_path):
 
 
 def test_missing_headless_frame(tmp_path, monkeypatch, fixed_scene):
-    """Preserve surrounding frames and report the missing capture at its scheduled time."""
-    source = fixed_scene.source
+    """A missing depth frame leaves a gap in every stream even when color is available."""
+    source = fixed_scene.depth_source
     filename = source.filename
     execute = demo.SimulationBaseClass.SimBaseClass.ExecuteSimulation
-    missing_ns = macros.sec2nano(0.4)  # [ns]
+    missing_ns = macros.sec2nano(2.0)  # [ns]
 
     def execute_with_gap(sim):
         source.filename = "" if sim.StopTime == missing_ns else filename
@@ -241,14 +269,22 @@ def test_missing_headless_frame(tmp_path, monkeypatch, fixed_scene):
 
     monkeypatch.setattr(demo.SimulationBaseClass.SimBaseClass, "ExecuteSimulation", execute_with_gap)
     output = tmp_path / "capture"
-    with pytest.raises(RuntimeError, match=r"Incomplete headless capture\. Missing camera frames at 0\.4 s\.$"):
-        demo.run(False, mode="headless", duration=0.6, resolution=64, output_dir=output)  # [s]
+    with pytest.raises(RuntimeError, match=r"Incomplete headless capture\. Missing camera frames at 2\.0 s\.$"):
+        demo.run(False, mode="headless", duration=3.0, frame_interval=1.0,  # [s]
+                 resolution=64, output_dir=output)
     with (output / "frames.csv").open(newline="", encoding="utf-8") as metadata:
         rows = list(csv.DictReader(metadata))
     assert [int(row["frame"]) for row in rows] == [1, 3]
-    assert [float(row["time_s"]) for row in rows] == pytest.approx([0.2, 0.6])  # [s]
-    for stream in ("clean", "degraded", "monochrome"):
+    assert [float(row["bsk_request_time_s"]) for row in rows] == pytest.approx([1.0, 3.0])  # [s]
+    for stream in ("clean", "degraded", "monochrome", "depth"):
         assert sorted(p.name for p in (output / stream).glob("*.png")) == ["frame_000001.png", "frame_000003.png"]
+
+
+def test_capture_without_usable_depth(fixed_scene):
+    """A run with visible color and only background depth reports the failed depth capture."""
+    Image.fromarray(np.full_like(fixed_scene.pixels, 255)).save(fixed_scene.depth_source.filename)
+    with pytest.raises(RuntimeError, match="No usable depth in any received frame"):
+        demo.run(False, mode="headless", duration=0.4, frame_interval=0.2, resolution=64)  # [s]
 
 
 @pytest.mark.scenarioTest
@@ -257,7 +293,7 @@ def test_inspection_geometry():
 
     Validation Test Description
     ---------------------------
-    Run two seconds without a renderer. Check the 40 m along-track formation
+    Run ten seconds without a renderer. Check the 40 m along-track formation
     relative to the camera's 2 m mounting offset while the servicer maintains
     camera pointing.
 
@@ -267,12 +303,12 @@ def test_inspection_geometry():
     inside the camera field of view with a one-degree pointing-error bound.
     Native image processing is exercised separately using a known RGB image.
     """
-    duration_s = 2.0  # [s]
+    duration_s = 10.0  # [s]
     # The docs build runs this test with Graphviz installed and without Vizard.
     chart = (simHelpers.getScenarioFigureFileName("scenarioCameraDemoMessageConnectionsGraphviz", __file__)
              if shutil.which("dot") else None)
     result = demo.run(False, mode="offline", duration=duration_s, flowchart=chart)
-    assert result["time_s"][-1] == pytest.approx(duration_s)
+    np.testing.assert_allclose(result["time_s"], np.arange(1, 51) * 0.2)  # [s] Default request interval.
     expected_range_m = 38.0  # [m]
     range_tolerance_m = 1e-3  # [m]
     np.testing.assert_allclose(result["range_m"], expected_range_m, rtol=0, atol=range_tolerance_m)
@@ -280,10 +316,10 @@ def test_inspection_geometry():
     assert np.max(result["boresight_error_deg"]) < error_bound_deg
     assert np.max(result["boresight_error_deg"]) < np.rad2deg(result["field_of_view_rad"])/2
     assert result["frame_times_s"].size == 0
-    assert result["clean"] is None and result["degraded"] is None and result["monochrome"] is None
+    assert all(result[key] is None for key in ("clean", "degraded", "monochrome", "depth_m"))
 
 
-def test_camera_image_pair(tmp_path):
+def test_camera_frames(tmp_path):
     """Preserve RGB channels, timestamps, and owned pixels through native messages.
 
     Validation Test Description
@@ -302,46 +338,67 @@ def test_camera_image_pair(tmp_path):
     Image.fromarray(pixels).save(source_path)
     source = camera.Camera()
     source.filename = str(source_path)
-    source.cameraID = 7
+    source.cameraID = 1
+    depth_source = camera.Camera()
+    depth_source.filename = str(source_path)
+    depth_source.cameraID = 2
     filtered = camera.Camera()
     filtered.imageInMsg.subscribeTo(source.imageOutMsg)
     time_ns = macros.sec2nano(0.2)  # [ns]
     source.UpdateState(time_ns)
+    depth_source.UpdateState(time_ns)
     filtered.UpdateState(time_ns)
     clean_payload = source.imageOutMsg.read()
     degraded_payload = filtered.imageOutMsg.read()
-    pair = demo.image_pair(clean_payload, degraded_payload, -1)
-    np.testing.assert_array_equal(pair[0], pixels)
-    assert pair[1].shape == pixels.shape
-    assert pair[0].dtype == pair[1].dtype == np.uint8
+    depth_payload = depth_source.imageOutMsg.read()
+    frames = demo.synchronized_frames(clean_payload, degraded_payload, depth_payload, time_ns)
     assert clean_payload.timeTag == degraded_payload.timeTag == time_ns
-    assert clean_payload.cameraID == degraded_payload.cameraID == 7
-    np.testing.assert_array_equal(pair[1], pixels)
-    assert demo.image_pair(clean_payload, degraded_payload, time_ns) is None
+    assert clean_payload.cameraID == degraded_payload.cameraID == 1
+    assert demo.synchronized_frames(clean_payload, degraded_payload, depth_payload, 2*time_ns) is None
 
     # Overwrite the native producers' buffers with different pixels.
     Image.fromarray(255 - pixels).save(source_path)
     source.UpdateState(2*time_ns)
+    depth_source.UpdateState(2*time_ns)
     filtered.UpdateState(2*time_ns)
-    for image in pair:
+    for image in frames:
         np.testing.assert_array_equal(image, pixels)
+        assert image.dtype == np.uint8
 
 
 def test_missing_and_mismatched_frames():
     """Ignore missing frames and reject mixed camera IDs or timestamps before decoding."""
     clean = messaging.CameraImageMsgPayload()
     degraded = messaging.CameraImageMsgPayload()
+    depth = messaging.CameraImageMsgPayload()
     assert demo.decode_image(clean) is None
-    assert demo.image_pair(clean, degraded, -1) is None
-    clean.valid = degraded.valid = 1
-    clean.timeTag = macros.sec2nano(0.2)  # [ns]
+    request_ns = macros.sec2nano(0.2)  # [ns]
+    assert demo.synchronized_frames(clean, degraded, depth, request_ns) is None
+    clean.valid = degraded.valid = depth.valid = 1
+    clean.cameraID = degraded.cameraID = 1
+    depth.cameraID = 2
+    clean.timeTag = depth.timeTag = request_ns
     degraded.timeTag = macros.sec2nano(0.4)  # [ns]
     with pytest.raises(RuntimeError, match="same frame"):
-        demo.image_pair(clean, degraded, -1)
+        demo.synchronized_frames(clean, degraded, depth, request_ns)
     degraded.timeTag = clean.timeTag
     degraded.cameraID = 2
     with pytest.raises(RuntimeError, match="same frame"):
-        demo.image_pair(clean, degraded, -1)
+        demo.synchronized_frames(clean, degraded, depth, request_ns)
+    degraded.cameraID = clean.cameraID
+    depth.timeTag = 0  # [ns] Previous depth frame still published.
+    assert demo.synchronized_frames(clean, degraded, depth, request_ns) is None
+
+
+def test_depth_decoding():
+    """Decode all three channels, mask empty pixels, and catch color returned in No Display mode."""
+    packed = np.array([[[1, 0, 0], [0, 1, 0], [0, 0, 1], [255, 255, 255]]], dtype=np.uint8)
+    far_m = 51.0  # [m]
+    np.testing.assert_allclose(demo.decode_depth(packed, 0.0, far_m),
+                               [[0.2, 0.2 / 255, 0.2 / 255**2, np.nan]])
+    assert np.isnan(demo.decode_depth(np.zeros_like(packed), 25.0, far_m)).all()  # [m]
+    with pytest.raises(ValueError, match="Live Display"):
+        demo.decode_depth(packed, 25.0, far_m)  # [m]
 
 
 def test_monochrome_luminance():
@@ -406,6 +463,9 @@ def test_live_effect_sliders(tmp_path, monkeypatch, fixed_scene):
 
         def between_frames(_interval):
             # The demo services GUI events here after updating the comparison panel.
+            np.testing.assert_array_equal(figure.axes[0].images[0].get_array(), pixels)
+            depth = figure.axes[2].images[0].get_array()
+            assert depth.mask[0, 0] and depth[32, 32] == pytest.approx(36.2822, abs=0.001)  # [m]
             displayed.append(np.array(figure.axes[1].images[0].get_array()))
             if len(displayed) == 1:
                 sliders["gaussian"].set_val(noise)
@@ -424,30 +484,35 @@ def test_live_effect_sliders(tmp_path, monkeypatch, fixed_scene):
 
     monkeypatch.setattr(demo, "_add_effect_sliders", add_controls)
     monkeypatch.setattr(demo.plt, "show", lambda **kwargs: None)
-    interval_s = 4.1  # [s]
+    interval_s = 4.1  # [s] Fractional interval on a dynamics tick.
     output_dir = tmp_path / "frames"
     demo.run(True, duration=4*interval_s, frame_interval=interval_s, resolution=64, gaussian=0, blur=0,
              salt_pepper=0, soft_blur=0, bloom_strength=0, output_dir=output_dir)
-    assert camera_messages[0].read().renderRate == 4_100_000_000  # [ns]
+    color, depth = [msg.read() for msg in camera_messages]
+    assert fixed_scene.viz.saveCameraImagesInVizard is False
+    assert color.renderRate == depth.renderRate == 4_100_000_000  # [ns]
+    assert (color.renderMode, depth.renderMode) == (0, 1)
+    for field in ("parentName", "cameraPos_B", "sigma_CB", "fieldOfView", "resolution"):
+        np.testing.assert_equal(getattr(color, field), getattr(depth, field))
 
     initial, noisy, optical, restored = displayed
-    np.testing.assert_array_equal(initial, pixels)
-    assert np.mean(np.abs(noisy.astype(float) - pixels)) > 1.0
-    np.testing.assert_array_equal(optical, demo.camera_views(pixels, pixels, **optical_settings)[1])
-    np.testing.assert_array_equal(restored, pixels)
+    np.testing.assert_array_equal(initial, pixels[:, :, 0])
+    assert np.mean(np.abs(noisy.astype(float) - initial)) > 1.0
+    np.testing.assert_array_equal(optical, demo.camera_views(pixels, pixels, **optical_settings)[2])
+    np.testing.assert_array_equal(restored, initial)
 
     with (output_dir / "frames.csv").open(newline="", encoding="utf-8") as metadata:
         rows = list(csv.DictReader(metadata))
     columns = ["gaussian", "soft_blur_px", "bloom_strength", "bloom_radius_px", "bloom_threshold"]
     initial_settings = [0, 0, 0, 5.0, 0.65]  # Noise/gain/threshold [-], blur/radius [pixel]
-    np.testing.assert_allclose([float(row["time_s"]) for row in rows], np.arange(1, 5)*interval_s)
+    np.testing.assert_allclose([float(row["bsk_request_time_s"]) for row in rows], np.arange(1, 5)*interval_s)
     np.testing.assert_allclose([[float(row[name]) for name in columns] for row in rows],
                                [initial_settings, [noise, *initial_settings[1:]],
                                 [0, 3.0, 1.5, 8.0, 0.4], initial_settings])
 
 
 @pytest.mark.parametrize("arguments", [
-    {"frame_interval": 0.15},  # [s] Misses dynamics task ticks
+    {"frame_interval": 0.15, "duration": 0.3},  # [s] Falls between dynamics ticks.
     {"blur": 2},  # [pixel] Even filter width
 ])
 def test_invalid_settings(arguments):

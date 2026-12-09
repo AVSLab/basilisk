@@ -1315,8 +1315,9 @@ void VizInterface::WriteProtobuffer(uint64_t CurrentSimNanos)
                 camera->add_cameradir_b(unityCameraMRP[j]);
                 camera->add_camerapos_b(this->cameraConfigBuffers[camCounter].cameraPos_B[j]);
             }
-            camera->set_renderrate(
-                this->cameraConfigBuffers[camCounter].renderRate); // Unity expects nano-seconds between images
+            // Vizard uses the wire interval for screenshot files. DirectComm requests use the BSK interval.
+            camera->set_renderrate(this->saveCameraImagesInVizard ? this->cameraConfigBuffers[camCounter].renderRate
+                                                                  : 0);
             camera->set_cameraid(this->cameraConfigBuffers[camCounter].cameraID);
             camera->set_fieldofview(this->cameraConfigBuffers[camCounter].fieldOfView * R2D); // Unity expects degrees
             camera->set_skybox(this->cameraConfigBuffers[camCounter].skyBox);

@@ -88,6 +88,7 @@ class MockVizard
     std::string error;
     std::vector<uint64_t> updateTimes;                       // [ns]
     std::vector<uint64_t> inputTimes;                        // [ns]
+    std::vector<uint64_t> screenshotIntervals;               // [ns] Intervals sent for the configured camera.
     std::vector<std::pair<uint64_t, int64_t>> imageRequests; // [ns, camera ID]
 
   private:
@@ -131,6 +132,11 @@ class MockVizard
                     require(update.ParseFromString(frames[3]), "Invalid SIM_UPDATE protobuf");
                     currentTime = static_cast<uint64_t>(update.currenttime().simtimeelapsed());
                     this->updateTimes.push_back(currentTime);
+                    for (const auto& camera : update.cameras()) {
+                        if (camera.cameraid() == cameraId) {
+                            this->screenshotIntervals.push_back(camera.renderrate());
+                        }
+                    }
                     send("OK", 2, zmq::send_flags::none);
                 } else {
                     require(frames.size() == 1, "Unexpected multipart request");
@@ -229,6 +235,9 @@ class VizInterfaceCadence : public testing::TestWithParam<bool>
         const bool liveStream = GetParam();
         viz.liveStream = liveStream;
         viz.noDisplay = !liveStream;
+        if (setup == CameraSetup::Configured && liveStream) {
+            viz.saveCameraImagesInVizard = false;
+        }
         viz.reqComAddress = "127.0.0.1";
         viz.reqPortNumber = peer.address.substr(peer.address.rfind(':') + 1);
         viz.Reset(0);
@@ -278,6 +287,10 @@ class VizInterfaceCadence : public testing::TestWithParam<bool>
             expectedImages.emplace_back(static_cast<uint64_t>(step) * stepDuration, cameraId);
         }
         EXPECT_EQ(peer.imageRequests, expectedImages);
+        if (setup == CameraSetup::Configured) {
+            const uint64_t expectedInterval = liveStream ? 0 : payload.renderRate; // [ns]
+            EXPECT_EQ(peer.screenshotIntervals, std::vector<uint64_t>(peer.updateTimes.size(), expectedInterval));
+        }
 
         std::vector<uint64_t> expectedUpdates; // [ns]
         for (int step = 1; step <= lastStep; ++step) {

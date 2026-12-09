@@ -128,13 +128,19 @@ later delivery. For example, a three-second interval with module updates every
 second produces requests at 3, 6, 9 seconds, and so on. No simulation updates or
 image requests are sent at simulation time zero.
 
+By default, the module also forwards each camera's interval to Vizard for
+periodic screenshot files. Set ``viz.saveCameraImagesInVizard = False`` before
+initializing the simulation to disable those files for all configured cameras.
+Basilisk still uses each camera's ``renderRate`` to request images over DirectComm.
+
 A zero ``renderRate`` disables image requests for that camera, even when
 ``isOn == 1``. No new message is written to its ``opnavImageOutMsgs`` entry while
 requests are disabled. An image already published remains in the output message,
 including its ``valid`` flag and timestamp. Consumers should check the message's
-write time or the payload's ``timeTag`` to distinguish a new image from a retained
-one. Before the first image, the output message is unwritten and its zero payload
-has ``valid = 0`` and ``timeTag = 0``.
+write time or the payload's ``timeTag`` to distinguish a new reply from a retained
+one. Basilisk sets ``timeTag`` to the simulation time of the image request.
+Successive replies can contain identical pixels. Before the first image, the
+output message is unwritten and its zero payload has ``valid = 0`` and ``timeTag = 0``.
 
 Delayed Camera Configuration
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
