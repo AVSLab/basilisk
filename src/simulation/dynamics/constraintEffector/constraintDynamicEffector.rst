@@ -83,7 +83,9 @@ This section outlines the steps needed to setup a Constraint Dynamic Effector in
 
    See :ref:`spacecraft` documentation on how to set up a spacecraft object.
 
-#. Add the spacecraft and module to the task list::
+#. If the constraint effector runs before the spacecraft, its telemetry lags by one dynamics step.
+   To publish ``constraintElements`` for the current tick, schedule the effector after both
+   spacecraft on the same dynamics task::
 
         Sim.AddModelToTask(TaskName, scObject1)
         Sim.AddModelToTask(TaskName, scObject2)
@@ -104,6 +106,7 @@ This section outlines the steps needed to setup a Constraint Dynamic Effector in
 
          Sim.AddModelToTask(TaskName, scObject2, ModelPriority=5) # spacecraft 2 solved second
          Sim.AddModelToTask(TaskName, scObject1, ModelPriority=10) # spacecraft 1 solved first
+         Sim.AddModelToTask(TaskName, constraintEffector, ModelPriority=0) # publish after both spacecraft
 
       When not setting any model priority, and therefore letting all models default to a -1
       model priority, models of the same priority are computed in the order that they are added.
@@ -111,6 +114,7 @@ This section outlines the steps needed to setup a Constraint Dynamic Effector in
 
          Sim.AddModelToTask(TaskName, scObject1) # spacecraft 1 solved first
          Sim.AddModelToTask(TaskName, scObject2) # spacecraft 2 solved second
+         Sim.AddModelToTask(TaskName, constraintEffector) # publish after both spacecraft
 
 #. Ensure that the dynamics integration is synced between the connected spacecraft. For best results use a variable timestep integrator::
 
@@ -138,7 +142,9 @@ This section outlines the steps needed to setup a Constraint Dynamic Effector in
     constraintEffector.effectorStatusInMsg.subscribeTo(effectorStatusMsg)
 
 #. To filter the constraint force and torque magnitudes, specify the positive cutoff frequency
-   ``wc`` in rad/s, the filter sampling interval ``h`` in seconds, and the damping coefficient ``k`` in 1/s::
+   ``wc`` in rad/s and the damping coefficient ``k`` in 1/s. Set the sampling interval ``h`` to the
+   spacecraft dynamics task period in seconds. The filter advances once per accepted spacecraft
+   timestamp, including when the integrator takes multiple internal steps::
 
     constraintEffector.setFilter_Data(wc, h, k)
 
