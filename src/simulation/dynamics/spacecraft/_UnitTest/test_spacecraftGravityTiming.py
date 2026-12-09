@@ -610,12 +610,13 @@ def test_fixed_stage_system_clock(integrator_name):
     assert seconds == stage_tick / 1_000_000_000
 
 
-def test_synchronized_midpoint_system_clock():
-    """Both spacecraft report tick 2 at the 2.5 ns midpoint of a 5 ns step."""
+@pytest.mark.parametrize("fraction, expected_tick", [(0.5, 2), (0.75, 3)])  # [-], [ns]
+def test_synchronized_fractional_stage_system_clock(fraction, expected_tick):
+    """Both spacecraft report the earlier tick and retain fractional stage seconds for a 5 ns step."""
     primary, secondary = spacecraft.Spacecraft(), spacecraft.Spacecraft()
-    # The explicit midpoint method leaves the midpoint visible after the step.
+    # A two-stage method leaves the fractional stage visible after the step.
     primary.setIntegrator(svIntegrators.svIntegratorRungeKutta(
-        primary, a_coefficients=[[0, 0], [0.5, 0]], b_coefficients=[0, 1], c_coefficients=[0, 0.5]
+        primary, a_coefficients=[[0, 0], [fraction, 0]], b_coefficients=[0, 1], c_coefficients=[0, fraction]
     ))
     primary.syncDynamicsIntegration(secondary)
     for sc in (primary, secondary):
@@ -625,8 +626,8 @@ def test_synchronized_midpoint_system_clock():
     primary.UpdateState(5)  # [ns]
     for sc in (primary, secondary):
         nanos, seconds = np.ravel(sc.dynManager.getPropertyReference("systemTime"))
-        assert nanos == 2  # [ns]
-        assert seconds == 2.5e-9  # [s]
+        assert nanos == expected_tick
+        assert seconds == fraction * 5e-9  # [s]
 
 
 def test_direct_energy_query_epoch():

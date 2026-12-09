@@ -84,11 +84,11 @@ class StateVecIntegrator
     void integrate(double currentTime, double timeStep, std::optional<uint64_t> endTick = std::nullopt);
     void prepareConstraintEndpoints(double time);
     std::optional<uint64_t> scheduledEndTick; ///< [ns] Exact scheduler target when available.
-    std::optional<uint64_t> fixedStageTick;   ///< [ns] Active fixed-step start, midpoint, or end.
+    std::optional<uint64_t> fixedStageTick;   ///< [ns] Whole tick at or before the active fixed stage.
+    double subTickSeconds = 0.0;              ///< [s] Fractional time past the active fixed-stage tick.
 
     std::vector<DynamicObject*> dynPtrs; ///< Borrowed callback targets, with the primary first.
     bool bindingPrepared = false;        ///< True when workspace preparation has succeeded for the current group.
-    bool halfTick = false;               ///< Active fixed stage is half a nanosecond past fixedStageTick.
 };
 
 #endif /* stateVecIntegrator_h */

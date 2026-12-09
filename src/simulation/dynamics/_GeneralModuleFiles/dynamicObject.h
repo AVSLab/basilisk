@@ -153,7 +153,7 @@ class DynamicObject : public SysModel
     DynamicObject* integrationOwner = nullptr;      ///< Borrowed primary object, or null for independent integration.
 
   protected:
-    /** @brief Return the scheduled start, midpoint, or end tick during a fixed Runge-Kutta stage. */
+    /** @brief Return the integer tick at or before the active fixed Runge-Kutta stage, if representable. */
     std::optional<uint64_t> getFixedStageTick() const noexcept;
     /** @brief Read the integer callback tick and fractional offset of a fixed Runge-Kutta stage.
      * @param subTickSeconds [s] Receives the offset past the callback tick, or zero outside a fixed stage.

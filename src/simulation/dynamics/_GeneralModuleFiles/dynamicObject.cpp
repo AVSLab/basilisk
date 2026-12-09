@@ -100,7 +100,7 @@ std::optional<uint64_t> DynamicObject::getFixedStageTick() const noexcept
 std::optional<uint64_t> DynamicObject::getFixedStageTick(double& subTickSeconds) const noexcept
 {
     const auto& method = (this->integrationOwner ? this->integrationOwner : this)->integrator;
-    subTickSeconds = method && method->fixedStageTick && method->halfTick ? 0.5e-9 : 0.0; // [s]
+    subTickSeconds = method && method->fixedStageTick ? method->subTickSeconds : 0.0; // [s]
     return method ? method->fixedStageTick : std::nullopt;
 }
 

@@ -159,10 +159,13 @@ def test_rotating_harmonic_source():
         ("RK4", 126_230_400_000_000_003, 6),
         ("RK4", 0, 5),
         ("RK4", 126_230_400_000_000_003, 5),
+        ("custom", 0, 5),
+        ("custom", 126_230_400_000_000_003, 5),
+        ("custom", 126_230_400_000_000_003, -5),
     ],
 )
 def test_gravity_at_scene_stages(solver, start, step):
-    """Gravity follows signed SOSRI stages and exact RK4 midpoints at launch and after four years."""
+    """Check gravity and callback ticks for signed, fractional, and out-of-step stages."""
     from Basilisk.architecture import sysModel
 
     scene = mujoco.MJScene("<mujoco/>")
@@ -188,14 +191,24 @@ def test_gravity_at_scene_stages(solver, start, step):
     if solver == "SOSRI":
         scene.AddModelToDiffusionDynamicsTask(gravity)
         scene.setIntegrator(svIntegrators.svStochasticIntegratorSOSRI(scene))
+    elif solver == "custom":
+        # Include stages on both sides of the interval as allowed by the public RK interface.
+        fractions = (0.0, -0.25, 0.75, 1.25)
+        scene.setIntegrator(svIntegrators.svIntegratorRungeKutta(
+            scene, [[0, 0, 0, 0], [-0.25, 0, 0, 0], [0.75, 0, 0, 0], [1.25, 0, 0, 0]],
+            [1, 0, 0, 0], fractions
+        ))
+    else:
+        fractions = (0.0, 0.5, 0.5, 1.0)
     scene.Reset(start)
     scene.UpdateState(start + step)
     if solver == "SOSRI":
         assert any(tick == 0 and seconds < 0 for tick, seconds, _ in samples)
         offsets = [seconds for _, seconds, _ in samples]  # [s] start is zero
     else:
-        assert [tick - start for tick, _, _ in samples] == [0, step // 2, step // 2, step]
-        offsets = [fraction * step * macros.NANO2SEC for fraction in (0, 0.5, 0.5, 1)]  # [s]
+        # Add the small integer offsets to the epoch without converting the epoch to a float.
+        assert [tick for tick, _, _ in samples] == [max(0, start + int(np.floor(c * step))) for c in fractions]
+        offsets = [c * step * macros.NANO2SEC for c in fractions]  # [s]
     for dt, (_, _, actual) in zip(offsets, samples):
         expected = [-model.muBody / (radius - speed * dt)**2, 0.0, 0.0]  # [N]
         np.testing.assert_allclose(actual, expected, atol=0, rtol=3e-14)
