@@ -30,6 +30,7 @@ from Basilisk.simulation import prescribedMotionStateEffector
 from Basilisk.simulation import prescribedRotation1DOF
 from Basilisk.simulation import spacecraft
 from Basilisk.simulation import spinningBodyOneDOFStateEffector
+from Basilisk.simulation import spinningBodyTwoDOFStateEffector
 from Basilisk.utilities import RigidBodyKinematics as rbk
 from Basilisk.utilities import SimulationBaseClass
 from Basilisk.utilities import macros
@@ -267,17 +268,32 @@ def test_prescribed_command_delta_v_with_fuel_leak(query_energy, arm_connected, 
 
 @pytest.mark.parametrize("diagnostic", ["energy", "publication"])
 @pytest.mark.parametrize("joint_on_arm", [False, True], ids=["hub-joint", "arm-joint"])
-def test_diagnostic_preserves_pending_joint_lock(diagnostic, joint_on_arm):
+@pytest.mark.parametrize("dof", [1, 2])
+def test_diagnostic_preserves_pending_joint_lock(diagnostic, joint_on_arm, dof):
     """At the same task rate, diagnostics preserve the accepted joint rate until the next dynamics step."""
     sim = SimulationBaseClass.SimBaseClass()
     step = macros.sec2nano(1.0)  # [ns]
     sim.CreateNewProcess("process").addTask(sim.CreateNewTask("task", step))
     sc, arm = _spacecraft_with_prescribed_body()
-    joint = spinningBodyOneDOFStateEffector.SpinningBodyOneDOFStateEffector()
-    joint.mass = 1.0  # [kg]
-    joint.IPntSc_S = np.eye(3).tolist()  # [kg*m^2]
-    joint.sHat_S = [[0.0], [0.0], [1.0]]
-    joint.thetaDotInit = 1.0  # [rad/s]
+    initial_rate = 1.0  # [rad/s]
+    if dof == 1:
+        joint = spinningBodyOneDOFStateEffector.SpinningBodyOneDOFStateEffector()
+        joint.mass = 1.0  # [kg]
+        joint.IPntSc_S = np.eye(3).tolist()  # [kg*m^2]
+        joint.sHat_S = [[0.0], [0.0], [1.0]]
+        joint.thetaDotInit = initial_rate
+        rate_name = joint.nameOfThetaDotState
+        joint_output = joint.spinningBodyOutMsg.addSubscriber()
+        lock_flags = [1]
+    else:
+        joint = spinningBodyTwoDOFStateEffector.SpinningBodyTwoDOFStateEffector()
+        joint.mass1 = joint.mass2 = 0.5  # [kg] each
+        joint.IS2PntSc2_S2 = np.eye(3).tolist()  # [kg*m^2]
+        joint.s2Hat_S2 = [[0.0], [0.0], [1.0]]
+        joint.theta2DotInit = initial_rate
+        rate_name = joint.nameOfTheta2DotState
+        joint_output = joint.spinningBodyOutMsgs[1].addSubscriber()
+        lock_flags = [0, 1]
     parent = arm if joint_on_arm else sc
     parent.addStateEffector(joint)
     for module in (sc, joint, arm):
@@ -288,19 +304,18 @@ def test_diagnostic_preserves_pending_joint_lock(diagnostic, joint_on_arm):
     motion = messaging.PrescribedTranslationMsgPayload()
     motion_source = messaging.PrescribedTranslationMsg().write(motion)
     arm.prescribedTranslationInMsg.subscribeTo(motion_source)
-    joint_output = joint.spinningBodyOutMsg.addSubscriber()
     sim.InitializeSimulation()
     sim.ConfigureStopTime(0)
     sim.ExecuteSimulation()
 
-    lock.effectorLockFlag = [1]
+    lock.effectorLockFlag = lock_flags
     lock_source.write(lock, step)
     motion.r_PM_M = [0.0, 0.0, 3.0]  # [m]
     motion_source.write(motion, step)
     sim.ConfigureStopTime(step)
     sim.ExecuteSimulation()
-    rate = sc.dynManager.getStateObject(joint.nameOfThetaDotState)
-    assert np.asarray(rate.getState()).item() == pytest.approx(joint.thetaDotInit)
+    rate = sc.dynManager.getStateObject(rate_name)
+    assert np.asarray(rate.getState()).item() == pytest.approx(initial_rate)
     if diagnostic == "energy":
         sc.computeEnergyMomentum(1.0)  # [s]
         assert sc.totRotEnergy == pytest.approx(0.5)  # [J]
@@ -308,9 +323,9 @@ def test_diagnostic_preserves_pending_joint_lock(diagnostic, joint_on_arm):
         sc.writeOutputStateMessages(step)
         expected_z = 2.0 if joint_on_arm else 1.0  # [m]
         assert sc.scStateOutMsg.read().r_CN_N[2] == pytest.approx(expected_z)
-    assert np.asarray(rate.getState()).item() == pytest.approx(joint.thetaDotInit)
+    assert np.asarray(rate.getState()).item() == pytest.approx(initial_rate)
     joint.writeOutputStateMessages(step)
-    assert joint_output().thetaDot == pytest.approx(joint.thetaDotInit)
+    assert joint_output().thetaDot == pytest.approx(initial_rate)
 
     sim.ConfigureStopTime(2 * step)
     sim.ExecuteSimulation()

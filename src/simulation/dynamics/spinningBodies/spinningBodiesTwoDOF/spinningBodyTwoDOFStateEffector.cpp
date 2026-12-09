@@ -813,7 +813,8 @@ void SpinningBodyTwoDOFStateEffector::refreshInertialKinematics(double time,
                                                                 const Eigen::MRPd& sigma_BN,
                                                                 const Eigen::Vector3d& omega_BN_B)
 {
-    // Accepted joint properties were sampled by the spacecraft. A parent pose update must not apply a pending lock.
+    // A prescribed parent can refresh its pose after this joint reads a lock at the same tick.
+    // Updating the accepted joint properties here would zero the rate before the next dynamics step.
     if (!this->inertialFrame->acceptedTimeNanos) {
         this->updateEffectorMassProps(time);
     }
