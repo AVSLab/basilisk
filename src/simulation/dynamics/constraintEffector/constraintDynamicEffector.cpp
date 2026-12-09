@@ -309,27 +309,24 @@ void ConstraintDynamicEffector::readInputMessage()
 
 DynamicEffector* ConstraintDynamicEffector::forAttachment(bool hub)
 {
-    if (this->attachmentCount >= this->endpoints.size()) {
+    const auto index = this->hubAttachments + this->branchAttachments;
+    if (index >= this->endpoints.size()) {
         this->bskLogger.bskError("constraintDynamicEffector: tried to attach more than 2 parents");
     }
-    const auto index = this->attachmentCount;
     auto& endpoint = this->endpoints[index];
     endpoint.setPropName_inertialPosition(this->propName_inertialPosition.at(index));
     endpoint.setPropName_inertialVelocity(this->propName_inertialVelocity.at(index));
-    // Hub attitude and rate names are stored separately from articulated-body names.
-    // For a mixed pair, each parent therefore uses the first entry of its kind.
-    const bool firstIsHub = !this->endpoints[0].getStateNameOfSigma().empty();
-    const std::size_t typeIndex = ((index == 1) && (firstIsHub == hub)) ? 1 : 0;
     if (hub) {
         endpoint.setStateNameOfPosition(this->stateNameOfPosition);
         endpoint.setStateNameOfVelocity(this->stateNameOfVelocity);
-        endpoint.setStateNameOfSigma(this->stateNameOfSigma.at(typeIndex));
-        endpoint.setStateNameOfOmega(this->stateNameOfOmega.at(typeIndex));
+        endpoint.setStateNameOfSigma(this->stateNameOfSigma.at(this->hubAttachments));
+        endpoint.setStateNameOfOmega(this->stateNameOfOmega.at(this->hubAttachments));
+        ++this->hubAttachments;
     } else {
-        endpoint.setPropName_inertialAttitude(this->propName_inertialAttitude.at(typeIndex));
-        endpoint.setPropName_inertialAngVelocity(this->propName_inertialAngVelocity.at(typeIndex));
+        endpoint.setPropName_inertialAttitude(this->propName_inertialAttitude.at(this->branchAttachments));
+        endpoint.setPropName_inertialAngVelocity(this->propName_inertialAngVelocity.at(this->branchAttachments));
+        ++this->branchAttachments;
     }
-    ++this->attachmentCount;
     return &endpoint;
 }
 
@@ -359,7 +356,7 @@ void ConstraintDynamicEffector::Endpoint::linkTranslation(DynParamManager& state
     this->frame = &states.inertialFrame;
     if (this->owner.bothLinked() && this->owner.endpoints[0].hubAttitude && this->owner.endpoints[1].branchAttitude &&
         this->owner.propName_inertialPosition.size() == 2) {
-        // Preserve the public property lists for a hub followed by an articulated parent.
+        // Callers use entry zero of the public position and velocity lists to look up the branch after linking.
         this->owner.propName_inertialPosition.erase(this->owner.propName_inertialPosition.begin());
         this->owner.propName_inertialVelocity.erase(this->owner.propName_inertialVelocity.begin());
     }

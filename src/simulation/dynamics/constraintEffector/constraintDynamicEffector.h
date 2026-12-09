@@ -182,8 +182,9 @@ class ConstraintDynamicEffector final
     void validateConfiguration(); //!< Validate the user-supplied gain configuration
     void initializeGains();       //!< Refresh derived gains while preserving explicit individual gains
 
-    std::size_t attachmentCount = 0; //!< Number of configured parents.
-    std::size_t directEndpoint = 0;  //!< Alternating endpoint for direct computeForceTorque calls.
+    std::size_t hubAttachments = 0;    //!< Number of configured hub endpoints.
+    std::size_t branchAttachments = 0; //!< Number of configured articulated endpoints.
+    std::size_t directEndpoint = 0;    //!< Alternating endpoint for direct computeForceTorque calls.
 
     // Constraint length and direction
     Eigen::Vector3d r_P1B1_B1 =
