@@ -175,6 +175,11 @@ the spacecraft's accepted pose and timestamp, including when the hub follows a p
 A secondary subscribed to its primary's ``centralBodyOutMsg`` uses the sample forwarded at
 the start of the same integration step, with the original source timestamp.
 
+With ``planetBodyInMsg`` unlinked, reset preserves a manually assigned ``localPlanet``.
+The next ephemeris read replaces it with the zero payload, even on an update at the reset tick.
+To use a nonzero planet state throughout the simulation, write a ``SpicePlanetStateMsg`` before
+reset and subscribe the body's ``planetBodyInMsg`` to it.
+
 If a linked planet message is still unwritten during spacecraft reset, the spacecraft defers
 its initial derivatives. On a zero-duration update, the spacecraft applies written attitude
 and translation references and reevaluates the derivatives with the latest available ephemerides

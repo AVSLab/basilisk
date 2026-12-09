@@ -228,7 +228,8 @@ const GravBodyData* GravityEffector::loadEphemerides(bool atReset)
     this->centralBody.reset();
     for (auto&& body : this->gravBodies) {
         if (atReset && !body->planetBodyInMsg.isLinked()) {
-            body->ephemerisReady = true; // Keep a manually configured initial planet state.
+            // Reset uses localPlanet as configured. The next unlinked ephemeris read loads the zero payload.
+            body->ephemerisReady = true;
         } else {
             body->loadEphemeris();
         }
