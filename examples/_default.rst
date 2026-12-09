@@ -552,3 +552,11 @@ Interfacing with Vizard
    Pointing a Vizard Camera  <scenarioVizPoint>
    Convert Simulation Data File to Vizard File <scenarioDataToViz>
    Creating QuadMap Surface Visualizations <scenarioQuadMaps>
+
+Ground Telescope Simulation
+---------------------------
+
+.. toctree::
+   :maxdepth: 1
+
+   Tracking a LEO Target During an Optical Visibility Window <scenarioGroundTelescope>
