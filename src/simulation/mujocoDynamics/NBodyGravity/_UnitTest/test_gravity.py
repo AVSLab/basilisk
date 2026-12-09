@@ -206,9 +206,15 @@ def test_gravity_at_scene_stages(solver, start, step):
         assert any(tick == 0 and seconds < 0 for tick, seconds, _ in samples)
         offsets = [seconds for _, seconds, _ in samples]  # [s] start is zero
     else:
-        # Add the small integer offsets to the epoch without converting the epoch to a float.
-        assert [tick for tick, _, _ in samples] == [max(0, start + int(np.floor(c * step))) for c in fractions]
-        offsets = [c * step * macros.NANO2SEC for c in fractions]  # [s]
+        assert len(samples) == len(fractions)
+        offsets = []
+        for fraction, (tick, seconds, _) in zip(fractions, samples):
+            offset = fraction * step  # [ns]
+            stage_tick = start + int(np.floor(offset))  # [ns]
+            assert tick == max(0, stage_tick)
+            assert seconds == start / 10**9 + fraction * (step * macros.NANO2SEC)
+            # Gravity uses the whole tick when representable and signed stage time before launch.
+            offsets.append((stage_tick - start if stage_tick >= 0 else offset) * macros.NANO2SEC)
     for dt, (_, _, actual) in zip(offsets, samples):
         expected = [-model.muBody / (radius - speed * dt)**2, 0.0, 0.0]  # [N]
         np.testing.assert_allclose(actual, expected, atol=0, rtol=3e-14)

@@ -23,9 +23,8 @@
 #include <limits>
 
 namespace {
-std::optional<uint64_t> stageTick(uint64_t start, uint64_t end, double fraction, double& subTickSeconds)
+std::optional<uint64_t> stageTick(uint64_t start, uint64_t end, double fraction)
 {
-    subTickSeconds = 0.0; // [s]
     if (fraction == 0.0 || fraction == 1.0) {
         return fraction == 0.0 ? start : end;
     }
@@ -33,7 +32,6 @@ std::optional<uint64_t> stageTick(uint64_t start, uint64_t end, double fraction,
     const bool backward = end < start;
     const auto span = backward ? start - end : end - start; // [ns]
     if (fraction == 0.5) {
-        subTickSeconds = (span % 2) * 0.5e-9; // [s] preserve an odd midpoint even for a large integer span
         return (backward ? end : start) + span / 2;
     }
     const double offset = (backward ? -fraction : fraction) * static_cast<double>(span); // [ns]
@@ -46,7 +44,6 @@ std::optional<uint64_t> stageTick(uint64_t start, uint64_t end, double fraction,
     if (ticks > (whole < 0.0 ? start : std::numeric_limits<uint64_t>::max() - start)) {
         return std::nullopt;
     }
-    subTickSeconds = (offset - whole) * 1e-9; // [s]
     return whole < 0.0 ? start - ticks : start + ticks;
 }
 } // namespace
@@ -102,8 +99,7 @@ void StateVecIntegrator::evaluateDerivatives(double time, double timeStep)
 void StateVecIntegrator::evaluateFixedStepDerivatives(double startTime, double timeStep, double fraction)
 {
     if (this->scheduledEndTick) {
-        this->fixedStageTick =
-            stageTick(this->dynPtrs.front()->timeBeforeNanos, *this->scheduledEndTick, fraction, this->subTickSeconds);
+        this->fixedStageTick = stageTick(this->dynPtrs.front()->timeBeforeNanos, *this->scheduledEndTick, fraction);
     }
     struct ClearStageTick
     {

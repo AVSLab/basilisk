@@ -57,10 +57,11 @@ The same source poses are used for every target and for the central-body acceler
 then multiplies each target's acceleration by its mass and expresses the force in the site frame.
 
 Stage times may precede the message epoch, including before simulation time zero with SOSRI.
-For a 5 ns RK4 step, both middle stages evaluate gravity at 2.5 ns into the step and stamp
-their force messages at 2 ns into the step.
-When scheduled outside a scene dynamics task, the module evaluates at its scheduled tick.
-In both cases the target state is read as supplied and should describe that evaluation epoch.
+At fixed Runge–Kutta stages with a representable timestamp, source ephemerides use the same
+whole-nanosecond tick as the force message. For a 5 ns RK4 step, both middle stages therefore
+sample the source 2 ns into the step. The target state is read as supplied for the integrator stage.
+When scheduled outside a scene dynamics task, the module evaluates at its scheduled tick and
+expects a target state for that tick.
 The untimed helpers ``computeAccelerationFromSource()`` and ``computeAccelerationOnTarget()``
 evaluate the ephemeris messages as written.
 

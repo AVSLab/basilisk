@@ -386,7 +386,7 @@ double MJScene::stageOffsetFromTick(double time, uint64_t tick) const
 
 double MJScene::getDynamicsTimeOffset(uint64_t taskTick, uint64_t messageTick)
 {
-    // Difference the integer epochs first so a half-nanosecond midpoint survives at multi-year epochs.
+    // Subtract the integer ticks first to preserve short intervals at multi-year epochs.
     const double dt =
         taskTick >= messageTick ? epochSeconds(taskTick - messageTick) : -epochSeconds(messageTick - taskTick); // [s]
     return activeStage && activeStage->tick == taskTick ? dt + activeStage->offsetSeconds : dt;
@@ -394,8 +394,7 @@ double MJScene::getDynamicsTimeOffset(uint64_t taskTick, uint64_t messageTick)
 
 void MJScene::equationsOfMotion(double t, double timeStep [[maybe_unused]])
 {
-    double subTickSeconds;
-    const auto fixedTick = this->getFixedStageTick(subTickSeconds);
+    const auto fixedTick = this->getFixedStageTick();
     const uint64_t nanos = fixedTick ? *fixedTick : this->stageTimestamp(t);
 
     // Make sure the model is compiled
@@ -434,7 +433,7 @@ void MJScene::equationsOfMotion(double t, double timeStep [[maybe_unused]])
     // which will take the recently updated qpos and qvel data,
     // do the fwd kinematics, and update the state messages.
     // These messages can then be read by the rest of modules.
-    executeDynamicsTask(this->dynamicsTask, nanos, fixedTick ? subTickSeconds : this->stageOffsetFromTick(t, nanos));
+    executeDynamicsTask(this->dynamicsTask, nanos, fixedTick ? 0.0 : this->stageOffsetFromTick(t, nanos));
 
     // Refresh after task callbacks, including direct StateData writes that
     // cannot mark the scene's explicit stale flag.
