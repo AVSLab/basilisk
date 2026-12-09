@@ -9,6 +9,7 @@ matplotlib.use("Agg", force=True)
 
 import matplotlib.pyplot as plt
 
+from Basilisk import hasBuildFeature
 from Basilisk.architecture import messaging
 from Basilisk.moduleTemplates import cModuleTemplate, cppModuleTemplate
 from Basilisk.simulation import simpleNav
@@ -211,6 +212,28 @@ def test_GetMessageConnectionGraph_with_extra_messages():
     assert targetNames == {"dataInMsg"}
     assert graph["unlinkedInputs"] == []
     assert graph["unresolvedInputs"] == []
+
+
+@pytest.mark.skipif(not hasBuildFeature("vizInterface"), reason="Requires vizInterface")
+def test_message_graph_finds_both_vizard_spacecraft():
+    """Identify the source of each Vizard spacecraft state reader in its native vector."""
+    from Basilisk.simulation import spacecraft
+    from Basilisk.utilities import vizSupport
+
+    sim = SimulationBaseClass.SimBaseClass()
+    process = sim.CreateNewProcess("process")
+    process.addTask(sim.CreateNewTask("task", macros.sec2nano(1.0)))  # [ns]
+    bodies = [spacecraft.Spacecraft(), spacecraft.Spacecraft()]
+    for body, tag in zip(bodies, ("Servicer", "Target")):
+        body.ModelTag = tag
+        sim.AddModelToTask("task", body)
+    viz = vizSupport.enableUnityVisualization(sim, "task", bodies)
+
+    graph = sim.GetMessageConnectionGraph(includeUnlinked=False)
+    tags = {module["id"]: module["tag"] for module in graph["modules"]}
+    links = {(tags[edge["sourceOwner"]], edge["targetName"]) for edge in graph["edges"]
+             if tags[edge["targetOwner"]] == viz.ModelTag and edge["sourceName"] == "scStateOutMsg"}
+    assert links == {("Servicer", "scData[0].scStateInMsg"), ("Target", "scData[1].scStateInMsg")}
 
 
 def test_ShowMessageConnectionFigure_returns_figure():

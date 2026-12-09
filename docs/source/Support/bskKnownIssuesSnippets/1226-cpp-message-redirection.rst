@@ -10,7 +10,10 @@
   Keep the module's output-vector entries intact.
 - Camera and Vizard image buffers are valid only until the producer replaces
   them. Message recorders do not archive image bytes; save images or copy their
-  bytes while current.
+  bytes while current. In Basilisk 2.12.2, a failed Vizard image reply could
+  leave the last published image pointing to freed memory. Copy each successful
+  frame before advancing on that release. The corrected :ref:`vizInterface`
+  retains the published pixels if the next request fails.
 - Fixed Python iterator crashes and numeric-vector access errors that depended
   on module import order, including storage-message reads and :ref:`linkBudget`
   lookup tables.

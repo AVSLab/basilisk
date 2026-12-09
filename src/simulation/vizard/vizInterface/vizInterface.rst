@@ -67,11 +67,33 @@ to prepare the first simulation exchange. A simulation update consists of
 ``SIM_UPDATE``, two empty frames, and the serialized simulation protobuf. The
 module then waits for Vizard's ``OK`` response.
 
+To launch Vizard after Basilisk is ready, set ``viz.deferConnection = True``
+before initializing the simulation. In this mode, ``Reset`` sets up the
+two-way socket, queues the initial ``PING``, and returns. Start the renderer,
+then call ``viz.waitForConnection(timeoutMs)`` before advancing the simulation.
+It returns ``True`` when the handshake completes. A ``False`` result means the
+wait expired and the same handshake can be polled again. Zero polls immediately.
+After initialization, ``viz.setCommunicationDeadline(timeoutMs)`` sets a shared
+wall-clock deadline in milliseconds for the handshake and subsequent two-way
+messages. A handshake poll ends at the earlier of its own timeout and the
+shared deadline. Passing -1 to ``waitForConnection`` uses only the shared
+deadline. If that deadline expires, renew it before retrying the handshake.
+Set the deadline before launching the renderer to cover startup through the
+first frame. Renew it before the next capture, or pass -1 to
+``setCommunicationDeadline`` to restore unlimited transfers.
+Call ``viz.closeConnection()`` to discard a pending request when cancelling
+startup, or to close the socket when the session ends.
+See :ref:`scenarioCameraDemo` for an example that also checks the renderer process.
+
 In ``liveStream`` mode, ``REQUEST_INPUT`` requests user input from Vizard. The
 reply begins with a status string, followed by the serialized user-input
 protobuf. ``VIZARD_INPUT`` indicates success, while ``ERROR`` indicates a failed
 request. Camera image requests use ``REQUEST_IMAGE_<cameraID>``. Headless mode
 sends a keep-alive ``PING`` after each simulation exchange.
+
+If a camera request times out, its output message retains the last published
+image and timestamp. The module owns those pixels until it publishes the next
+image for that camera or is destroyed.
 
 See :ref:`vizardCameraCadence` for image timing and startup behavior. For more
 specifics in message packaging and handling, see the source code for this module.
@@ -106,13 +128,19 @@ later delivery. For example, a three-second interval with module updates every
 second produces requests at 3, 6, 9 seconds, and so on. No simulation updates or
 image requests are sent at simulation time zero.
 
+By default, the module also forwards each camera's interval to Vizard for
+periodic screenshot files. Set ``viz.saveCameraImagesInVizard = False`` before
+initializing the simulation to disable those files for all configured cameras.
+Basilisk still uses each camera's ``renderRate`` to request images over DirectComm.
+
 A zero ``renderRate`` disables image requests for that camera, even when
 ``isOn == 1``. No new message is written to its ``opnavImageOutMsgs`` entry while
 requests are disabled. An image already published remains in the output message,
 including its ``valid`` flag and timestamp. Consumers should check the message's
-write time or the payload's ``timeTag`` to distinguish a new image from a retained
-one. Before the first image, the output message is unwritten and its zero payload
-has ``valid = 0`` and ``timeTag = 0``.
+write time or the payload's ``timeTag`` to distinguish a new reply from a retained
+one. Basilisk sets ``timeTag`` to the simulation time of the image request.
+Successive replies can contain identical pixels. Before the first image, the
+output message is unwritten and its zero payload has ``valid = 0`` and ``timeTag = 0``.
 
 Delayed Camera Configuration
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

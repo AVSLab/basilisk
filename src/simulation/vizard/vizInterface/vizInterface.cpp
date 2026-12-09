@@ -15,10 +15,12 @@
 
  */
 
+#include <algorithm>
 #include <cassert>
 #include <cmath>
 #include <cstdint>
 #include <cstdio>
+#include <cstdlib>
 #include <cstring>
 #include <fstream>
 #include <iostream>
@@ -110,12 +112,113 @@ VizInterface::VizInterface()
  */
 VizInterface::~VizInterface()
 {
+    this->closeConnection();
     for (size_t c = 0; c < this->bskImagePtrs.size(); c++) {
         free(this->bskImagePtrs.at(c));
         this->bskImagePtrs.at(c) = NULL;
     }
 
     return;
+}
+
+void VizInterface::closeConnection()
+{
+    if (this->requester_socket != nullptr) {
+        zmq_close(this->requester_socket);
+        this->requester_socket = nullptr;
+    }
+    if (this->requester_context != nullptr) {
+        zmq_ctx_term(this->requester_context);
+        this->requester_context = nullptr;
+    }
+    this->connectionPending = false;
+    this->pongPending = false;
+    this->communicationDeadline = std::chrono::steady_clock::time_point::max();
+}
+
+void VizInterface::setCommunicationDeadline(int timeoutMs)
+{
+    if (timeoutMs < -1) {
+        bskLogger.bskError("Vizard communication deadline must be >= -1 ms.");
+    }
+    this->communicationDeadline = timeoutMs == -1
+                                      ? std::chrono::steady_clock::time_point::max()
+                                      : std::chrono::steady_clock::now() + std::chrono::milliseconds(timeoutMs);
+}
+
+int VizInterface::remainingCommunicationMs() const
+{
+    if (this->communicationDeadline == std::chrono::steady_clock::time_point::max()) {
+        return -1;
+    }
+    const auto remaining =
+        std::chrono::ceil<std::chrono::milliseconds>(this->communicationDeadline - std::chrono::steady_clock::now());
+    return remaining.count() > 0 ? static_cast<int>(remaining.count()) : 0;
+}
+
+int VizInterface::waitForTransfer(short events)
+{
+    const int remaining = this->remainingCommunicationMs(); // [ms]
+    if (remaining < 0) {
+        return 0; // Use the socket's normal blocking transfer.
+    }
+    zmq_pollitem_t item = { this->requester_socket, 0, events, 0 };
+    const int ready = remaining == 0 ? 0 : zmq_poll(&item, 1, remaining);
+    if (ready == 0) {
+        bskLogger.bskError("Timed out waiting for Vizard on port %s during the frame exchange.",
+                           this->reqPortNumber.c_str());
+    }
+    if (ready < 0) {
+        bskLogger.bskError("Could not poll the Vizard request socket: %s", zmq_strerror(zmq_errno()));
+    }
+    return ZMQ_DONTWAIT;
+}
+
+void VizInterface::sendRequest(zmq_msg_t* frame, int flags)
+{
+    if (zmq_msg_send(frame, this->requester_socket, flags | this->waitForTransfer(ZMQ_POLLOUT)) < 0) {
+        bskLogger.bskError("Could not send a request to Vizard: %s", zmq_strerror(zmq_errno()));
+    }
+}
+
+int VizInterface::receiveReply(zmq_msg_t* frame)
+{
+    const int size = zmq_msg_recv(frame, this->requester_socket, this->waitForTransfer(ZMQ_POLLIN));
+    if (size < 0) {
+        bskLogger.bskError("Could not receive a reply from Vizard: %s", zmq_strerror(zmq_errno()));
+    }
+    return size;
+}
+
+bool VizInterface::waitForConnection(int timeoutMs)
+{
+    if (this->requester_socket == nullptr || timeoutMs < -1) {
+        bskLogger.bskError("waitForConnection requires a two-way socket initialized by Reset and a timeout >= -1 ms.");
+    }
+    if (!this->connectionPending) {
+        return true;
+    }
+    const int remaining = this->remainingCommunicationMs(); // [ms]
+    if (remaining == 0) {
+        return false;
+    }
+    if (remaining > 0) {
+        timeoutMs = timeoutMs < 0 ? remaining : std::min(timeoutMs, remaining);
+    }
+    zmq_pollitem_t reply = { this->requester_socket, 0, ZMQ_POLLIN, 0 };
+    const int ready = zmq_poll(&reply, 1, timeoutMs);
+    if (ready == 0) {
+        return false;
+    }
+    char buffer[4];
+    if (ready < 0 || zmq_recv(this->requester_socket, buffer, sizeof(buffer), ZMQ_DONTWAIT) < 0 ||
+        zmq_send(this->requester_socket, "PING", 4, ZMQ_DONTWAIT) < 0) {
+        bskLogger.bskError("Vizard startup handshake failed: %s", zmq_strerror(zmq_errno()));
+    }
+    this->connectionPending = false;
+    this->pongPending = true;
+    bskLogger.bskLog(BSK_INFORMATION, "Basilisk-Vizard connection made");
+    return true;
 }
 
 /*! A Reset method to put the module back into a clean state
@@ -141,15 +244,16 @@ void VizInterface::Reset(uint64_t CurrentSimNanos [[maybe_unused]])
         bskLogger.bskLog(BSK_INFORMATION, "%s", text.c_str());
     }
 
+    this->closeConnection();
     if (this->liveStream || this->noDisplay) {
-        // Reset cameras
-        for (size_t camCounter = 0; camCounter < this->cameraConfInMsgs.size(); camCounter++) {
-            this->bskImagePtrs[camCounter] = NULL;
-        }
         // Setup ZMQ for 2-way socket
         this->requester_context = zmq_ctx_new();
         this->requester_socket = zmq_socket(this->requester_context, ZMQ_REQ);
-        assert(this->requester_socket);
+        const int linger = 0; // [ms] Discard a queued PING when startup is cancelled.
+        if (this->requester_socket == nullptr ||
+            zmq_setsockopt(this->requester_socket, ZMQ_LINGER, &linger, sizeof(linger)) != 0) {
+            bskLogger.bskError("Could not initialize the Vizard request socket: %s", zmq_strerror(zmq_errno()));
+        }
         // Build address
         std::string text = this->reqComProtocol + "://" + this->reqComAddress + ":" + this->reqPortNumber;
         int twoWayConnect = zmq_connect(this->requester_socket, text.c_str());
@@ -164,15 +268,13 @@ void VizInterface::Reset(uint64_t CurrentSimNanos [[maybe_unused]])
             "Waiting for Vizard at " + this->reqComProtocol + "://" + this->reqComAddress + ":" + this->reqPortNumber;
         bskLogger.bskLog(BSK_INFORMATION, "%s", text.c_str());
 
-        ZmqMessage request("PING", 4);
-        if (!request.isInitialized()) {
-            bskLogger.bskError("Failed to initialize the Vizard connection request.");
+        if (zmq_send(this->requester_socket, "PING", 4, ZMQ_DONTWAIT) < 0) {
+            bskLogger.bskError("Could not send the Vizard connection request: %s", zmq_strerror(zmq_errno()));
         }
-        zmq_msg_send(request.get(), this->requester_socket, 0);
-        char buffer[4];
-        zmq_recv(this->requester_socket, buffer, 4, 0);
-        zmq_send(this->requester_socket, "PING", 4, 0);
-        bskLogger.bskLog(BSK_INFORMATION, "Basilisk-Vizard connection made");
+        this->connectionPending = true;
+        if (!this->deferConnection) {
+            this->waitForConnection(-1);
+        }
     }
 
     std::vector<VizSpacecraftData>::iterator scIt;
@@ -1213,8 +1315,9 @@ void VizInterface::WriteProtobuffer(uint64_t CurrentSimNanos)
                 camera->add_cameradir_b(unityCameraMRP[j]);
                 camera->add_camerapos_b(this->cameraConfigBuffers[camCounter].cameraPos_B[j]);
             }
-            camera->set_renderrate(
-                this->cameraConfigBuffers[camCounter].renderRate); // Unity expects nano-seconds between images
+            // Vizard uses the wire interval for screenshot files. DirectComm requests use the BSK interval.
+            camera->set_renderrate(this->saveCameraImagesInVizard ? this->cameraConfigBuffers[camCounter].renderRate
+                                                                  : 0);
             camera->set_cameraid(this->cameraConfigBuffers[camCounter].cameraID);
             camera->set_fieldofview(this->cameraConfigBuffers[camCounter].fieldOfView * R2D); // Unity expects degrees
             camera->set_skybox(this->cameraConfigBuffers[camCounter].skyBox);
@@ -1317,11 +1420,14 @@ void VizInterface::WriteProtobuffer(uint64_t CurrentSimNanos)
             if (this->firstPass < 11) {
                 this->firstPass++;
             }
-            ZmqMessage receiveBuffer;
-            if (!receiveBuffer.isInitialized()) {
-                bskLogger.bskError("Failed to initialize the Vizard receive buffer.");
+            if (this->pongPending) {
+                ZmqMessage pong;
+                if (!pong.isInitialized()) {
+                    bskLogger.bskError("Failed to initialize the Vizard receive buffer.");
+                }
+                this->receiveReply(pong.get());
+                this->pongPending = false;
             }
-            zmq_msg_recv(receiveBuffer.get(), requester_socket, 0);
 
             /*! - Normal sim step by sending protobuffers */
             {
@@ -1342,10 +1448,10 @@ void VizInterface::WriteProtobuffer(uint64_t CurrentSimNanos)
                 }
 
                 // Send to 2-WAY (REQUESTER) socket
-                zmq_msg_send(requestHeader.get(), this->requester_socket, ZMQ_SNDMORE);
-                zmq_msg_send(emptyFrame1.get(), this->requester_socket, ZMQ_SNDMORE);
-                zmq_msg_send(emptyFrame2.get(), this->requester_socket, ZMQ_SNDMORE);
-                zmq_msg_send(requestBuffer.get(), this->requester_socket, 0);
+                this->sendRequest(requestHeader.get(), ZMQ_SNDMORE);
+                this->sendRequest(emptyFrame1.get(), ZMQ_SNDMORE);
+                this->sendRequest(emptyFrame2.get(), ZMQ_SNDMORE);
+                this->sendRequest(requestBuffer.get());
             }
 
             // Receive status message from Vizard after SIM_UPDATE
@@ -1358,7 +1464,7 @@ void VizInterface::WriteProtobuffer(uint64_t CurrentSimNanos)
                 if (!receiveOK.isInitialized()) {
                     bskLogger.bskError("Failed to initialize the Vizard status response.");
                 }
-                int receive_status = zmq_msg_recv(receiveOK.get(), this->requester_socket, 0);
+                int receive_status = this->receiveReply(receiveOK.get());
                 if (receive_status) {
                     // Make sure "OK" was received from Vizard
                     void* msgData = receiveOK.data();
@@ -1391,7 +1497,8 @@ void VizInterface::WriteProtobuffer(uint64_t CurrentSimNanos)
                     if (!requestLife.isInitialized()) {
                         bskLogger.bskError("Failed to initialize the Vizard keep-alive request.");
                     }
-                    zmq_msg_send(requestLife.get(), this->requester_socket, 0);
+                    this->sendRequest(requestLife.get());
+                    this->pongPending = true;
                     return;
                 }
             }
@@ -1409,7 +1516,12 @@ void VizInterface::WriteProtobuffer(uint64_t CurrentSimNanos)
  */
 void VizInterface::UpdateState(uint64_t CurrentSimNanos)
 {
-
+    if ((this->liveStream || this->noDisplay) && this->requester_socket == nullptr) {
+        bskLogger.bskError("Reset the two-way Vizard connection before advancing the simulation.");
+    }
+    if (this->connectionPending && !this->waitForConnection(0)) {
+        bskLogger.bskError("Call waitForConnection before advancing a simulation with a deferred Vizard handshake.");
+    }
     this->FrameNumber += 1;
     ReadBSKMessages();
     if (CurrentSimNanos > 0) {
@@ -1455,7 +1567,7 @@ void VizInterface::receiveUserInput(uint64_t CurrentSimNanos)
     if (!requestInput.isInitialized()) {
         bskLogger.bskError("Failed to initialize the Vizard user-input request.");
     }
-    zmq_msg_send(requestInput.get(), this->requester_socket, 0);
+    this->sendRequest(requestInput.get());
 
     /* Expect Vizard to send a status string on the socket, then the protobuffer
             Status string can be: "VIZARD_INPUT" or "ERROR" */
@@ -1463,92 +1575,74 @@ void VizInterface::receiveUserInput(uint64_t CurrentSimNanos)
     if (!vizResponse.isInitialized()) {
         bskLogger.bskError("Failed to initialize the Vizard user-input response.");
     }
-    int receive_status = zmq_msg_recv(vizResponse.get(), this->requester_socket, 0);
-
-    // If socket was empty, throw an error and exit
-    if (receive_status == -1) {
-        bskLogger.bskError("Vizard 2-way [1]: Communication error. No data on socket.");
-    }
-    // Else, parse the status string and ensure Vizard did not send "ERROR"
-    else {
-        void* msgData = vizResponse.data();
-        size_t msgSize = vizResponse.size();
-        std::string receive_status_str(static_cast<char*>(msgData), msgSize);
-        std::string err_status_str = "ERROR";
-        if (receive_status_str.compare(err_status_str) == 0) {
-            bskLogger.bskError("Vizard 2-way [2]: Invalid request string.");
-        }
+    this->receiveReply(vizResponse.get());
+    std::string status(static_cast<char*>(vizResponse.data()), vizResponse.size());
+    if (status == "ERROR") {
+        bskLogger.bskError("Vizard 2-way [2]: Invalid request string.");
     }
 
     // Retrieve protobuffer from socket
-    receive_status = zmq_msg_recv(vizResponse.get(), this->requester_socket, 0);
+    this->receiveReply(vizResponse.get());
+    // Extract message size and data pointer from socket
+    int vizPointSize = (int)vizResponse.size();
+    void* vizPoint = vizResponse.data();
 
-    if (receive_status != -1) {
-        // Extract message size and data pointer from socket
-        int vizPointSize = (int)vizResponse.size();
-        void* vizPoint = vizResponse.data();
+    // Set up and fill VizInput message
+    vizProtobufferMessage::VizInput msgRecv;
+    msgRecv.ParseFromArray(vizPoint, vizPointSize);
 
-        // Set up and fill VizInput message
-        vizProtobufferMessage::VizInput msgRecv;
-        msgRecv.ParseFromArray(vizPoint, vizPointSize);
+    // Set up output VizUserInputMsgPayload message
+    VizUserInputMsgPayload outMsgBuffer;
+    outMsgBuffer = this->userInputMsg.zeroMsgPayload;
+    outMsgBuffer.frameNumber = static_cast<int>(msgRecv.framenumber());
 
-        // Set up output VizUserInputMsgPayload message
-        VizUserInputMsgPayload outMsgBuffer;
-        outMsgBuffer = this->userInputMsg.zeroMsgPayload;
-        outMsgBuffer.frameNumber = static_cast<int>(msgRecv.framenumber());
-
-        // Parse keyboard inputs
-        const std::string& keys = msgRecv.keyinputs().keys();
-        if (keys.length() > 0) {
-            outMsgBuffer.keyboardInput = keys;
-        }
-
-        // Receive VizBroadcastSyncSettings
-        vizProtobufferMessage::VizBroadcastSyncSettings* broadcastSyncSettings =
-            msgRecv.mutable_broadcastsyncsettings();
-
-        // Iterate through VizEventReply objects
-        for (int i = 0; i < msgRecv.replies_size(); i++) {
-            const vizProtobufferMessage::VizEventReply& reply = msgRecv.replies(i);
-
-            // Create EventReply containers and pack into userInputMsg
-            VizEventReply eventReply;
-            eventReply.eventHandlerID = reply.eventhandlerid();
-            eventReply.reply = reply.reply();
-            eventReply.eventHandlerDestroyed = reply.eventhandlerdestroyed();
-            outMsgBuffer.vizEventReplies.push_back(eventReply);
-
-            // Populate VizEventReply in VizBroadcastSyncSettings
-            vizProtobufferMessage::VizEventReply* broadcastReply = broadcastSyncSettings->add_dialogevents();
-            broadcastReply->set_eventhandlerid(eventReply.eventHandlerID);
-            broadcastReply->set_reply(eventReply.reply);
-            broadcastReply->set_eventhandlerdestroyed(eventReply.eventHandlerDestroyed);
-        }
-
-        // Serialize and send broadcast synchronization settings
-        const size_t syncByteCount = broadcastSyncSettings->ByteSizeLong();
-
-        // Serialize if in broadcastStream mode
-        if (syncByteCount > 0 && this->broadcastStream) {
-            std::string serializedSyncSettings;
-            broadcastSyncSettings->SerializeToString(&serializedSyncSettings);
-
-            // Send sync settings message to BROADCAST (PUBLISHER) socket
-            int sendStatus = zmq_send(this->publisher_socket, "SYNC_SETTINGS", 13, ZMQ_SNDMORE);
-            if (sendStatus == -1) {
-                bskLogger.bskError("Broadcast header did not send to socket.");
-            }
-            sendStatus =
-                zmq_send(this->publisher_socket, serializedSyncSettings.data(), serializedSyncSettings.size(), 0);
-            if (sendStatus == -1) {
-                bskLogger.bskError("Broadcast protobuffer did not send to socket.");
-            }
-        }
-
-        this->userInputMsg.write(&outMsgBuffer, this->moduleID, CurrentSimNanos);
-    } else {
-        bskLogger.bskError("Vizard 2-way [2]: Did not return a user input message.");
+    // Parse keyboard inputs
+    const std::string& keys = msgRecv.keyinputs().keys();
+    if (keys.length() > 0) {
+        outMsgBuffer.keyboardInput = keys;
     }
+
+    // Receive VizBroadcastSyncSettings
+    vizProtobufferMessage::VizBroadcastSyncSettings* broadcastSyncSettings = msgRecv.mutable_broadcastsyncsettings();
+
+    // Iterate through VizEventReply objects
+    for (int i = 0; i < msgRecv.replies_size(); i++) {
+        const vizProtobufferMessage::VizEventReply& reply = msgRecv.replies(i);
+
+        // Create EventReply containers and pack into userInputMsg
+        VizEventReply eventReply;
+        eventReply.eventHandlerID = reply.eventhandlerid();
+        eventReply.reply = reply.reply();
+        eventReply.eventHandlerDestroyed = reply.eventhandlerdestroyed();
+        outMsgBuffer.vizEventReplies.push_back(eventReply);
+
+        // Populate VizEventReply in VizBroadcastSyncSettings
+        vizProtobufferMessage::VizEventReply* broadcastReply = broadcastSyncSettings->add_dialogevents();
+        broadcastReply->set_eventhandlerid(eventReply.eventHandlerID);
+        broadcastReply->set_reply(eventReply.reply);
+        broadcastReply->set_eventhandlerdestroyed(eventReply.eventHandlerDestroyed);
+    }
+
+    // Serialize and send broadcast synchronization settings
+    const size_t syncByteCount = broadcastSyncSettings->ByteSizeLong();
+
+    // Serialize if in broadcastStream mode
+    if (syncByteCount > 0 && this->broadcastStream) {
+        std::string serializedSyncSettings;
+        broadcastSyncSettings->SerializeToString(&serializedSyncSettings);
+
+        // Send sync settings message to BROADCAST (PUBLISHER) socket
+        int sendStatus = zmq_send(this->publisher_socket, "SYNC_SETTINGS", 13, ZMQ_SNDMORE);
+        if (sendStatus == -1) {
+            bskLogger.bskError("Broadcast header did not send to socket.");
+        }
+        sendStatus = zmq_send(this->publisher_socket, serializedSyncSettings.data(), serializedSyncSettings.size(), 0);
+        if (sendStatus == -1) {
+            bskLogger.bskError("Broadcast protobuffer did not send to socket.");
+        }
+    }
+
+    this->userInputMsg.write(&outMsgBuffer, this->moduleID, CurrentSimNanos);
 }
 
 /*! Requests an image from Vizard and stores it in the image output message
@@ -1562,29 +1656,21 @@ void VizInterface::requestImage(size_t camCounter, uint64_t CurrentSimNanos)
     if (!imageRequest.isInitialized()) {
         bskLogger.bskError("Failed to initialize the Vizard image request.");
     }
-    zmq_msg_send(imageRequest.get(), this->requester_socket, 0);
+    this->sendRequest(imageRequest.get());
 
     ZmqMessage length;
     ZmqMessage image;
     if (!length.isInitialized() || !image.isInitialized()) {
         bskLogger.bskError("Failed to initialize the Vizard image response.");
     }
-    if (this->bskImagePtrs[camCounter] != NULL) {
-        /*! If the permanent image buffer is not populated, it will be equal to null*/
-        free(this->bskImagePtrs[camCounter]);
-        this->bskImagePtrs[camCounter] = NULL;
-    }
-    if (zmq_msg_recv(length.get(), this->requester_socket, 0) == -1 ||
-        zmq_msg_recv(image.get(), this->requester_socket, 0) == -1) {
-        bskLogger.bskError("Vizard image response was not received.");
-    }
+    this->receiveReply(length.get());
+    this->receiveReply(image.get());
     if (length.size() < sizeof(int32_t)) {
         bskLogger.bskError("Vizard image response length field is invalid.");
     }
 
-    int32_t* lengthPoint = (int32_t*)length.data();
-    void* imagePoint = image.data();
-    const uint32_t lengthUnswapped = static_cast<uint32_t>(*lengthPoint);
+    uint32_t lengthUnswapped;
+    std::memcpy(&lengthUnswapped, length.data(), sizeof(lengthUnswapped));
     /*! --  Endianness switch for the length of the buffer */
     const uint32_t imageBufferLengthUnsigned = ((lengthUnswapped >> 24) & 0xffU) |      // move byte 3 to byte 0
                                                ((lengthUnswapped << 8) & 0xff0000U) |   // move byte 1 to byte 2
@@ -1598,25 +1684,25 @@ void VizInterface::requestImage(size_t camCounter, uint64_t CurrentSimNanos)
     const int32_t imageBufferLength = static_cast<int32_t>(imageBufferLengthUnsigned);
     const size_t imageBufferSize = static_cast<size_t>(imageBufferLengthUnsigned);
 
-    /*!-Copy the image buffer pointer, so that it does not get freed by ZMQ*/
+    // Keep the published frame alive until its replacement has been received, copied and published.
+    std::unique_ptr<void, decltype(&std::free)> replacement(nullptr, &std::free);
     if (imageBufferLength > 0) {
-        this->bskImagePtrs[camCounter] = malloc(imageBufferSize * sizeof(char));
-        if (this->bskImagePtrs[camCounter] == NULL) {
+        replacement.reset(std::malloc(imageBufferSize));
+        if (!replacement) {
             bskLogger.bskError("Vizard image response buffer allocation failed.");
         }
-        memcpy(this->bskImagePtrs[camCounter], imagePoint, imageBufferSize * sizeof(char));
+        std::memcpy(replacement.get(), image.data(), imageBufferSize);
     }
 
     /*! -- Write out the image information to the Image message */
     CameraImageMsgPayload imageData = {};
     imageData.timeTag = CurrentSimNanos;
-    imageData.valid = 0;
-    imageData.imagePointer = this->bskImagePtrs[camCounter];
+    imageData.valid = imageBufferLength > 0;
+    imageData.imagePointer = replacement.get();
     imageData.imageBufferLength = imageBufferLength;
     imageData.cameraID = this->cameraConfigBuffers[camCounter].cameraID;
     imageData.imageType = 4;
-    if (imageBufferLength > 0) {
-        imageData.valid = 1;
-    }
     this->opnavImageOutMsgs[camCounter]->write(&imageData, this->moduleID, CurrentSimNanos);
+    std::free(this->bskImagePtrs[camCounter]);
+    this->bskImagePtrs[camCounter] = replacement.release();
 }

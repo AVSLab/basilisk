@@ -1,0 +1,4 @@
+- Added :ref:`scenarioCameraDemo` to image a nearby satellite in raw color, monochrome with adjustable noise, blur, and bloom, and depth in meters. Captures include the BSK request times and camera settings. The demo reports captures without usable depth.
+- :ref:`vizInterface` can suppress Vizard's periodic screenshot files while requesting camera images over DirectComm. The camera demo uses this option and saves images in the directory chosen with ``--output-dir``.
+- Simulation message graphs now show the spacecraft state and effector messages consumed by :ref:`vizInterface` through its per-spacecraft readers.
+- :ref:`vizInterface` supports deferred startup and a shared wall-clock deadline for the handshake and two-way frame exchanges. A failed image request preserves the last published frame. The camera demo reports incomplete headless captures and preserves their scheduled frame numbers.
