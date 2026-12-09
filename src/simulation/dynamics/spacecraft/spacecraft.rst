@@ -197,6 +197,10 @@ read at the accepted spacecraft tick. The supplied simulation time (in seconds) 
 gravitational potential. The calculation holds the spacecraft's center-of-mass position fixed relative
 to the integration origin and extrapolates the gravity bodies' ephemerides to ``time``.
 
+In C++ spacecraft subclasses, an override of ``computeEnergyMomentum(double)`` runs only for
+direct calls. For custom diagnostics after each accepted step, override ``runAcceptedStateCallbacks()``.
+The scheduled energy and momentum values are available there.
+
 At a zero-duration update with a pending ephemeris, ``totOrbEnergy`` and ``orbPotentialEnergyContr``
 are ``NaN``. An advance rejected for a missing ephemeris leaves the stored diagnostics intact.
 Direct energy queries raise ``BasiliskError`` if a required ephemeris is unavailable or if
