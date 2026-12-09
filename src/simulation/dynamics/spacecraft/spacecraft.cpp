@@ -907,17 +907,18 @@ void Spacecraft::computeAcceptedStateEnergyMomentum(std::optional<double> gravit
     this->totRotAngMomPntC_N = dcmLocal_NB * totRotAngMomPntC_B;
 }
 
-/*! This method is used to find the force and torque that each stateEffector is applying to the spacecraft. These values
- are held in the stateEffector class. Additionally, the stateDerivative value is behind the state values because they
- are calculated in the intergrator calls */
+/*! @brief Update state-effector reaction loads using the last evaluated derivatives.
+ * @param time Accepted spacecraft time [s].
+ * @param omega_BN_B Hub angular velocity relative to the inertial frame, expressed in body coordinates [rad/s].
+ */
 void Spacecraft::calcForceTorqueFromStateEffectors(double time, Eigen::Vector3d omega_BN_B)
 {
-    // Hinge loads require derivatives evaluated with complete gravity inputs.
+    // Scheduled loads run only after integration succeeds. A direct call can arrive during a trial
+    // or after the first ephemeris is sampled but before the hinge derivatives have been evaluated.
     if (!this->dynManager.inertialFrame.acceptedTimeNanos || !this->stateEffectorDerivativesReady ||
         !this->gravField.ephemeridesReady()) {
         return;
     }
-    // - Loop over stateEffectors to get their contributions to energy and momentum
     std::vector<StateEffector*>::iterator it;
     for (it = this->states.begin(); it != this->states.end(); it++) {
         (*it)->calcForceTorqueOnBody(time, omega_BN_B);
