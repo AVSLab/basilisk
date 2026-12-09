@@ -142,3 +142,59 @@ This section is to outline the steps needed to setup a Spacecraft module in pyth
     * - pointMassTranslationalOnly
       - bool
       - If ``True``, integrate only translational point-mass dynamics
+
+.. _spacecraft-ephemeris-timing:
+
+Ephemeris Timing and Spacecraft Outputs
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+If a linked planet message is still unwritten during spacecraft reset, the spacecraft defers
+its initial derivatives. On a zero-duration update, the spacecraft applies written attitude
+and translation references and reevaluates the derivatives with the latest available ephemerides
+once all linked planet messages are written. This includes replacements at the same timestamp.
+Until the corresponding reference is written, the hub retains its configured or integrated attitude or translation.
+
+Synchronized spacecraft apply their written motion references and refresh articulated endpoint positions,
+attitudes, and velocities before evaluating initial constraint loads. The initial derivatives, accepted endpoints,
+and all gravity evaluations during a zero-duration update use the exact integer tick, including at multi-year epochs.
+At reset and during zero-duration updates, the spacecraft stores that tick directly in the double-precision
+nanosecond component of ``systemTime``. Other stages report their signed stage time.
+At each subsequent integrator stage, constraints use endpoint positions and velocities in a common inertial frame.
+A constraint with an unknown central-body origin defers its loads until both endpoints can be located.
+
+Write every linked ephemeris before advancing simulation time. While a linked central-body input
+is unwritten, the spacecraft and its articulated bodies defer their inertial state messages.
+Mass properties and relative joint states can already be read.
+A missing perturbing-body input alone does not prevent publication of the inertial state.
+
+State-effector reaction forces and torques retain their initial zero values until the spacecraft
+evaluates the derivatives with a complete gravity sample.
+Hinge reaction forces and torques use the accepted hub angular velocity, including a written
+attitude reference, and the hinge acceleration from the last dynamics evaluation.
+
+A synchronized spacecraft can publish between its primary's steps. It republishes its accepted
+inertial state and timestamp even if another spacecraft has since refreshed a shared gravity body.
+Its mass-state message also carries the accepted timestamp.
+Schedule articulated effectors at their parent spacecraft module's rate. Their inertial outputs use
+the spacecraft's accepted pose and timestamp, including when the hub follows a prescribed reference.
+
+.. _spacecraft-energy-queries:
+
+Energy Queries
+~~~~~~~~~~~~~~
+
+In six-degree-of-freedom mode, the spacecraft computes energy from the accepted state after
+applying any prescribed attitude and translation. The reported ``totOrbEnergy`` includes mass times
+the specific gravitational potential. Scheduled updates evaluate planet positions and orientations
+at the accepted spacecraft tick, even when the integrator's last stage occurs earlier.
+
+A direct call to ``scObject.computeEnergyMomentum(time)`` uses the accepted hub
+and state-effector configuration and rates, including prescribed-body commands
+read at the accepted spacecraft tick. The supplied simulation time (in seconds) applies only to the
+gravitational potential. The calculation holds the spacecraft's center-of-mass position fixed relative
+to the integration origin and extrapolates the gravity bodies' ephemerides to ``time``.
+
+At a zero-duration update with a pending ephemeris, ``totOrbEnergy`` and ``orbPotentialEnergyContr``
+are ``NaN``. An advance rejected for a missing ephemeris leaves the stored diagnostics intact.
+Direct energy queries raise ``BasiliskError`` if a required ephemeris is unavailable or if
+``pointMassTranslationalOnly`` is enabled.

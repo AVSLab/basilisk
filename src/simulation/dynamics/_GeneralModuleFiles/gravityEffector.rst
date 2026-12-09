@@ -129,21 +129,20 @@ requested simulation time. Like acceleration evaluation, it uses the loaded
 planet ephemeris and advances its orientation from the message timestamp.
 An absent or all-zero orientation uses the same identity fallback as acceleration.
 
-The spacecraft's reported ``totOrbEnergy`` includes mass times the specific
-potential. Planet positions and orientations for this calculation are evaluated
-at the output epoch, even when the integrator's last stage occurs earlier.
 For an isolated, static polyhedral body, orbital energy is conserved up to
 integration error. A rotating, non-axisymmetric body can exchange energy with
 the orbit. For uniform rotation about a fixed axis through the body's center,
 the conserved quantity is the Jacobi integral
 :math:`E/m-\boldsymbol{\omega}\cdot(\mathbf{r}\times\mathbf{v})`, using position
 and velocity relative to that center in an inertial frame.
+For scheduled spacecraft energy output and direct queries, see :ref:`spacecraft-energy-queries`.
 
 Custom C++ gravity models must follow the body-fixed position and negative
 potential-energy convention of ``GravityModel.computePotentialEnergy()``.
 The C++ ``GravityEffector.updateEnergyContributions()`` method also requires the
 evaluation time in nanoseconds so it does not depend on a cached integrator-stage
-time. Python calls to individual gravity models retain their existing signatures,
+time. It checks that the required ephemerides are available before adding to the caller's accumulator.
+Python calls to individual gravity models retain their existing signatures,
 including the ``positionWrtPlanet_N`` keyword on the ``GravityModel`` base-class
 wrapper and the point-mass and spherical-harmonic potential methods. This
 historical keyword still takes a body-fixed position despite its ``_N`` suffix.
@@ -161,17 +160,14 @@ The advanced orientation and its time derivative at the same epoch are stored as
 planet state message.
 When spacecraft share a ``GravBodyData``, each spacecraft updates the planet position, velocity,
 gravitational parameter, orientation, and orientation derivative in its own state manager.
+Spacecraft sharing a ``GravBodyData`` see the same sample validity. After a missing ephemeris
+is written, sampling it on either spacecraft makes that body's data available to both.
 
 For spacecraft dynamics, gravity extrapolates planet position and orientation to the signed stage
 time supplied by the integrator in double-precision seconds. SOSRI can evaluate a stage before time
 zero. When the spacecraft accepts a state, the central body is extrapolated to the
 accepted clock tick. Subtracting the integer output and message timestamps before conversion to
 seconds preserves small offsets even years into a mission.
-A synchronized spacecraft can publish between its primary's steps. It republishes its accepted
-inertial state and timestamp even if another spacecraft has since refreshed a shared gravity body.
-Its mass-state message also carries the accepted timestamp.
-Schedule articulated effectors at their parent spacecraft module's rate. Their inertial outputs use
-the spacecraft's accepted pose and timestamp, including when the hub follows a prescribed reference.
 A secondary subscribed to its primary's ``centralBodyOutMsg`` uses the sample forwarded at
 the start of the same integration step, with the original source timestamp.
 
@@ -180,39 +176,4 @@ The next ephemeris read replaces it with the zero payload, even on an update at 
 To use a nonzero planet state throughout the simulation, write a ``SpicePlanetStateMsg`` before
 reset and subscribe the body's ``planetBodyInMsg`` to it.
 
-If a linked planet message is still unwritten during spacecraft reset, the spacecraft defers
-its initial derivatives. On a zero-duration update, the spacecraft applies written attitude
-and translation references and reevaluates the derivatives with the latest available ephemerides
-once all linked planet messages are written. This includes replacements at the same timestamp.
-Synchronized spacecraft apply their written motion references and refresh articulated endpoint positions,
-attitudes, and velocities before evaluating initial constraint loads. The initial derivatives, accepted endpoints,
-and all gravity evaluations during a zero-duration update use the exact integer tick, including at multi-year epochs.
-At reset and during zero-duration updates, the spacecraft stores that tick directly in the double-precision
-nanosecond component of ``systemTime``. Other stages report their signed stage time.
-At each subsequent integrator stage, constraints use endpoint positions and velocities in a common inertial frame.
-A constraint with an unknown central-body origin defers its loads until both endpoints can be located.
-Until its reference is first written, each component of the motion retains
-its configured or integrated state.
-Write every linked ephemeris before advancing simulation time. While a linked central-body input
-is unwritten, the spacecraft and its articulated bodies defer their inertial state messages.
-Mass properties and relative joint states can already be read.
-State-effector reaction forces and torques retain their initial zero values until the spacecraft
-evaluates the derivatives with a complete gravity sample.
-Hinge reaction forces and torques use the accepted hub angular velocity, including a written
-attitude reference, and the hinge acceleration from the last dynamics evaluation.
-A missing perturbing-body input alone does not prevent publication of the inertial state.
-
-In six-degree-of-freedom mode, the spacecraft computes energy from the accepted state after
-applying any prescribed attitude and translation. A direct call to ``spacecraft.computeEnergyMomentum(time)``
-uses the accepted hub and state-effector configuration and rates, including prescribed-body commands
-read at the accepted spacecraft tick. The supplied simulation time (in seconds) applies only to the
-gravitational potential. The calculation holds the spacecraft's center-of-mass position fixed relative
-to the integration origin and extrapolates the gravity bodies' ephemerides to ``time``.
-At a zero-duration update with a pending ephemeris, ``totOrbEnergy`` and ``orbPotentialEnergyContr``
-are ``NaN``. An advance rejected for a missing ephemeris leaves the stored diagnostics intact.
-Direct energy queries raise ``BasiliskError`` if any required body has an unavailable sample.
-The public C++ method ``GravityEffector.updateEnergyContributions()`` also checks sample
-availability before adding to the caller's accumulator.
-Spacecraft sharing a ``GravBodyData`` see the same sample validity. After a missing ephemeris
-is written, sampling it on either spacecraft makes that body's data available to both.
-Direct energy queries in ``pointMassTranslationalOnly`` mode also raise ``BasiliskError``.
+For spacecraft initialization and synchronized outputs, see :ref:`spacecraft-ephemeris-timing`.
