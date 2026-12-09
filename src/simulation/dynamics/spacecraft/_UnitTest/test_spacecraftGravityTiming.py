@@ -589,8 +589,8 @@ def test_multi_year_stage_origin():
 
 
 @pytest.mark.parametrize("integrator_name", ["svIntegratorRK4", "svIntegratorEuler"])
-def test_zero_duration_system_clock(integrator_name):
-    """The nanosecond clock can represent this exact tick even though a round-trip through seconds loses 16 ns."""
+def test_fixed_stage_system_clock(integrator_name):
+    """Use the integer tick at reset and during fixed steps even when conversion through seconds loses 16 ns."""
     tick = 140_000_000_123_456_016  # [ns]
     sc = spacecraft.Spacecraft()
     sc.hub.mHub = 1.0  # [kg]
@@ -601,9 +601,32 @@ def test_zero_duration_system_clock(integrator_name):
         nanos, seconds = np.ravel(sc.dynManager.getPropertyReference("systemTime"))
         assert int(nanos) == tick
         assert seconds == tick / 1_000_000_000
-    sc.UpdateState(tick + 1_000_000_000)  # [ns]
+    step = 1_000_000_000  # [ns]
+    sc.UpdateState(tick + step)
     nanos, seconds = np.ravel(sc.dynManager.getPropertyReference("systemTime"))
-    assert int(nanos) == round(seconds * 1_000_000_000)
+    # Euler evaluates at the start, while RK4's last stage is at the end.
+    stage_tick = tick if integrator_name == "svIntegratorEuler" else tick + step
+    assert int(nanos) == stage_tick
+    assert seconds == stage_tick / 1_000_000_000
+
+
+def test_synchronized_midpoint_system_clock():
+    """Both spacecraft report tick 2 at the 2.5 ns midpoint of a 5 ns step."""
+    primary, secondary = spacecraft.Spacecraft(), spacecraft.Spacecraft()
+    # The explicit midpoint method leaves the midpoint visible after the step.
+    primary.setIntegrator(svIntegrators.svIntegratorRungeKutta(
+        primary, a_coefficients=[[0, 0], [0.5, 0]], b_coefficients=[0, 1], c_coefficients=[0, 0.5]
+    ))
+    primary.syncDynamicsIntegration(secondary)
+    for sc in (primary, secondary):
+        sc.hub.mHub = 1.0  # [kg]
+        sc.hub.IHubPntBc_B = np.eye(3).tolist()  # [kg*m^2]
+        sc.Reset(0)
+    primary.UpdateState(5)  # [ns]
+    for sc in (primary, secondary):
+        nanos, seconds = np.ravel(sc.dynManager.getPropertyReference("systemTime"))
+        assert nanos == 2  # [ns]
+        assert seconds == 2.5e-9  # [s]
 
 
 def test_direct_energy_query_epoch():

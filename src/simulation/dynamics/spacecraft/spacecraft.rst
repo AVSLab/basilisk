@@ -157,8 +157,10 @@ Until the corresponding reference is written, the hub retains its configured or 
 Synchronized spacecraft apply their written motion references and refresh articulated endpoint positions,
 attitudes, and velocities before evaluating initial constraint loads. The initial derivatives, accepted endpoints,
 and all gravity evaluations during a zero-duration update use the exact integer tick, including at multi-year epochs.
-At reset and during zero-duration updates, the spacecraft stores that tick directly in the double-precision
-nanosecond component of ``systemTime``. Other stages report their signed stage time.
+At reset, during zero-duration updates, and at fixed Runge–Kutta stages with a scheduler tick,
+``systemTime[0]`` stores that integer tick as double-precision nanoseconds. A midpoint between two
+ticks uses the earlier tick. Other stages round signed stage seconds to the nearest nanosecond.
+``systemTime[1]`` always holds the integrator's signed stage time in seconds.
 At each subsequent integrator stage, constraints use endpoint positions and velocities in a common inertial frame.
 A constraint with an unknown central-body origin defers its loads until both endpoints can be located.
 

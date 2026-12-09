@@ -116,7 +116,10 @@ void Spacecraft::updateAcceptedInertialState()
 
 void Spacecraft::updateSystemTime(double stageTime)
 {
-    const auto& tick = this->dynManager.inertialFrame.exactStageTimeNanos;
+    auto tick = this->getFixedStageTick();
+    if (!tick) {
+        tick = this->dynManager.inertialFrame.exactStageTimeNanos;
+    }
     const double nanos = tick ? static_cast<double>(*tick) : std::round(stageTime * SEC2NANO); // [ns]
     *this->sysTime << nanos, stageTime;
 }

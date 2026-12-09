@@ -1,4 +1,5 @@
 - GitHub issue 1684: In Basilisk v2.12.0 through v2.12.2, :ref:`spacecraft` clamped negative SOSRI gravity stage times to zero. A moving central body could also shift the reported inertial position when the last integrator stage differed from the output epoch.
+  At multi-year epochs, converting stage seconds back to nanoseconds could also shift the fixed-step tick reported in ``systemTime[0]``.
   Forwarding an older central-body sample gave it the current task timestamp. In those releases, subscribe directly to the original ephemeris to preserve the sample epoch. Scheduled energy could also describe the integrated state before a prescribed reference was applied.
   An unwritten motion reference could overwrite the initial hub state, and a reference first supplied or changed on the time-zero update could leave stale derivatives. Write the intended initial references before initializing the simulation.
   Connecting an attitude reference to a translation-only spacecraft after initialization could raise an error after integration had already advanced. Leave ``attRefInMsg`` disconnected in this mode.
