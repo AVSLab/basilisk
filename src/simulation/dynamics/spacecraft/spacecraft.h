@@ -174,6 +174,9 @@ class Spacecraft : public DynamicObject
     // A stage callback can connect a reference after the group has sampled its inputs.
     void validateIntegratedState() final { this->validateAttitudeReference(); }
     void refreshInitialDerivatives() final;
+    /** @brief Store the signed stage time in the spacecraft system-time property.
+     * @param stageTime Absolute simulation time of the integrator stage [s].
+     */
     void updateSystemTime(double stageTime);
     void prepareConstraintEndpoints(double time) final;
     void refreshArticulatedEndpoints(double time);

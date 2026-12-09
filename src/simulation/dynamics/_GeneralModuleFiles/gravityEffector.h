@@ -122,10 +122,38 @@ class GravBodyData
     };
     PropertyHandles createProperties(DynParamManager& statesIn);
     PropertyHandles standaloneProperties; //!< Used only by explicitly registered, standalone body queries.
-    double ephemerisOffset(double stageTimeSeconds) const; //!< [s] Stage time relative to the ephemeris message.
-    double ephemerisOffset(uint64_t timeNanos) const;      //!< [s] Integer epoch relative to the ephemeris message.
-    Eigen::Vector3d positionAtOffset(double dt) const;     //!< [m] Inertial position at offset dt [s] from the message.
+
+    /** @brief Compute the ephemeris offset for an integrator stage.
+     * @param stageTimeSeconds Absolute simulation time of the stage, which may precede time zero [s].
+     * @return Stage time minus the ephemeris write time [s].
+     */
+    double ephemerisOffset(double stageTimeSeconds) const;
+
+    /** @brief Compute the ephemeris offset for an integer simulation tick.
+     * @param timeNanos Absolute simulation tick [ns].
+     * @return Tick time minus the ephemeris write time [s].
+     */
+    double ephemerisOffset(uint64_t timeNanos) const;
+
+    /** @brief Extrapolate the body's inertial position using its sampled velocity.
+     * @param dt Signed time since the ephemeris write [s].
+     * @return Body position in the ephemeris inertial frame [m].
+     */
+    Eigen::Vector3d positionAtOffset(double dt) const;
+
+    /** @brief Evaluate the specific gravitational potential using the body's extrapolated orientation.
+     * @param r_I Position relative to the body, in inertial components [m].
+     * @param dt Signed time since the ephemeris write [s].
+     * @return Specific gravitational potential [m^2/s^2].
+     */
     double potentialAtOffset(const Eigen::Vector3d& r_I, double dt) const;
+
+    /** @brief Evaluate gravitational acceleration using the body's extrapolated orientation.
+     * @param r_I Position relative to the body, in inertial components [m].
+     * @param dt Signed time since the ephemeris write [s].
+     * @param properties Handles to the orientation and orientation-rate properties updated when registered.
+     * @return Acceleration in inertial components [m/s^2].
+     */
     Eigen::Vector3d gravityAtOffset(const Eigen::Vector3d& r_I, double dt, const PropertyHandles& properties);
 
     /** @brief Extrapolate the planet orientation and its derivative from the ephemeris message.
@@ -194,6 +222,10 @@ class GravityEffector : public SysModel
   private:
     friend class Spacecraft;
 
+    /** @brief Compute the current stage's time offset from a gravity body's ephemeris.
+     * @param body Body whose ephemeris supplies the write time.
+     * @return Stage time minus the body's ephemeris write time [s].
+     */
     double currentEphemerisOffset(const GravBodyData& body) const;
 
     /** @brief Accumulate specific potential at a time supplied in seconds.
