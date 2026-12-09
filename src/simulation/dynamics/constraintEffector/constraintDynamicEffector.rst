@@ -76,45 +76,22 @@ This section outlines the steps needed to setup a Constraint Dynamic Effector in
     constraintEffector.setK_a(alpha**2)
     constraintEffector.setC_a(2*beta)
 
-#. Add the effector to both spacecraft::
+#. Attach the effector to both spacecraft. Attachment order defines endpoints 1 and 2 for
+   the connection geometry and the reported loads::
 
     scObject1.addDynamicEffector(constraintEffector)
     scObject2.addDynamicEffector(constraintEffector)
 
    See :ref:`spacecraft` documentation on how to set up a spacecraft object.
 
-#. If the constraint effector runs before the spacecraft, its telemetry lags by one dynamics step.
-   To publish ``constraintElements`` for the current tick, schedule the effector after both
-   spacecraft on the same dynamics task::
+#. Either synchronized spacecraft can run first. To publish ``constraintElements`` for the current
+   tick, schedule the effector after both spacecraft on the same dynamics task::
 
         Sim.AddModelToTask(TaskName, scObject1)
         Sim.AddModelToTask(TaskName, scObject2)
         Sim.AddModelToTask(TaskName, constraintEffector)
 
-   .. important::
-
-      The order in which the spacecraft are solved in the task **MUST** compute
-      spacecraft 1 first and spacecraft 2 second. Regardless of what your spacecraft objects are
-      named, the spacecraft considered "1" and "2" are dictated when setting ``R_P1B1_B1``, ``R_P2B2_B2``,
-      and ``R_P2P1_B1Init`` where spacecraft 1 hosts connection point P1 and parent frame B1, and
-      spacecraft 2 hosts connection point P2 and parent frame B2.
-
-      When using the :ref:`SimulationBaseClass` ``AddModelToTask()`` model priority to set the order of execution, ensure that spacecraft 1 is
-      set to be solved before spacecraft 2. Note that model priority execution is from highest
-      value to lowest value, with the default being -1 when unspecified. When using the model
-      priority, the setup could look like::
-
-         Sim.AddModelToTask(TaskName, scObject2, ModelPriority=5) # spacecraft 2 solved second
-         Sim.AddModelToTask(TaskName, scObject1, ModelPriority=10) # spacecraft 1 solved first
-         Sim.AddModelToTask(TaskName, constraintEffector, ModelPriority=0) # publish after both spacecraft
-
-      When not setting any model priority, and therefore letting all models default to a -1
-      model priority, models of the same priority are computed in the order that they are added.
-      So if not setting a model priority, the setup MUST look like::
-
-         Sim.AddModelToTask(TaskName, scObject1) # spacecraft 1 solved first
-         Sim.AddModelToTask(TaskName, scObject2) # spacecraft 2 solved second
-         Sim.AddModelToTask(TaskName, constraintEffector) # publish after both spacecraft
+   If setting explicit task priorities, give the constraint effector a lower priority than both spacecraft.
 
 #. Ensure that the dynamics integration is synced between the connected spacecraft. For best results use a variable timestep integrator::
 
@@ -124,15 +101,15 @@ This section outlines the steps needed to setup a Constraint Dynamic Effector in
 
 #. (Optional) Retrieve the constraint effector's physical parameters, gain tuning parameters, or exact gains for the direction and attitude constraints::
 
-    constraintEffector.getR_P1B1_B1(r_P1B1_B1)
-    constraintEffector.getR_P2B2_B2(r_P2B2_B2)
-    constraintEffector.getR_P2P1_B1Init(r_P2P1_B1Init)
-    constraintEffector.getAlpha(1E2)
-    constraintEffector.getBeta(1e3)
-    constraintEffector.getK_d(alpha**2)
-    constraintEffector.getC_d(2*beta)
-    constraintEffector.getK_a(alpha**2)
-    constraintEffector.getC_a(2*beta)
+    r_P1B1_B1 = constraintEffector.getR_P1B1_B1()
+    r_P2B2_B2 = constraintEffector.getR_P2B2_B2()
+    r_P2P1_B1Init = constraintEffector.getR_P2P1_B1Init()
+    alpha = constraintEffector.getAlpha()
+    beta = constraintEffector.getBeta()
+    k_d = constraintEffector.getK_d()
+    c_d = constraintEffector.getC_d()
+    k_a = constraintEffector.getK_a()
+    c_a = constraintEffector.getC_a()
 
 #. (Optional) Define a input device status message.(1 means constraintEffector is connected.0 means constraintEffector is disconnected). If not set, it defaults to being connected::
 
