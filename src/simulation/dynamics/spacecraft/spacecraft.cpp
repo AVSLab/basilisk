@@ -707,6 +707,9 @@ void Spacecraft::preIntegration(uint64_t integrateToThisTimeNanos)
     this->timeStep = diffNanoToSec(integrateToThisTimeNanos, this->timeBeforeNanos); // - Find the time step in seconds
     if (!this->pointMassTranslationalOnly && !this->useHubOnlyFastPath()) {
         // Sample current effector motion and mass flow at the start of the delta-v interval.
+        for (StateEffector* effector : this->states) {
+            effector->applyPrescribedCommands(this->timeBeforeNanos);
+        }
         this->updateSCMassProps(this->timeBefore);
     }
     if (integrateToThisTimeNanos == this->timeBeforeNanos) {
@@ -790,6 +793,10 @@ void Spacecraft::postIntegration(uint64_t integrateToThisTimeNanos)
     this->hub.modifyStates(integrateToThisTime);
     this->applyPrescribedMotion();
     this->updateAcceptedInertialState();
+    // A command stamped at the endpoint sets up the next interval, after the completed step's delta-v.
+    for (StateEffector* effector : this->states) {
+        effector->applyPrescribedCommands(integrateToThisTimeNanos);
+    }
 
     // - Compute Energy and Momentum
     this->computeAcceptedStateEnergyMomentum(std::nullopt);

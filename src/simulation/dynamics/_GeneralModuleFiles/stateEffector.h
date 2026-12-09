@@ -186,6 +186,11 @@ class StateEffector
         Eigen::MRPd sigma_BN) = 0; //!< Method for each stateEffector to calculate derivatives
 
 #ifndef SWIG
+    /** @brief Apply eligible motion commands at an accepted integration boundary.
+     * @param epoch [ns] Accepted spacecraft time.
+     */
+    virtual void applyPrescribedCommands(uint64_t epoch [[maybe_unused]]) {}
+
     /** @brief Refresh parent-relative kinematics before coupled loads or initial output.
      * @param time [s] Epoch of the articulated state.
      * @param frame Parent frame supplying the accepted epoch and origin validity.

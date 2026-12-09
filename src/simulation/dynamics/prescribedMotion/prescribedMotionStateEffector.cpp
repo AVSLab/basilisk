@@ -591,16 +591,14 @@ void PrescribedMotionStateEffector::computePrescribedMotionInertialStates()
                                                 this->omega_BN_B.cross((Eigen::Vector3d) * this->r_PB_B));
 }
 
-/*! This method updates the effector state at the dynamics frequency.
-
- @param currentSimNanos [ns] Time the method is called
-*/
-void PrescribedMotionStateEffector::UpdateState(uint64_t currentSimNanos)
+void PrescribedMotionStateEffector::applyPrescribedCommands(uint64_t epoch)
 {
     const bool newTranslation = this->prescribedTranslationInMsg.isLinked() &&
                                 this->prescribedTranslationInMsg.isWritten() &&
+                                this->prescribedTranslationInMsg.timeWritten() <= epoch &&
                                 this->prescribedTranslationInMsg.timeWritten() != this->translationWriteTime;
     const bool newRotation = this->prescribedRotationInMsg.isLinked() && this->prescribedRotationInMsg.isWritten() &&
+                             this->prescribedRotationInMsg.timeWritten() <= epoch &&
                              this->prescribedRotationInMsg.timeWritten() != this->rotationWriteTime;
     if (newTranslation) {
         this->translationWriteTime = this->prescribedTranslationInMsg.timeWritten();
@@ -622,8 +620,8 @@ void PrescribedMotionStateEffector::UpdateState(uint64_t currentSimNanos)
     }
 
     if (newTranslation || newRotation) {
-        const double time = epochSeconds(currentSimNanos); // [s]
-        if (this->inertialFrame && this->inertialFrame->acceptedTimeNanos == currentSimNanos) {
+        const double time = epochSeconds(epoch); // [s]
+        if (this->inertialFrame) {
             if (this->inertialFrame->originReady) {
                 this->refreshPrescribedKinematics(time);
             } else {
@@ -632,10 +630,20 @@ void PrescribedMotionStateEffector::UpdateState(uint64_t currentSimNanos)
             this->sumMassProps();
             *this->massPropsChangedByCommand = true;
         } else {
-            // Relative outputs can use the new command while the hub still holds an earlier pose.
             this->propagatePrescribedState(time);
         }
     }
+}
+
+/** @brief Publish the accepted state, including a command written after the spacecraft ran.
+ * @param currentSimNanos [ns] Scheduled task time.
+ */
+void PrescribedMotionStateEffector::UpdateState(uint64_t currentSimNanos)
+{
+    if (this->inertialFrame && this->inertialFrame->acceptedTimeNanos != currentSimNanos) {
+        return;
+    }
+    this->applyPrescribedCommands(currentSimNanos);
     if (!this->inertialFrame) {
         this->computePrescribedMotionInertialStates();
     }

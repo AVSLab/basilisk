@@ -112,6 +112,7 @@ class PrescribedMotionStateEffector final
         prescribedMotionConfigLogOutMsg; //!< Output config log message for the effector's states
 
   private:
+    void applyPrescribedCommands(uint64_t epoch) override;
     void propagatePrescribedState(double integTime);
     void updateRelativeKinematics(double integTime);
     void sumMassProps(); //!< Combine this body's relative kinematics with stored child properties.

@@ -58,10 +58,13 @@ position, translational velocity, and angular velocity from the corresponding me
 using the commanded accelerations. Motion continues between writes, so the publisher can run
 more slowly than the dynamics task.
 
-The effector applies the commanded attitude (``sigma_PM``) once when it reads a new rotation sample.
-The spacecraft integrates the attitude from that point. To apply an attitude at its intended tick,
-schedule the effector after both the spacecraft and the publisher. Its inertial output then includes
-the correction at that tick, and the following integration interval starts with the commanded attitude.
+At the start of each integration interval, the spacecraft reads commands stamped at or before
+the start tick. After accepting the step, it also reads commands through the end tick before
+publishing telemetry. A command stamped at the end therefore sets the attitude (``sigma_PM``)
+for the following interval. A command stamped between dynamics ticks takes effect at the first
+eligible boundary at which it is available. Position and rates still use the message write time.
+If the effector runs before the spacecraft reaches the task tick, its relative and inertial
+messages retain their previous values and timestamps.
 
 
 Module Overview
@@ -163,8 +166,10 @@ This section outlines how to set up the prescribed motion module in python using
 #. Both motion inputs are optional. Connect ``prescribedTranslationInMsg`` for a translation profile and
    ``prescribedRotationInMsg`` for a rotation profile. Each unconnected component propagates from its initial state.
 
-#. Schedule the effector at the spacecraft module's rate, after the spacecraft and its input publishers.
-   If they share a task, give the effector a lower model priority or add it last at the same priority::
+#. Attaching the effector is sufficient for the spacecraft to read commands and publish its outputs.
+   A command published after the spacecraft runs is available at the start of its next interval.
+   To see the correction in effector telemetry on the publication tick as well, add the effector
+   to the spacecraft task after the publisher and before the recorder::
 
     unitTestSim.AddModelToTask(unitTaskName, prescribed_body)
 
