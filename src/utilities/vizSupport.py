@@ -1107,9 +1107,9 @@ def createCameraConfigMsg(
     resolution: 2-element int-list
         Camera resolution, width/height in pixels.
     renderRate: float
-        [s] Time interval between image requests. Converted to nanoseconds in the
-        returned payload's ``renderRate`` field. Zero disables image requests;
-        omitting this argument also leaves the interval at zero.
+        [s] Interval between image requests, stored in nanoseconds in the payload.
+        Set ``viz.saveCameraImagesInVizard = True`` to also request periodic
+        screenshots at this interval. Zero (the default) disables both.
     cameraPos_B: 3-element double-list
         [m] Camera position in body frame.
     sigma_CB: 3-element double-list

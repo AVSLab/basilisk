@@ -671,25 +671,38 @@ the arguments for the ``createStandardCamera`` method.
    :align: center
    :width: 90 %
 
-It is also possible to create one or more custom instrument camera view for ``opNav`` mode which points in an
-arbitrary direction as illustrate in the image above. Such a camera can be created first creating the camera
-configuration message ``camMsg`` of type :ref:`CameraConfigMsgPayload` and then adding this to :ref:`vizInterface`
-through the command::
+An instrument camera can point in any direction relative to its parent spacecraft.
+Given a :ref:`vizInterface` instance ``viz`` returned by ``enableUnityVisualization``,
+register an existing camera configuration message ``camMsg`` with::
 
-    viz = vizSupport.enableUnityVisualization(scSim, simTaskName, scObject)
     viz.addCamMsgToModule(camMsg)
 
-If ``addCamMsgToModule()`` is called multiple times then multiple Vizard instrument cameras are created.
+Alternatively, ``vizSupport.createCameraConfigMsg`` creates and registers the
+message in one call. Use a distinct ``cameraID`` for each instrument camera.
+The helper accepts ``renderRate`` in seconds and stores it in nanoseconds in
+the :ref:`CameraConfigMsgPayload`. For a ten-second interval, use::
 
-The following helper method is an example of how such an instrument camera message can be
-created directly and added to :ref:`vizInterface` directly::
+    cameraConfig, cameraMsg = vizSupport.createCameraConfigMsg(
+        viz, cameraID=1,
+        fieldOfView=10.0 * macros.D2R,  # [rad]
+        resolution=[1024, 1024],  # [pixel]
+        renderRate=10.0,  # [s]
+        cameraPos_B=[0.2, 0.1, 0.3],  # [m]
+        sigma_CB=[-1.0 / 3.0, 1.0 / 3.0, -1.0 / 3.0],  # [-]
+    )
 
-   vizSupport.createCameraConfigMsg(viz, cameraID=1, fieldOfView=10 * macros.D2R,
-                                        resolution=[1024, 1024], renderRate=macros.sec2nano(10),
-                                        cameraPos_B=[0.2, 0.1, 0.3], sigma_CB=[-1./3., 1./3., -1./3.])
+To request images from Vizard over DirectComm, create ``viz`` with
+``liveStream=True`` or ``noDisplay=True``. The helper leaves requests off.
+Enable them before initializing the simulation by updating the message::
 
-Note that with this instrument camera Vizard will save off images at the user home folder at the rate
-specified in ``renderRate``.  To avoid saving off images just make ``renderRate`` zero.
+    cameraConfig.isOn = 1
+    cameraMsg.write(cameraConfig)
+
+Periodic screenshots are independent of DirectComm requests. To have Vizard
+save them, set ``viz.saveCameraImagesInVizard = True`` before initializing
+the simulation. This option defaults to ``False`` and applies to all instrument
+cameras on that interface, including broadcasts and newly saved replays.
+Each camera uses its own positive interval. See :ref:`vizardCameraCadence` for details.
 
 The camera frame is illustrated in the following image.  It uses classical image image coordinates where ``x`` points
 to the right, ``y`` point downwards and ``z`` points outward.  More information is availabe in section 2.4.1 of
@@ -733,9 +746,9 @@ The following table illustrates the possible variables for the
       - image sensor pixels
     * - ``renderRate``
       - float
-      - [ns]
-      - yes
-      - time between image grabs. 0 turns this off (default).
+      - s
+      - No
+      - Interval between captures. Zero (default) disables periodic screenshots and image requests.
     * - ``cameraPos_B``
       - float(3)
       - m
