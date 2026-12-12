@@ -160,6 +160,7 @@ Instrument Cameras
    :maxdepth: 1
 
    Independent Moving Camera Platforms <scenarioMovingCamera>
+   Nearby Satellite Camera Demo <scenarioCameraDemo>
 
 Coarse Sun Sensors
 ^^^^^^^^^^^^^^^^^^
