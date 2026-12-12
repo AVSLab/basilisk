@@ -28,6 +28,5 @@ endif()
 if(CMAKE_HOST_SYSTEM_PROCESSOR STREQUAL "arm64" AND CMAKE_GENERATOR STREQUAL "Xcode")
   set(CMAKE_GTEST_DISCOVER_TESTS_DISCOVERY_MODE PRE_TEST)
 endif()
-# The module's blocking receives have no timeout. CTest isolates each case and
-# bounds the entire process, including startup and teardown, if the protocol breaks.
+# Bound each process, including tests of the default unlimited waits and the deadline itself.
 gtest_discover_tests(test_vizInterfaceCadence PROPERTIES TIMEOUT 15) # [s]
