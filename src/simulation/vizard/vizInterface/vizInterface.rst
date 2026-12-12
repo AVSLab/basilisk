@@ -135,6 +135,19 @@ later delivery. For example, a three-second interval with module updates every
 second produces requests at 3, 6, 9 seconds, and so on. No simulation updates or
 image requests are sent at simulation time zero.
 
+Periodic Vizard screenshots are **off by default**. To restore the previous
+behavior, set ``viz.saveCameraImagesInVizard = True`` before initializing the
+simulation. Vizard can then save screenshots for each instrument camera with
+a positive ``renderRate``. Vizard 2.4 skips periodic screenshots in **No Display**
+mode.
+
+The setting applies to all instrument cameras registered with this
+``vizInterface`` instance, including broadcasts and newly saved replays.
+Existing replay files retain their original intervals. Standard cameras
+and manual snapshots are unaffected. With screenshots off, the module
+sends Vizard a zero screenshot interval and still uses the camera's
+original ``renderRate`` for DirectComm requests.
+
 A zero ``renderRate`` disables image requests for that camera, even when
 ``isOn == 1``. No new message is written to its ``opnavImageOutMsgs`` entry while
 requests are disabled. An image already published remains in the output message,
