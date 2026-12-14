@@ -55,6 +55,27 @@ Each gravity body data object can be created using::
 Note that the ``simIncludeGradBody.py`` helper file contains a gravity body factor class to facilitate
 setting up gravity bodies.
 
+Third-Body Acceleration
+-----------------------
+With ``isCentralBody = True`` on body :math:`C`, the spacecraft propagates its position
+relative to :math:`C`. Each other body :math:`P` accelerates both the spacecraft
+:math:`S` and the central body. Its contribution to the relative acceleration is
+
+.. math::
+
+    \mathbf{a}_{S/C}^{(P)} =
+    \mathbf{g}_P(\mathbf{r}_S - \mathbf{r}_P)
+    - \mathbf{g}_P(\mathbf{r}_C - \mathbf{r}_P).
+
+The positions share an inertial origin. Both evaluations of the field
+:math:`\mathbf{g}_P` use the same time and orientation of :math:`P`.
+Reversing the displacement reverses point-mass gravity, but this symmetry
+can fail for odd-degree spherical harmonics and asymmetric polyhedral bodies.
+For example, the :math:`C_{30}` term produces the same polar acceleration
+at opposite points on the equator at equal radii, so it cancels in the difference.
+
+With no central body selected, the effector sums the fields at the spacecraft.
+
 Spherical Harmonics Reference Radius and Gravitational Parameter
 ----------------------------------------------------------------
 ``useSphericalHarmonicsGravityModel(file, maxDeg)`` loads the reference radius and the gravitational parameter of the
