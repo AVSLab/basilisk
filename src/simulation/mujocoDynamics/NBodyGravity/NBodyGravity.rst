@@ -50,8 +50,10 @@ properties and center-of-mass state via ``massPropertiesInMsg`` and ``centerOfMa
 Source Ephemerides
 ------------------
 During ``Reset()``, the module checks target connections and permits at most one central body.
-A single source with no ephemeris connection is stationary at the origin. With multiple sources,
-each source must have an ephemeris connection.
+A single registered source with no ephemeris connection is stationary at the origin. With multiple
+registered sources, each must have an ephemeris connection. A direct call to
+``computeAccelerationFromSource()`` treats an unlinked standalone source as stationary at the
+origin regardless of how many other sources are registered.
 
 The module uses ``stateInMsg`` when linked. Otherwise, a factory source uses its gravity body's
 ``planetBodyInMsg``. An unwritten ``stateInMsg`` still takes precedence over a written body message.

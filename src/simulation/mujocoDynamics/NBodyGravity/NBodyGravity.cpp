@@ -124,9 +124,12 @@ ReadFunctor<SpicePlanetStateMsgPayload>* NBodyGravity::checkedStateReader(Gravit
         return reader;
     }
 
-    // Direct queries supply a source reference. Look up its registered name only on failure.
+    // The multiple-source connection requirement applies only to registered sources.
     const auto entry =
         std::find_if(sources.begin(), sources.end(), [&source](const auto& item) { return &item.second == &source; });
+    if (!reader && entry == sources.end()) {
+        return nullptr;
+    }
     const char* name = entry == sources.end() ? "<unregistered>" : entry->first.c_str();
     if (!reader) {
         bskLogger.bskError(

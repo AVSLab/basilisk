@@ -159,6 +159,35 @@ def test_source_at_origin():
     np.testing.assert_allclose(force().force_S, expected)
 
 
+@pytest.mark.parametrize("registered_count", [0, 1, 2])
+def test_standalone_source_query(registered_count):
+    """Evaluate a standalone source independently of the registered gravity sources."""
+    gravity = NBodyGravity.NBodyGravity()
+    for i in range(registered_count):
+        registered = gravity.addGravitySource(str(i), _point_mass(), False)
+        sample = messaging.SpicePlanetStateMsgPayload()
+        sample.PositionVector = [3000.0, 0.0, 0.0]  # [m]
+        registered.stateInMsg.subscribeTo(messaging.SpicePlanetStateMsg().write(sample))
+    gravity.Reset(0)
+
+    source = NBodyGravity.GravitySource()
+    source.model = _point_mass()
+    source.isCentralBody = False
+    position = [1000.0, 0.0, 0.0]  # [m]
+    acceleration = gravity.computeAccelerationFromSource(source, position)
+    np.testing.assert_allclose(np.ravel(acceleration), [-1.0, 0.0, 0.0])  # [m/s^2]
+
+    ephemeris = messaging.SpicePlanetStateMsg()
+    source.stateInMsg.subscribeTo(ephemeris)
+    with pytest.raises(BasiliskError, match="stateInMsg.*not been written"):
+        gravity.computeAccelerationFromSource(source, position)
+    sample = messaging.SpicePlanetStateMsgPayload()
+    sample.PositionVector = [2000.0, 0.0, 0.0]  # [m]
+    ephemeris.write(sample, 0)  # [ns]
+    acceleration = gravity.computeAccelerationFromSource(source, position)
+    np.testing.assert_allclose(np.ravel(acceleration), [1.0, 0.0, 0.0])  # [m/s^2]
+
+
 @pytest.mark.parametrize("missing_central", [False, True])
 def test_missing_source_ephemeris(missing_central):
     """A missing central or perturbing source must prevent every force write."""
@@ -184,6 +213,8 @@ def test_missing_source_ephemeris(missing_central):
     with pytest.raises(BasiliskError, match="second.*not been written"):
         gravity.computeAccelerationOnTarget(targets[0])
     missing.stateInMsg.unsubscribe()
+    with pytest.raises(BasiliskError, match="second.*no ephemeris input"):
+        gravity.computeAccelerationFromSource(missing, positions[0])
     with pytest.raises(BasiliskError, match="second.*no ephemeris input"):
         gravity.UpdateState(0)
     assert all(not force.isWritten() for force in forces)
