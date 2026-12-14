@@ -1,0 +1,1 @@
+- Fixed :ref:`gravityEffector` to subtract the acceleration at the central body when computing third-body perturbations. This corrects spacecraft trajectories for perturbing bodies with odd-degree spherical harmonics or asymmetric mass distributions (issue 1755).
