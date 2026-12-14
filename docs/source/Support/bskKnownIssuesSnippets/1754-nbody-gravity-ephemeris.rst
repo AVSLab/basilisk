@@ -1,0 +1,9 @@
+- In Basilisk 2.12.2 and earlier affected releases, :ref:`NBodyGravity` could
+  treat a linked but unwritten ephemeris as a source at the origin, reversing
+  the force and changing the simulated trajectory (issue 1754). The module
+  now raises ``BasiliskError`` before publishing forces or returning an
+  acceleration from an unwritten input. On affected releases, write an initial
+  sample to each selected input before the first gravity evaluation or direct
+  query. Schedule the ephemeris publisher before the scene if it supplies the
+  first sample. A linked ``stateInMsg`` takes precedence over the factory body's
+  ``planetBodyInMsg``.

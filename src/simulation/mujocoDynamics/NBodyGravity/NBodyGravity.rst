@@ -12,6 +12,7 @@ Messages are registered per source and per target via ``addGravitySource`` and `
 
    input source.stateInMsg SpicePlanetStateMsgPayload
       Inertial position and velocity of the source, with optional planet-fixed orientation and its derivative.
+      A linked input overrides the factory body's ``planetBodyInMsg``.
 
    input target.massPropertiesInMsg SCMassPropsMsgPayload
       Mass properties of the gravity target. One per registered target.
@@ -43,10 +44,23 @@ If one source is designated as the central body, target positions are relative t
 the module subtracts the acceleration that source exerts on the central body from the acceleration it exerts
 on the target.
 
-Multiple gravity sources and targets can be registered. Each source provides its own ``GravityModel`` (e.g.,
-point-mass or spherical harmonics). A source reads its ephemeris from ``stateInMsg``. For a factory-created
-source, connecting ``stateInMsg`` overrides the shared gravity body's ``planetBodyInMsg``.
-Each target provides mass properties and center-of-mass state via ``massPropertiesInMsg`` and ``centerOfMassStateInMsg``.
+Each source provides a ``GravityModel`` (e.g., point mass or spherical harmonics). Each target provides mass
+properties and center-of-mass state via ``massPropertiesInMsg`` and ``centerOfMassStateInMsg``.
+
+Source Ephemerides
+------------------
+During ``Reset()``, the module checks target connections and permits at most one central body.
+A single source with no ephemeris connection is stationary at the origin. With multiple sources,
+each source must have an ephemeris connection.
+
+The module uses ``stateInMsg`` when linked. Otherwise, a factory source uses its gravity body's
+``planetBodyInMsg``. An unwritten ``stateInMsg`` still takes precedence over a written body message.
+
+The first sample may arrive after ``Reset()``. Write it before the first gravity evaluation,
+or schedule the publisher before the scene. A sample written at simulation time zero is valid.
+If a selected input is unwritten, ``UpdateState()`` raises ``BasiliskError`` before publishing any
+target force. The same requirement applies to every source used by ``computeAccelerationOnTarget()``
+and to the requested source in ``computeAccelerationFromSource()``.
 
 Detailed Behavior
 -----------------
@@ -64,10 +78,6 @@ When scheduled outside a scene dynamics task, the module evaluates at its schedu
 expects a target state for that tick.
 The untimed helpers ``computeAccelerationFromSource()`` and ``computeAccelerationOnTarget()``
 evaluate the ephemeris messages as written.
-
-During ``Reset()``, the module checks target connections and permits at most one central body.
-A single source with no ephemeris is treated as stationary at the origin. Multiple sources each
-require an ephemeris connection.
 
 Module Assumptions and Limitations
 ----------------------------------
