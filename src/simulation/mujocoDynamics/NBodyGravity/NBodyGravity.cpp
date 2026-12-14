@@ -43,6 +43,7 @@ bool isCentral(const GravitySource& source)
 
 ReadFunctor<SpicePlanetStateMsgPayload>* stateReader(GravitySource& source)
 {
+    // A linked override takes precedence even before its first write.
     if (source.stateInMsg.isLinked()) {
         return &source.stateInMsg;
     }
@@ -56,11 +57,11 @@ Eigen::Vector3d NBodyGravity::SourcePose::acceleration(const Eigen::Vector3d& di
     return dcm_PN.transpose() * model->computeField(dcm_PN * displacement_N);
 }
 
-NBodyGravity::SourcePose::SourcePose(GravitySource& source, std::optional<uint64_t> taskTick)
+NBodyGravity::SourcePose::SourcePose(NBodyGravity& gravity, GravitySource& source, std::optional<uint64_t> taskTick)
     : model(getGravityModel(source))
     , central(isCentral(source))
 {
-    auto* reader = stateReader(source);
+    auto* reader = gravity.checkedStateReader(source);
     if (!reader) {
         return;
     }
@@ -87,7 +88,7 @@ const NBodyGravity::SourcePose* NBodyGravity::sampleSources(std::vector<SourcePo
     poses.reserve(sources.size()); // Keep the central pose pointer stable during insertion.
     const SourcePose* central = nullptr;
     for (auto& [_, source] : sources) {
-        const auto& pose = poses.emplace_back(source, taskTick);
+        const auto& pose = poses.emplace_back(*this, source, taskTick);
         if (pose.central && !central) {
             central = &pose;
         }
@@ -113,6 +114,31 @@ Eigen::Vector3d NBodyGravity::targetAcceleration(const std::vector<SourcePose>& 
     return acceleration;
 }
 
+ReadFunctor<SpicePlanetStateMsgPayload>* NBodyGravity::checkedStateReader(GravitySource& source)
+{
+    auto* reader = stateReader(source);
+    if (!reader && sources.size() <= 1) {
+        return nullptr;
+    }
+    if (reader && reader->isWritten()) {
+        return reader;
+    }
+
+    // Direct queries supply a source reference. Look up its registered name only on failure.
+    const auto entry =
+        std::find_if(sources.begin(), sources.end(), [&source](const auto& item) { return &item.second == &source; });
+    const char* name = entry == sources.end() ? "<unregistered>" : entry->first.c_str();
+    if (!reader) {
+        bskLogger.bskError(
+            "In NBodyGravity '%s': Source '%s' has no ephemeris input but there are multiple gravity sources!",
+            ModelTag.c_str(),
+            name);
+    }
+    const char* input = reader == &source.stateInMsg ? "stateInMsg" : "planetBodyInMsg";
+    bskLogger.bskError(
+        "In NBodyGravity '%s': Source '%s' has a linked %s that has not been written.", ModelTag.c_str(), name, input);
+}
+
 void NBodyGravity::Reset(uint64_t CurrentSimNanos [[maybe_unused]])
 {
     std::string errorPrefix = "In NBodyGravity '" + ModelTag + "': ";
@@ -130,7 +156,8 @@ void NBodyGravity::Reset(uint64_t CurrentSimNanos [[maybe_unused]])
     bool foundCentralSource = false;
 
     for (auto&& [name, source] : sources) {
-        if (sources.size() > 1 && !stateReader(source)) {
+        const bool linked = stateReader(source) != nullptr;
+        if (sources.size() > 1 && !linked) {
             bskLogger.bskError("%sSource '%s' has no ephemeris input but there are multiple gravity sources!",
                                errorPrefix.c_str(),
                                name.c_str());
@@ -150,7 +177,7 @@ void NBodyGravity::Reset(uint64_t CurrentSimNanos [[maybe_unused]])
                                error->c_str());
         }
 
-        if (gravityModel->dependsOnOrientation() && !stateReader(source)) {
+        if (gravityModel->dependsOnOrientation() && !linked) {
             bskLogger.bskLog(BSK_WARNING,
                              "%sSource '%s' uses an orientation-dependent gravity model, but no "
                              "ephemeris input is connected. The body will be treated as non-rotating.",
@@ -172,6 +199,7 @@ void NBodyGravity::UpdateState(uint64_t CurrentSimNanos)
     if (targets.empty()) {
         return;
     }
+    // Validate and sample every source before publishing a force for any target.
     const auto* central = sampleSources(sourcePoses, CurrentSimNanos);
     for (auto&& [_, target] : targets) {
         auto targetStatePayload = target.centerOfMassStateInMsg();
@@ -263,7 +291,7 @@ GravityTarget& NBodyGravity::addGravityTarget(std::string name, MJBody& body)
 
 Eigen::Vector3d NBodyGravity::computeAccelerationFromSource(GravitySource& source, Eigen::Vector3d r_J2000)
 {
-    const SourcePose pose(source, std::nullopt);
+    const SourcePose pose(*this, source, std::nullopt);
     return pose.acceleration(r_J2000 - pose.position);
 }
 
