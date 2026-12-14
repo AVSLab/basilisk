@@ -321,13 +321,9 @@ void GravityEffector::computeGravityField(Eigen::Vector3d r_cF_N, Eigen::Vector3
         Eigen::Vector3d r_PN_N = body->positionAtOffset(dt);
         Eigen::Vector3d r_cP_N = r_cN_N - r_PN_N; // position of s/c CoM wrt planet in N
 
-        if (this->centralBody && !body->isCentralBody) // If there is a central body, and its not
-                                                       // 'body'
-        {
-            // Subtract accel of central body due to other bodies to get
-            // RELATIVE accel of s/c. See Vallado on "Three-body and n-body
-            // Equations"
-            rDotDot_cF_N += body->gravityAtOffset(r_PN_N - r_CN_N, dt, properties);
+        if (this->centralBody && !body->isCentralBody) {
+            // Subtract the field at the central body. Reversing the displacement need not negate the field.
+            rDotDot_cF_N -= body->gravityAtOffset(r_CN_N - r_PN_N, dt, properties);
         }
         // acceleration of c wrt N in N, due to P
         rDotDot_cF_N += body->gravityAtOffset(r_cP_N, dt, properties);
