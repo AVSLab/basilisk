@@ -194,6 +194,9 @@ class NBodyGravity : public SysModel
     /**
      * @brief Computes the gravitational acceleration from a source at a position.
      *
+     * @note An unlinked standalone source is stationary at the origin regardless
+     * of how many sources are registered with this module.
+     *
      * @param source The gravity source.
      * @param r_J2000 The position vector in the J2000 frame.
      * @return The gravitational acceleration vector.
@@ -241,7 +244,7 @@ class NBodyGravity : public SysModel
     /**
      * @brief Selects and validates the ephemeris for a gravity evaluation.
      * @param source The source to evaluate.
-     * @return The selected reader or nullptr for a single unlinked source.
+     * @return The selected reader or nullptr for an unlinked standalone or sole registered source.
      * @throw BasiliskError If a required ephemeris is missing or unwritten.
      */
     ReadFunctor<SpicePlanetStateMsgPayload>* checkedStateReader(GravitySource& source);
