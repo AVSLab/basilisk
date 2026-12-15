@@ -54,7 +54,7 @@ struct GravitySource
 {
     std::shared_ptr<GravityModel> model;                ///< The gravity model associated with the source.
     ReadFunctor<SpicePlanetStateMsgPayload> stateInMsg; ///< Input message providing the state of the source.
-    bool isCentralBody;                                 ///< Flag indicating whether this source is the central body.
+    bool isCentralBody = false;                         ///< Flag indicating whether this source is the central body.
     std::shared_ptr<GravBodyData> gravBody;             ///< Optional canonical gravity-body descriptor.
 };
 
