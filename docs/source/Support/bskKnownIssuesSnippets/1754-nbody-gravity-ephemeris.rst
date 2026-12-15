@@ -7,3 +7,10 @@
   query. Schedule the ephemeris publisher before the scene if it supplies the
   first sample. A linked ``stateInMsg`` takes precedence over the factory body's
   ``planetBodyInMsg``.
+
+- In Basilisk 2.12.2 and earlier affected releases, a point mass with zero
+  gravitational parameter could produce NaN acceleration and potential at
+  its own position. In :ref:`NBodyGravity`, a disabled source coincident with
+  the central body could therefore invalidate forces on distant targets.
+  Omit the disabled source on affected releases. It now contributes zero
+  acceleration and potential at every position.

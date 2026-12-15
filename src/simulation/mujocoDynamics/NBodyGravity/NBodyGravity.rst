@@ -64,6 +64,12 @@ If a selected input is unwritten, ``UpdateState()`` raises ``BasiliskError`` bef
 target force. The same requirement applies to every source used by ``computeAccelerationOnTarget()``
 and to the requested source in ``computeAccelerationFromSource()``.
 
+Gravity Model Initialization
+----------------------------
+To disable a point mass, set ``body.mu`` to zero and reinitialize it. A disabled point
+mass contributes zero acceleration even at the central body's position. The same
+ephemeris connection and first-write requirements still apply.
+
 Detailed Behavior
 -----------------
 At each dynamics evaluation, the module advances each source from its own message write time to the

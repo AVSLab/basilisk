@@ -28,11 +28,18 @@ std::optional<std::string> PointMassGravityModel::initializeParameters(const Gra
 
 Eigen::Vector3d PointMassGravityModel::computeField(const Eigen::Vector3d& position_planetFixed) const
 {
+    // A disabled source contributes nothing even at a coincident central body.
+    if (this->muBody == 0.0) {
+        return Eigen::Vector3d::Zero();
+    }
     const double rMag = position_planetFixed.norm();
     return -position_planetFixed * this->muBody / (rMag * rMag * rMag);
 }
 
 double PointMassGravityModel::computePotentialEnergy(const Eigen::Vector3d& positionWrtPlanet_N) const
 {
+    if (this->muBody == 0.0) {
+        return 0.0; // [m^2/s^2]
+    }
     return -this->muBody / positionWrtPlanet_N.norm();
 }
