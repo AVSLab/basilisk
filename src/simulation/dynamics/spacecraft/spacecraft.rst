@@ -167,6 +167,9 @@ original timestamp, even if a shared gravity body has since been updated.
 
 Schedule articulated effectors at the parent spacecraft's rate. Their inertial
 outputs follow the accepted pose and timestamp, including prescribed motion.
+For a :ref:`constraintDynamicEffector`, run both spacecraft before the effector
+so its output reflects both accepted endpoints. The synchronized group refreshes
+both endpoints before evaluating initial loads and at each integration stage.
 
 Advanced Usage and Implementation Details
 -----------------------------------------

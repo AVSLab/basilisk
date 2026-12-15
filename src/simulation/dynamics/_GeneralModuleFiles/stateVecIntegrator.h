@@ -80,6 +80,7 @@ class StateVecIntegrator
     friend class integrator_step_test::StateVecIntegratorTestAccess;
     /** @brief Prepare workspace and execute the numerical method. */
     void integrate(double currentTime, double timeStep, std::optional<uint64_t> endTick = std::nullopt);
+    void prepareConstraintEndpoints(double time);
     std::optional<uint64_t> scheduledEndTick; ///< [ns] Exact scheduler target when available.
     std::optional<uint64_t> fixedStageTick;   ///< [ns] Whole tick at or before the active fixed stage.
 
