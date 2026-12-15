@@ -73,18 +73,6 @@ def _point_mass():
     return model
 
 
-def _add_target(gravity, name, position):
-    """Add an inertially aligned unit mass at the specified position in meters."""
-    target = gravity.addGravityTarget(name)
-    mass = messaging.SCMassPropsMsgPayload()
-    mass.massSC = 1.0  # [kg]
-    state = messaging.SCStatesMsgPayload()
-    state.r_BN_N = position
-    target.massPropertiesInMsg.subscribeTo(messaging.SCMassPropsMsg().write(mass))
-    target.centerOfMassStateInMsg.subscribeTo(messaging.SCStatesMsg().write(state))
-    return target
-
-
 @pytest.mark.parametrize("connection", ["direct", "factory", "override"])
 def test_first_ephemeris_write(connection):
     """Reject an unwritten selected input, then accept its first sample at time zero."""
@@ -107,7 +95,7 @@ def test_first_ephemeris_write(connection):
         source.stateInMsg.subscribeTo(ephemeris)
 
     position = [1000.0, 0.0, 0.0]  # [m]
-    target = _add_target(gravity, "target", position)
+    target = _unit_mass_target(gravity, position)
     force = target.massFixedForceOutMsg.addSubscriber()
     gravity.Reset(0)
     input_name = "planetBodyInMsg" if connection == "factory" else "stateInMsg"
@@ -164,7 +152,7 @@ def test_source_at_origin():
     gravity = NBodyGravity.NBodyGravity()
     source = gravity.addGravitySource("source", _point_mass(), False)
     position = [1000.0, 0.0, 0.0]  # [m]
-    target = _add_target(gravity, "target", position)
+    target = _unit_mass_target(gravity, position)
     force = target.massFixedForceOutMsg.addSubscriber()
     gravity.Reset(0)
     gravity.UpdateState(0)
@@ -284,7 +272,7 @@ def test_disabled_source_at_central_body():
         source = gravity.addGravitySourceFromBody(body.planetName, body)
         source.stateInMsg.subscribeTo(origin)
     position = [1000.0, 0.0, 0.0]  # [m]
-    target = _add_target(gravity, "target", position)
+    target = _unit_mass_target(gravity, position)
     gravity.Reset(0)
     gravity.UpdateState(0)
     acceleration = gravity.computeAccelerationOnTarget(target)
@@ -380,7 +368,7 @@ def test_registered_model_change(change):
     body = factory.createCustomGravObject("planet", EPHEMERIS_TEST_MU)
     source = gravity.addGravitySourceFromBody("source", body)
     position = [1000.0, 0.0, 0.0]  # [m]
-    target = _add_target(gravity, "target", position)
+    target = _unit_mass_target(gravity, position)
     force = target.massFixedForceOutMsg.addSubscriber()
     gravity.Reset(0)
     tick = macros.sec2nano(1.0)  # [ns]
@@ -425,7 +413,7 @@ def test_missing_source_ephemeris(missing_central):
     missing = gravity.addGravitySource("second", _point_mass(), missing_central)
     positions = [[1000.0, 0.0, 0.0], [1500.0, 0.0, 0.0]]  # [m]
     targets = [
-        _add_target(gravity, str(i), position) for i, position in enumerate(positions)
+        _unit_mass_target(gravity, position, str(i)) for i, position in enumerate(positions)
     ]
     forces = [target.massFixedForceOutMsg.addSubscriber() for target in targets]
 
@@ -543,7 +531,7 @@ def test_moving_central_and_third_body():
 
 
 def test_same_tick_source_rewrite():
-    """Both targets must see a revised ephemeris even when the stage and write times repeat."""
+    """Retry a failed stage and refresh both target forces when the same sample tick is rewritten."""
     gravity = NBodyGravity.NBodyGravity()
     model = pointMassGravityModel.PointMassGravityModel()
     model.muBody = 1.0e6  # [m^3/s^2]
@@ -558,14 +546,27 @@ def test_same_tick_source_rewrite():
     speed = 10.0  # [m/s]
     dt = 1.0  # [s]
     state.VelocityVector = [speed, 0.0, 0.0]
-    tick = macros.sec2nano(dt)
+    tick = macros.sec2nano(dt)  # [ns]
+    forces = [target.massFixedForceOutMsg.addSubscriber() for target in targets]
+    with pytest.raises(BasiliskError, match="stateInMsg.*not been written.*moving"):
+        gravity.UpdateState(tick)
+    assert all(not force.isWritten() for force in forces)
+
     for x in (0.0, 100.0):  # [m]
         state.PositionVector = [x, 0.0, 0.0]
         ephemeris.write(state, 0)
         gravity.UpdateState(tick)
-        for target, radius in zip(targets, radii):
+        for target, force, radius in zip(targets, forces, radii):
             expected = -model.muBody / (radius - x - speed * dt)**2  # [N] for a unit mass
-            np.testing.assert_allclose(target.massFixedForceOutMsg.read().force_S, [expected, 0.0, 0.0], rtol=1e-13)
+            assert force.timeWritten() == tick
+            np.testing.assert_allclose(force().force_S, [expected, 0.0, 0.0], rtol=1e-13)
+
+            # Untimed queries must use the written position even after a timed evaluation.
+            raw = -model.muBody / (radius - x)**2  # [m/s^2]
+            direct = gravity.computeAccelerationFromSource(source, [radius, 0.0, 0.0])
+            total = gravity.computeAccelerationOnTarget(target)
+            for acceleration in (direct, total):
+                np.testing.assert_allclose(np.ravel(acceleration), [raw, 0.0, 0.0], rtol=1e-13)
 
 
 def test_rotating_harmonic_source():
