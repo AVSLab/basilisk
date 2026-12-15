@@ -742,7 +742,11 @@ class MJScene : public DynamicObject
     friend class MJFwdKinematics;
 
     uint64_t stageTimestamp(double time) const;
+    void validateIntegratedState() override;
+    void publishIntegratedState(uint64_t tick) override;
+    void runAcceptedStateCallbacks() override;
     void publishAcceptedState();
+    bool deferAcceptedCallbacks = false; //!< The integrator runs callbacks after every peer publishes.
 
     /** @brief Committed dimensions and joint kinds that a recompiled model must preserve.
      * These dimensions and addresses must match the fixed state layout.

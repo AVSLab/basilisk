@@ -57,7 +57,18 @@ void StateVecIntegrator::integrate(double currentTime, double timeStep, std::opt
 {
     this->scheduledEndTick = endTick;
     this->ensureIntegrationBinding();
+    // Stochastic methods skip their numerical stages and rollback buffers on zero-duration steps.
+    if (timeStep == 0.0) {
+        this->validateFinalStates();
+    }
     this->integrateImpl(currentTime, timeStep);
+}
+
+void StateVecIntegrator::validateFinalStates() const
+{
+    for (DynamicObject* object : this->dynPtrs) {
+        object->validateIntegratedState();
+    }
 }
 
 void StateVecIntegrator::ensureIntegrationBinding()

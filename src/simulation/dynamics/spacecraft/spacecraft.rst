@@ -232,3 +232,8 @@ On a zero-duration update with a missing ephemeris, ``totOrbEnergy`` and
 ``orbPotentialEnergyContr`` are ``NaN``. An advance rejected for a missing ephemeris
 leaves stored diagnostics intact. Direct queries raise ``BasiliskError`` when an ephemeris is
 missing or ``pointMassTranslationalOnly`` is enabled.
+
+In C++ subclasses, override ``runAcceptedStateCallbacks()`` for per-step
+diagnostics. All members of a synchronized group publish their accepted
+states before the first callback runs. An override of
+``computeEnergyMomentum(double)`` runs only for direct calls.
