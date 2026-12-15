@@ -196,3 +196,23 @@ Effectors can read two representations of the evaluation time from ``systemTime`
 At long mission times a double cannot distinguish adjacent nanoseconds.
 The spacecraft retains the integer tick separately for initial derivatives,
 zero-duration gravity evaluations and accepted output timestamps.
+
+.. _spacecraft-energy-queries:
+
+Computing Energy and Momentum
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+In six-degree-of-freedom mode the spacecraft computes energy and momentum after
+applying prescribed motion. The orbital energy ``totOrbEnergy`` includes the
+spacecraft mass times the specific gravitational potential. Both the spacecraft
+state and the gravity field correspond to the accepted time.
+
+A direct call to ``scObject.computeEnergyMomentum(time)`` recomputes these values
+using the accepted configuration and rates, including any prescribed-motion
+commands already read at that tick. The ``time`` argument in seconds is retained
+for compatibility and ignored.
+
+On a zero-duration update with a missing ephemeris, ``totOrbEnergy`` and
+``orbPotentialEnergyContr`` are ``NaN``. An advance rejected for a missing ephemeris
+leaves stored diagnostics intact. Direct queries raise ``BasiliskError`` when an ephemeris is
+missing or ``pointMassTranslationalOnly`` is enabled.

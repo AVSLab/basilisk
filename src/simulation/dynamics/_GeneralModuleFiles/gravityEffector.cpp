@@ -374,6 +374,11 @@ void GravityEffector::updateEnergyContributions(Eigen::Vector3d r_cF_N,
                                                 double& orbPotEnergyContr,
                                                 uint64_t simTimeNanos)
 {
+    if (!this->ephemeridesReady()) {
+        this->bskLogger.bskError(
+            "GravityEffector: orbital energy requires a sample from every linked planet ephemeris.");
+    }
+
     Eigen::Vector3d r_CN_N = Eigen::Vector3d::Zero(); // C is central body. position of C wrt N in N
     Eigen::Vector3d r_cN_N;                           // position c wrt N in N
 

@@ -26,6 +26,7 @@
 #include "simulation/dynamics/_GeneralModuleFiles/dynamicObject.h"
 #include "simulation/dynamics/_GeneralModuleFiles/gravityEffector.h"
 #include "simulation/dynamics/_GeneralModuleFiles/stateEffector.h"
+#include "simulation/dynamics/_GeneralModuleFiles/stateRegistry.h"
 #include "simulation/dynamics/_GeneralModuleFiles/stateVecIntegrator.h"
 #include <Eigen/Core>
 #include <stdint.h>
@@ -48,10 +49,10 @@ class Spacecraft : public DynamicObject
     std::string sysTimePropertyName;               //!< Name of the system time property
     ReadFunctor<AttRefMsgPayload> attRefInMsg;     //!< (optional) reference attitude input message name
     ReadFunctor<TransRefMsgPayload> transRefInMsg; //!< (optional) reference translation input message name
-    double totOrbEnergy;                           //!< [J] Total orbital kinetic energy
+    double totOrbEnergy;                           //!< [J] Total orbital energy.
     double totRotEnergy;                           //!< [J] Total rotational energy
     double rotEnergyContr;                         //!< [J] Contribution of stateEffector to total rotational energy
-    double orbPotentialEnergyContr;                //!< [J] Contribution of stateEffector to total rotational energy
+    double orbPotentialEnergyContr;                //!< [m^2/s^2] Specific orbital potential.
     BackSubMatrices backSubContributions;          //!< class variable
     Eigen::Vector3d sumForceExternal_N;            //!< [N] Sum of forces given in the inertial frame
     Eigen::Vector3d sumForceExternal_B;            //!< [N] Sum of forces given in the body frame
@@ -70,16 +71,22 @@ class Spacecraft : public DynamicObject
     Eigen::Vector3d rotAngMomPntCContr_B; //!< [kg m^2/s] Contribution of stateEffector to total rotational angular mom.
     HubEffector hub;                      //!< The spacecraft plus needs access to the spacecraft hub
     GravityEffector gravField;            //!< Gravity effector for gravitational field experienced by spacecraft
-    bool pointMassTranslationalOnly = false;     //!< -- If true, integrate only translational point-mass dynamics
+    bool pointMassTranslationalOnly = false; //!< -- If true, integrate only translational point-mass dynamics
+
     BSKLogger bskLogger;                         //!< BSK Logging
     Message<SCStatesMsgPayload> scStateOutMsg;   //!< spacecraft state output message
     Message<SCMassPropsMsgPayload> scMassOutMsg; //!< spacecraft mass properties output message
 
   public:
-    Spacecraft();                            //!< Constructor
-    ~Spacecraft();                           //!< Destructor
-    void computeEnergyMomentum(double time); //!< This method computes the total energy and momentum of the s/c
-    void updateSCMassProps(double time);     //!< This method computes the total mass properties of the s/c
+    Spacecraft();  //!< Constructor
+    ~Spacecraft(); //!< Destructor
+
+    /** @brief Compute orbital and rotational energy and angular momentum from the accepted spacecraft state.
+     * @param time Simulation time [s]. Retained for compatibility and ignored.
+     * @note The gravitational potential uses the same accepted epoch as the hub and state effectors.
+     */
+    void computeEnergyMomentum(double time);
+    void updateSCMassProps(double time); //!< This method computes the total mass properties of the s/c
     void calcForceTorqueFromStateEffectors(
         double time,
         Eigen::Vector3d omega_BN_B); //!< This method computes the force and torque from the stateEffectors
@@ -124,7 +131,7 @@ class Spacecraft : public DynamicObject
         effector->setPropName_vehicleGravity(this->gravField.vehicleGravityPropName);
     }
 
-    StateData* hubR_N;                         //!< State data accesss to inertial position for the hub
+    StateData* hubR_N = nullptr;               //!< Hub position state, available after dynamics registration.
     StateData* hubV_N;                         //!< State data access to inertial velocity for the hub
     StateData* hubOmega_BN_B;                  //!< State data access to the attitude rate of the hub
     StateData* hubSigma;                       //!< State data access to sigmaBN for the hub
@@ -158,6 +165,9 @@ class Spacecraft : public DynamicObject
 
   private:
     void registerDynamics(); //!< Register and link dynamics during Reset
+    void sumMassProps();     //!< Sum stored contributions so diagnostics leave pending joint locks untouched.
+    /** @brief Compute energy and momentum at the accepted spacecraft epoch. */
+    void computeAcceptedStateEnergyMomentum();
     /** @brief Refresh the hub and articulated poses at the accepted epoch. */
     void updateAcceptedInertialState();
     void prepareIntegrationInputs(uint64_t callTimeNanos) final;

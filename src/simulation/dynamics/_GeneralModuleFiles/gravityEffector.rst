@@ -129,21 +129,20 @@ requested simulation time. Like acceleration evaluation, it uses the loaded
 planet ephemeris and advances its orientation from the message timestamp.
 An absent or all-zero orientation uses the same identity fallback as acceleration.
 
-The spacecraft's reported ``totOrbEnergy`` includes mass times the specific
-potential. Planet positions and orientations for this calculation are evaluated
-at the output epoch, even when the integrator's last stage occurs earlier.
 For an isolated, static polyhedral body, orbital energy is conserved up to
 integration error. A rotating, non-axisymmetric body can exchange energy with
 the orbit. For uniform rotation about a fixed axis through the body's center,
 the conserved quantity is the Jacobi integral
 :math:`E/m-\boldsymbol{\omega}\cdot(\mathbf{r}\times\mathbf{v})`, using position
 and velocity relative to that center in an inertial frame.
+For scheduled spacecraft energy output and direct queries, see :ref:`spacecraft-energy-queries`.
 
 Custom C++ gravity models must follow the body-fixed position and negative
 potential-energy convention of ``GravityModel.computePotentialEnergy()``.
 The C++ ``GravityEffector.updateEnergyContributions()`` method also requires the
 evaluation time in nanoseconds so it does not depend on a cached integrator-stage
-time. Python calls to individual gravity models retain their existing signatures,
+time. It checks that the required ephemerides are available before adding to the caller's accumulator.
+Python calls to individual gravity models retain their existing signatures,
 including the ``positionWrtPlanet_N`` keyword on the ``GravityModel`` base-class
 wrapper and the point-mass and spherical-harmonic potential methods. This
 historical keyword still takes a body-fixed position despite its ``_N`` suffix.
