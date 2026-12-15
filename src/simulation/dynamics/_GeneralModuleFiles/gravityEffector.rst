@@ -118,7 +118,10 @@ Potential Energy
 All gravity-model ``computePotentialEnergy(position)`` methods accept a position
 relative to the gravity body in its body-fixed frame and return potential energy
 per unit spacecraft mass in :math:`\mathrm{m^2/s^2}`, with zero at infinity.
-The point-mass limit is :math:`-\mu/r`. For the polyhedral model this is the
+The point-mass limit is :math:`-\mu/r`. A point mass with a zero gravitational
+parameter contributes zero acceleration and zero specific potential energy even
+at its own position. A point mass with a nonzero parameter remains singular there.
+For the polyhedral model the specific potential energy is the
 negative of the positive potential used in the Werner and Scheeres formulation.
 The spherical-harmonic model currently returns only the point-mass potential;
 its higher-degree acceleration terms are not included in the energy calculation.

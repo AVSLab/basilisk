@@ -1,1 +1,2 @@
 - :ref:`NBodyGravity` now raises ``BasiliskError`` if a linked source ephemeris has never been written. Publish an initial sample before the first gravity evaluation, including direct acceleration queries (issue 1754).
+- Point masses with a zero gravitational parameter now return zero acceleration and potential at their own position, including when a disabled source coincides with the central body.

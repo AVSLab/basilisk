@@ -232,6 +232,26 @@ def test_standalone_polyhedral_source_initialization():
     np.testing.assert_allclose(acceleration, body.poly.computeField(position))
 
 
+def test_disabled_source_at_central_body():
+    """A disabled source at the central body must contribute zero indirect acceleration."""
+    gravity = NBodyGravity.NBodyGravity()
+    factory = simIncludeGravBody.gravBodyFactory()
+    central = factory.createCustomGravObject("central", EPHEMERIS_TEST_MU)
+    central.isCentralBody = True
+    disabled = factory.createCustomGravObject("disabled", 0.0)  # [m^3/s^2]
+    origin = messaging.SpicePlanetStateMsg().write(messaging.SpicePlanetStateMsgPayload())
+    for body in (central, disabled):
+        source = gravity.addGravitySourceFromBody(body.planetName, body)
+        source.stateInMsg.subscribeTo(origin)
+    position = [1000.0, 0.0, 0.0]  # [m]
+    target = _add_target(gravity, "target", position)
+    gravity.Reset(0)
+    gravity.UpdateState(0)
+    acceleration = gravity.computeAccelerationOnTarget(target)
+    np.testing.assert_allclose(np.ravel(acceleration), [-1.0, 0.0, 0.0])  # [m/s^2]
+    np.testing.assert_allclose(target.massFixedForceOutMsg.read().force_S, [-1.0, 0.0, 0.0])  # [N]
+
+
 @pytest.mark.parametrize("missing_central", [False, True])
 def test_missing_source_ephemeris(missing_central):
     """A missing central or perturbing source must prevent every force write."""

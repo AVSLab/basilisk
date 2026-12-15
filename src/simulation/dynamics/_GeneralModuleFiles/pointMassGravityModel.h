@@ -42,11 +42,11 @@ class PointMassGravityModel : public GravityModel
     /** Reads the only necessary parameter (`muBody`) from the given `GravBodyData`*/
     std::optional<std::string> initializeParameters(const GravBodyData&) override;
 
-    /** Returns the gravity acceleration at a position around this body.
+    /** @brief Compute point-mass gravity acceleration.
      *
-     * The position is given in the body-fixed reference frame.
-     * Likewise, the resulting acceleration should be given in the
-     * body-fixed reference frame.
+     * @param position_planetFixed Position relative to the body in its body-fixed frame [m].
+     * @return Acceleration in the body-fixed frame [m/s^2]. A zero gravitational parameter
+     * gives zero acceleration even at the origin.
      */
     Eigen::Vector3d computeField(const Eigen::Vector3d& position_planetFixed) const override;
 
@@ -54,6 +54,7 @@ class PointMassGravityModel : public GravityModel
      *
      * @param positionWrtPlanet_N Position relative to the body in its body-fixed frame [m].
      * @return Specific potential energy `-muBody/r`, with zero at infinity [m^2/s^2].
+     * A zero gravitational parameter gives zero potential energy even at the origin.
      * @note The historical parameter name is retained for Python keyword compatibility.
      *       This radial potential is independent of the position frame's orientation.
      */

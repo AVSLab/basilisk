@@ -72,6 +72,15 @@ def test_potential_energy_preserves_position_keyword(model_type, through_body, t
     assert compute_potential(positionWrtPlanet_N=position) == pytest.approx(expected, rel=1e-14)
 
 
+def test_disabled_point_mass_at_origin():
+    """A disabled point mass contributes zero acceleration and potential at its own origin."""
+    model = PointMassGravityModel()
+    model.muBody = 0.0  # [m^3/s^2]
+    origin = [0.0, 0.0, 0.0]  # [m]
+    np.testing.assert_array_equal(np.ravel(model.computeField(origin)), np.zeros(3))
+    assert model.computePotentialEnergy(origin) == 0.0  # [m^2/s^2]
+
+
 def test_legacy_gravity_model_flags_are_read_only():
     """Verify the expired model-selection flag setters are no longer available."""
     body = gravityEffector.GravBodyData()
