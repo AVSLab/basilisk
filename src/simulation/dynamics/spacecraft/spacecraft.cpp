@@ -116,6 +116,7 @@ void Spacecraft::updateAcceptedInertialState()
         this->gravField.updateInertialPosAndVel(
             this->hubR_N->stateView(), this->hubV_N->stateView(), this->timeBeforeNanos);
     }
+    this->refreshArticulatedEndpoints(this->timeBefore);
 }
 
 void Spacecraft::updateSystemTime(double stageTime)
@@ -126,6 +127,17 @@ void Spacecraft::updateSystemTime(double stageTime)
     }
     const double nanos = tick ? static_cast<double>(*tick) : std::round(stageTime * SEC2NANO); // [ns]
     *this->sysTime << nanos, stageTime;
+}
+
+void Spacecraft::refreshArticulatedEndpoints(double time)
+{
+    if (!this->states.empty()) {
+        const Eigen::MRPd sigma_BN(this->hubSigma->stateView().data());
+        const Eigen::Vector3d omega_BN_B = this->hubOmega_BN_B->stateView();
+        for (StateEffector* effector : this->states) {
+            effector->updateInertialState(time, this->dynManager.inertialFrame, sigma_BN, omega_BN_B);
+        }
+    }
 }
 
 /*! This is the method where the messages of the state of vehicle are written */
@@ -450,6 +462,7 @@ bool Spacecraft::useHubOnlyFastPath() const
  dynParam Manager thus solving for Xdot*/
 void Spacecraft::equationsOfMotion(double integTimeSeconds, double timeStep)
 {
+    this->stateEffectorDerivativesReady = false;
     this->updateSystemTime(integTimeSeconds);
     // A planet publisher may run after the spacecraft at reset or on the zero-duration initial tick.
     if (!this->gravField.ephemeridesReady()) {
@@ -630,6 +643,7 @@ void Spacecraft::equationsOfMotion(double integTimeSeconds, double timeStep)
     for (it = states.begin(); it != states.end(); it++) {
         (*it)->computeDerivatives(integTimeSeconds, hubVDeriv, hubOmegaDeriv, sigmaBNLoc);
     }
+    this->stateEffectorDerivativesReady = !this->states.empty();
 }
 
 void Spacecraft::equationsOfMotionDiffusion(double integTimeSeconds, double timeStep)
@@ -752,7 +766,7 @@ void Spacecraft::postIntegration(uint64_t integrateToThisTimeNanos)
         (*it)->modifyStates(integrateToThisTime);
     }
     // - Compute force and torque on the body due to stateEffectors
-    this->calcForceTorqueFromStateEffectors(integrateToThisTime, newOmega_BN_B);
+    this->calcForceTorqueFromStateEffectors(integrateToThisTime, this->hubOmega_BN_B->stateView());
 }
 
 void Spacecraft::computeEnergyMomentum(double time [[maybe_unused]])
@@ -856,12 +870,18 @@ void Spacecraft::computeAcceptedStateEnergyMomentum()
     this->totRotAngMomPntC_N = dcmLocal_NB * totRotAngMomPntC_B;
 }
 
-/*! This method is used to find the force and torque that each stateEffector is applying to the spacecraft. These values
- are held in the stateEffector class. Additionally, the stateDerivative value is behind the state values because they
- are calculated in the intergrator calls */
+/*! @brief Update state-effector reaction loads using the last evaluated derivatives.
+ * @param time Accepted spacecraft time [s].
+ * @param omega_BN_B Hub angular velocity relative to the inertial frame, expressed in body coordinates [rad/s].
+ */
 void Spacecraft::calcForceTorqueFromStateEffectors(double time, Eigen::Vector3d omega_BN_B)
 {
-    // - Loop over stateEffectors to get their contributions to energy and momentum
+    // Scheduled loads run only after integration succeeds. A direct call can arrive during a trial
+    // or after the first ephemeris is sampled but before the hinge derivatives have been evaluated.
+    if (!this->dynManager.inertialFrame.acceptedTimeNanos || !this->stateEffectorDerivativesReady ||
+        !this->gravField.ephemeridesReady()) {
+        return;
+    }
     std::vector<StateEffector*>::iterator it;
     for (it = this->states.begin(); it != this->states.end(); it++) {
         (*it)->calcForceTorqueOnBody(time, omega_BN_B);

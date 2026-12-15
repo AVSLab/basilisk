@@ -163,6 +163,8 @@ class Spacecraft : public DynamicObject
     std::string propName_centerOfMassPrimeSC; //!< property name of centerOfMassPrimeSC
     std::string propName_centerOfMassDotSC;   //!< property name of centerOfMassDotSC
 
+    bool stateEffectorDerivativesReady = false; //!< The last dynamics evaluation computed state-effector derivatives.
+
   private:
     void registerDynamics(); //!< Register and link dynamics during Reset
     void sumMassProps();     //!< Sum stored contributions so diagnostics leave pending joint locks untouched.
@@ -176,6 +178,7 @@ class Spacecraft : public DynamicObject
      * @param stageTime Absolute simulation time of the integrator stage [s].
      */
     void updateSystemTime(double stageTime);
+    void refreshArticulatedEndpoints(double time);
     void applyPrescribedMotion();    //!< Apply written attitude and translation references to the hub.
     bool useHubOnlyFastPath() const; //!< Return true if direct fixed-mass hub-only equations can be used
 };
