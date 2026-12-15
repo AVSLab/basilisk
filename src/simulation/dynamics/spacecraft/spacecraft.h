@@ -178,6 +178,7 @@ class Spacecraft : public DynamicObject
      * @param stageTime Absolute simulation time of the integrator stage [s].
      */
     void updateSystemTime(double stageTime);
+    void prepareConstraintEndpoints(double time) final;
     void refreshArticulatedEndpoints(double time);
     void applyPrescribedMotion();    //!< Apply written attitude and translation references to the hub.
     bool useHubOnlyFastPath() const; //!< Return true if direct fixed-mass hub-only equations can be used

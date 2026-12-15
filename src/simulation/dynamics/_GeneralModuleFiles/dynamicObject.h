@@ -156,6 +156,11 @@ class DynamicObject : public SysModel
     /** @brief Return the integer tick at or before the active fixed Runge-Kutta stage, if representable. */
     std::optional<uint64_t> getFixedStageTick() const noexcept;
 
+    /** @brief Prepare coupled constraint geometry before any object evaluates this stage.
+     * @param time [s] Signed integrator stage time.
+     */
+    virtual void prepareConstraintEndpoints(double time [[maybe_unused]]) {}
+
     /** @brief Refresh derivatives after every synchronized object has prepared its initial state. */
     virtual void refreshInitialDerivatives() {}
 

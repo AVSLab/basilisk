@@ -36,6 +36,7 @@ from Basilisk.utilities import (
     RigidBodyKinematics,
 )
 from Basilisk.simulation import spacecraft, constraintDynamicEffector, gravityEffector, svIntegrators
+from Basilisk.simulation import spinningBodyOneDOFStateEffector
 from Basilisk.architecture import messaging
 from Basilisk.architecture.bskLogging import BasiliskError
 
@@ -235,7 +236,7 @@ def run_test(show_plots, CutOffFreq, useConstEffector):
     # Compute constraint violations
         check_psi_N = np.empty(r_B1N_N_hist.shape)
         psiPrime_N = np.empty(r_B1N_N_hist.shape)
-        check_FcN = np.empty(r_B1N_N_hist.shape)
+        force_on_1_N = np.empty(r_B1N_N_hist.shape)
         check_LB1 = np.empty(r_B1N_N_hist.shape)
         check_LB2 = np.empty(r_B1N_N_hist.shape)
         check_filtered_FcN = np.zeros(r_B1N_N_hist.shape[0])
@@ -257,13 +258,13 @@ def run_test(show_plots, CutOffFreq, useConstEffector):
             check_psi_N[i,:] = r_P2P1_N - dcm_NB1@r_P2P1_B1Init
             omega_B1N_N = dcm_NB1@omega_B1N_B1_hist[i,:]
             psiPrime_N[i,:] = rDot_P2P1_N - np.cross(omega_B1N_N,r_P2P1_N)
-            check_FcN[i,:] = k_d*check_psi_N[i,:]+c_d*psiPrime_N[i,:]
+            force_on_1_N[i,:] = k_d*check_psi_N[i,:]+c_d*psiPrime_N[i,:]
 
             omega_B1N_B2 = dcm_B2N@omega_B1N_N
             omega_B2B1_B2 = omega_B2N_B2_hist[i,:]-omega_B1N_B2
-            Fc_B1 = dcm_B1N@check_FcN[i,:]
+            Fc_B1 = dcm_B1N@force_on_1_N[i,:]
             L_B1_len = np.cross(r_P1B1_B1,Fc_B1)
-            Fc_B2 = dcm_B2N@check_FcN[i,:]
+            Fc_B2 = dcm_B2N@force_on_1_N[i,:]
             L_B2_len = -np.cross(r_P2B2_B2,Fc_B2)
             dcm_B1B2 = dcm_B1N@dcm_NB2
             L_B2_att = -k_d*sigma_B2B1[i,:]-c_d*0.25*RigidBodyKinematics.BmatMRP(sigma_B2B1[i,:])@omega_B2B1_B2
@@ -272,7 +273,7 @@ def run_test(show_plots, CutOffFreq, useConstEffector):
             check_LB1[i,:] = L_B1_len+L_B1_att
 
         final_psi_compare = np.linalg.norm(psi_N_hist[-1,:]-check_psi_N[-1,:])
-        final_FcN_compare = np.linalg.norm(Fc_N_hist[-1,:]-check_FcN[-1,:])
+        final_FcN_compare = np.linalg.norm(Fc_N_hist[-1,:] + force_on_1_N[-1,:])
         final_L_B1_compare = np.linalg.norm(L_B1_hist[-1,:]-check_LB1[-1,:])
         final_L_B2_compare = np.linalg.norm(L_B2_hist[-1,:]-check_LB2[-1,:])
 
@@ -541,6 +542,140 @@ def run_deviceStatus_case(initialStatus, switchTime=None):
     momentum_N = scObject1.hub.mHub * datLog1.v_CN_N + scObject2.hub.mHub * datLog2.v_CN_N  # [kg m/s]
     return DeviceStatusRun(dvMax, dvAfterSwitch, finalLoads, cnstLog.psi_N[-1], psiExpected_N,
                            np.max(np.linalg.norm(momentum_N, axis=1)))
+
+
+@pytest.mark.parametrize("integrator_name", ["svIntegratorRKF45", "svStochasticIntegratorSOSRI"])
+@pytest.mark.parametrize("hub_first", [True, False])
+def test_constraint_on_same_hub_and_rotated_branch(integrator_name, hub_first):
+    """Check restoring loads in either endpoint order and preserve the accepted output between updates."""
+    sim = SimulationBaseClass.SimBaseClass()
+    process = sim.CreateNewProcess("process")
+    step = macros.sec2nano(0.1)  # [ns]
+    process.addTask(sim.CreateNewTask("task", step))
+    sc = spacecraft.Spacecraft()
+    sc.setIntegrator(getattr(svIntegrators, integrator_name)(sc))
+    sc.hub.mHub = 10.0  # [kg]
+    sc.hub.IHubPntBc_B = np.eye(3).tolist()  # [kg*m^2]
+    spin = spinningBodyOneDOFStateEffector.SpinningBodyOneDOFStateEffector()
+    spin.mass = 1.0  # [kg]
+    spin.sHat_S = [1.0, 0.0, 0.0]  # [-]
+    spin.dcm_S0B = np.eye(3).tolist()
+    spin.IPntSc_S = np.eye(3).tolist()  # [kg*m^2]
+    spin.r_SB_B = [0.0, 2.0, 0.0]  # [m]
+    spin.thetaInit = np.pi / 2  # [rad]
+    sc.addStateEffector(spin)
+    constraint = constraintDynamicEffector.ConstraintDynamicEffector()
+    constraint.setK_d(10.0)  # [N/m]
+    constraint.setK_a(1.0)  # [N*m]
+    constraint.setFilter_Data(1.0, step * macros.NANO2SEC, 0.7)  # [rad/s], [s], [1/s]
+    if hub_first:
+        constraint.setR_P1B1_B1(spin.r_SB_B)
+        sc.addDynamicEffector(constraint)
+        spin.addDynamicEffector(constraint)
+    else:
+        constraint.setR_P2B2_B2(spin.r_SB_B)
+        spin.addDynamicEffector(constraint)
+        sc.addDynamicEffector(constraint)
+    reader = constraint.constraintElements.addSubscriber()
+    joint = spin.spinningBodyOutMsg.addSubscriber()
+    sim.AddModelToTask("task", sc)
+    sim.AddModelToTask("task", constraint)
+    sim.InitializeSimulation()
+    sim.ConfigureStopTime(0)
+    sim.ExecuteSimulation()
+    np.testing.assert_allclose(reader().psi_N, 0.0, atol=1e-14)  # [m]
+    np.testing.assert_allclose(reader().Fc_N, 0.0, atol=1e-13)  # [N]
+    sim.ConfigureStopTime(step)
+    sim.ExecuteSimulation()
+    assert 0.0 < joint().theta < spin.thetaInit
+    assert joint().thetaDot < 0.0
+    torque = constraint.getK_a() * np.tan(joint().theta / 4)  # [N*m]
+    first_torque = np.array([torque if hub_first else -torque, 0.0, 0.0])  # [N*m]
+    np.testing.assert_allclose(reader().L1_B1, first_torque, rtol=1e-12, atol=1e-13)
+    np.testing.assert_allclose(reader().L2_B2, -first_torque, rtol=1e-12, atol=1e-13)
+    filtered_torque = reader().L1_mag_filtered  # [N*m]
+    assert filtered_torque > 0.0
+    status = messaging.DeviceStatusMsgPayload()
+    status.deviceStatus = 0
+    command = messaging.DeviceStatusMsg().write(status, step + step // 2)
+    constraint.effectorStatusInMsg.subscribeTo(command)
+    fields = ("Fc_N", "L1_B1", "L2_B2", "psi_N", "Fc_mag_filtered", "L1_mag_filtered", "L2_mag_filtered")
+    sample = {field: np.array(getattr(reader(), field)) for field in fields}
+    constraint.UpdateState(step + step // 2)
+    constraint.writeOutputStateMessage(step + step // 2)
+    assert reader.timeWritten() == step
+    for field, expected in sample.items():
+        np.testing.assert_array_equal(getattr(reader(), field), expected)
+    sim.ConfigureStopTime(2 * step)
+    sim.ExecuteSimulation()
+    assert reader.timeWritten() == 2 * step
+    np.testing.assert_array_equal(reader().L1_B1, np.zeros(3))
+    np.testing.assert_array_equal(reader().L2_B2, np.zeros(3))
+
+    # The first publication for a new epoch can also occur after the next command arrives.
+    sc.UpdateState(3 * step)
+    status.deviceStatus = 1
+    command.write(status, 3 * step + step // 2)
+    constraint.UpdateState(3 * step + step // 2)
+    assert reader.timeWritten() == 3 * step
+    np.testing.assert_array_equal(reader().L1_B1, np.zeros(3))
+    sc.UpdateState(4 * step)
+    constraint.UpdateState(4 * step)
+    assert np.linalg.norm(reader().L1_B1) > 0.0
+
+
+def test_same_tick_replaces_filtered_constraint_loads():
+    """A revised force and both torques occupy one sample of the filter history."""
+    primary, secondary = spacecraft.Spacecraft(), spacecraft.Spacecraft()
+    primary.syncDynamicsIntegration(secondary)
+    constraint = constraintDynamicEffector.ConstraintDynamicEffector()
+    constraint.setK_d(1.0)  # [N/m]
+    constraint.setR_P1B1_B1([0.0, 2.0, 0.0])  # [m]
+    constraint.setR_P2B2_B2([0.0, 3.0, 0.0])  # [m]
+    constraint.setR_P2P1_B1Init([0.0, 1.0, 0.0])  # [m]
+    constraint.setFilter_Data(1.0, 1.0, 0.5)  # [rad/s], [s], [1/s]
+    ref = messaging.TransRefMsgPayload()
+    source = messaging.TransRefMsg().write(ref)
+    secondary.transRefInMsg.subscribeTo(source)
+    for sc in (primary, secondary):
+        sc.hub.mHub = 10.0  # [kg]
+        sc.hub.IHubPntBc_B = np.eye(3).tolist()  # [kg*m^2]
+        sc.addDynamicEffector(constraint)
+    reader = constraint.constraintElements.addSubscriber()
+    primary.Reset(0)
+    secondary.Reset(0)
+    constraint.Reset(0)
+
+    def filtered(sample):
+        return np.array([sample.Fc_mag_filtered, sample.L1_mag_filtered, sample.L2_mag_filtered])
+
+    for gap, publish in [(1.0, constraint.UpdateState), (2.0, constraint.UpdateState),
+                         (3.0, constraint.writeOutputStateMessage)]:  # [m]
+        ref.r_RN_N = [gap, 0.0, 0.0]
+        source.write(ref, 0)
+        primary.UpdateState(0)
+        publish(0)
+        initial = gap * np.array([1.0, 2.0, 3.0])  # [N], [N*m], [N*m] from the lever arms
+        np.testing.assert_allclose(filtered(reader()), initial / 7)
+
+    # The configured filter has numerator [1, 2, 1] and denominator [7, -6, 3].
+    inputs = [np.zeros(3), initial]
+    outputs = [np.zeros(3), initial / 7]
+    for seconds in (1, 2):
+        tick = macros.sec2nano(seconds)  # [ns]
+        primary.UpdateState(tick)
+        constraint.UpdateState(tick)
+        if seconds == 1:
+            ref.r_RN_N = [4.0, 0.0, 0.0]  # [m] replace a sample with nonzero filter history
+            source.write(ref, tick)
+            primary.UpdateState(tick)
+            constraint.UpdateState(tick)
+        sample = reader()
+        magnitudes = np.linalg.norm([sample.Fc_N, sample.L1_B1, sample.L2_B2], axis=1)
+        expected = (magnitudes + 2 * inputs[-1] + inputs[-2] + 6 * outputs[-1] - 3 * outputs[-2]) / 7
+        np.testing.assert_allclose(filtered(sample), expected)
+        inputs.append(magnitudes)
+        outputs.append(expected)
 
 
 if __name__ == "__main__":
