@@ -214,6 +214,23 @@ def test_standalone_source_query(registered_count):
     np.testing.assert_allclose(np.ravel(acceleration), [1.0, 0.0, 0.0])  # [m/s^2]
 
 
+@pytest.mark.parametrize("from_body", [False, True], ids=["manual", "factory"])
+def test_standalone_source_without_model(from_body):
+    """Reject a missing model on the selected source before evaluating its field."""
+    gravity = NBodyGravity.NBodyGravity()
+    source = NBodyGravity.GravitySource()
+    if from_body:
+        factory = simIncludeGravBody.gravBodyFactory()
+        body = factory.createCustomGravObject("planet", EPHEMERIS_TEST_MU)
+        body.gravityModel = None
+        source.gravBody = body
+        source.model = _point_mass()  # The body's model takes precedence.
+
+    position = [1000.0, 0.0, 0.0]  # [m]
+    with pytest.raises(BasiliskError, match="without a gravity model"):
+        gravity.computeAccelerationFromSource(source, position)
+
+
 def test_standalone_polyhedral_source_initialization():
     """Reject a loaded polyhedral mesh until body initialization prepares it for evaluation."""
     gravity = NBodyGravity.NBodyGravity()

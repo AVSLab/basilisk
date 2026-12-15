@@ -71,6 +71,10 @@ NBodyGravity::SourcePose::SourcePose(NBodyGravity& gravity, GravitySource& sourc
     , central(isCentral(source))
 {
     auto* reader = gravity.checkedStateReader(source);
+    if (!model) {
+        gravity.bskLogger.bskError("Cannot compute acceleration without a gravity model in NBodyGravity '%s'.",
+                                   gravity.ModelTag.c_str());
+    }
     if (!reader) {
         return;
     }
