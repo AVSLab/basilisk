@@ -111,7 +111,7 @@ def test_first_ephemeris_write(connection):
     force = target.massFixedForceOutMsg.addSubscriber()
     gravity.Reset(0)
     input_name = "planetBodyInMsg" if connection == "factory" else "stateInMsg"
-    error = f"testGravity.*source.*{input_name}.*not been written"
+    error = f"{input_name}.*not been written.*testGravity.*'source'"
     with pytest.raises(BasiliskError, match=error):
         gravity.UpdateState(0)
     assert not force.isWritten()
@@ -133,6 +133,32 @@ def test_first_ephemeris_write(connection):
     np.testing.assert_allclose(np.ravel(on_target), expected)
 
 
+@pytest.mark.parametrize("identifier", ["long%name" * 40, "天" * 100])
+def test_long_ephemeris_diagnostic(identifier):
+    """Preserve the failure reason and complete model and source names in Python.
+
+    :param identifier: Long ASCII or UTF-8 text used in both identifiers.
+    """
+    gravity = NBodyGravity.NBodyGravity()
+    gravity.ModelTag = "module_" + identifier
+    name = "source_" + identifier
+    source = gravity.addGravitySource(name, _point_mass(), False)
+    source.stateInMsg.subscribeTo(messaging.SpicePlanetStateMsg())
+    position = [1000.0, 0.0, 0.0]  # [m]
+    with pytest.raises(BasiliskError, match="stateInMsg has not been written") as error:
+        gravity.computeAccelerationFromSource(source, position)
+    assert gravity.ModelTag in str(error.value)
+    assert name in str(error.value)
+
+    source.stateInMsg.unsubscribe()
+    other = gravity.addGravitySource("second", _point_mass(), False)
+    other.stateInMsg.subscribeTo(messaging.SpicePlanetStateMsg())
+    with pytest.raises(BasiliskError, match="no ephemeris input") as error:
+        gravity.Reset(0)
+    assert gravity.ModelTag in str(error.value)
+    assert name in str(error.value)
+
+
 def test_source_at_origin():
     """Accept a single unlinked source and a written all-zero ephemeris at the origin."""
     gravity = NBodyGravity.NBodyGravity()
@@ -149,7 +175,7 @@ def test_source_at_origin():
     ephemeris = messaging.SpicePlanetStateMsg()
     source.stateInMsg.subscribeTo(ephemeris)
     tick = macros.sec2nano(1.0)  # [ns]
-    with pytest.raises(BasiliskError, match="source.*not been written"):
+    with pytest.raises(BasiliskError, match="not been written.*'source'"):
         gravity.UpdateState(tick)
     assert force.timeWritten() == 0  # [ns]
     np.testing.assert_allclose(force().force_S, expected)
@@ -203,19 +229,19 @@ def test_missing_source_ephemeris(missing_central):
     ]
     forces = [target.massFixedForceOutMsg.addSubscriber() for target in targets]
 
-    with pytest.raises(BasiliskError, match="second.*no ephemeris input"):
+    with pytest.raises(BasiliskError, match="no ephemeris input.*second"):
         gravity.Reset(0)
     missing.stateInMsg.subscribeTo(messaging.SpicePlanetStateMsg())
     gravity.Reset(0)
-    with pytest.raises(BasiliskError, match="second.*not been written"):
+    with pytest.raises(BasiliskError, match="not been written.*second"):
         gravity.UpdateState(0)
     assert all(not force.isWritten() for force in forces)
-    with pytest.raises(BasiliskError, match="second.*not been written"):
+    with pytest.raises(BasiliskError, match="not been written.*second"):
         gravity.computeAccelerationOnTarget(targets[0])
     missing.stateInMsg.unsubscribe()
-    with pytest.raises(BasiliskError, match="second.*no ephemeris input"):
+    with pytest.raises(BasiliskError, match="no ephemeris input.*second"):
         gravity.computeAccelerationFromSource(missing, positions[0])
-    with pytest.raises(BasiliskError, match="second.*no ephemeris input"):
+    with pytest.raises(BasiliskError, match="no ephemeris input.*second"):
         gravity.UpdateState(0)
     assert all(not force.isWritten() for force in forces)
 
@@ -253,7 +279,7 @@ def test_unwritten_ephemeris_stops_scene():
     position = [1000.0, 0.0, 0.0]  # [m]
     body.setPosition(position)
     step = 1.0  # [s]
-    with pytest.raises(BasiliskError, match="source.*not been written"):
+    with pytest.raises(BasiliskError, match="not been written.*'source'"):
         scene.UpdateState(macros.sec2nano(step))
     assert not force.isWritten()
     assert scene.timeBeforeNanos == 0  # [ns]
