@@ -22,6 +22,7 @@
 #include <algorithm>
 #include <functional>
 #include <optional>
+#include <string>
 #include <utility>
 #include <vector>
 
@@ -50,6 +51,13 @@ ReadFunctor<SpicePlanetStateMsgPayload>* stateReader(GravitySource& source)
     return source.gravBody && source.gravBody->planetBodyInMsg.isLinked() ? &source.gravBody->planetBodyInMsg : nullptr;
 }
 
+[[noreturn]] void missingEphemeris(BSKLogger& logger, const std::string& tag, const std::string& name)
+{
+    logger.bskError("Source has no ephemeris input in a multiple-source configuration. "
+                    "NBodyGravity '%s', source '%s'.",
+                    tag.c_str(),
+                    name.c_str());
+}
 } // namespace
 
 Eigen::Vector3d NBodyGravity::SourcePose::acceleration(const Eigen::Vector3d& displacement_N) const
@@ -130,16 +138,13 @@ ReadFunctor<SpicePlanetStateMsgPayload>* NBodyGravity::checkedStateReader(Gravit
     if (!reader && entry == sources.end()) {
         return nullptr;
     }
-    const char* name = entry == sources.end() ? "<unregistered>" : entry->first.c_str();
     if (!reader) {
-        bskLogger.bskError(
-            "In NBodyGravity '%s': Source '%s' has no ephemeris input but there are multiple gravity sources!",
-            ModelTag.c_str(),
-            name);
+        missingEphemeris(bskLogger, ModelTag, entry->first);
     }
+    const char* name = entry == sources.end() ? "<unregistered>" : entry->first.c_str();
     const char* input = reader == &source.stateInMsg ? "stateInMsg" : "planetBodyInMsg";
     bskLogger.bskError(
-        "In NBodyGravity '%s': Source '%s' has a linked %s that has not been written.", ModelTag.c_str(), name, input);
+        "Linked %s has not been written. NBodyGravity '%s', source '%s'.", input, ModelTag.c_str(), name);
 }
 
 void NBodyGravity::Reset(uint64_t CurrentSimNanos [[maybe_unused]])
@@ -161,9 +166,7 @@ void NBodyGravity::Reset(uint64_t CurrentSimNanos [[maybe_unused]])
     for (auto&& [name, source] : sources) {
         const bool linked = stateReader(source) != nullptr;
         if (sources.size() > 1 && !linked) {
-            bskLogger.bskError("%sSource '%s' has no ephemeris input but there are multiple gravity sources!",
-                               errorPrefix.c_str(),
-                               name.c_str());
+            missingEphemeris(bskLogger, ModelTag, name);
         }
 
         auto gravityModel = getGravityModel(source);
