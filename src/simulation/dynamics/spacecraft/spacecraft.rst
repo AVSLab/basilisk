@@ -1,144 +1,198 @@
 
 Executive Summary
 -----------------
-This module provides the spacecraft rigid body translational and rotation motion.  It is the typical module used to simulate the 6-DOF spacecraft motion.  This ``spacecraft`` module is setup such that additional spacecraft effectors can be added such as :ref:`reactionWheelStateEffector`, :ref:`thrusterDynamicEffector`, etc.  See `Dr. Cody Allard's dissertation <http://hanspeterschaub.info/Papers/grads/CodyAllard.pdf>`__ for more information.
 
+The spacecraft integrates the translation and rotation of a rigid hub and
+its attached devices. A :ref:`stateEffector` such as a :ref:`reactionWheelStateEffector`
+adds states that evolve with the hub. A :ref:`dynamicEffector` such as a
+:ref:`thrusterDynamicEffector` supplies forces and torques. For simple orbit
+propagation, the spacecraft can also integrate translation alone.
 
-This is an instantiation of the :ref:`dynamicObject` abstract class that is a spacecraft with :ref:`stateEffector`'s and
-:ref:`dynamicEffector`'s attached to it. The ``spacecraft`` module allows for both translation and
-rotation. :ref:`stateEffector`'s such as RWs, flexible solar panel, fuel slosh etc can be added to the spacecraft by attaching
-stateEffectors. :ref:`dynamicEffector`'s such as thrusters, external force and torque, SRP etc can be added to the spacecraft
-by attaching dynamicEffectors. This class performs all of this interaction between stateEffectors, dynamicEffectors and
-the hub.
-
-The optional ``pointMassTranslationalOnly`` flag can be set to ``True`` to model the hub as a point mass and only
-integrate the translational position and velocity states. This mode is intended for dynamics comparisons or simple
-point-mass propagation where the rotational hub states and post-integration attitude bookkeeping are unnecessary.
-When enabled, the hub mass ``mHub`` must be finite and positive, and every component of the hub center
-offset ``r_BcB_B`` must be exactly zero. Initial position, velocity, attitude, angular velocity, and inertia
-entries must be finite. These checks run before state registration. Finite zero or singular inertia tensors
-are supported in this mode because rotational dynamics are omitted; inertia is still published in the
-mass-properties output message. Invalid configuration raises ``BasiliskError``.
-State effectors are not supported because they add internal generalized coordinates and mass-property coupling.
-Dynamic effectors may still be attached. Their translational force outputs are included in the point-mass acceleration,
-but torque outputs are ignored because there is no rotational equation of motion. If a dynamic effector requires hub
-attitude or angular-rate states to compute its force or torque, the spacecraft exposes fixed states initialized from
-``sigma_BNInit`` and ``omega_BN_BInit`` with zero derivatives. Thus attitude-dependent force models use the initial
-attitude as a fixed orientation in this mode. The optional attitude reference input message is not supported in
-``pointMassTranslationalOnly`` mode.
-
-In the default 6-DOF mode, ``spacecraft`` automatically uses a direct fixed-mass hub-only dynamics path when no
-state effectors are attached and the hub body-frame origin :math:`B` is colocated with the hub center of mass
-(``r_BcB_B`` is zero). This optimization preserves the rigid-hub translational and rotational equations of motion,
-including gravity and dynamic-effector force and torque contributions, while bypassing the general Backsubstitution
-matrix assembly required for coupled multi-body state effectors. If a state effector is attached, or if point
-:math:`B` is offset from the hub center of mass, the module uses the general Backsubstitution formulation.
-
-The module
+See the
 :download:`PDF Description </../../src/simulation/dynamics/spacecraft/_Documentation/Spacecraft/Basilisk-SPACECRAFT-20170808.pdf>`
-contains further information on this module's function,
-how to run it, as well as testing.
+for the equations and validation tests, and
+`Dr. Cody Allard's dissertation <http://hanspeterschaub.info/Papers/grads/CodyAllard.pdf>`__
+for the coupled dynamics formulation.
 
 
 Message Connection Descriptions
 -------------------------------
-The following table lists all the module input and output messages.  The module msg variable name is set by the
-user from python.  The msg type contains a link to the message structure definition, while the description
-provides information on what this message is used for.
-
-
 .. bsk-module-io:: spacecraft
     :caption: Module I/O Messages
 
     output scStateOutMsg SCStatesMsgPayload
-        Spacecraft state output message.
-    output scMassStateOutMsg SCMassPropsMsgPayload
-        Output message containing the spacecraft mass properties.
+        Inertial state of the hub and spacecraft center of mass.
+    output scMassOutMsg SCMassPropsMsgPayload
+        Spacecraft mass, center of mass offset and inertia about the hub origin.
     input attRefInMsg AttRefMsgPayload
-        (Optional) Input message to specify a prescribed attitude motion.
+        (Optional) Prescribed hub attitude and angular velocity.
     input transRefInMsg TransRefMsgPayload
-        (Optional) Input message to specify a prescribed translational motion.
+        (Optional) Hub position and velocity relative to the integration origin, in inertial axes.
 
 User Guide
 ----------
-This section is to outline the steps needed to setup a Spacecraft module in python using Basilisk.
 
-#.  Import the spacecraft class::
+Setting Up the Hub
+~~~~~~~~~~~~~~~~~~
 
-        from Basilisk.simulation import spacecraft
+The hub origin :math:`B`, the hub center of mass :math:`B_c` and the center of mass
+of the entire spacecraft :math:`C` can be different points. Set the hub inertia
+about :math:`B_c` and specify the initial position and velocity of :math:`C`.
+The hub starts at rest with its body axes aligned with the inertial axes.
 
-#.  Create an instantiation of a spacecraft::
+.. code-block:: python
 
-        scObject = spacecraft.Spacecraft()
+    from Basilisk.simulation import spacecraft
+    from Basilisk.utilities import SimulationBaseClass, macros
 
-#.  Define all physical parameters for the hub. For example::
+    scSim = SimulationBaseClass.SimBaseClass()
+    period = 0.01  # [s]
+    process = scSim.CreateNewProcess("process")
+    process.addTask(scSim.CreateNewTask("dynamics", macros.sec2nano(period)))
+    scObject = spacecraft.Spacecraft()
+    scObject.hub.mHub = 100.0  # [kg]
+    scObject.hub.IHubPntBc_B = [[80.0, 0.0, 0.0],  # [kg m^2]
+                                [0.0, 60.0, 0.0],
+                                [0.0, 0.0, 50.0]]
+    scObject.hub.r_BcB_B = [0.1, 0.0, 0.0]  # [m]
+    scObject.hub.r_CN_NInit = [7000000.0, 0.0, 0.0]  # [m]
+    scObject.hub.v_CN_NInit = [0.0, 0.0, 0.0]  # [m/s]
+    scSim.AddModelToTask("dynamics", scObject, 3)
 
-        scObject.hub.IHubPntBc_B = [[100.0, 0.0, 0.0], [0.0, 50.0, 0.0], [0.0, 0.0, 50.0]]
+    scSim.InitializeSimulation()
+    scSim.ConfigureStopTime(0)  # [ns] inspect the initial state
+    scSim.ExecuteSimulation()
+    state = scObject.scStateOutMsg.read()
+    print(state.r_BN_N[0], state.r_CN_N[0])  # [m] hub origin and center of mass
 
-    Do this for all of the parameters for a hub::
+With no other bodies attached, the hub origin starts at X = 6,999,999.9 m and
+the center of mass at X = 7,000,000 m. The positive offset places the center
+of mass 0.1 m ahead of the hub origin.
 
-        scObject.hub.mHub, scObject.hub.r_BcB_B, scObject.hub.IHubPntBc_B
+Prescribing Hub Motion
+~~~~~~~~~~~~~~~~~~~~~~
 
-    seen in the spacecraft Parameters Table. If you only have translation, you only need to specify the mass (if you only have conservative forces acting on the spacecraft then you don't even need to specify a mass). If you only have rotation, you only need to specify the inertia, and if you have both, you need to specify the mass, the inertia and if you have a offset between the center of mass of the spacecraft and point :math:`B`.
+To prescribe hub motion, connect either or both optional references before
+initialization using ``scObject.attRefInMsg.subscribeTo(attitudeMsg)`` and
+``scObject.transRefInMsg.subscribeTo(translationMsg)``.
+The attitude reference gives the hub attitude in ``sigma_RN`` and its angular
+velocity in inertial axes in ``omega_RN_N``. Until a reference
+is written, the spacecraft keeps the corresponding configured or integrated state.
 
-#.  Define the initial conditions of the states::
+With a central gravity body, express both the initial state of :math:`C` and
+the ``transRefInMsg`` fields ``r_RN_N`` and ``v_RN_N`` for :math:`B` **relative to
+the central body**, in inertial axes. The spacecraft adds the central body's
+position and velocity when publishing ``scStateOutMsg``. For example, if the
+body moves at 100 m/s along +Y and the reference specifies 7,300 m/s along
++Y, the published hub velocity is 7,400 m/s along +Y.
 
-        scObject.hub.r_CN_NInit,  scObject.hub.v_CN_NInit, scObject.hub.sigma_BNInit, scObject.hub.omega_BN_BInit
+Configuration Parameters
+~~~~~~~~~~~~~~~~~~~~~~~~
 
-#.  To run a translation-only point-mass propagation, set::
+Set the mass, inertia, offset and initial states on ``scObject.hub``.
+For translation alone, set ``scObject.pointMassTranslationalOnly = True`` and
+use a zero hub offset. This mode requires positive hub mass and supports dynamic
+effectors that apply forces. It excludes state effectors and attitude references.
 
-        scObject.pointMassTranslationalOnly = True
-
-    This only integrates the hub position and velocity. Dynamic effectors can be attached if their translational
-    force contribution should act on the point mass, but state effectors cannot be attached.
-
-    When ``pointMassTranslationalOnly`` is left at its default value of ``False``, no additional setting is needed to
-    use the fixed-mass hub-only optimization. It is selected automatically for a hub-only spacecraft with
-    ``r_BcB_B`` equal to zero, and it is bypassed automatically for spacecraft with state effectors or a nonzero hub
-    center offset.
-
-#.  Finally, add the spacecraft to the task::
-
-        unitTestSim.AddModelToTask(unitTaskName, scObject)
-
-#.  If you want to prescribe the spacecraft hub rotational motion, this can be specified through an optional
-    input message of type :ref:`attRefMsgPayload`::
-
-        scObject.attRefInMsg.subscribeTo(someAttRefMsg)
-#.  If you want to prescribe the spacecraft hub translational motion, this can be specified through an optional
-    input message of type :ref:`transRefMsgPayload`::
-
-        scObject.transRefInMsg.subscribeTo(someTransRefMsg)
-
-
-.. list-table:: Spacecraft Parameters Table
-    :widths: 25 25 50
+.. list-table:: Spacecraft Parameters
+    :widths: 25 20 55
     :header-rows: 1
 
-    * - Variable Name
-      - Variable Type
+    * - Variable
+      - Type
       - Description
-    * - r_CN_NInit
+    * - ``r_CN_NInit``
       - double[3]
-      - Inertial position of S/C
-    * - v_CN_NInit
+      - Initial position of :math:`C` in inertial axes [m]
+    * - ``v_CN_NInit``
       - double[3]
-      - Inertial velocity of S/C
-    * - sigma_BNInit
+      - Initial velocity of :math:`C` in inertial axes [m/s]
+    * - ``sigma_BNInit``
       - double[3]
-      - Initial attitude of B frame represented as an MRP
-    * - omega_BN_BInit
+      - Initial hub attitude relative to the inertial frame, expressed as MRPs
+    * - ``omega_BN_BInit``
       - double[3]
-      - Initial angular velocity of B frame expressed in B frame
-    * - mHub
-      - double[1]
-      - Hub mass
-    * - IHubPntBc_B
+      - Initial hub angular velocity relative to the inertial frame, in body axes [rad/s]
+    * - ``mHub``
+      - double
+      - Hub mass [kg]
+    * - ``IHubPntBc_B``
       - double[3][3]
-      - Inertia in B frame
-    * - r_BcB_B
+      - Hub inertia about :math:`B_c` in body axes [kg m²]
+    * - ``r_BcB_B``
       - double[3]
-      - Center of mass location in B frame
-    * - pointMassTranslationalOnly
+      - Vector from :math:`B` to :math:`B_c` in body axes [m]
+    * - ``pointMassTranslationalOnly``
       - bool
-      - If ``True``, integrate only translational point-mass dynamics
+      - Spacecraft flag for translation-only propagation
+
+.. _spacecraft-ephemeris-timing:
+
+Integration Time and Output Time
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+During one spacecraft update, an integrator can evaluate the equations of motion
+several times, even out of chronological order. For example, in the first 1 s
+step from time zero, SOSRI evaluates gravity at about −0.042 s. Gravity uses the
+planet positions and orientations at that stage time. When the step succeeds,
+the spacecraft publishes the state at 1 s. This is the **accepted time**.
+
+Initializing Planet Ephemerides
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Write every linked planet ephemeris before the first step that advances time.
+Scheduling the ephemeris publisher before the spacecraft lets both run at time
+zero. If a sample is missing at reset, the spacecraft defers its initial
+derivatives. A zero-duration update applies written hub references and refreshes
+the derivatives once all samples are available, including replacements with the
+same timestamp.
+
+- While the central body's position is unknown, the spacecraft defers ``scStateOutMsg``
+  but still publishes mass properties.
+- If only a perturbing body's sample is missing, the spacecraft can publish its
+  inertial state. Advancing time with any required sample missing raises ``BasiliskError``.
+
+Scheduling Synchronized Spacecraft and Effectors
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+For coupled spacecraft, call ``primary.syncDynamicsIntegration(secondary)``.
+The primary advances both spacecraft. If the secondary runs between primary
+steps, it republishes its last accepted state and mass properties with their
+original timestamp, even if a shared gravity body has since been updated.
+
+Advanced Usage and Implementation Details
+-----------------------------------------
+
+Hub Dynamics and Validation
+~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+The spacecraft implements :ref:`dynamicObject`. In six-degree-of-freedom mode,
+a hub with no state effectors and zero center-of-mass offset uses the rigid-body
+equations directly, including gravity and dynamic-effector loads. Adding a state
+effector or offsetting :math:`B` from :math:`B_c` invokes the general
+backsubstitution formulation for coupled translation and rotation.
+
+Before registering states, the spacecraft checks for finite initial states,
+hub offset and inertia entries, and a finite positive mass. Invalid settings
+raise ``BasiliskError``. Six-degree-of-freedom dynamics require a valid inertia
+tensor. Translation-only mode accepts a zero or singular inertia tensor and
+still publishes it in ``scMassOutMsg``. Every component of ``r_BcB_B`` must then
+be exactly zero. Dynamic effectors see the fixed initial attitude and angular
+rate from ``sigma_BNInit`` and ``omega_BN_BInit``. Only their forces contribute
+to the motion.
+
+Time and Loads at an Integration Stage
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Effectors can read two representations of the evaluation time from ``systemTime``.
+
+- ``systemTime[1]`` holds signed stage time in seconds, including negative stages.
+- ``systemTime[0]`` holds nanoseconds as a double. At reset and on zero-duration
+  updates the source is the current integer scheduler tick. Fixed Runge–Kutta
+  stages use the tick at or immediately before the stage when representable,
+  including for custom coefficients. Otherwise the spacecraft rounds signed
+  stage seconds to the nearest nanosecond.
+
+At long mission times a double cannot distinguish adjacent nanoseconds.
+The spacecraft retains the integer tick separately for initial derivatives,
+zero-duration gravity evaluations and accepted output timestamps.
