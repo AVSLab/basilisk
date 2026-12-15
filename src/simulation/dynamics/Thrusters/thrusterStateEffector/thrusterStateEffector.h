@@ -127,7 +127,7 @@ class ThrusterStateEffector final
     std::string nameOfKappaState;  //!< Identifier for the kappa state data container
 
     // State structures
-    StateData* hubSigma;                       //!< pointer to hub attitude states
+    StateData* hubSigma = nullptr;             //!< pointer to hub attitude states
     StateData* hubOmega;                       //!< pointer to hub angular velocity states
     StateData* kappaState = nullptr;           //!< Registered thrust-factor state, absent for an empty effector.
     Eigen::MatrixXd* inertialPositionProperty; //!< [m] r_N inertial position relative to system spice zeroBase/refBase
@@ -143,15 +143,17 @@ class ThrusterStateEffector final
     std::vector<std::shared_ptr<THRSimConfig>> thrusterData; //!< Thruster information
     void validateConfiguration();   //!< Validate dimensions before accessing thruster data or commands
     void validateRegisteredCount(); //!< Reject changes to the number of registered thrust-factor states
+    void applyPrescribedCommands(uint64_t epoch);
+    void updateThrusterLoads(const Eigen::Vector3d& omega_BN_B);
     std::optional<std::size_t> registeredThrusterCount; //!< Thruster count after successful state registration
-    std::vector<THROutputMsgPayload> thrusterOutBuffer; //!< Message buffer for thruster data
 
     THRArrayOnTimeCmdMsgPayload incomingCmdBuffer; //!< One-time allocation for savings
 
     std::vector<ReadFunctor<SCStatesMsgPayload>>
         attachedBodyInMsgs; //!< vector of body states message where the thrusters attach to
-    SCStatesMsgPayload attachedBodyBuffer;
-    std::vector<BodyToHubInfo> bodyToHubInfo;
+    // An external mount has no transform until the hub and platform poses share an epoch.
+    std::vector<std::optional<BodyToHubInfo>> bodyToHubInfo;
+    bool hasExternalMounts = false;
 
     double prevCommandTime;     //!< [s] Time for previous valid thruster firing
     static uint64_t effectorID; //!< [] ID number of this panel

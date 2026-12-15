@@ -27,9 +27,11 @@ splitPath = path.split('simulation')
 
 from Basilisk.utilities import simHelpers
 from Basilisk.utilities import SimulationBaseClass, unitTestSupport, macros, RigidBodyKinematics as rbk
-from Basilisk.simulation import spacecraft, thrusterStateEffector
+from Basilisk.simulation import (fuelTank, gravityEffector, prescribedMotionStateEffector, spacecraft,
+                                 spinningBodyTwoDOFStateEffector, svIntegrators, thrusterStateEffector)
 from Basilisk.architecture import messaging
 from Basilisk.architecture import sysModel
+from Basilisk.architecture.bskLogging import BasiliskError
 import matplotlib.pyplot as plt
 
 
@@ -128,6 +130,404 @@ def test_unitThrusters(testFixture, show_plots, thrustNumber, initialConditions,
     [testResults, testMessage] = unitThrusters(testFixture, show_plots, thrustNumber, initialConditions, duration, long_angle,
                                                lat_angle, location, swirlTorque, rate, attachBody)
     assert testResults < 1, testMessage
+
+
+@pytest.mark.parametrize("mount", ["hub", "hub-message", "external"])
+def test_accepted_thrust_after_rkf45_step(mount):
+    """Nozzle loads follow the accepted thrust factor and mount pose on successive RKF45 steps."""
+    sc = spacecraft.Spacecraft()
+    sc.hub.mHub = 10.0  # [kg]
+    sc.hub.IHubPntBc_B = (100.0 * np.eye(3)).tolist()  # [kg*m^2]
+    sc.hub.v_CN_NInit = [0, 1, 0]  # [m/s]
+    thrusters = thrusterStateEffector.ThrusterStateEffector()
+    nozzle = thrusterStateEffector.THRSimConfig()
+    nozzle.thrDir_B = [1, 0, 0]  # [-]
+    nozzle.thrLoc_B = [0, 2, 0]  # [m]
+    nozzle.MaxThrust = 2.0  # [N]
+    nozzle.thrusterMagDisp = 0.25  # [-]
+    nozzle.MaxSwirlTorque = 0.3  # [N*m]
+    nozzle.cutoffFrequency = 1.0  # [1/s]
+    nozzle.steadyIsp = 220.0  # [s]
+    force = np.array([2.5, 0, 0])  # [N] at full thrust
+    torque = np.array([0.3, 0, -5])  # [N*m] at full thrust
+    if mount == "external":
+        # Prescribe the hub pose so the expected nozzle loads can be calculated by inspection.
+        position = messaging.TransRefMsgPayload()
+        position.r_RN_N = [10, 0, 0]  # [m]
+        position_msg = messaging.TransRefMsg().write(position)
+        sc.transRefInMsg.subscribeTo(position_msg)
+        attitude = messaging.AttRefMsgPayload()
+        attitude.sigma_RN = [0, 0, math.tan(math.pi / 8)]  # [-] 90 degrees about +Z
+        sc.attRefInMsg.subscribeTo(messaging.AttRefMsg().write(attitude))
+        pose = messaging.SCStatesMsgPayload()
+        pose.r_BN_N = [10, 4, 0]  # [m] mount origin is 4 m along hub +X
+        pose.sigma_BN = [0, 0, 1]  # [-] mount +X points along hub +Y
+        mount_msg = messaging.SCStatesMsg().write(pose)
+        thrusters.addThruster(nozzle, mount_msg)
+        force = np.array([0, 2.5, 0])  # [N]
+        torque = np.array([0, 0.3, 5])  # [N*m] nozzle at (2, 0, 0) m in the hub frame
+    elif mount == "hub-message":
+        # A mount coincident with the moving hub must still have zero offset at publication.
+        thrusters.addThruster(nozzle, sc.scStateOutMsg)
+    else:
+        thrusters.addThruster(nozzle)
+    thrusters.kappaInit = messaging.DoubleVector([1.0])  # [-]
+    sc.addStateEffector(thrusters)
+    output = thrusters.thrusterOutMsgs[0].addSubscriber()
+    rk = svIntegrators.svIntegratorRKF45(sc)
+    rk.relTol = rk.absTol = 1e-12
+    sc.setIntegrator(rk)
+    thrusters.Reset(0)
+    sc.Reset(0)
+    state = sc.dynManager.getStateObject(thrusters.nameOfKappaState)
+    step = macros.sec2nano(1.0)  # [ns]
+
+    def check(tick):
+        assert sc.timeBeforeNanos == output.timeWritten() == tick
+        factor = state.getState()[0][0]
+        assert factor == pytest.approx(math.exp(-tick * macros.NANO2SEC), abs=1e-9, rel=0)
+        msg = output()
+        assert msg.thrustFactor == factor
+        assert msg.thrustForce == pytest.approx(2.5 * factor)  # [N]
+        np.testing.assert_allclose(msg.thrustForce_B, force * factor, atol=1e-14)  # [N]
+        np.testing.assert_allclose(msg.thrustTorquePntB_B, torque * factor, atol=1e-14)  # [N*m]
+
+    check(0)  # Spacecraft publication before the first scheduled effector update.
+    sc.UpdateState(0)
+    thrusters.UpdateState(0)
+    check(0)
+    if mount == "external":
+        # The older mount sample and the new hub position must not be combined into a different moment arm.
+        position.r_RN_N = [10, 1, 0]  # [m]
+        position_msg.write(position, step)
+    sc.UpdateState(step)
+    check(step)
+    thrusters.UpdateState(step)
+    if mount == "external":
+        pose.r_BN_N = [10, 1, 3]  # [m] mount origin is 3 m along hub +Z
+        pose.sigma_BN = [0, 0, 0]  # [-] mount +X now points along hub -Y
+        mount_msg.write(pose, 2 * step)
+        force = np.array([0, -2.5, 0])  # [N]
+        torque = np.array([7.5, -0.3, -5])  # [N*m] nozzle at (2, 0, 3) m in the hub frame
+    sc.UpdateState(2 * step)
+    check(2 * step)
+
+
+def _firing_thruster():
+    """Keep thrust constant so the hub motion isolates the mount geometry."""
+    sc = spacecraft.Spacecraft()
+    sc.hub.mHub = 10.0  # [kg]
+    sc.hub.IHubPntBc_B = (100.0 * np.eye(3)).tolist()  # [kg*m^2]
+    sc.hub.v_CN_NInit = [0, 1, 0]  # [m/s]
+    sc.setIntegrator(svIntegrators.svIntegratorRKF45(sc))
+    thrusters = thrusterStateEffector.ThrusterStateEffector()
+    nozzle = thrusterStateEffector.THRSimConfig()
+    nozzle.thrLoc_B = [0, 0, 0]  # [m]
+    nozzle.thrDir_B = [1, 0, 0]  # [-]
+    nozzle.MaxThrust = 2.0  # [N]
+    nozzle.steadyIsp = 220.0  # [s]
+    nozzle.cutoffFrequency = 1.0  # [1/s]
+    command = messaging.THRArrayOnTimeCmdMsgPayload()
+    command.OnTimeRequest = [10.0]  # [s]
+    thrusters.cmdsInMsg.subscribeTo(messaging.THRArrayOnTimeCmdMsg().write(command))
+    return sc, thrusters, nozzle
+
+
+@pytest.mark.parametrize("state_name", ["nameOfHubSigma", "nameOfHubOmega"])
+def test_missing_thruster_hub_state(state_name):
+    """Renaming a hub state after attachment must identify the missing state at reset."""
+    sc, thrusters, nozzle = _firing_thruster()
+    thrusters.addThruster(nozzle)
+    thrusters.kappaInit = messaging.DoubleVector([1.0])  # [-]
+    sc.addStateEffector(thrusters)
+    original = getattr(sc.hub, state_name)
+    setattr(sc.hub, state_name, original + "Renamed")
+    with pytest.raises(BasiliskError, match=f"ThrusterStateEffector: could not link hub state '{original}'"):
+        sc.Reset(0)
+
+
+@pytest.mark.parametrize("mount, torques, rates", [
+    # Nozzle torque [N*m] and hub rate [rad/s] at the end of each one-second step.
+    ("hub",      [-4, -4, -4], [-0.04, -0.08, -0.12]),
+    ("platform", [-4, -4, -4], [-0.04, -0.08, -0.12]),
+    ("held",     [-4, -4, -4], [-0.04, -0.08, -0.12]),
+    ("moving",   [ 4,  4,  4], [-0.04,  0.00,  0.04]),
+    ("late",     [-4,  4,  4], [-0.04,  0.00,  0.04]),
+    ("late-translation", [-4, 4, 4], [-0.04, 0.00, 0.04]),
+    ("late-rotation",    [-4, 4, 4], [-0.04, 0.00, 0.04]),
+])
+def test_mount_hub_motion(mount, torques, rates):
+    """Use the matching moment arm for the next interval, even if the publisher runs last."""
+    step = macros.sec2nano(1.0)  # [ns]
+    sim = SimulationBaseClass.SimBaseClass()
+    sim.CreateNewProcess("dynamics").addTask(sim.CreateNewTask("task", step))
+    sc, thrusters, nozzle = _firing_thruster()
+    offset = [0, 2, 0]  # [m] +Y from the hub
+    if mount == "hub":
+        nozzle.thrLoc_B = offset
+        thrusters.addThruster(nozzle)
+    elif mount in ("platform", "late-translation", "late-rotation"):
+        platform = prescribedMotionStateEffector.PrescribedMotionStateEffector()
+        platform.setMass(0.0)  # [kg]
+        platform.setIPntPc_P(np.zeros((3, 3)).tolist())  # [kg*m^2]
+        platform.setR_MB_B(offset)
+        sc.addStateEffector(platform)
+        thrusters.addThruster(nozzle, platform.prescribedMotionConfigLogOutMsg)
+        if mount == "late-translation":
+            translation = messaging.PrescribedTranslationMsg()
+            platform.prescribedTranslationInMsg.subscribeTo(translation)
+        if mount == "late-rotation":
+            # Leave this platform unscheduled so the spacecraft alone reads the command.
+            rotation = messaging.PrescribedRotationMsg()
+            platform.prescribedRotationInMsg.subscribeTo(rotation)
+        else:
+            sim.AddModelToTask("task", platform, 3)
+    elif mount == "held":
+        # A single matching pose fixes the relative transform even as the hub translates and rotates.
+        pose = messaging.SCStatesMsgPayload()
+        pose.r_BN_N = offset
+        thrusters.addThruster(nozzle, messaging.SCStatesMsg().write(pose))
+    else:
+        platform = attachedBodyModule(np.eye(3), offset)
+        platform.scInMsg.subscribeTo(sc.scStateOutMsg)
+        thrusters.addThruster(nozzle, platform.bodyOutMsg)
+        sim.AddModelToTask("task", platform, 1 if mount == "late" else 3)
+    thrusters.kappaInit = messaging.DoubleVector([1.0])  # [-]
+    sc.addStateEffector(thrusters)
+    sim.AddModelToTask("task", sc, 4)
+    sim.AddModelToTask("task", thrusters, 2)
+    output = thrusters.thrusterOutMsgs[0].addSubscriber()
+    sim.InitializeSimulation()
+    sim.TotalSim.SingleStepProcesses()
+    if mount in ("moving", "late"):
+        platform.r_FB_B = [0, -2, 0]  # [m] reverse the moment arm at t = 1 s
+    # A late publisher delays the message change but still supplies the next interval's geometry.
+    for i, (torque, rate) in enumerate(zip(torques, rates), start=1):
+        sim.TotalSim.SingleStepProcesses()
+        assert output.timeWritten() == i * step
+        np.testing.assert_allclose(output().thrustTorquePntB_B, [0, 0, torque], atol=1e-12)
+        np.testing.assert_allclose(np.ravel(thrusters.torqueOnBodyPntB_B), [0, 0, torque], atol=1e-12)
+        np.testing.assert_allclose(sc.scStateOutMsg.read().omega_BN_B, [0, 0, rate], atol=1e-12)
+        # Reverse the torque after all models have run. Only the next interval should change.
+        if i == 1 and mount == "late-translation":
+            command = messaging.PrescribedTranslationMsgPayload()
+            command.r_PM_M = [0, -4, 0]  # [m] change the lever arm from +2 m to -2 m
+            translation.write(command, step)
+        if i == 1 and mount == "late-rotation":
+            command = messaging.PrescribedRotationMsgPayload()
+            command.sigma_PM = [0, 0, 1]  # [-] half-turn about Z reverses thrust
+            rotation.write(command, step)
+
+
+def _link_central_body(sc):
+    """Provide a nonzero inertial origin and let the test choose when to publish it."""
+    sc.hub.r_CN_NInit = [7000000, 0, 0]  # [m]
+    earth = gravityEffector.GravBodyData()
+    earth.planetName = "earth"
+    earth.mu = 3.986e14  # [m^3/s^2]
+    earth.isCentralBody = True
+    planet = messaging.SpicePlanetStateMsgPayload()
+    planet.PositionVector = [1.0e6, 0, 0]  # [m] nonzero central-body offset
+    ephemeris = messaging.SpicePlanetStateMsg()
+    earth.planetBodyInMsg.subscribeTo(ephemeris)
+    sc.gravField.addGravBody(earth)
+    return ephemeris, planet
+
+
+@pytest.mark.parametrize("mount", ["hub", "mixed", "hub-message", "platform", "gimbal", "nested-gimbal"])
+@pytest.mark.parametrize("delayed", [False, True], ids=["ready", "delayed"])
+def test_first_burn_with_gravity(mount, delayed):
+    """The first one-second burn must use the same fuel and impulse regardless of gravity startup order."""
+    step = macros.sec2nano(1.0)  # [ns]
+    sim = SimulationBaseClass.SimBaseClass()
+    sim.CreateNewProcess("process").addTask(sim.CreateNewTask("task", step))
+    sc, thrusters, nozzle = _firing_thruster()
+    ephemeris, planet = _link_central_body(sc)
+    if not delayed:
+        ephemeris.write(planet)
+
+    mass = sc.hub.mHub  # [kg]
+    inertia = sc.hub.IHubPntBc_B[2][2]  # [kg*m^2]
+    if mount == "platform":
+        platform = prescribedMotionStateEffector.PrescribedMotionStateEffector()
+        platform.setMass(0.0)  # [kg]
+        platform.setIPntPc_P(np.zeros((3, 3)).tolist())  # [kg*m^2]
+        platform.setR_MB_B([0, 1, 0])  # [m]
+        platform.setR_PcP_P([0, 0.5, 0])  # [m]
+        nozzle.thrLoc_B = [0, 0.5, 0]  # [m] from Pc, giving the same 2 m arm as the hub nozzle
+        sc.addStateEffector(platform)
+        thrusters.addThruster(nozzle, platform.prescribedMotionConfigLogOutMsg)
+        sim.AddModelToTask("task", platform, 2)
+    elif mount in ("gimbal", "nested-gimbal"):
+        # As in scenarioSepMomentumManagement, the upper gimbal carries the nozzle.
+        platform = spinningBodyTwoDOFStateEffector.SpinningBodyTwoDOFStateEffector()
+        platform.mass2 = 10.0  # [kg]
+        platform.s2Hat_S2 = [0, 1, 0]  # [-] axes X and Y leave the Z rotation coupled to the hub
+        platform.theta2Init = np.pi  # [rad] upper gimbal reverses X relative to the lower gimbal
+        nozzle.thrDir_B = [-1, 0, 0]  # [-] thrust along hub +X
+        mass += platform.mass2
+        inertia += platform.IS1PntSc1_S1[2][2] + platform.IS2PntSc2_S2[2][2]
+        if mount == "nested-gimbal":
+            arm = prescribedMotionStateEffector.PrescribedMotionStateEffector()
+            arm.setMass(0.0)  # [kg]
+            arm.setIPntPc_P(np.zeros((3, 3)).tolist())  # [kg*m^2]
+            arm.setSigma_PM([1, 0, 0])  # [-] half-turn about X reverses the mount's Y axis
+            arm.addStateEffector(platform)
+            sc.addStateEffector(arm)
+        else:
+            sc.addStateEffector(platform)
+        nozzle.thrLoc_B = [0, -2 if mount == "nested-gimbal" else 2, 0]  # [m] along hub +Y
+        thrusters.addThruster(nozzle, platform.spinningBodyConfigLogOutMsgs[1])
+        sim.AddModelToTask("task", platform, 2)
+    elif mount == "hub-message":
+        nozzle.thrLoc_B = [0, 2, 0]  # [m]
+        thrusters.addThruster(nozzle, sc.scStateOutMsg)
+    else:
+        nozzle.thrLoc_B = [0, 2, 0]  # [m]
+        thrusters.addThruster(nozzle)
+    if mount == "mixed":
+        # An inactive nozzle with a valid external pose must not change the hub nozzle's load.
+        idle = thrusterStateEffector.THRSimConfig()
+        idle.thrLoc_B = [0, 0, 0]  # [m]
+        idle.thrDir_B = [1, 0, 0]  # [-]
+        pose = messaging.SCStatesMsgPayload()
+        pose.r_BN_N = [8000000, 0, 0]  # [m]
+        thrusters.addThruster(idle, messaging.SCStatesMsg().write(pose))
+    thrusters.kappaInit = messaging.DoubleVector([1.0, 0.0] if mount == "mixed" else [1.0])  # [-]
+    sc.addStateEffector(thrusters)
+    tank = fuelTank.FuelTank()
+    model = fuelTank.FuelTankModelConstantVolume()
+    model.propMassInit = 20.0  # [kg]
+    model.radiusTankInit = 0.5  # [m]
+    tank.setTankModel(model)
+    sc.addStateEffector(tank)
+    tank.addThrusterSet(thrusters)
+    sim.AddModelToTask("task", sc, 3)
+    sim.AddModelToTask("task", thrusters, 1)
+    sim.AddModelToTask("task", tank)
+    fuel = tank.fuelTankOutMsg.addSubscriber()
+    output = thrusters.thrusterOutMsgs[0].addSubscriber()
+    sim.InitializeSimulation()
+    sim.TotalSim.SingleStepProcesses()
+    if delayed:
+        assert output.isWritten() == (mount in ("hub", "mixed"))
+        ephemeris.write(planet, 0)
+    sim.TotalSim.SingleStepProcesses()
+
+    assert output.timeWritten() == fuel.timeWritten() == step
+    np.testing.assert_allclose(output().thrustTorquePntB_B, [0, 0, -4], atol=1e-10)  # [N*m]
+    # The thrust direction rotates slightly and the tank inertia decreases during the burn.
+    state = sc.scStateOutMsg.read()
+    impulse = nozzle.MaxThrust * step * macros.NANO2SEC  # [N*s]
+    mass += model.propMassInit
+    inertia += 0.4 * model.propMassInit * model.radiusTankInit**2  # [kg*m^2] spherical tank
+    assert state.TotalAccumDV_CN_N[0] == pytest.approx(impulse / mass, rel=1e-4)  # [m/s]
+    assert state.omega_BN_B[2] == pytest.approx(-4.0 / inertia, rel=2e-6)  # [rad/s]
+    standard_gravity = 9.80665  # [m/s^2]
+    assert model.propMassInit - fuel().fuelMass == pytest.approx(impulse / (standard_gravity * nozzle.steadyIsp))  # [kg]
+
+
+@pytest.mark.parametrize("missing", ["mount", "origin"])
+def test_external_mount_waits_for_initial_pose(missing):
+    """A rotated mount needs both inertial poses before its first force can be reported."""
+    sc, thrusters, nozzle = _firing_thruster()
+    ephemeris, planet = _link_central_body(sc)
+    pose = messaging.SCStatesMsgPayload()
+    pose.r_BN_N = [8000002, 0, 0]  # [m] 2 m along hub +X
+    pose.sigma_BN = [0, 0, math.tan(math.pi / 8)]  # [-] 90 degrees about +Z
+    mount = messaging.SCStatesMsg()
+    if missing == "mount":
+        ephemeris.write(planet)
+    else:
+        mount.write(pose)
+    thrusters.addThruster(nozzle, mount)
+    hub_nozzle = thrusterStateEffector.THRSimConfig()
+    hub_nozzle.thrLoc_B = [0, 0, 0]  # [m]
+    hub_nozzle.thrDir_B = [1, 0, 0]  # [-]
+    thrusters.addThruster(hub_nozzle)
+    thrusters.kappaInit = messaging.DoubleVector([1.0, 0.0])  # [-]
+    sc.addStateEffector(thrusters)
+    output = thrusters.thrusterOutMsgs[0].addSubscriber()
+    hub_output = thrusters.thrusterOutMsgs[1].addSubscriber()
+    sc.Reset(0)
+    assert not output.isWritten()
+    assert hub_output.isWritten()
+    sc.UpdateState(0)
+    thrusters.UpdateState(0)
+    assert not output.isWritten()
+
+    if missing == "mount":
+        mount.write(pose)
+    else:
+        ephemeris.write(planet)
+    step = macros.sec2nano(1.0)  # [ns]
+    sc.UpdateState(step)
+    assert output.timeWritten() == step
+    np.testing.assert_allclose(output().thrustForce_B, [0, 2, 0], atol=1e-12)  # [N]
+    np.testing.assert_allclose(output().thrustTorquePntB_B, [0, 0, 4], atol=1e-12)  # [N*m]
+    np.testing.assert_allclose(sc.scStateOutMsg.read().omega_BN_B, [0, 0, 0.04], atol=1e-12)  # [rad/s]
+
+
+def test_external_mount_future_pose():
+    """A future pose must not cause a burn or consume propellant before its timestamp."""
+    sc, thrusters, nozzle = _firing_thruster()
+    step = macros.sec2nano(1.0)  # [ns]
+    pose = messaging.SCStatesMsgPayload()
+    pose.r_BN_N = [0, 3, 0]  # [m] 2 m along +Y from the hub at t = 1 s
+    thrusters.addThruster(nozzle, messaging.SCStatesMsg().write(pose, step))
+    thrusters.kappaInit = messaging.DoubleVector([1.0])  # [-]
+    sc.addStateEffector(thrusters)
+    output = thrusters.thrusterOutMsgs[0].addSubscriber()
+    sc.Reset(0)
+    sc.UpdateState(0)
+    thrusters.UpdateState(0)
+    assert not output.isWritten()
+    sc.UpdateState(step)
+    np.testing.assert_array_equal(sc.scStateOutMsg.read().v_BN_N, [0, 1, 0])  # [m/s]
+    assert thrusters.mDotTotal == 0.0  # [kg/s]
+    assert output.timeWritten() == step
+    np.testing.assert_allclose(output().thrustTorquePntB_B, [0, 0, -4], atol=1e-12)  # [N*m]
+    sc.UpdateState(2 * step)
+    assert thrusters.mDotTotal > 0.0  # [kg/s]
+    np.testing.assert_allclose(sc.scStateOutMsg.read().omega_BN_B, [0, 0, -0.04], atol=1e-12)  # [rad/s]
+
+
+def test_thruster_first_timestamps_at_accepted_tick():
+    """A thruster scheduled before its spacecraft publishes the accepted tick on successive RKF45 steps."""
+    step = macros.sec2nano(1.0)  # [ns]
+    sim = SimulationBaseClass.SimBaseClass()
+    sim.CreateNewProcess("dynamics").addTask(sim.CreateNewTask("dynamicsTask", step))
+    sc = spacecraft.Spacecraft()
+    rk = svIntegrators.svIntegratorRKF45(sc)
+    rk.relTol = rk.absTol = 1e-12
+    sc.setIntegrator(rk)
+    thrusters = thrusterStateEffector.ThrusterStateEffector()
+    nozzle = thrusterStateEffector.THRSimConfig()
+    nozzle.thrLoc_B = [0, 0, 0]  # [m]
+    nozzle.thrDir_B = [1, 0, 0]  # [-]
+    nozzle.MaxThrust = 1.0  # [N]
+    nozzle.steadyIsp = 220.0  # [s]
+    nozzle.cutoffFrequency = 1.0  # [1/s]
+    thrusters.addThruster(nozzle)
+    thrusters.kappaInit = messaging.DoubleVector([1.0])  # [-]
+    sc.addStateEffector(thrusters)
+    output = thrusters.thrusterOutMsgs[0].addSubscriber()
+    before_spacecraft = thrusters.thrusterOutMsgs[0].recorder()
+    sim.AddModelToTask("dynamicsTask", thrusters, 3)
+    sim.AddModelToTask("dynamicsTask", before_spacecraft, 2)
+    sim.AddModelToTask("dynamicsTask", sc, 1)
+    sim.InitializeSimulation()
+    sim.TotalSim.SingleStepProcesses()  # Initial tick.
+    sim.TotalSim.SingleStepProcesses()  # First positive step.
+    assert output.timeWritten() == sc.timeBeforeNanos == step
+    accepted_factor = output().thrustFactor
+    assert accepted_factor == pytest.approx(math.exp(-1.0))
+
+    sim.TotalSim.SingleStepProcesses()
+    # The recorder sees the effector's own write before the spacecraft advances.
+    np.testing.assert_array_equal(before_spacecraft.timesWritten(), [0, 0, step])
+    assert output.timeWritten() == sc.timeBeforeNanos == 2 * step
+    assert output().thrustFactor == pytest.approx(math.exp(-2.0))
 
 
 # Run the test
