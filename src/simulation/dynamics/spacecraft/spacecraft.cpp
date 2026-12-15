@@ -23,14 +23,18 @@
 #include "architecture/utilities/avsEigenSupport.h"
 #include "architecture/utilities/macroDefinitions.h"
 #include <cmath>
+#include <limits>
 #include <optional>
 
 namespace {
+constexpr double unavailableEnergy = std::numeric_limits<double>::quiet_NaN();
 constexpr double initialDerivativeTimeStep = 1.0; // [s] Nominal step supplied to effectors during initialization.
 } // namespace
 
 /*! This is the constructor, setting variables to default values */
 Spacecraft::Spacecraft()
+    : totOrbEnergy(unavailableEnergy)
+    , orbPotentialEnergyContr(unavailableEnergy)
 {
     // - Set default propery names
     this->sysTimePropertyName = "systemTime";
@@ -189,6 +193,7 @@ void Spacecraft::applyPrescribedMotion()
 
         this->hubSigma->setState(sigma_BN.coeffs());
         this->hubOmega_BN_B->setState(omega_BN_B);
+        *this->cDot_B = *this->cPrime_B + omega_BN_B.cross(Eigen::Vector3d(*this->c_B));
     }
 
     if (this->transRefInMsg.isLinked() && this->transRefInMsg.isWritten()) {
@@ -373,6 +378,16 @@ void Spacecraft::refreshInitialDerivatives()
  */
 void Spacecraft::updateSCMassProps(double time)
 {
+    this->hub.updateEffectorMassProps(time);
+    for (StateEffector* effector : this->states) {
+        effector->effProps.hasMassPropertyRateDynamics = false;
+        effector->updateEffectorMassProps(time);
+    }
+    this->sumMassProps();
+}
+
+void Spacecraft::sumMassProps()
+{
     // - Zero the properties which will get populated in this method
     (*this->m_SC).setZero();
     (*this->mDot_SC).setZero();
@@ -386,7 +401,6 @@ void Spacecraft::updateSCMassProps(double time)
     this->ISCPntBPrimeDynamics_B.setZero();
 
     // Add in hubs mass props to the spacecraft mass props
-    this->hub.updateEffectorMassProps(time);
     (*this->m_SC)(0, 0) += this->hub.effProps.mEff;
     (*this->ISCPntB_B) += this->hub.effProps.IEffPntB_B;
     (*this->c_B) += this->hub.effProps.mEff * this->hub.effProps.rEff_CB_B;
@@ -394,8 +408,6 @@ void Spacecraft::updateSCMassProps(double time)
     // - Loop through state effectors to get mass props
     std::vector<StateEffector*>::iterator it;
     for (it = this->states.begin(); it != this->states.end(); it++) {
-        (*it)->effProps.hasMassPropertyRateDynamics = false;
-        (*it)->updateEffectorMassProps(time);
         // - Add in effectors mass props into mass props of spacecraft
         (*this->m_SC)(0, 0) += (*it)->effProps.mEff;
         (*this->ISCPntB_B) += (*it)->effProps.IEffPntB_B;
@@ -727,13 +739,11 @@ void Spacecraft::postIntegration(uint64_t integrateToThisTimeNanos)
         this->omegaDot_BN_B = { 0., 0., .0 };
     }
 
-    // - Compute Energy and Momentum
-    this->computeEnergyMomentum(integrateToThisTime);
-
-    // - Call hubs modify states to allow for switching of MRPs
     this->hub.modifyStates(integrateToThisTime);
     this->applyPrescribedMotion();
     this->updateAcceptedInertialState();
+    // - Compute Energy and Momentum
+    this->computeAcceptedStateEnergyMomentum();
 
     // - Loop over stateEffectors to call modifyStates
     std::vector<StateEffector*>::iterator it;
@@ -745,11 +755,26 @@ void Spacecraft::postIntegration(uint64_t integrateToThisTimeNanos)
     this->calcForceTorqueFromStateEffectors(integrateToThisTime, newOmega_BN_B);
 }
 
-/*! This method is used to find the total energy and momentum of the spacecraft. It finds the total orbital energy,
- total orbital angular momentum, total rotational energy and total rotational angular momentum. These values are used
- for validation purposes. */
-void Spacecraft::computeEnergyMomentum(double time)
+void Spacecraft::computeEnergyMomentum(double time [[maybe_unused]])
 {
+    if (this->pointMassTranslationalOnly) {
+        this->bskLogger.bskError(
+            "spacecraft: computeEnergyMomentum is unavailable in pointMassTranslationalOnly mode.");
+    }
+    if (this->hubR_N == nullptr || !this->gravField.ephemeridesReady()) {
+        this->bskLogger.bskError("spacecraft: orbital energy requires initialized dynamics and a sample from every "
+                                 "linked planet ephemeris.");
+    }
+    if (!this->dynManager.inertialFrame.acceptedTimeNanos) {
+        this->bskLogger.bskError("spacecraft: energy and momentum require an accepted spacecraft state.");
+    }
+    this->computeAcceptedStateEnergyMomentum();
+}
+
+void Spacecraft::computeAcceptedStateEnergyMomentum()
+{
+    this->sumMassProps();
+
     // - Grab values from state Manager
     Eigen::Vector3d rLocal_BN_N = hubR_N->stateView();
     Eigen::Vector3d rDotLocal_BN_N = hubV_N->stateView();
@@ -777,9 +802,9 @@ void Spacecraft::computeEnergyMomentum(double time)
     this->totRotEnergy = 0.0;
     this->rotEnergyContr = 0.0;
 
-    // - Get the hubs contribution
+    // Use the same accepted epoch for the hub, state effectors and gravity.
     this->hub.updateEnergyMomContributions(
-        time, this->rotAngMomPntCContr_B, this->rotEnergyContr, this->hubOmega_BN_B->stateView());
+        this->timeBefore, this->rotAngMomPntCContr_B, this->rotEnergyContr, this->hubOmega_BN_B->stateView());
     totRotAngMomPntC_B += this->rotAngMomPntCContr_B;
     this->totRotEnergy += this->rotEnergyContr;
 
@@ -792,7 +817,7 @@ void Spacecraft::computeEnergyMomentum(double time)
 
         // - Call energy and momentum calulations for stateEffectors
         (*it)->updateEnergyMomContributions(
-            time, this->rotAngMomPntCContr_B, this->rotEnergyContr, this->hubOmega_BN_B->stateView());
+            this->timeBefore, this->rotAngMomPntCContr_B, this->rotEnergyContr, this->hubOmega_BN_B->stateView());
         totRotAngMomPntC_B += this->rotAngMomPntCContr_B;
         this->totRotEnergy += this->rotEnergyContr;
     }
@@ -808,7 +833,12 @@ void Spacecraft::computeEnergyMomentum(double time)
     // - Call gravity effector and add in its potential contributions to the total orbital energy calculations
     this->orbPotentialEnergyContr = 0.0;
     Eigen::Vector3d rLocal_CN_N = this->hubR_N->stateView() + dcmLocal_NB * (*this->c_B);
-    gravField.updateEnergyContributions(rLocal_CN_N, this->orbPotentialEnergyContr, secToNano(time));
+    if (!this->gravField.ephemeridesReady()) {
+        // A scheduled update at reset can precede the first ephemeris sample.
+        this->orbPotentialEnergyContr = unavailableEnergy;
+    } else {
+        this->gravField.updateEnergyContributions(rLocal_CN_N, this->orbPotentialEnergyContr, this->timeBeforeNanos);
+    }
     this->totOrbEnergy += (*this->m_SC)(0, 0) * this->orbPotentialEnergyContr;
 
     // - Find total rotational energy

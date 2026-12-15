@@ -207,8 +207,9 @@ class GravityEffector : public SysModel
 
     /** @brief Accumulate specific potential energy from the associated gravity bodies.
      * @param r_cF_N Spacecraft center-of-mass position relative to the integration origin, in inertial coordinates [m].
-     * @param orbPotEnergyContr Specific potential energy accumulator [m^2/s^2].
+     * @param[in,out] orbPotEnergyContr Specific potential energy accumulator [m^2/s^2].
      * @param simTimeNanos Evaluation time for planet positions and orientations [ns].
+     * @throws BasiliskError if ephemerides are unavailable. The accumulator retains its input value.
      */
     void updateEnergyContributions(Eigen::Vector3d r_cF_N, double& orbPotEnergyContr, uint64_t simTimeNanos);
 
