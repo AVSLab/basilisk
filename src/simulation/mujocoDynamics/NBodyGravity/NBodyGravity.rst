@@ -71,9 +71,36 @@ rejects a model shared by distinct registered bodies before initializing any mod
 Initializing the same model from two bodies would overwrite the first body's parameters.
 Multiple sources can still refer to the same body or share a manually configured model.
 
+Direct queries and force updates raise ``BasiliskError`` if the selected model is missing.
+
 To disable a point mass, set ``body.mu`` to zero and reinitialize it. A disabled point
 mass contributes zero acceleration even at the central body's position. The same
 ephemeris connection and first-write requirements still apply.
+
+Standalone Acceleration Queries
+-------------------------------
+``Reset()`` initializes only registered sources. Before calling ``computeAccelerationFromSource()``
+with a standalone ``GravitySource``, configure and initialize its gravity model. For a manually
+configured point mass, set ``model.muBody`` on the point-mass model before assigning it to
+``source.model``. For a factory body, call ``body.initBody(gravity.moduleID)`` after configuring
+the body and again after changing its model or parameters.
+
+The following example computes an acceleration of :math:`-1\,\mathrm{m/s^2}` along the X axis.
+
+.. code-block:: python
+
+   from Basilisk.simulation import NBodyGravity
+   from Basilisk.utilities import simIncludeGravBody
+
+   gravity = NBodyGravity.NBodyGravity()
+   factory = simIncludeGravBody.gravBodyFactory()
+   mu = 1.0e6  # [m^3/s^2]
+   body = factory.createCustomGravObject("planet", mu)
+   body.initBody(gravity.moduleID)
+   source = NBodyGravity.GravitySource()
+   source.gravBody = body
+   position = [1000.0, 0.0, 0.0]  # [m]
+   acceleration = gravity.computeAccelerationFromSource(source, position)  # [m/s^2]
 
 Detailed Behavior
 -----------------

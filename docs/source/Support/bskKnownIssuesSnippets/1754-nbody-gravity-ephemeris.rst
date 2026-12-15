@@ -8,10 +8,14 @@
   first sample. A linked ``stateInMsg`` takes precedence over the factory body's
   ``planetBodyInMsg``.
 
-- In Basilisk 2.12.2 and earlier affected releases, sharing a gravity model
-  between distinct registered bodies could overwrite the first body's parameters.
-  Give each body its own gravity model. The module now rejects this configuration
-  during ``Reset()``.
+- In Basilisk 2.12.2 and earlier affected releases, calling
+  ``NBodyGravity.computeAccelerationFromSource()`` without a gravity model
+  could crash the simulation. Sharing a model between distinct registered bodies
+  could overwrite the first body's gravitational parameter. Both cases now raise
+  ``BasiliskError``.
+  Give each body its own gravity model. After configuring or changing a body,
+  call ``body.initBody(gravity.moduleID)`` for a standalone source or
+  ``gravity.Reset(currentSimNanos)`` for registered sources.
 
 - In Basilisk 2.12.2 and earlier affected releases, a point mass with zero
   gravitational parameter could produce NaN acceleration and potential at

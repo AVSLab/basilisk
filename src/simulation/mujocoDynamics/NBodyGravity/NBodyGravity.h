@@ -97,7 +97,7 @@ class NBodyGravity : public SysModel
      * @brief Updates the gravitational force of all targets.
      *
      * @param CurrentSimNanos The current simulation time in nanoseconds.
-     * @throw BasiliskError If a required ephemeris is missing or unwritten.
+     * @throw BasiliskError If a gravity model or required ephemeris fails validation.
      */
     void UpdateState(uint64_t CurrentSimNanos);
 
@@ -196,13 +196,18 @@ class NBodyGravity : public SysModel
     /**
      * @brief Computes the gravitational acceleration from a source at a position.
      *
+     * @c Reset() initializes registered sources only. For a standalone source,
+     * configure and initialize its model before the first query. For a factory
+     * body, call @c initBody(moduleID) after configuring the body.
+     *
      * @note An unlinked standalone source is stationary at the origin regardless
      * of how many sources are registered with this module.
      *
      * @param source The gravity source.
-     * @param r_J2000 The position vector in the J2000 frame.
-     * @return The gravitational acceleration vector.
-     * @throw BasiliskError If the source's required ephemeris is missing or unwritten.
+     * @param r_J2000 The position vector in the J2000 frame [m].
+     * @return The gravitational acceleration vector in the J2000 frame [m/s^2].
+     * @throw BasiliskError If the gravity model is missing or reports an initialization error,
+     * or a required ephemeris is missing or unwritten.
      */
     Eigen::Vector3d computeAccelerationFromSource(GravitySource& source, Eigen::Vector3d r_J2000);
 
@@ -211,7 +216,7 @@ class NBodyGravity : public SysModel
      *
      * @param target The gravity target.
      * @return The gravitational acceleration vector.
-     * @throw BasiliskError If any required ephemeris is missing or unwritten.
+     * @throw BasiliskError If a gravity model or required ephemeris fails validation.
      */
     Eigen::Vector3d computeAccelerationOnTarget(GravityTarget& target);
 
