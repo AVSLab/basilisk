@@ -311,6 +311,195 @@ def test_rk4_stage_timestamps_at_multi_year_epoch(offset, step):
         assert probe.site.timeWritten() == start + step
 
 
+@pytest.mark.parametrize("solver", ["svIntegratorEuler", "svStochasticIntegratorMayurama"])
+def test_invalid_final_mass_rejects_synchronized_step(solver):
+    """A negative final mass raises before either scene accepts the step."""
+    primary, secondary = mujoco.MJScene(SLIDER_SITE_XML), mujoco.MJScene(SLIDER_SITE_XML)
+    primary.setIntegrator(getattr(svIntegrators, solver)(primary))
+    primary.syncDynamicsIntegration(secondary)
+    rates = messaging.SCMassPropsMsg()
+    rate = messaging.SCMassPropsMsgPayload()
+    rates.write(rate)
+    secondary.getBody("slider").derivativeMassPropertiesInMsg.subscribeTo(rates)
+    speeds = (1.0, 2.0)  # [m/s]
+    for scene, speed in zip((primary, secondary), speeds):
+        scene.Reset(0)
+        scene.getBody("slider").getScalarJoint("slide").setVelocity(speed)
+
+    step = macros.sec2nano(1.0)  # [ns]
+    primary.UpdateState(step)
+    rate.massSC = -2.0  # [kg/s] both solvers evaluate the derivative at the valid entry mass
+    rates.write(rate)
+    with pytest.raises(RuntimeError, match="finite and nonnegative"):
+        primary.UpdateState(2 * step)
+    for scene, speed in zip((primary, secondary), speeds):
+        assert scene.timeBeforeNanos == step
+        joint = scene.getBody("slider").getScalarJoint("slide")
+        assert joint.getPositionState().getState()[0][0] == speed * step * macros.NANO2SEC
+
+
+@pytest.mark.parametrize("primary_is_spacecraft", [True, False])
+@pytest.mark.parametrize("link_during_stage", [False, True])
+def test_late_point_mass_attitude_reference(primary_is_spacecraft, link_during_stage):
+    """An unsupported attitude reference raises before either model accepts the step."""
+    sc, scene = spacecraft.Spacecraft(), mujoco.MJScene(SLIDER_SITE_XML)
+    sc.pointMassTranslationalOnly = True
+    sc.hub.mHub = 1.0  # [kg]
+    hub_speed, slide_speed = 1.0, -2.0  # [m/s]
+    sc.hub.v_CN_NInit = [hub_speed, 0.0, 0.0]  # [m/s]
+    primary, secondary = (sc, scene) if primary_is_spacecraft else (scene, sc)
+    primary.setIntegrator(svIntegrators.svIntegratorRK4(primary))
+    primary.syncDynamicsIntegration(secondary)
+    scene.extraEoMCall = False
+    reference = messaging.AttRefMsg()
+    stages = []
+    link_in_callback = False
+
+    class StageProbe(sysModel.SysModel):
+        def UpdateState(self, tick):
+            stages.append(tick)
+            if link_in_callback:
+                sc.attRefInMsg.subscribeTo(reference)
+
+    probe = StageProbe()
+    scene.AddModelToDynamicsTask(probe)
+    hub = sc.scStateOutMsg.addSubscriber()
+    state = scene.stateOutMsg.addSubscriber()
+    sc.Reset(0)
+    scene.Reset(0)
+    slide = scene.getBody("slider").getScalarJoint("slide")
+    slide.setVelocity(slide_speed)
+    position = sc.dynManager.getStateObject(sc.hub.nameOfHubPosition)
+    velocity = sc.dynManager.getStateObject(sc.hub.nameOfHubVelocity)
+
+    def check(tick):
+        t = tick * macros.NANO2SEC  # [s]
+        assert sc.timeBeforeNanos == scene.timeBeforeNanos == hub.timeWritten() == state.timeWritten() == tick
+        assert scene.getEvaluationTime() == t
+        assert hub().r_BN_N[0] == position.getState()[0][0] == pytest.approx(hub_speed * t)
+        assert hub().v_BN_N[0] == velocity.getState()[0][0] == hub_speed
+        assert state().qpos[0][0] == slide.getPositionState().getState()[0][0] == pytest.approx(slide_speed * t)
+        assert state().qvel[0][0] == slide.getVelocityState().getState()[0][0] == slide_speed
+
+    step = macros.sec2nano(1.0)  # [ns]
+    primary.UpdateState(step)
+    check(step)
+    stages.clear()
+    if link_during_stage:
+        reference.write(messaging.AttRefMsgPayload(), step)
+        link_in_callback = True
+    else:
+        sc.attRefInMsg.subscribeTo(reference)  # Even an unwritten attitude reference is unsupported.
+    with pytest.raises(BasiliskError, match="does not support attitude reference"):
+        primary.UpdateState(2 * step)
+    assert bool(stages) == link_during_stage
+    assert sc.timeBeforeNanos == scene.timeBeforeNanos == step
+
+
+def test_accepted_callback_reads_published_peer():
+    """Accepted callbacks see the published peer and publish their own joint edits."""
+    primary, secondary = mujoco.MJScene(SLIDER_SITE_XML), mujoco.MJScene(SLIDER_SITE_XML)
+    primary.setIntegrator(svIntegrators.svIntegratorEuler(primary))
+    primary.syncDynamicsIntegration(secondary)
+    primary.extraEoMCall = True
+    site = secondary.getSite("tip").stateOutMsg.addSubscriber()
+    state = secondary.stateOutMsg.addSubscriber()
+    joint = primary.getBody("slider").getScalarJoint("slide")
+    position, velocity = 3.0, -0.75  # [m], [m/s]
+    samples = []
+
+    class PeerProbe(sysModel.SysModel):
+        def __init__(self, task):
+            super().__init__()
+            self.task = task
+
+        def UpdateState(self, tick):
+            if tick == end:
+                samples.append((site.timeWritten(), site().r_BN_N[0], state.timeWritten(),
+                                state().qpos[0][0], secondary.getEvaluationTime()))
+                if self.task == "drift":
+                    joint.getPositionState().setState([[position]])
+                    joint.getVelocityState().setState([[velocity]])
+
+    end = macros.sec2nano(1.0)  # [ns]
+    drift, diffusion = PeerProbe("drift"), PeerProbe("diffusion")
+    primary.AddModelToDynamicsTask(drift)
+    primary.AddModelToDiffusionDynamicsTask(diffusion)
+    for scene in (primary, secondary):
+        scene.Reset(0)
+    secondary.getBody("slider").getScalarJoint("slide").setVelocity(2.0)  # [m/s]
+    primary.UpdateState(0)
+    primary.UpdateState(end)
+    assert samples == [(end, 2.0, end, 2.0, 1.0)] * 2  # [ns], [m], [ns], [m], [s]
+    for scene in (primary, secondary):
+        assert scene.timeBeforeNanos == scene.stateOutMsg.addSubscriber().timeWritten() == end
+    scene_state = primary.stateOutMsg.addSubscriber()
+    primary_site = primary.getSite("tip").stateOutMsg.addSubscriber()
+    q, v = joint.stateOutMsg.addSubscriber(), joint.stateDotOutMsg.addSubscriber()
+    assert all(reader.timeWritten() == end for reader in (scene_state, primary_site, q, v))
+    assert joint.getPositionState().getState()[0][0] == scene_state().qpos[0][0] == position
+    assert primary_site().r_BN_N[0] == q().state == position
+    assert joint.getVelocityState().getState()[0][0] == scene_state().qvel[0][0] == velocity
+    assert primary_site().v_BN_N[0] == v().state == velocity
+    body = primary.getBody("slider")
+    mass = body.massPropertiesOutMsg.addSubscriber()
+    assert mass.timeWritten() == end
+    assert mass().massSC == body.getMass() == 1.0  # [kg]
+
+
+@pytest.mark.parametrize("primary_is_spacecraft", [True, False])
+@pytest.mark.parametrize("callback_fails", [False, True])
+def test_accepted_callback_reads_spacecraft_and_effector(primary_is_spacecraft, callback_fails):
+    """A MuJoCo callback sees the accepted hub and slider telemetry, even when it raises."""
+    sc, scene = spacecraft.Spacecraft(), mujoco.MJScene(SLIDER_SITE_XML)
+    sc.hub.mHub = 1.0  # [kg]
+    sc.hub.IHubPntBc_B = np.eye(3).tolist()  # [kg*m^2]
+    sc.hub.v_CN_NInit = [0.0, 2.0, 0.0]  # [m/s]
+    slider = linearTranslationOneDOFStateEffector.LinearTranslationOneDOFStateEffector()
+    slider.setMass(1.0)  # [kg]
+    slider.setRhoDotInit(1.0)  # [m/s] along the hub's x axis
+    sc.addStateEffector(slider)
+    primary, secondary = (sc, scene) if primary_is_spacecraft else (scene, sc)
+    primary.setIntegrator(svIntegrators.svIntegratorEuler(primary))
+    primary.syncDynamicsIntegration(secondary)
+    scene.extraEoMCall = True
+
+    hub = sc.scStateOutMsg.addSubscriber()
+    mass = sc.scMassOutMsg.addSubscriber()
+    joint = slider.translatingBodyOutMsg.addSubscriber()
+    body = slider.translatingBodyConfigLogOutMsg.addSubscriber()
+
+    def read_telemetry():
+        ticks = [reader.timeWritten() for reader in (hub, mass, joint, body)]
+        return ticks, [hub().r_BN_N[1], mass().c_B[0], joint().rho, body().r_BN_N[0]]
+
+    samples = []
+
+    class Probe(sysModel.SysModel):
+        def UpdateState(self, tick):
+            samples.append((tick, read_telemetry()))
+            if callback_fails:
+                raise RuntimeError("deliberate accepted callback failure")
+
+    probe = Probe()
+    scene.AddModelToDiffusionDynamicsTask(probe)  # Euler only runs this task after acceptance.
+    for model in (primary, secondary):
+        model.Reset(0)
+    end = macros.sec2nano(1.0)  # [ns]
+    if callback_fails:
+        with pytest.raises(RuntimeError, match="director method error"):
+            primary.UpdateState(end)
+    else:
+        primary.UpdateState(end)
+
+    assert [tick for tick, _ in samples] == [end]
+    assert sc.timeBeforeNanos == scene.timeBeforeNanos == end
+    for ticks, positions in (samples[0][1], read_telemetry()):
+        assert ticks == [end] * 4
+        # Equal masses put the slider half its displacement ahead of the system center of mass.
+        assert positions == pytest.approx([2.0, 0.5, 1.0, 0.5])  # [m]
+
+
 def test_synchronized_outputs_between_advances():
     """Both scenes publish accepted RKF45 states, including between primary updates."""
     xml = SLIDER_SITE_XML.replace('type="slide"', 'type="slide" stiffness="1"')  # [N/m]

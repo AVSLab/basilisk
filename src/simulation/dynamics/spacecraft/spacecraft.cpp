@@ -200,12 +200,17 @@ void Spacecraft::writeOutputStateMessages(uint64_t clockTime)
     this->scStateOutMsg.write(&stateOut, this->moduleID, clockTime);
 }
 
-void Spacecraft::applyPrescribedMotion()
+void Spacecraft::validateAttitudeReference()
 {
     if (this->pointMassTranslationalOnly && this->attRefInMsg.isLinked()) {
         bskLogger.bskError(
             "spacecraft: pointMassTranslationalOnly does not support attitude reference input messages.");
     }
+}
+
+void Spacecraft::applyPrescribedMotion()
+{
+    this->validateAttitudeReference();
     if (this->attRefInMsg.isLinked() && this->attRefInMsg.isWritten()) {
         Eigen::Vector3d omega_BN_B;
         AttRefMsgPayload attRefMsgBuffer;
@@ -239,9 +244,16 @@ void Spacecraft::UpdateState(uint64_t CurrentSimNanos)
 {
     if (this->getIntegrationOwner()) {
         this->gravField.writeOutputMessages(CurrentSimNanos);
+        // A synchronized secondary can also publish between integration steps.
+        this->writeAcceptedStateMessages();
     } else {
         this->integrateState(CurrentSimNanos);
     }
+}
+
+void Spacecraft::publishIntegratedState(uint64_t tick)
+{
+    this->postIntegration(tick);
     this->writeAcceptedStateMessages();
 }
 
@@ -669,6 +681,7 @@ void Spacecraft::equationsOfMotionDiffusion(double integTimeSeconds, double time
 
 void Spacecraft::prepareIntegrationInputs(uint64_t integrateToThisTimeNanos)
 {
+    this->validateAttitudeReference();
     const auto* unwrittenBody = this->gravField.loadEphemerides(false);
     if (!this->gravField.originReady) {
         this->dynManager.inertialFrame.originReady = false;

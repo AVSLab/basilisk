@@ -473,11 +473,30 @@ void MJScene::postIntegration(uint64_t callTimeNanos)
 {
     this->timeBefore = epochSeconds(callTimeNanos);
     this->timeBeforeNanos = callTimeNanos;
+    this->publishAcceptedState();
+    if (!this->deferAcceptedCallbacks) {
+        this->runAcceptedStateCallbacks();
+    }
+}
+
+void MJScene::validateIntegratedState()
+{
+    this->validateMujocoMassStates(this->getMujocoModel());
+}
+
+void MJScene::publishIntegratedState(uint64_t callTimeNanos)
+{
+    ScopedFlag defer(this->deferAcceptedCallbacks);
+    this->postIntegration(callTimeNanos);
+}
+
+void MJScene::runAcceptedStateCallbacks()
+{
     if (this->extraEoMCall) {
         this->equationsOfMotion(this->timeBefore, 0);
         this->equationsOfMotionDiffusion(this->timeBefore, 0);
+        this->publishAcceptedState();
     }
-    this->publishAcceptedState();
 }
 
 void MJScene::publishAcceptedState()

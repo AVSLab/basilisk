@@ -169,6 +169,17 @@ class DynamicObject : public SysModel
      */
     virtual void prepareIntegrationInputs(uint64_t callTimeNanos [[maybe_unused]]) {}
 
+    /** @brief Check the live final candidate while the numerical method can still roll it back. */
+    virtual void validateIntegratedState() {}
+
+    /** @brief Publish this object's accepted state before synchronized models run optional callbacks.
+     * @param tick [ns] Accepted simulation time.
+     */
+    virtual void publishIntegratedState(uint64_t tick) { this->postIntegration(tick); }
+
+    /** @brief Run optional callbacks after the entire dynamics group has published. */
+    virtual void runAcceptedStateCallbacks() {}
+
     /** @brief Reject changes that would invalidate the fixed state layout. */
     void requireMutableTopology(const char* operation) const;
 };
