@@ -386,6 +386,14 @@ class MJScene : public DynamicObject
      */
     double getEvaluationTime() { return this->getMujocoData()->time; }
 
+    /** @brief Compute the signed age of a message for a dynamics task, or for an ordinary scheduled update.
+     * @param taskTick [ns] Timestamp passed to the model's UpdateState().
+     * @param messageTick [ns] Timestamp of the source message.
+     * @return Elapsed seconds from the message epoch to the fixed-stage tick when available, the
+     * signed evaluation time for other dynamics stages, or the scheduled tick outside a dynamics task.
+     */
+    static double getDynamicsTimeOffset(uint64_t taskTick, uint64_t messageTick);
+
     /** @brief Adds a model to the diffusion dynamics task.
      *
      * This task and function are only relevant when the dynamics of
@@ -742,6 +750,12 @@ class MJScene : public DynamicObject
     friend class MJFwdKinematics;
 
     uint64_t stageTimestamp(double time) const;
+    /** @brief Return the signed offset in seconds between a continuous stage and its callback tick.
+     * @param time [s] Integrator stage time.
+     * @param tick [ns] Callback timestamp from stageTimestamp().
+     * @return The stage time minus the callback epoch in seconds.
+     */
+    double stageOffsetFromTick(double time, uint64_t tick) const;
     void validateIntegratedState() override;
     void publishIntegratedState(uint64_t tick) override;
     void runAcceptedStateCallbacks() override;

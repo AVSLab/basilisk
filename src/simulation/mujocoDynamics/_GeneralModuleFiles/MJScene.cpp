@@ -50,6 +50,27 @@ struct MujocoStateSegments
     StateBufferSegment qvelDerivative;
 };
 
+// A task receives an unsigned integer tick. Retain the signed time offset it cannot represent.
+struct TaskStage
+{
+    uint64_t tick;
+    double offsetSeconds;
+};
+thread_local const TaskStage* activeStage = nullptr;
+
+void executeDynamicsTask(SysModelTask& task, uint64_t tick, double offsetSeconds)
+{
+    // Restore the outer clock even if a nested scene or a task callback throws.
+    struct RestoreStage
+    {
+        const TaskStage* previous;
+        ~RestoreStage() { activeStage = previous; }
+    } restore{ activeStage };
+    const TaskStage stage{ tick, offsetSeconds };
+    activeStage = &stage;
+    task.ExecuteTaskList(tick);
+}
+
 class ScopedFlag
 {
   public:
@@ -352,6 +373,24 @@ uint64_t MJScene::stageTimestamp(double time) const
     return wholeTicks + std::min(maxTick - wholeTicks, static_cast<uint64_t>(fraction * nanosPerSecond));
 }
 
+double MJScene::stageOffsetFromTick(double time, uint64_t tick) const
+{
+    if (time == this->timeBefore) {
+        return 0.0; // [s] stageTimestamp() returned the exact accepted tick
+    }
+    constexpr uint64_t nanosPerSecond = 1'000'000'000; // [ns/s]
+    return (time - static_cast<double>(tick / nanosPerSecond)) -
+           static_cast<double>(tick % nanosPerSecond) / nanosPerSecond;
+}
+
+double MJScene::getDynamicsTimeOffset(uint64_t taskTick, uint64_t messageTick)
+{
+    // Subtract the integer ticks first to preserve short intervals at multi-year epochs.
+    const double dt =
+        taskTick >= messageTick ? epochSeconds(taskTick - messageTick) : -epochSeconds(messageTick - taskTick); // [s]
+    return activeStage && activeStage->tick == taskTick ? dt + activeStage->offsetSeconds : dt;
+}
+
 void MJScene::equationsOfMotion(double t, double timeStep [[maybe_unused]])
 {
     const auto fixedTick = this->getFixedStageTick();
@@ -393,7 +432,7 @@ void MJScene::equationsOfMotion(double t, double timeStep [[maybe_unused]])
     // which will take the recently updated qpos and qvel data,
     // do the fwd kinematics, and update the state messages.
     // These messages can then be read by the rest of modules.
-    this->dynamicsTask.ExecuteTaskList(nanos);
+    executeDynamicsTask(this->dynamicsTask, nanos, fixedTick ? 0.0 : this->stageOffsetFromTick(t, nanos));
 
     // Refresh after task callbacks, including direct StateData writes that
     // cannot mark the scene's explicit stale flag.
@@ -461,7 +500,7 @@ void MJScene::equationsOfMotionDiffusion(double t, double timeStep [[maybe_unuse
     this->synchronizeMujocoFromStates(model, data);
     data->time = t;
 
-    this->dynamicsDiffusionTask.ExecuteTaskList(nanos);
+    executeDynamicsTask(this->dynamicsDiffusionTask, nanos, this->stageOffsetFromTick(t, nanos));
 }
 
 void MJScene::preIntegration(uint64_t callTime)
