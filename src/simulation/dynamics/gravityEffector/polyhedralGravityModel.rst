@@ -100,9 +100,12 @@ For direct gravity evaluations, initialize the attached polyhedral model and che
 the returned error before evaluating it. In Python, ``initializeParameters()``
 returns ``None`` on success or an error string on failure. Simulation initialization
 performs this check through ``GravBodyData`` and reports a Basilisk error on failure.
-After correcting a rejected mesh, initialize the same model again before evaluating
-gravity. Each attempt discards previous facet and edge dyads, so successful retries
-use only the corrected mesh data.
+
+Both ``computeField()`` and ``computePotentialEnergy()`` raise ``BasiliskError`` before
+the first successful initialization and after any failed attempt. Each attempt
+discards the previous facet and edge dyads. Reinitialize after editing the mesh,
+even if the vertex and facet counts stay the same. Evaluation checks the mesh
+dimensions and vertex index bounds but cannot detect every change to the geometry.
 
 .. code-block:: python
 

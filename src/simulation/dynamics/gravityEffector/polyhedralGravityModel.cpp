@@ -18,6 +18,7 @@
  */
 
 #include "polyhedralGravityModel.h"
+#include "architecture/utilities/bskLogging.h"
 #include "simulation/dynamics/_GeneralModuleFiles/gravityEffector.h"
 
 #include <cmath>
@@ -40,6 +41,7 @@ inline double computeSolidangle(const Eigen::Vector3d ri, const Eigen::Vector3d 
 std::optional<std::string> PolyhedralGravityModel::initializeParameters()
 {
     // Discard dyads from previous attempts, including partially initialized rejected meshes.
+    this->initializedVertexCount = 0;
     this->FfDyad.clear();
     this->EeDyad.clear();
 
@@ -61,6 +63,7 @@ std::optional<std::string> PolyhedralGravityModel::initializeParameters()
 
     // Initializes edges parameters
     this->initializeEdges();
+    this->initializedVertexCount = this->xyzVertex.rows();
 
     return {};
 }
@@ -71,8 +74,24 @@ std::optional<std::string> PolyhedralGravityModel::initializeParameters(const Gr
     return this->initializeParameters();
 }
 
+void PolyhedralGravityModel::checkInitialized() const
+{
+    // A standalone model may have no gravity body to supply a logger.
+    if (this->initializedVertexCount == 0) {
+        BSKLogger{}.bskError("Polyhedral gravity parameters are not initialized. "
+                             "Call initializeParameters() or initBody() successfully before evaluation.");
+    }
+    // Both mesh arrays are public and can change after the dyads are built.
+    if (this->xyzVertex.rows() != this->initializedVertexCount || this->orderFacet.rows() != this->xyzFacet.rows() ||
+        this->orderFacet.minCoeff() < 1 || this->orderFacet.maxCoeff() > this->initializedVertexCount) {
+        BSKLogger{}.bskError("Polyhedral mesh dimensions changed or a vertex index is out of range. "
+                             "Check the mesh and call initializeParameters() again.");
+    }
+}
+
 Eigen::Vector3d PolyhedralGravityModel::computeField(const Eigen::Vector3d& pos_BP_P) const
 {
+    this->checkInitialized();
     const Eigen::Index nFacet = this->orderFacet.rows();
     const Eigen::Index nEdge = 3 * nFacet / 2;
 
@@ -153,6 +172,7 @@ Eigen::Vector3d PolyhedralGravityModel::computeField(const Eigen::Vector3d& pos_
 
 double PolyhedralGravityModel::computePotentialEnergy(const Eigen::Vector3d& pos_BP_P) const
 {
+    this->checkInitialized();
     const Eigen::Index nFacet = this->orderFacet.rows();
     const Eigen::Index nEdge = 3 * nFacet / 2;
 
