@@ -331,18 +331,24 @@ void Spacecraft::registerDynamics()
     this->linkInStates(this->dynManager);
     this->gravField.linkInStates(this->dynManager);
     this->hub.linkInStates(this->dynManager);
+    // The center-of-mass offset and its inertial velocity depend on the initial hub attitude and rate.
+    this->applyPrescribedMotion();
 
     // - Update the mass properties of the spacecraft to retrieve c_B and cDot_B to update r_BN_N and v_BN_N
     if (this->pointMassTranslationalOnly) {
         (*this->m_SC)(0, 0) = this->hub.mHub;
         (*this->ISCPntB_B) = this->hub.IHubPntBc_B;
     } else {
+        // Use the prescribed pose and rates at reset when converting the initial center-of-mass state to the hub state.
+        for (StateEffector* effector : this->states) {
+            effector->applyPrescribedCommands(this->timeBeforeNanos);
+        }
         this->updateSCMassProps(this->timeBefore);
     }
 
-    if (!this->pointMassTranslationalOnly) {
-        // - Edit r_BN_N and v_BN_N to take into account that point B and point C are not coincident
-        // - Pulling the state from the hub at this time gives us r_CN_N
+    // A written translation reference already specifies point B. Otherwise the initial state specifies point C.
+    const bool hubTranslationPrescribed = this->transRefInMsg.isLinked() && this->transRefInMsg.isWritten();
+    if (!this->pointMassTranslationalOnly && !hubTranslationPrescribed) {
         Eigen::Vector3d rInit_BN_N = this->hubR_N->stateView();
         Eigen::MRPd sigma_BN(this->hubSigma->stateView().data());
         Eigen::Matrix3d dcm_NB = sigma_BN.toRotationMatrix();
@@ -367,8 +373,6 @@ void Spacecraft::registerDynamics()
         (*dynIt)->linkInStates(this->dynManager);
     }
 
-    // If set, read in and prescribe attitude reference motion as initial states
-    this->applyPrescribedMotion();
     this->updateAcceptedInertialState();
 
     // Reset evaluates derivatives before the first synchronized update.
@@ -675,6 +679,9 @@ void Spacecraft::prepareIntegrationInputs(uint64_t integrateToThisTimeNanos)
 void Spacecraft::preIntegration(uint64_t integrateToThisTimeNanos)
 {
     this->timeStep = diffNanoToSec(integrateToThisTimeNanos, this->timeBeforeNanos); // - Find the time step in seconds
+    for (StateEffector* effector : this->states) {
+        effector->applyPrescribedCommands(this->timeBeforeNanos);
+    }
     if (integrateToThisTimeNanos == this->timeBeforeNanos) {
         this->applyPrescribedMotion();
         this->updateAcceptedInertialState();
@@ -756,6 +763,11 @@ void Spacecraft::postIntegration(uint64_t integrateToThisTimeNanos)
     this->hub.modifyStates(integrateToThisTime);
     this->applyPrescribedMotion();
     this->updateAcceptedInertialState();
+    // A command stamped at the endpoint sets up the next interval, after the completed step's delta-v.
+    for (StateEffector* effector : this->states) {
+        effector->applyPrescribedCommands(integrateToThisTimeNanos);
+    }
+
     // - Compute Energy and Momentum
     this->computeAcceptedStateEnergyMomentum();
 

@@ -113,3 +113,83 @@ def test_scenarioBskScenarios(show_plots, scenarioCase):
     # this check below just makes sure no sub-test failures were found
 
     assert testFailCount < 1, testMessages
+
+
+@pytest.mark.scenarioTest
+def test_solar_array_deployment(monkeypatch):
+    """Check the initial hub reaction and each element's translation across all four phases."""
+    import scenarioDeployingSolarArrays
+    from Basilisk.simulation.prescribedMotionStateEffector import PrescribedMotionStateEffector
+    from Basilisk.utilities.SimulationBaseClass import SimBaseClass
+
+    execute = SimBaseClass.ExecuteSimulation
+    phase_ends = []
+    translations = {}
+
+    def record_phase(sim):
+        execute(sim)
+        phase_ends.append(sim.TotalSim.CurrentNanos)
+        for task in sim.TaskList:
+            for model in task.TaskModels:
+                if isinstance(model, PrescribedMotionStateEffector):
+                    command_tick = model.prescribedTranslationInMsg.timeWritten()
+                    translations.setdefault(model.ModelTag, []).append((command_tick, model.getR_PM_M()[0][0]))
+
+    monkeypatch.setattr(SimBaseClass, "ExecuteSimulation", record_phase)
+    figures = scenarioDeployingSolarArrays.run(False)
+    array_rate = figures["scenarioDeployingSolarArrays_Array1ElementThetaDot"].axes[0].lines[0]
+    hub_y_rate = figures["scenarioDeployingSolarArrays_HubInertialAngularVelocity"].axes[0].lines[1]
+    assert array_rate.get_xdata()[1] == hub_y_rate.get_xdata()[1]
+    assert array_rate.get_ydata()[0] == hub_y_rate.get_ydata()[0] == 0.0  # [deg/s]
+    assert array_rate.get_ydata()[1] > 0.0 > hub_y_rate.get_ydata()[1]  # [deg/s]
+
+    assert len(phase_ends) == 4
+    stowed = (0, 0.0)  # [ns, m] command timestamp and applied x offset in the mount frame
+    array1 = (phase_ends[0], 4.0)  # [ns, m]
+    array2 = (phase_ends[2], -4.0)  # [ns, m]
+    for i in range(1, 11):
+        assert translations[f"array1Element{i}"] == [stowed, array1, array1, array1]
+        assert translations[f"array2Element{i}"] == [stowed, stowed, stowed, array2]
+
+
+@pytest.mark.scenarioTest
+@pytest.mark.parametrize("scenario, step", [("scenarioPrescribedScrewMotion", 10_000_000),
+                                            ("scenarioRotTransArrayDeployment", 50_000_000)])  # [ns]
+def test_prescribed_profilers_publish_before_effectors(monkeypatch, scenario, step):
+    """Check each effector's translation and rotation input headers when it runs."""
+    from Basilisk.simulation.prescribedMotionStateEffector import PrescribedMotionStateEffector
+    from Basilisk.utilities.SimulationBaseClass import SimBaseClass
+    from Basilisk.utilities.pythonVariableLogger import PythonVariableLogger
+
+    probes = []
+    add_model = SimBaseClass.AddModelToTask
+    execute = SimBaseClass.ExecuteSimulation
+
+    def add_with_probe(sim, task, model, *args, **kwargs):
+        if isinstance(model, PrescribedMotionStateEffector):
+            inputs = (model.prescribedTranslationInMsg, model.prescribedRotationInMsg)
+            probe = PythonVariableLogger({
+                "commands": lambda tick: [reader.timeWritten() if reader.isWritten() else -1 for reader in inputs]
+            })
+            # Equal priority and adjacent insertion put the probe immediately before this effector.
+            add_model(sim, task, probe, *args, **kwargs)
+            probes.append(probe)
+        return add_model(sim, task, model, *args, **kwargs)
+
+    class FirstStepComplete(Exception):
+        pass
+
+    def run_first_step(sim):
+        sim.ConfigureStopTime(step)
+        execute(sim)
+        raise FirstStepComplete
+
+    monkeypatch.setattr(SimBaseClass, "AddModelToTask", add_with_probe)
+    monkeypatch.setattr(SimBaseClass, "ExecuteSimulation", run_first_step)
+    with pytest.raises(FirstStepComplete):
+        importlib.import_module(scenario).run(False)
+
+    assert probes
+    for probe in probes:
+        assert probe.times().tolist() == [0, step]
+        assert probe.commands.tolist() == [[0, 0], [step, step]]

@@ -16,13 +16,14 @@
 
 import inspect
 import os
+from itertools import permutations
 
 import matplotlib
 import matplotlib.pyplot as plt
 import numpy as np
 import pytest
 
-from Basilisk.architecture import messaging
+from Basilisk.architecture import messaging, sysModel
 from Basilisk.simulation import gravityEffector
 from Basilisk.simulation import prescribedLinearTranslation
 from Basilisk.simulation import prescribedMotionStateEffector
@@ -38,6 +39,313 @@ splitPath = path.split('simulation')
 
 matplotlib.rc('xtick', labelsize=16)
 matplotlib.rc('ytick', labelsize=16)
+
+
+@pytest.mark.parametrize("command", [None, "translation", "rotation"])
+def test_prescribed_motion_starts_at_spacecraft_reset_epoch(command):
+    """Motion starts at spacecraft reset and a command only updates its own component."""
+    sc = spacecraft.Spacecraft()
+    sc.hub.mHub = 100.0  # [kg]
+    sc.hub.IHubPntBc_B = np.eye(3).tolist()  # [kg*m^2]
+    arm = prescribedMotionStateEffector.PrescribedMotionStateEffector()
+    arm.setIPntPc_P(np.zeros((3, 3)).tolist())  # massless reference frame
+    arm.setR_PM_M([1.0, 0.0, 0.0])  # [m]
+    arm.setRPrime_PM_M([0.2, 0.0, 0.0])  # [m/s]
+    arm.setRPrimePrime_PM_M([0.001, 0.0, 0.0])  # [m/s^2]
+    arm.setOmega_PM_P([0.0, 0.0, 0.3])  # [rad/s]
+    arm.setOmegaPrime_PM_P([0.0, 0.0, 0.1])  # [rad/s^2]
+    sc.addStateEffector(arm)
+    state = arm.prescribedMotionConfigLogOutMsg.addSubscriber()
+    epoch = 120_000_000_123_456_789  # [ns]
+    sc.Reset(epoch)
+    for seconds in (0, 1, 2):
+        time = epoch + macros.sec2nano(seconds)  # [ns]
+        if seconds:
+            sc.UpdateState(time)
+        assert state.isWritten() and state.timeWritten() == time
+        x = 1 + 0.2 * seconds + 0.0005 * seconds**2  # [m]
+        speed = 0.2 + 0.001 * seconds  # [m/s]
+        rate = 0.3 + 0.1 * seconds  # [rad/s]
+        if seconds == 2 and command == "translation":
+            x, speed = 4.5, 0.5  # [m], [m/s]
+        if seconds == 2 and command == "rotation":
+            rate = 0.75  # [rad/s]
+        np.testing.assert_allclose(state().r_BN_N, [x, 0, 0], rtol=0, atol=1e-12)
+        np.testing.assert_allclose(state().v_BN_N, [speed, 0, 0], rtol=0, atol=1e-12)
+        np.testing.assert_allclose(state().omega_BN_B, [0, 0, rate], rtol=0, atol=1e-12)
+        if seconds == 1 and command == "translation":
+            translation = messaging.PrescribedTranslationMsgPayload()
+            translation.r_PM_M = [4.0, 0.0, 0.0]  # [m]
+            translation.rPrime_PM_M = [0.5, 0.0, 0.0]  # [m/s]
+            source = messaging.PrescribedTranslationMsg().write(translation, time)
+            arm.prescribedTranslationInMsg.subscribeTo(source)
+        if seconds == 1 and command == "rotation":
+            rotation = messaging.PrescribedRotationMsgPayload()
+            rotation.omega_PM_P = [0.0, 0.0, 0.75]  # [rad/s]
+            source = messaging.PrescribedRotationMsg().write(rotation, time)
+            arm.prescribedRotationInMsg.subscribeTo(source)
+        arm.UpdateState(time)
+        if seconds == 1 and command == "translation":
+            np.testing.assert_allclose(state().r_BN_N, translation.r_PM_M, rtol=0, atol=1e-12)
+            np.testing.assert_allclose(state().v_BN_N, translation.rPrime_PM_M, rtol=0, atol=1e-12)
+
+
+@pytest.mark.parametrize("order", [*permutations(("publisher", "spacecraft", "arm")),
+                                   ("publisher", "spacecraft"), ("spacecraft", "publisher")], ids="-".join)
+def test_prescribed_commands_at_integration_boundaries(order):
+    """Task order may change when telemetry sees a command, but the integrated motion is the same."""
+    sim = SimulationBaseClass.SimBaseClass()
+    step = macros.sec2nano(1.0)  # [ns]
+    sim.CreateNewProcess("process").addTask(sim.CreateNewTask("task", step))
+    sc, arm = _spacecraft_with_prescribed_body()
+    rotation = messaging.PrescribedRotationMsg()
+    translation = messaging.PrescribedTranslationMsg()
+    arm.prescribedRotationInMsg.subscribeTo(rotation)
+    arm.prescribedTranslationInMsg.subscribeTo(translation)
+
+    class Publisher(sysModel.SysModel):
+        def UpdateState(self, tick):
+            """Start rotating at zero, then change the attitude, rate, and translation at one second."""
+            if tick in (0, step):
+                command = messaging.PrescribedRotationMsgPayload()
+                angle, rate = (0.0, 0.2) if tick == 0 else (0.45, 0.4)  # [rad], [rad/s]
+                command.sigma_PM = [np.tan(angle / 4), 0.0, 0.0]
+                command.omega_PM_P = [rate, 0.0, 0.0]
+                rotation.write(command, tick)
+            if tick == step:
+                motion = messaging.PrescribedTranslationMsgPayload()
+                motion.rPrimePrime_PM_M = [2.0, 0.0, 0.0]  # [m/s^2]
+                translation.write(motion, tick)
+
+    models = {"publisher": Publisher(), "spacecraft": sc, "arm": arm}
+    for name in order:
+        sim.AddModelToTask("task", models[name])
+    relative = arm.prescribedRotationOutMsg.addSubscriber()
+    position = arm.prescribedTranslationOutMsg.addSubscriber()
+    inertial = arm.prescribedMotionConfigLogOutMsg.addSubscriber()
+    sim.InitializeSimulation()
+    # When the publisher runs last, same-tick telemetry still contains the propagated attitude.
+    first_angle, first_rate = (0.2, 0.2) if order[-1] == "publisher" else (0.45, 0.4)  # [rad], [rad/s]
+    for tick, angle, rate, distance in [(step, first_angle, first_rate, 0.0),
+                                        (2 * step, 0.85, 0.4, 1.0)]:  # [ns], [rad], [rad/s], [m]
+        sim.ConfigureStopTime(tick)
+        sim.ExecuteSimulation()
+        assert relative.timeWritten() == position.timeWritten() == inertial.timeWritten() == tick
+        np.testing.assert_allclose(relative().sigma_PM, [np.tan(angle / 4), 0, 0], rtol=0, atol=1e-6)
+        np.testing.assert_allclose(relative().omega_PM_P, [rate, 0, 0], atol=1e-12)
+        np.testing.assert_allclose(inertial().sigma_BN, relative().sigma_PM, atol=1e-12)
+        # Equal masses: the hub moves half the prescribed displacement in the opposite direction.
+        np.testing.assert_allclose(position().r_PM_M, [distance, 0, 0], atol=1e-12)
+        hub = sc.scStateOutMsg.read()
+        np.testing.assert_allclose(hub.r_BN_N, [-0.5 * distance, 0, 0], atol=1e-12)
+        np.testing.assert_allclose(hub.TotalAccumDV_CN_N, np.zeros(3), atol=1e-12)
+
+
+def test_prescribed_command_between_dynamics_ticks():
+    """An early effector call preserves both outputs until dynamics reaches the command."""
+    sc, arm = _spacecraft_with_prescribed_body()
+    relative = arm.prescribedRotationOutMsg.addSubscriber()
+    inertial = arm.prescribedMotionConfigLogOutMsg.addSubscriber()
+    step = macros.sec2nano(1.0)  # [ns]
+    sc.Reset(0)
+    sc.UpdateState(step)
+    command = messaging.PrescribedRotationMsgPayload()
+    command.sigma_PM = [0.1, 0.0, 0.0]  # [-]
+    command.omegaPrime_PM_P = [0.2, 0.0, 0.0]  # [rad/s^2]
+    source = messaging.PrescribedRotationMsg().write(command, step + step // 4)
+    arm.prescribedRotationInMsg.subscribeTo(source)
+    arm.UpdateState(step + step // 2)
+    assert relative.timeWritten() == inertial.timeWritten() == step
+    np.testing.assert_array_equal(relative().sigma_PM, np.zeros(3))
+    np.testing.assert_array_equal(inertial().sigma_BN, np.zeros(3))
+    sc.UpdateState(2 * step)
+    assert relative.timeWritten() == inertial.timeWritten() == 2 * step
+    np.testing.assert_allclose(relative().sigma_PM, command.sigma_PM, atol=1e-14)
+    np.testing.assert_allclose(relative().omega_PM_P, [0.15, 0, 0], atol=1e-14)  # [rad/s] after 0.75 s
+
+
+def _spacecraft_with_prescribed_body():
+    sc = spacecraft.Spacecraft()
+    sc.hub.mHub = 1.0  # [kg]
+    sc.hub.IHubPntBc_B = np.eye(3).tolist()  # [kg*m^2]
+    arm = prescribedMotionStateEffector.PrescribedMotionStateEffector()
+    arm.setMass(1.0)  # [kg]
+    arm.setIPntPc_P(np.diag([1.0, 2.0, 3.0]).tolist())  # [kg*m^2]
+    sc.addStateEffector(arm)
+    return sc, arm
+
+
+@pytest.mark.parametrize("initialization", ["setters", "messages"])
+def test_prescribed_initial_state_preserves_spacecraft_center_of_mass(initialization):
+    """Setters and commands written before reset give the same hub and center-of-mass motion."""
+    sc, arm = _spacecraft_with_prescribed_body()
+    sc.hub.r_CN_NInit = [100.0, 0.0, 0.0]  # [m]
+    sc.hub.v_CN_NInit = [10.0, 0.0, 0.0]  # [m/s]
+    position = [2.0, 0.0, 0.0]  # [m]
+    velocity = [4.0, 0.0, 0.0]  # [m/s]
+    attitude = [0.1, 0.0, 0.0]  # [-] MRPs
+    epoch = macros.sec2nano(5.0)  # [ns]
+    if initialization == "setters":
+        arm.setR_PM_M(position)
+        arm.setRPrime_PM_M(velocity)
+        arm.setSigma_PM(attitude)
+    else:
+        translation = messaging.PrescribedTranslationMsgPayload()
+        translation.r_PM_M, translation.rPrime_PM_M = position, velocity
+        rotation = messaging.PrescribedRotationMsgPayload()
+        rotation.sigma_PM = attitude
+        arm.prescribedTranslationInMsg.subscribeTo(messaging.PrescribedTranslationMsg().write(translation, epoch))
+        arm.prescribedRotationInMsg.subscribeTo(messaging.PrescribedRotationMsg().write(rotation, epoch))
+
+    rotation_out = arm.prescribedRotationOutMsg.addSubscriber()
+    for update, elapsed in ((sc.Reset, 0), (sc.UpdateState, 0), (sc.UpdateState, 1)):  # [s] since reset
+        tick = epoch + macros.sec2nano(elapsed)  # [ns]
+        update(tick)
+        state = sc.scStateOutMsg.read()
+        # Equal masses put the center of mass halfway between the hub and the moving arm.
+        np.testing.assert_allclose(state.r_BN_N, [99.0 + 8.0 * elapsed, 0, 0], rtol=0, atol=1e-12)  # [m]
+        np.testing.assert_allclose(state.v_BN_N, [8.0, 0, 0], rtol=0, atol=1e-12)  # [m/s]
+        np.testing.assert_allclose(state.r_CN_N, [100.0 + 10.0 * elapsed, 0, 0], rtol=0, atol=1e-12)  # [m]
+        np.testing.assert_allclose(state.v_CN_N, [10.0, 0, 0], rtol=0, atol=1e-12)  # [m/s]
+        assert rotation_out.timeWritten() == tick
+        np.testing.assert_allclose(rotation_out().sigma_PM, attitude, rtol=0, atol=1e-14)
+
+
+@pytest.mark.parametrize("translation_reference", ["disconnected", "unwritten", "written"])
+def test_offset_arm_reset_with_hub_attitude_reference(translation_reference):
+    """A written hub attitude and rate orient the center-of-mass offset at reset."""
+    sc, arm = _spacecraft_with_prescribed_body()
+    sc.hub.r_CN_NInit = [100.0, 0.0, 0.0]  # [m]
+    sc.hub.v_CN_NInit = [10.0, 0.0, 0.0]  # [m/s]
+    epoch = macros.sec2nano(5.0)  # [ns]
+    motion = messaging.PrescribedTranslationMsgPayload()
+    motion.r_PM_M = [2.0, 0.0, 0.0]  # [m]
+    arm.prescribedTranslationInMsg.subscribeTo(messaging.PrescribedTranslationMsg().write(motion, epoch))
+    attitude = messaging.AttRefMsgPayload()
+    attitude.sigma_RN = [0.0, 0.0, np.tan(np.pi / 8)]  # [-] 90 degrees about inertial z
+    attitude.omega_RN_N = [0.5, 0.0, 0.0]  # [rad/s]
+    sc.attRefInMsg.subscribeTo(messaging.AttRefMsg().write(attitude, epoch))
+
+    # Equal masses put C one meter along inertial y from B. Its velocity relative to B is along z.
+    hub_position = [100.0, -1.0, 0.0]  # [m]
+    hub_velocity = [10.0, 0.0, -0.5]  # [m/s]
+    if translation_reference != "disconnected":
+        reference = messaging.TransRefMsg()
+        sc.transRefInMsg.subscribeTo(reference)
+        if translation_reference == "written":
+            hub_position = [20.0, 0.0, 0.0]  # [m]
+            hub_velocity = [3.0, 0.0, 0.0]  # [m/s]
+            translation = messaging.TransRefMsgPayload()
+            translation.r_RN_N, translation.v_RN_N = hub_position, hub_velocity
+            reference.write(translation, epoch)
+
+    sc.Reset(epoch)
+    state = sc.scStateOutMsg.read()
+    np.testing.assert_allclose(state.r_BN_N, hub_position, rtol=0, atol=1e-12)  # [m]
+    np.testing.assert_allclose(state.v_BN_N, hub_velocity, rtol=0, atol=1e-12)  # [m/s]
+    np.testing.assert_allclose(state.r_CN_N, np.add(hub_position, [0, 1, 0]), rtol=0, atol=1e-12)  # [m]
+    np.testing.assert_allclose(state.v_CN_N, np.add(hub_velocity, [0, 0, 0.5]), rtol=0, atol=1e-12)  # [m/s]
+
+
+@pytest.mark.parametrize("epoch", [0, 120_000_000_000_000_000])  # [ns]
+def test_prescribed_commands_propagate_from_each_write_time(epoch):
+    """Late samples use their own write times, and held samples leave the integrated attitude free to advance."""
+    sc, arm = _spacecraft_with_prescribed_body()
+    step = macros.sec2nano(1.0)  # [ns]
+    translation = messaging.PrescribedTranslationMsgPayload()
+    translation.r_PM_M = [1.0, 0.0, 0.0]  # [m]
+    translation.rPrime_PM_M = [2.0, 0.0, 0.0]  # [m/s]
+    translation.rPrimePrime_PM_M = [0.5, 0.0, 0.0]  # [m/s^2]
+    position_source = messaging.PrescribedTranslationMsg().write(translation, epoch)
+    rotation_source = messaging.PrescribedRotationMsg()
+    arm.prescribedTranslationInMsg.subscribeTo(position_source)
+    arm.prescribedRotationInMsg.subscribeTo(rotation_source)
+    position = arm.prescribedTranslationOutMsg.addSubscriber()
+    rotation = arm.prescribedRotationOutMsg.addSubscriber()
+    sc.Reset(epoch)
+
+    # Position, speed, angle and angular rate at successive dynamics ticks [m, m/s, rad, rad/s].
+    expected = [(1.0, 2.0, 0.0, 0.0), (3.25, 2.5, 0.16, 0.12),
+                (8.4375, 0.75, 0.30, 0.16), (8.9375, 0.25, 0.48, 0.20)]
+    for index, (x, speed, angle, rate) in enumerate(expected):
+        tick = epoch + index * step  # [ns]
+        sc.UpdateState(tick)
+        if index == 1:
+            command = messaging.PrescribedRotationMsgPayload()
+            command.sigma_PM = [0.0, 0.0, np.tan(0.16 / 4)]  # 0.16 rad about z
+            command.omega_PM_P = [0.0, 0.0, 0.1]  # [rad/s]
+            command.omegaPrime_PM_P = [0.0, 0.0, 0.04]  # [rad/s^2]
+            rotation_source.write(command, tick - step // 2)
+        if index == 2:
+            translation.r_PM_M = [8.0, 0.0, 0.0]  # [m]
+            translation.rPrime_PM_M = [1.0, 0.0, 0.0]  # [m/s]
+            translation.rPrimePrime_PM_M = [-0.5, 0.0, 0.0]  # [m/s^2]
+            position_source.write(translation, tick - step // 2)
+        arm.UpdateState(tick)
+        assert position.timeWritten() == rotation.timeWritten() == tick
+        np.testing.assert_allclose(position().r_PM_M, [x, 0, 0])
+        np.testing.assert_allclose(position().rPrime_PM_M, [speed, 0, 0])
+        np.testing.assert_allclose(rotation().omega_PM_P, [0, 0, rate])
+        np.testing.assert_allclose(rotation().sigma_PM, [0, 0, np.tan(angle / 4)], rtol=0, atol=1e-6)
+
+
+@pytest.mark.parametrize("gravity_query_time", [1.0, 5.0])  # [s]
+def test_direct_energy_after_prescribed_motion_command(gravity_query_time):
+    """An energy query uses the commanded body inertia and center-of-mass velocity at the accepted tick."""
+    sc, arm = _spacecraft_with_prescribed_body()
+    sc.Reset(0)
+    tick = macros.sec2nano(1.0)  # [ns]
+    sc.UpdateState(tick)
+
+    rotation = messaging.PrescribedRotationMsgPayload()
+    rotation.sigma_PM = [0.0, 0.0, np.tan(np.pi / 8)]  # +90 deg about z maps body x to inertial y
+    rotation.omega_PM_P = [1.0, 0.0, 0.0]  # [rad/s]
+    rotation_source = messaging.PrescribedRotationMsg().write(rotation, tick)
+    arm.prescribedRotationInMsg.subscribeTo(rotation_source)
+    translation = messaging.PrescribedTranslationMsgPayload()
+    translation.rPrime_PM_M = [0.0, 0.0, 2.0]  # [m/s]
+    translation.rPrimePrime_PM_M = [0.0, 0.0, 1.0]  # [m/s^2]
+    translation_source = messaging.PrescribedTranslationMsg().write(translation, tick)
+    arm.prescribedTranslationInMsg.subscribeTo(translation_source)
+    arm.UpdateState(tick)
+
+    sc.computeEnergyMomentum(gravity_query_time)
+    # The two 1 kg bodies have a center-of-mass speed of 1 m/s. Spinning about the arm's x axis adds 0.5 J.
+    assert sc.totRotEnergy == pytest.approx(1.5)  # [J]
+    assert sc.totOrbEnergy == pytest.approx(1.0)  # [J]
+    np.testing.assert_allclose(np.ravel(sc.totRotAngMomPntC_N), [0.0, 1.0, 0.0], atol=1e-14)  # [kg*m^2/s]
+
+
+def test_branch_follows_accepted_attitude_reference():
+    """A fixed mount must follow a new hub attitude at the end of a positive step."""
+    sim = SimulationBaseClass.SimBaseClass()
+    process = sim.CreateNewProcess("process")
+    step = macros.sec2nano(1.0)  # [ns]
+    process.addTask(sim.CreateNewTask("task", step))
+    sc = spacecraft.Spacecraft()
+    sc.hub.mHub = 5.0  # [kg]
+    sc.hub.IHubPntBc_B = np.eye(3).tolist()  # [kg*m^2]
+    platform = prescribedMotionStateEffector.PrescribedMotionStateEffector()
+    platform.setR_MB_B([2.0, 0.0, 0.0])  # [m]
+    sc.addStateEffector(platform)
+    platform_state = platform.prescribedMotionConfigLogOutMsg.addSubscriber()
+    ref = messaging.AttRefMsgPayload()
+    source = messaging.AttRefMsg().write(ref)
+    sc.attRefInMsg.subscribeTo(source)
+    sim.AddModelToTask("task", sc, 2)
+    sim.AddModelToTask("task", platform, 1)
+    sim.InitializeSimulation()
+    sim.ConfigureStopTime(0)
+    sim.ExecuteSimulation()
+    np.testing.assert_array_equal(platform_state().r_BN_N, [2.0, 0.0, 0.0])  # [m]
+
+    ref.sigma_RN = [0.0, 0.0, np.tan(np.pi / 8)]  # MRP for 90 degrees about +z
+    source.write(ref, step)
+    sim.ConfigureStopTime(step)
+    sim.ExecuteSimulation()
+    assert platform_state.timeWritten() == step
+    np.testing.assert_allclose(platform_state().sigma_BN, ref.sigma_RN, atol=1e-14)
+    np.testing.assert_allclose(platform_state().r_BN_N, [0.0, 2.0, 0.0], atol=1e-14)  # [m]
 
 
 @pytest.mark.parametrize("theta_init", [0.0, macros.D2R * 10.0, macros.D2R * -5.0])
@@ -146,7 +454,6 @@ def test_prescribed_motion_state_effector(show_plots,
     prescribed_body.setSigma_PM(sigma_P0M)
     prescribed_body.setSigma_MB([0.0, 0.0, 0.0])
     sc_object.addStateEffector(prescribed_body)
-    sim.AddModelToTask(task_name, prescribed_body)
 
     # Create the prescribed rotational motion profiler
     ang_accel_max = 0.5 * macros.D2R  # [rad/s^2]
@@ -185,6 +492,7 @@ def test_prescribed_motion_state_effector(show_plots,
     prescribed_translation_msg = messaging.LinearTranslationRigidBodyMsg().write(prescribed_translation_msg_data)
     one_dof_translation_profiler.linearTranslationRigidBodyInMsg.subscribeTo(prescribed_translation_msg)
     prescribed_body.prescribedTranslationInMsg.subscribeTo(one_dof_translation_profiler.prescribedTranslationOutMsg)
+    sim.AddModelToTask(task_name, prescribed_body)
 
     # Add Earth gravity to the simulation
     earth_gravity = gravityEffector.GravBodyData()
