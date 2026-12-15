@@ -20,7 +20,9 @@
 #include "NBodyGravity.h"
 
 #include <algorithm>
+#include <functional>
 #include <optional>
+#include <utility>
 #include <vector>
 
 #include "architecture/utilities/avsEigenSupport.h"
@@ -47,70 +49,69 @@ ReadFunctor<SpicePlanetStateMsgPayload>* stateReader(GravitySource& source)
     return source.gravBody && source.gravBody->planetBodyInMsg.isLinked() ? &source.gravBody->planetBodyInMsg : nullptr;
 }
 
-struct SourcePose
-{
-    std::shared_ptr<GravityModel> model;
-    bool central;
-    Eigen::Vector3d position = Eigen::Vector3d::Zero(); // [m] in the ephemeris frame
-    Eigen::Matrix3d dcm_PN = Eigen::Matrix3d::Identity();
+} // namespace
 
-    Eigen::Vector3d acceleration(const Eigen::Vector3d& displacement_N) const
-    {
-        return dcm_PN.transpose() * model->computeField(dcm_PN * displacement_N);
-    }
-};
-
-SourcePose sampleSource(GravitySource& source, std::optional<uint64_t> taskTick)
+Eigen::Vector3d NBodyGravity::SourcePose::acceleration(const Eigen::Vector3d& displacement_N) const
 {
-    SourcePose pose{ getGravityModel(source), isCentral(source) };
+    return dcm_PN.transpose() * model->computeField(dcm_PN * displacement_N);
+}
+
+NBodyGravity::SourcePose::SourcePose(GravitySource& source, std::optional<uint64_t> taskTick)
+    : model(getGravityModel(source))
+    , central(isCentral(source))
+{
     auto* reader = stateReader(source);
     if (!reader) {
-        return pose;
+        return;
     }
     auto sample = (*reader)();
     const double dt = taskTick ? MJScene::getDynamicsTimeOffset(*taskTick, reader->timeWritten()) : 0.0; // [s]
-    pose.position = Eigen::Vector3d(sample.PositionVector);
-    pose.dcm_PN = c2DArray2EigenMatrix3d(sample.J20002Pfix);
-    if (pose.dcm_PN.isZero()) { // Position-only ephemerides are inertially aligned.
-        pose.dcm_PN.setIdentity();
+    position = Eigen::Vector3d(sample.PositionVector);
+    dcm_PN = c2DArray2EigenMatrix3d(sample.J20002Pfix);
+    if (dcm_PN.isZero()) { // Position-only ephemerides are inertially aligned.
+        dcm_PN.setIdentity();
     }
     if (dt != 0.0) {
-        pose.position += dt * Eigen::Vector3d(sample.VelocityVector);
-        const Eigen::Matrix3d dcm_NP = pose.dcm_PN.transpose();
+        position += dt * Eigen::Vector3d(sample.VelocityVector);
+        const Eigen::Matrix3d dcm_NP = dcm_PN.transpose();
         const auto spin = planetSpin(dcm_NP, c2DArray2EigenMatrix3d(sample.J20002Pfix_dot).transpose());
-        pose.dcm_PN = advanceDcm(dcm_NP, spin, dt).transpose();
+        dcm_PN = advanceDcm(dcm_NP, spin, dt).transpose();
     }
-    return pose;
 }
 
-std::vector<SourcePose> sampleSources(std::map<std::string, GravitySource>& sources, std::optional<uint64_t> taskTick)
+const NBodyGravity::SourcePose* NBodyGravity::sampleSources(std::vector<SourcePose>& poses,
+                                                            std::optional<uint64_t> taskTick)
 {
-    std::vector<SourcePose> poses;
-    poses.reserve(sources.size());
+    // Trial stages can share a timestamp. Reuse storage, but read every source again.
+    poses.clear();
+    poses.reserve(sources.size()); // Keep the central pose pointer stable during insertion.
+    const SourcePose* central = nullptr;
     for (auto& [_, source] : sources) {
-        poses.push_back(sampleSource(source, taskTick));
+        const auto& pose = poses.emplace_back(source, taskTick);
+        if (pose.central && !central) {
+            central = &pose;
+        }
     }
-    return poses;
+    return central;
 }
 
-Eigen::Vector3d targetAcceleration(const std::vector<SourcePose>& sources, const SCStatesMsgPayload& target)
+Eigen::Vector3d NBodyGravity::targetAcceleration(const std::vector<SourcePose>& poses,
+                                                 const SourcePose* central,
+                                                 const SCStatesMsgPayload& target)
 {
-    const auto central =
-        std::find_if(sources.begin(), sources.end(), [](const SourcePose& source) { return source.central; });
-    const Eigen::Vector3d origin = central == sources.end() ? Eigen::Vector3d::Zero() : central->position;
+    const Eigen::Vector3d origin = central ? central->position : Eigen::Vector3d::Zero();
     const Eigen::Vector3d targetPosition(target.r_BN_N);
     Eigen::Vector3d acceleration = Eigen::Vector3d::Zero();
-    for (const auto& source : sources) {
+    for (const auto& source : poses) {
         const Eigen::Vector3d sourceToOrigin = origin - source.position;
         acceleration += source.acceleration(sourceToOrigin + targetPosition);
-        if (central != sources.end() && !source.central) {
+        if (central && !source.central) {
             // Subtract this source's acceleration on the moving central body at the same stage.
             acceleration -= source.acceleration(sourceToOrigin);
         }
     }
     return acceleration;
 }
-} // namespace
 
 void NBodyGravity::Reset(uint64_t CurrentSimNanos [[maybe_unused]])
 {
@@ -168,7 +169,10 @@ void NBodyGravity::Reset(uint64_t CurrentSimNanos [[maybe_unused]])
 
 void NBodyGravity::UpdateState(uint64_t CurrentSimNanos)
 {
-    const auto poses = sampleSources(sources, CurrentSimNanos);
+    if (targets.empty()) {
+        return;
+    }
+    const auto* central = sampleSources(sourcePoses, CurrentSimNanos);
     for (auto&& [_, target] : targets) {
         auto targetStatePayload = target.centerOfMassStateInMsg();
         Eigen::Matrix3d dcm_BN = std::invoke([&]() {
@@ -177,7 +181,7 @@ void NBodyGravity::UpdateState(uint64_t CurrentSimNanos)
             return cArray2EigenMatrix3d(*dcm_BN);
         });
 
-        auto gravity_N = targetAcceleration(poses, targetStatePayload);
+        auto gravity_N = targetAcceleration(sourcePoses, central, targetStatePayload);
         auto gravity_B = dcm_BN * gravity_N;
 
         auto massPropPayload = target.massPropertiesInMsg();
@@ -259,11 +263,13 @@ GravityTarget& NBodyGravity::addGravityTarget(std::string name, MJBody& body)
 
 Eigen::Vector3d NBodyGravity::computeAccelerationFromSource(GravitySource& source, Eigen::Vector3d r_J2000)
 {
-    const auto pose = sampleSource(source, std::nullopt);
+    const SourcePose pose(source, std::nullopt);
     return pose.acceleration(r_J2000 - pose.position);
 }
 
 Eigen::Vector3d NBodyGravity::computeAccelerationOnTarget(GravityTarget& target)
 {
-    return targetAcceleration(sampleSources(sources, std::nullopt), target.centerOfMassStateInMsg());
+    std::vector<SourcePose> poses;
+    const auto* central = sampleSources(poses, std::nullopt);
+    return targetAcceleration(poses, central, target.centerOfMassStateInMsg());
 }

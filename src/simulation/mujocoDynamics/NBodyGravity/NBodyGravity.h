@@ -20,19 +20,27 @@
 #ifndef N_BODY_GRAVITY_FORCE
 #define N_BODY_GRAVITY_FORCE
 
+#include <cstdint>
 #include <map>
 #include <memory>
+#include <optional>
 #include <string>
+#include <vector>
 
 #include <Eigen/Dense>
 
 #include "architecture/_GeneralModuleFiles/sys_model.h"
 #include "architecture/messaging/messaging.h"
+#include "architecture/msgPayloadDefC/ForceAtSiteMsgPayload.h"
+#include "architecture/msgPayloadDefC/SCMassPropsMsgPayload.h"
+#include "architecture/msgPayloadDefC/SCStatesMsgPayload.h"
 #include "architecture/msgPayloadDefC/SpicePlanetStateMsgPayload.h"
 #include "architecture/utilities/bskLogging.h"
 #include "simulation/dynamics/_GeneralModuleFiles/gravityModel.h"
 
+#include "simulation/mujocoDynamics/_GeneralModuleFiles/MJBody.h"
 #include "simulation/mujocoDynamics/_GeneralModuleFiles/MJScene.h"
+#include "simulation/mujocoDynamics/_GeneralModuleFiles/MJSite.h"
 
 class GravBodyData;
 
@@ -206,6 +214,24 @@ class NBodyGravity : public SysModel
 
     std::map<std::string, GravitySource> sources; ///< Map of gravity sources by name.
     std::map<std::string, GravityTarget> targets; ///< Map of gravity targets by name.
+
+  private:
+    struct SourcePose
+    {
+        SourcePose(GravitySource& source, std::optional<uint64_t> taskTick);
+        Eigen::Vector3d acceleration(const Eigen::Vector3d& displacement_N) const;
+
+        std::shared_ptr<GravityModel> model;
+        bool central;
+        Eigen::Vector3d position = Eigen::Vector3d::Zero(); //!< [m] Position in the ephemeris frame.
+        Eigen::Matrix3d dcm_PN = Eigen::Matrix3d::Identity();
+    };
+
+    const SourcePose* sampleSources(std::vector<SourcePose>& poses, std::optional<uint64_t> taskTick);
+    static Eigen::Vector3d targetAcceleration(const std::vector<SourcePose>& poses,
+                                              const SourcePose* central,
+                                              const SCStatesMsgPayload& target);
+    std::vector<SourcePose> sourcePoses; //!< Reusable storage for one dynamics evaluation.
 };
 
 #endif
