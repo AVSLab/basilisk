@@ -39,6 +39,18 @@
 #include <stdint.h> // For uint64_t
 #include <stdio.h>
 
+#if defined(__cplusplus) && !defined(SWIG)
+/** @brief Convert an absolute simulation clock tick to integrator time.
+ * @param nanos [ns] Simulation epoch.
+ * @return Epoch in seconds, with the fractional second converted separately for long simulations.
+ */
+static inline double epochSeconds(uint64_t nanos)
+{
+    constexpr uint64_t nanosPerSecond = 1000000000; // [ns/s]
+    return static_cast<double>(nanos / nanosPerSecond) + static_cast<double>(nanos % nanosPerSecond) / nanosPerSecond;
+}
+#endif
+
 /**
  * Converts nanoseconds to seconds (double), with basic precision check.
  * Returns NAN if conversion would lose precision.

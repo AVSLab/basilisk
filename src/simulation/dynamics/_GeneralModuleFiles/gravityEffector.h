@@ -118,12 +118,44 @@ class GravBodyData
     BSKLogger bskLogger; /**< -- BSK Logging */
 
   private:
-    /** @brief Extrapolate the planet orientation and its derivative to an evaluation time.
-     * @param simTimeNanos Evaluation time [ns].
+    /** @brief Compute the ephemeris offset for an integrator stage.
+     * @param stageTimeSeconds Absolute simulation time of the stage, which may precede time zero [s].
+     * @return Stage time minus the ephemeris write time [s].
+     */
+    double ephemerisOffset(double stageTimeSeconds) const;
+
+    /** @brief Compute the ephemeris offset for an integer simulation tick.
+     * @param timeNanos Absolute simulation tick [ns].
+     * @return Tick time minus the ephemeris write time [s].
+     */
+    double ephemerisOffset(uint64_t timeNanos) const;
+
+    /** @brief Extrapolate the body's inertial position using its sampled velocity.
+     * @param dt Signed time since the ephemeris write [s].
+     * @return Body position in the ephemeris inertial frame [m].
+     */
+    Eigen::Vector3d positionAtOffset(double dt) const;
+
+    /** @brief Evaluate the specific gravitational potential using the body's extrapolated orientation.
+     * @param r_I Position relative to the body, in inertial components [m].
+     * @param dt Signed time since the ephemeris write [s].
+     * @return Specific gravitational potential [m^2/s^2].
+     */
+    double potentialAtOffset(const Eigen::Vector3d& r_I, double dt) const;
+
+    /** @brief Evaluate gravitational acceleration using the body's extrapolated orientation.
+     * @param r_I Position relative to the body, in inertial components [m].
+     * @param dt Signed time since the ephemeris write [s].
+     * @return Acceleration in inertial components [m/s^2].
+     */
+    Eigen::Vector3d gravityAtOffset(const Eigen::Vector3d& r_I, double dt);
+
+    /** @brief Extrapolate the planet orientation and its derivative from the ephemeris message.
+     * @param dt Signed time since the ephemeris message [s].
      * @param dcmAdvanced_NPfix Output rotation from body-fixed to inertial coordinates [-].
      * @param dcmAdvanced_NPfix_dot Output time derivative of dcmAdvanced_NPfix [1/s].
      */
-    void computePlanetOrientation(uint64_t simTimeNanos,
+    void computePlanetOrientation(double dt,
                                   Eigen::Matrix3d& dcmAdvanced_NPfix,
                                   Eigen::Matrix3d& dcmAdvanced_NPfix_dot) const;
 
@@ -162,8 +194,15 @@ class GravityEffector : public SysModel
      */
     void computeGravityField(Eigen::Vector3d r_cF_N, Eigen::Vector3d rDot_cF_N);
 
-    /** Updates the inertial position and velocity properties */
+    /** @brief Update inertial position and velocity at the current integration stage. */
     void updateInertialPosAndVel(Eigen::Vector3d r_BF_N, Eigen::Vector3d rDot_BF_N);
+
+    /** @brief Update inertial position and velocity at the spacecraft output epoch.
+     * @param r_BF_N Spacecraft position relative to the integration origin, in inertial components [m].
+     * @param rDot_BF_N Spacecraft velocity relative to the integration origin, in inertial components [m/s].
+     * @param outputTimeNanos Accepted spacecraft epoch [ns].
+     */
+    void updateInertialPosAndVel(Eigen::Vector3d r_BF_N, Eigen::Vector3d rDot_BF_N, uint64_t outputTimeNanos);
 
     /** @brief Accumulate specific potential energy from the associated gravity bodies.
      * @param r_cF_N Spacecraft center-of-mass position relative to the integration origin, in inertial coordinates [m].
@@ -179,12 +218,21 @@ class GravityEffector : public SysModel
     void addGravBody(std::shared_ptr<GravBodyData> gravBody);
 
   private:
-    /** @brief Extrapolate a planet position with constant velocity.
-     * @param bodyData Planet data supplying the position and velocity.
-     * @param simTimeNanos Evaluation time [ns].
-     * @return Planet position in inertial coordinates [m].
+    friend class Spacecraft;
+
+    /** @brief Compute the current stage's time offset from a gravity body's ephemeris.
+     * @param body Body whose ephemeris supplies the write time.
+     * @return Stage time minus the body's ephemeris write time [s].
      */
-    Eigen::Vector3d getEulerSteppedGravBodyPosition(std::shared_ptr<GravBodyData> bodyData, uint64_t simTimeNanos);
+    double currentEphemerisOffset(const GravBodyData& body) const;
+
+    /** @brief Update the spacecraft's inertial position and velocity from its state relative to the integration origin.
+     * @param r_BF_N Spacecraft position relative to the integration origin, in inertial components [m].
+     * @param rDot_BF_N Spacecraft velocity relative to the integration origin, in inertial components [m/s].
+     * @param dt Signed offset from the central body's ephemeris write time to the evaluation time [s].
+     *           A negative value extrapolates the central body's position backward from that epoch.
+     */
+    void updateInertialPosAndVelAtOffset(const Eigen::Vector3d& r_BF_N, const Eigen::Vector3d& rDot_BF_N, double dt);
 
     /** Writes to centralBodyOutMsg if it is linked and there is a central body */
     void writeOutputMessages(uint64_t currentSimNanos);
@@ -203,8 +251,9 @@ class GravityEffector : public SysModel
     BSKLogger bskLogger; /**< -- BSK Logging */
 
   private:
-    Eigen::MatrixXd* gravProperty;             /**< [-] g_N property for output */
-    Eigen::MatrixXd* timeCorr;                 /**< [-] Time correlation property */
+    DynParamManager::InertialFrame* inertialFrame = nullptr; //!< Frame of the registered spacecraft.
+    Eigen::MatrixXd* gravProperty;                           /**< [-] g_N property for output */
+    Eigen::MatrixXd* timeCorr;                               /**< [-] Time correlation property */
     Eigen::MatrixXd* inertialPositionProperty; /**< [m] r_N inertial position relative to system spice zeroBase/refBase
                                                   coordinate frame, property for output. */
     Eigen::MatrixXd* inertialVelocityProperty; /**< [m/s] v_N inertial velocity relative to system spice

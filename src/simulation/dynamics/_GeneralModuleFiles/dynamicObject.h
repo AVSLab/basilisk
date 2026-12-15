@@ -31,6 +31,7 @@
 #include "stateEffector.h"
 #include "stateVecIntegrator.h"
 #include <memory>
+#include <optional>
 #include <stdint.h>
 #include <vector>
 
@@ -152,6 +153,9 @@ class DynamicObject : public SysModel
     DynamicObject* integrationOwner = nullptr;      ///< Borrowed primary object, or null for independent integration.
 
   protected:
+    /** @brief Return the integer tick at or before the active fixed Runge-Kutta stage, if representable. */
+    std::optional<uint64_t> getFixedStageTick() const noexcept;
+
     /** @brief Reject changes that would invalidate the fixed state layout. */
     void requireMutableTopology(const char* operation) const;
 };
