@@ -77,13 +77,7 @@ void Spacecraft::Reset(uint64_t CurrentSimNanos)
     this->registerDynamics();
 
     this->updateAcceptedInertialState();
-    this->writeOutputStateMessages(CurrentSimNanos);
-    // - Loop over stateEffectors to call writeOutputStateMessages and write initial state output messages
-    std::vector<StateEffector*>::iterator it;
-    for (it = this->states.begin(); it != this->states.end(); it++) {
-        // - Call writeOutputStateMessages for stateEffectors
-        (*it)->writeOutputStateMessages(CurrentSimNanos);
-    }
+    this->writeAcceptedStateMessages();
 
     for (StateEffector* stateEffector : this->states) {
         stateEffector->freezeTopology();
@@ -245,20 +239,20 @@ void Spacecraft::UpdateState(uint64_t CurrentSimNanos)
 {
     if (this->getIntegrationOwner()) {
         this->gravField.writeOutputMessages(CurrentSimNanos);
-        if (!this->dynManager.inertialFrame.acceptedTimeNanos) {
-            return; // A failed trial left the state-engine properties at an intermediate stage.
-        }
     } else {
         this->integrateState(CurrentSimNanos);
     }
+    this->writeAcceptedStateMessages();
+}
 
-    // A synchronized secondary can publish between integration steps.
+void Spacecraft::writeAcceptedStateMessages()
+{
+    if (!this->dynManager.inertialFrame.acceptedTimeNanos) {
+        return; // A failed trial left the state-engine properties at an intermediate stage.
+    }
     this->writeOutputStateMessages(this->timeBeforeNanos);
-    // - Loop over stateEffectors to call writeOutputStateMessages
-    std::vector<StateEffector*>::iterator it;
-    for (it = this->states.begin(); it != this->states.end(); it++) {
-        // - Call writeOutputStateMessages for stateEffectors
-        (*it)->writeOutputStateMessages(this->timeBeforeNanos);
+    for (StateEffector* effector : this->states) {
+        effector->writeOutputStateMessages(this->timeBeforeNanos);
     }
 }
 
@@ -697,6 +691,13 @@ void Spacecraft::prepareIntegrationInputs(uint64_t integrateToThisTimeNanos)
 void Spacecraft::preIntegration(uint64_t integrateToThisTimeNanos)
 {
     this->timeStep = diffNanoToSec(integrateToThisTimeNanos, this->timeBeforeNanos); // - Find the time step in seconds
+    // Complete the deferred publication at the accepted start tick. Mounted thrusters
+    // need both the hub and the articulated poses before sampling the first interval.
+    if (!this->dynManager.inertialFrame.originReady && this->gravField.originReady &&
+        integrateToThisTimeNanos != this->timeBeforeNanos) {
+        this->updateAcceptedInertialState();
+        this->writeAcceptedStateMessages();
+    }
     if (!this->pointMassTranslationalOnly && !this->useHubOnlyFastPath()) {
         // Sample current effector motion and mass flow at the start of the delta-v interval.
         for (StateEffector* effector : this->states) {

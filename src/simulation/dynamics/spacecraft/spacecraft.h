@@ -172,6 +172,7 @@ class Spacecraft : public DynamicObject
     void computeAcceptedStateEnergyMomentum();
     /** @brief Refresh the hub and articulated poses at the accepted epoch. */
     void updateAcceptedInertialState();
+    void writeAcceptedStateMessages();
     void prepareIntegrationInputs(uint64_t callTimeNanos) final;
     void refreshInitialDerivatives() final;
     /** @brief Store the signed stage time in the spacecraft system-time property.

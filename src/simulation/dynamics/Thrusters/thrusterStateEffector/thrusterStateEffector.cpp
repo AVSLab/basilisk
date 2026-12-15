@@ -26,6 +26,28 @@
 #include "architecture/utilities/macroDefinitions.h"
 #include "thrusterStateEffector.h"
 #include <cmath>
+#include <utility>
+
+namespace {
+// The nozzle load reported in telemetry excludes the separate expelled-momentum terms applied to the hub.
+struct NozzleLoad
+{
+    Eigen::Vector3d direction_B;
+    Eigen::Vector3d location_B;
+    Eigen::Vector3d force_B;
+    Eigen::Vector3d torquePntB_B;
+};
+
+NozzleLoad nozzleLoad(const THRSimConfig& nozzle, const BodyToHubInfo& mount, double factor)
+{
+    NozzleLoad load;
+    load.direction_B = mount.dcm_BF * nozzle.thrDir_B;
+    load.location_B = mount.r_FB_B + mount.dcm_BF * nozzle.thrLoc_B;
+    load.force_B = nozzle.MaxThrust * factor * (1.0 + nozzle.thrusterMagDisp) * load.direction_B;
+    load.torquePntB_B = load.location_B.cross(load.force_B) + factor * nozzle.MaxSwirlTorque * load.direction_B;
+    return load;
+}
+}
 
 /*! The Constructor.*/
 ThrusterStateEffector::ThrusterStateEffector()
@@ -144,33 +166,43 @@ bool ThrusterStateEffector::ReadInputs()
     return (true);
 }
 
-/*! This method is here to write the output message structure into the specified
- message.
- @param CurrentClock The current time used for time-stamping the message
-
+/*! @brief Publish nozzle telemetry at the accepted spacecraft tick.
+ * @param CurrentClock Scheduled publication tick for a standalone effector [ns].
  */
 void ThrusterStateEffector::writeOutputStateMessages(uint64_t CurrentClock)
 {
     this->validateRegisteredCount();
-    size_t idx = 0;
-    std::vector<std::shared_ptr<THRSimConfig>>::iterator itp;
-    std::shared_ptr<THRSimConfig> it;
-
-    THROutputMsgPayload tmpThruster;
-    for (itp = this->thrusterData.begin(); itp != this->thrusterData.end(); ++itp) {
-        it = *itp;
-        tmpThruster = this->thrusterOutMsgs[idx]->zeroMsgPayload;
+    // The effector can run before the spacecraft has advanced to the current task tick.
+    if (this->inertialFrame && !this->inertialFrame->acceptedTimeNanos) {
+        return;
+    }
+    const uint64_t outputTimeNanos = this->inertialFrame ? *this->inertialFrame->acceptedTimeNanos : CurrentClock;
+    // A platform may have published since the spacecraft last evaluated the load.
+    this->UpdateThrusterProperties();
+    for (size_t idx = 0; idx < this->thrusterData.size(); ++idx) {
+        const auto& mount = this->bodyToHubInfo[idx];
+        if (!mount) {
+            continue;
+        }
+        const auto& it = this->thrusterData[idx];
+        THROutputMsgPayload tmpThruster = this->thrusterOutMsgs[idx]->zeroMsgPayload;
         eigenVector3d2CArray(it->thrLoc_B, tmpThruster.thrusterLocation);
         eigenVector3d2CArray(it->thrDir_B, tmpThruster.thrusterDirection);
         tmpThruster.maxThrust = it->MaxThrust;
-        tmpThruster.thrustFactor = it->ThrustOps.ThrustFactor;
-        tmpThruster.thrustForce = v3Norm(it->ThrustOps.opThrustForce_B);
-        v3Copy(it->ThrustOps.opThrustForce_B, tmpThruster.thrustForce_B);
-        v3Copy(it->ThrustOps.opThrustTorquePntB_B, tmpThruster.thrustTorquePntB_B);
+        if (this->kappaState) {
+            // The integrator may have accepted a state different from its last derivative sample.
+            tmpThruster.thrustFactor = this->kappaState->stateView()(static_cast<Eigen::Index>(idx), 0);
+            const auto load = nozzleLoad(*it, *mount, tmpThruster.thrustFactor);
+            eigenVector3d2CArray(load.force_B, tmpThruster.thrustForce_B);
+            eigenVector3d2CArray(load.torquePntB_B, tmpThruster.thrustTorquePntB_B);
+        } else {
+            tmpThruster.thrustFactor = it->ThrustOps.ThrustFactor;
+            v3Copy(it->ThrustOps.opThrustForce_B, tmpThruster.thrustForce_B);
+            v3Copy(it->ThrustOps.opThrustTorquePntB_B, tmpThruster.thrustTorquePntB_B);
+        }
+        tmpThruster.thrustForce = v3Norm(tmpThruster.thrustForce_B);
 
-        this->thrusterOutMsgs[idx]->write(&tmpThruster, this->moduleID, CurrentClock);
-
-        idx++;
+        this->thrusterOutMsgs[idx]->write(&tmpThruster, this->moduleID, outputTimeNanos);
     }
 }
 
@@ -212,53 +244,49 @@ void ThrusterStateEffector::ConfigureThrustRequests()
     return;
 }
 
-/*! This method is used to update the location and orientation of the thrusters
-* at every UpdateState call when the thrusters are attached to a body other than
-* the hub.
-
+/*! @brief Refresh the load held over the next interval, including platform messages written
+ * after the scheduled thruster update.
+ * @param epoch [ns] Accepted spacecraft tick.
  */
+void ThrusterStateEffector::applyPrescribedCommands(uint64_t epoch)
+{
+    if (this->inertialFrame && this->inertialFrame->acceptedTimeNanos == epoch) {
+        this->UpdateThrusterProperties();
+    }
+}
+
+/*! @brief Sample each external mount relative to the hub at the accepted spacecraft tick. */
 void ThrusterStateEffector::UpdateThrusterProperties()
 {
     this->validateRegisteredCount();
-    // Save hub variables
-    Eigen::Vector3d r_BN_N = (Eigen::Vector3d) * this->inertialPositionProperty;
-    Eigen::Vector3d omega_BN_B = this->hubOmega->stateView();
-    Eigen::MRPd sigma_BN(this->hubSigma->stateView().data());
-    Eigen::Matrix3d dcm_BN = (sigma_BN.toRotationMatrix()).transpose();
+    if (!this->hasExternalMounts || !this->inertialFrame || !this->inertialFrame->originReady ||
+        !this->inertialFrame->acceptedTimeNanos) {
+        return;
+    }
+    const uint64_t epoch = *this->inertialFrame->acceptedTimeNanos;
+    const Eigen::Vector3d r_BN_N = *this->inertialPositionProperty;
+    const Eigen::Vector3d omega_BN_B = this->hubOmega->stateView();
+    const Eigen::MRPd sigma_BN(this->hubSigma->stateView().data());
+    const Eigen::Matrix3d dcm_BN = sigma_BN.toRotationMatrix().transpose();
 
-    // Define the variables related to which body the thruster is attached to. The F frame represents the platform body
-    // where the thruster attaches to
-    Eigen::MRPd sigma_FN;
-    Eigen::Matrix3d dcm_FN;
-    Eigen::Vector3d omega_FN_F;
-    Eigen::Vector3d r_FN_N;
-
-    // Define the relative variables between the attached body and the hub
-    Eigen::Matrix3d dcm_BF;
-
-    // Loop through all thrusters
-    std::vector<ReadFunctor<SCStatesMsgPayload>>::iterator it;
-    size_t index;
-    for (it = this->attachedBodyInMsgs.begin(), index = 0; it != this->attachedBodyInMsgs.end(); it++, index++) {
-        // Check if the message is linked, and if so do the conversion
-        if (it->isLinked() && it->isWritten()) {
-            // Save to buffer
-            this->attachedBodyBuffer = this->attachedBodyInMsgs.at(index)();
-
-            // Grab attached body variables
-            sigma_FN = cArray2EigenMRPd(attachedBodyBuffer.sigma_BN);
-            omega_FN_F = cArray2EigenVector3d(attachedBodyBuffer.omega_BN_B);
-            r_FN_N = cArray2EigenVector3d(attachedBodyBuffer.r_BN_N);
-
-            // Compute the DCM between the attached body and the hub
-            dcm_FN = (sigma_FN.toRotationMatrix()).transpose();
-            dcm_BF = dcm_BN * dcm_FN.transpose();
-
-            // Populate the relative state structure
-            this->bodyToHubInfo.at(index).r_FB_B = dcm_BN * (r_FN_N - r_BN_N);
-            this->bodyToHubInfo.at(index).dcm_BF = dcm_BF;
-            this->bodyToHubInfo.at(index).omega_FB_B = dcm_BF * omega_FN_F - omega_BN_B;
+    bool updated = false;
+    for (size_t i = 0; i < this->attachedBodyInMsgs.size(); ++i) {
+        auto& reader = this->attachedBodyInMsgs[i];
+        // Subtracting inertial positions from different ticks creates a fictitious moment arm.
+        if (!reader.isLinked() || !reader.isWritten() || reader.timeWritten() != epoch) {
+            continue;
         }
+        auto pose = reader();
+        const Eigen::MRPd sigma_FN = cArray2EigenMRPd(pose.sigma_BN);
+        auto& mount = this->bodyToHubInfo[i].emplace();
+        mount.dcm_BF = dcm_BN * sigma_FN.toRotationMatrix();
+        mount.r_FB_B = dcm_BN * (cArray2EigenVector3d(pose.r_BN_N) - r_BN_N);
+        mount.omega_FB_B = mount.dcm_BF * cArray2EigenVector3d(pose.omega_BN_B) - omega_BN_B;
+        updated = true;
+    }
+    if (updated) {
+        // updateContributions() uses this load throughout the next integration interval.
+        this->updateThrusterLoads(omega_BN_B);
     }
 }
 
@@ -306,27 +334,11 @@ void ThrusterStateEffector::addThruster(std::shared_ptr<THRSimConfig> newThruste
 void ThrusterStateEffector::addThruster(std::shared_ptr<THRSimConfig> newThruster,
                                         ReadFunctor<SCStatesMsgPayload> bodyStateReader)
 {
-    this->requireMutableTopology("ThrusterStateEffector::addThruster");
-    this->thrusterData.push_back(newThruster);
-
-    // Create corresponding output message
-    addOwnedMessage(this->ownedThrusterOutMsgs, this->thrusterOutMsgs);
-
-    // Set the initial condition
-    double state = 0.0;
-    this->kappaInit.push_back(state);
-
-    // Save the incoming body message
-    this->attachedBodyInMsgs.push_back(bodyStateReader);
-
-    // Add space for the conversion from body to hub and populate it with default values
-    BodyToHubInfo attachedBodyToHub;
-    attachedBodyToHub.dcm_BF.setIdentity();
-    attachedBodyToHub.r_FB_B.setZero();
-    attachedBodyToHub.omega_FB_B.setZero();
-    this->bodyToHubInfo.push_back(attachedBodyToHub);
-
-    return;
+    this->addThruster(std::move(newThruster));
+    this->attachedBodyInMsgs.back() = std::move(bodyStateReader);
+    // Discard the default hub transform until the external pose matches the spacecraft tick.
+    this->bodyToHubInfo.back().reset();
+    this->hasExternalMounts = true;
 }
 
 /*! This method is used to link the states to the thrusters
@@ -337,7 +349,14 @@ void ThrusterStateEffector::linkInStates(DynParamManager& states)
 {
     this->hubSigma = states.getStateObject(this->stateNameOfSigma);
     this->hubOmega = states.getStateObject(this->stateNameOfOmega);
+    if (!this->hubSigma || !this->hubOmega) {
+        const auto& missingState = !this->hubSigma ? this->stateNameOfSigma : this->stateNameOfOmega;
+        this->bskLogger.bskError("ThrusterStateEffector: could not link hub state '%s'.", missingState.c_str());
+    }
     this->inertialPositionProperty = states.getPropertyReference(this->propName_inertialPosition);
+
+    // Gravity can defer the initial derivative evaluation. Hub nozzles already have a known mount.
+    this->updateThrusterLoads(this->hubOmega->stateView());
 }
 
 /*! This method allows the thruster state effector to register its state kappa with the dyn param manager
@@ -359,6 +378,8 @@ void ThrusterStateEffector::registerStates(DynParamManager& states)
     for (Eigen::Index i = 0; i < kappaInitMatrix.rows(); i++) {
         const size_t thrusterIndex = static_cast<size_t>(i);
         kappaInitMatrix(i, 0) = this->kappaInit[thrusterIndex];
+        // A pending ephemeris can defer the first derivative evaluation until after the initial load is needed.
+        this->thrusterData[thrusterIndex]->ThrustOps.ThrustFactor = kappaInitMatrix(i, 0);
     }
     this->kappaState->setState(kappaInitMatrix);
     this->registeredThrusterCount = this->thrusterData.size();
@@ -419,18 +440,12 @@ void ThrusterStateEffector::computeDerivatives(double integTime,
  */
 void ThrusterStateEffector::calcForceTorqueOnBody(double integTime [[maybe_unused]], Eigen::Vector3d omega_BN_B)
 {
+    this->updateThrusterLoads(omega_BN_B);
+}
+
+void ThrusterStateEffector::updateThrusterLoads(const Eigen::Vector3d& omega_BN_B)
+{
     this->validateRegisteredCount();
-    // Save omega_BN_B
-    Eigen::Vector3d omegaLocal_BN_B = omega_BN_B;
-
-    // Force and torque variables
-    Eigen::Vector3d SingleThrusterForce;
-    Eigen::Vector3d SingleThrusterTorque;
-    double tmpThrustMag = 0;
-
-    // Auxiliary variables to convert direction and location from F to B
-    Eigen::Vector3d thrustDirection_B;
-    Eigen::Vector3d thrustLocation_B;
 
     // Expelled momentum variables
     Eigen::Matrix3d BMj;
@@ -457,31 +472,25 @@ void ThrusterStateEffector::calcForceTorqueOnBody(double integTime [[maybe_unuse
         it = this->thrusterData[index];
         ops = &it->ThrustOps;
 
-        // Compute the thruster properties wrt the hub (note that B refers to the F frame when extracting from the
-        // thruster info)
-        thrustDirection_B = this->bodyToHubInfo.at(index).dcm_BF * it->thrDir_B;
-        thrustLocation_B = this->bodyToHubInfo.at(index).r_FB_B + this->bodyToHubInfo.at(index).dcm_BF * it->thrLoc_B;
-
-        //! - For each thruster, aggregate the current thrust direction into composite body force
-        tmpThrustMag = it->MaxThrust * ops->ThrustFactor;
-        // Apply dispersion to magnitude
-        tmpThrustMag *= (1. + it->thrusterMagDisp);
-        SingleThrusterForce = tmpThrustMag * thrustDirection_B;
-        this->forceOnBody_B += SingleThrusterForce;
-
-        //! - Compute the point B relative torque and aggregate into the composite body torque
-        SingleThrusterTorque =
-            thrustLocation_B.cross(SingleThrusterForce) + ops->ThrustFactor * it->MaxSwirlTorque * thrustDirection_B;
-        this->torqueOnBodyPntB_B += SingleThrusterTorque;
+        const auto& mount = this->bodyToHubInfo[index];
+        if (!mount) {
+            continue;
+        }
+        const auto load = nozzleLoad(*it, *mount, ops->ThrustFactor);
+        this->forceOnBody_B += load.force_B;
+        this->torqueOnBodyPntB_B += load.torquePntB_B;
+        eigenVector3d2CArray(load.force_B, ops->opThrustForce_B);
+        eigenVector3d2CArray(load.torquePntB_B, ops->opThrustTorquePntB_B);
 
         if (!it->updateOnly) {
+            const auto& thrustDirection_B = load.direction_B;
+            const auto& thrustLocation_B = load.location_B;
             //! - Add the mass depletion force contribution
             mDotNozzle = 0.0;
             if (it->steadyIsp * ops->ThrustFactor > 0.0) {
                 mDotNozzle = it->MaxThrust * ops->ThrustFactor / (EARTH_GRAV * it->steadyIsp);
             }
-            this->forceOnBody_B +=
-                2 * mDotNozzle * (this->bodyToHubInfo.at(index).omega_FB_B + omegaLocal_BN_B).cross(thrustLocation_B);
+            this->forceOnBody_B += 2 * mDotNozzle * (mount->omega_FB_B + omega_BN_B).cross(thrustLocation_B);
 
             //! - Add the mass depletion torque contribution
             BM1 = thrustDirection_B;
@@ -493,11 +502,8 @@ void ThrusterStateEffector::calcForceTorqueOnBody(double integTime [[maybe_unuse
             this->torqueOnBodyPntB_B += mDotNozzle *
                                         (eigenTilde(thrustDirection_B) * eigenTilde(thrustDirection_B).transpose() +
                                          it->areaNozzle / (4 * M_PI) * BMj * axesWeightMatrix * BMj.transpose()) *
-                                        (this->bodyToHubInfo.at(index).omega_FB_B + omegaLocal_BN_B);
+                                        (mount->omega_FB_B + omega_BN_B);
         }
-        // - Save force and torque values for messages
-        eigenVector3d2CArray(SingleThrusterForce, it->ThrustOps.opThrustForce_B);
-        eigenVector3d2CArray(SingleThrusterTorque, it->ThrustOps.opThrustTorquePntB_B);
     }
 
     return;
@@ -531,21 +537,17 @@ void ThrusterStateEffector::updateEffectorMassProps(double integTime [[maybe_unu
 {
     this->validateRegisteredCount();
 
-    std::vector<std::shared_ptr<THRSimConfig>>::iterator itp;
-    std::shared_ptr<THRSimConfig> it;
-    THROperation* ops;
-    double mDotSingle = 0.0;
     this->mDotTotal = 0.0;
     this->stateDerivContribution.setZero();
-    //! - Iterate through all of the thrusters to aggregate the mass flow rate in the system
-    for (itp = this->thrusterData.begin(); itp != this->thrusterData.end(); itp++) {
-        it = *itp;
-        ops = &it->ThrustOps;
-        mDotSingle = 0.0;
-        if (it->steadyIsp * ops->ThrustFactor > 0.0) {
-            mDotSingle = it->MaxThrust * ops->ThrustFactor / (EARTH_GRAV * it->steadyIsp);
+    for (size_t i = 0; i < this->thrusterData.size(); ++i) {
+        if (!this->bodyToHubInfo[i]) {
+            continue;
         }
-        this->mDotTotal += mDotSingle;
+        const auto& nozzle = *this->thrusterData[i];
+        const double factor = nozzle.ThrustOps.ThrustFactor;
+        if (nozzle.steadyIsp * factor > 0.0) {
+            this->mDotTotal += nozzle.MaxThrust * factor / (EARTH_GRAV * nozzle.steadyIsp);
+        }
     }
     this->stateDerivContribution(0) = this->mDotTotal;
 
@@ -566,6 +568,5 @@ void ThrusterStateEffector::UpdateState(uint64_t CurrentSimNanos)
     if (this->ReadInputs()) {
         this->ConfigureThrustRequests();
     }
-    this->UpdateThrusterProperties();
     this->writeOutputStateMessages(CurrentSimNanos);
 }
