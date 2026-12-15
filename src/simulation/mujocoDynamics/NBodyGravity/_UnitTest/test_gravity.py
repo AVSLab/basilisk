@@ -198,7 +198,7 @@ def test_standalone_source_query(registered_count):
 
     source = NBodyGravity.GravitySource()
     source.model = _point_mass()
-    source.isCentralBody = False
+    assert not source.isCentralBody
     position = [1000.0, 0.0, 0.0]  # [m]
     acceleration = gravity.computeAccelerationFromSource(source, position)
     np.testing.assert_allclose(np.ravel(acceleration), [-1.0, 0.0, 0.0])  # [m/s^2]
