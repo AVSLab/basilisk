@@ -214,6 +214,24 @@ def test_standalone_source_query(registered_count):
     np.testing.assert_allclose(np.ravel(acceleration), [1.0, 0.0, 0.0])  # [m/s^2]
 
 
+def test_standalone_polyhedral_source_initialization():
+    """Reject a loaded polyhedral mesh until body initialization prepares it for evaluation."""
+    gravity = NBodyGravity.NBodyGravity()
+    factory = simIncludeGravBody.gravBodyFactory()
+    body = factory.createCustomGravObject("eros", EPHEMERIS_TEST_MU)
+    body.usePolyhedralGravityModel(str(get_path(DataFile.LocalGravData.eros007790)))
+    source = NBodyGravity.GravitySource()
+    source.gravBody = body
+    position = [40000.0, 30000.0, 10000.0]  # [m]
+    with pytest.raises(BasiliskError, match="not initialized"):
+        gravity.computeAccelerationFromSource(source, position)
+
+    body.initBody(gravity.moduleID)
+    acceleration = gravity.computeAccelerationFromSource(source, position)
+    assert np.dot(np.ravel(acceleration), position) < 0.0
+    np.testing.assert_allclose(acceleration, body.poly.computeField(position))
+
+
 @pytest.mark.parametrize("missing_central", [False, True])
 def test_missing_source_ephemeris(missing_central):
     """A missing central or perturbing source must prevent every force write."""

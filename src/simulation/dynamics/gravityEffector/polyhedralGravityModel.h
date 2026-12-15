@@ -65,11 +65,12 @@ class PolyhedralGravityModel : public GravityModel
      */
     std::optional<std::string> initializeParameters(const GravBodyData& body) override;
 
-    /** Returns the gravity acceleration at a position around this body.
+    /** @brief Compute polyhedral gravity acceleration.
      *
-     * The position is given in the gravity body-centred rotating reference frame.
-     * Likewise, the resulting acceleration is obtained in the
-     * gravity body-centred rotating reference frame
+     * @param pos_BP_P Position relative to the body in its body-fixed frame [m].
+     * @return Acceleration in the body-fixed frame [m/s^2].
+     * @throw BasiliskError If initialization has not succeeded, mesh dimensions changed,
+     * or a facet references a vertex outside the vertex table.
      */
     Eigen::Vector3d computeField(const Eigen::Vector3d& pos_BP_P) const override;
 
@@ -77,6 +78,8 @@ class PolyhedralGravityModel : public GravityModel
      *
      * @param pos_BP_P Position relative to the body in its body-fixed frame [m].
      * @return Specific potential energy, approaching `-muBody/r` at infinity [m^2/s^2].
+     * @throw BasiliskError If initialization has not succeeded, mesh dimensions changed,
+     * or a facet references a vertex outside the vertex table.
      * @note This is the negative of the positive potential in the Werner and Scheeres formulation.
      */
     double computePotentialEnergy(const Eigen::Vector3d& pos_BP_P) const override;
@@ -92,6 +95,11 @@ class PolyhedralGravityModel : public GravityModel
     bool dependsOnOrientation() const override { return true; }
 
   private:
+    /** @brief Check that the last initialization succeeded and mesh indices are safe to use.
+     * @throw BasiliskError If the mesh is uninitialized, resized, or has invalid vertex indices.
+     */
+    void checkInitialized() const;
+
     /** @brief Build facet data and validate vertex indices and edge connectivity.
      * @return An empty optional on success, or an error message for invalid mesh connectivity.
      */
@@ -129,6 +137,8 @@ class PolyhedralGravityModel : public GravityModel
     Eigen::MatrixX3i orderFacet;
 
   private:
+    Eigen::Index initializedVertexCount = 0; ///< Zero until all facet and edge data are ready.
+
     double volPoly = 0; /**< [m^3] Volume of the polyhedral */
 
     /**

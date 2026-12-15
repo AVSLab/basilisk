@@ -200,6 +200,45 @@ def test_concave_body_far_field(c_shape, direction):
     assert model.computePotentialEnergy(position.tolist()) == pytest.approx(-MU / distance, rel=2e-5)
 
 
+def _assert_uninitialized(model):
+    """Check that acceleration and potential both require a successful initialization."""
+    position = [6000.0, 3000.0, 2000.0]  # [m]
+    for evaluate in (model.computeField, model.computePotentialEnergy):
+        with pytest.raises(BasiliskError, match="not initialized"):
+            evaluate(position)
+
+
+def test_evaluation_before_initialization():
+    """Reject empty and populated meshes before building the facet and edge dyads."""
+    _assert_uninitialized(PolyhedralGravityModel())
+    vertices, facets, _ = _make_mesh({(0, 0, 0)})
+    _assert_uninitialized(_make_model(vertices, facets))
+
+
+@pytest.mark.parametrize("change", ["vertices", "facets", "low_index", "high_index"])
+def test_mesh_access_after_initialization(change):
+    """Reject resized meshes and invalid one-based indices before accessing cached data.
+
+    :param change: Modification of the public mesh arrays after initialization.
+    """
+    vertices, facets, _ = _make_mesh({(0, 0, 0)})
+    model = _make_model(vertices, facets)
+    assert model.initializeParameters() is None
+    if change == "vertices":
+        model.xyzVertex = vertices[:-1].tolist()
+    elif change == "facets":
+        model.orderFacet = (facets[:-1] + 1).tolist()
+    else:
+        indices = facets + 1
+        indices[-1, 0] = 0 if change == "low_index" else len(vertices) + 1
+        model.orderFacet = indices.tolist()
+
+    position = [6000.0, 3000.0, 2000.0]  # [m]
+    for evaluate in (model.computeField, model.computePotentialEnergy):
+        with pytest.raises(BasiliskError, match="initializeParameters"):
+            evaluate(position)
+
+
 @pytest.mark.parametrize("invalid_volume", ["reversed", "zero", "nan", "infinite", "negative_infinite"])
 @pytest.mark.parametrize("through_body", [False, True], ids=["direct", "body"])
 def test_invalid_volume_is_rejected(invalid_volume, through_body):
@@ -348,6 +387,7 @@ def test_initialization_retry_matches_fresh_model(invalid_mesh, through_body, pr
         assert isinstance(error, str)
         assert message in error
 
+    _assert_uninitialized(model)
     model.xyzVertex = vertices.tolist()
     model.orderFacet = (facets + 1).tolist()
     assert initialize() is None
