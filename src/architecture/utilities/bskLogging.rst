@@ -139,6 +139,11 @@ format instead of using the string contents as the format:
     std::string message = "The configured value is invalid.";
     bskLogger.bskLog(BSK_WARNING, "%s", message.c_str());
 
+The logger uses a temporary buffer of ``MAX_LOGGING_LENGTH`` bytes for short
+messages and allocates more space when needed. This preserves long identifiers
+and complete UTF-8 characters in log output and Python exceptions. Callers that
+prepare messages in their own fixed-size buffers must still check for truncation.
+
 For fatal C++ errors, use ``bskError()``.  This method raises ``BasiliskError`` like
 ``bskLog(BSK_ERROR, ...)``, but is also declared as non-returning so compilers can
 reason correctly about control flow after the call.
