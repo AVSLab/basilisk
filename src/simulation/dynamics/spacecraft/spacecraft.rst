@@ -148,7 +148,8 @@ the derivatives once all samples are available, including replacements with the
 same timestamp.
 
 - While the central body's position is unknown, the spacecraft defers ``scStateOutMsg``
-  but still publishes mass properties.
+  and articulated inertial states. You can still read ``scMassOutMsg`` and relative
+  joint states.
 - If only a perturbing body's sample is missing, the spacecraft can publish its
   inertial state. Advancing time with any required sample missing raises ``BasiliskError``.
 
@@ -159,6 +160,9 @@ For coupled spacecraft, call ``primary.syncDynamicsIntegration(secondary)``.
 The primary advances both spacecraft. If the secondary runs between primary
 steps, it republishes its last accepted state and mass properties with their
 original timestamp, even if a shared gravity body has since been updated.
+
+Schedule articulated effectors at the parent spacecraft's rate. Their inertial
+outputs follow the accepted pose and timestamp, including prescribed motion.
 
 Advanced Usage and Implementation Details
 -----------------------------------------
@@ -196,6 +200,11 @@ Effectors can read two representations of the evaluation time from ``systemTime`
 At long mission times a double cannot distinguish adjacent nanoseconds.
 The spacecraft retains the integer tick separately for initial derivatives,
 zero-duration gravity evaluations and accepted output timestamps.
+
+State-effector reaction loads start at zero until the spacecraft has evaluated
+derivatives with a complete gravity sample. Hinge reactions use the accepted
+hub angular velocity, including any attitude reference, and the hinge
+acceleration from the last dynamics evaluation.
 
 .. _spacecraft-energy-queries:
 
