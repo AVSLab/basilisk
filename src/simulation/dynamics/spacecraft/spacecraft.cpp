@@ -146,6 +146,10 @@ void Spacecraft::writeOutputStateMessages(uint64_t clockTime)
     if (!this->dynManager.inertialFrame.acceptedTimeNanos) {
         return;
     }
+    // Translation-only mode publishes the fixed hub properties initialized at reset.
+    if (!this->pointMassTranslationalOnly) {
+        this->sumMassProps();
+    }
     SCMassPropsMsgPayload massStateOut = this->scMassOutMsg.zeroMsgPayload;
     massStateOut.massSC = (*this->m_SC)(0, 0);
     eigenMatrixXd2CArray(*this->c_B, massStateOut.c_B);
@@ -679,8 +683,12 @@ void Spacecraft::prepareIntegrationInputs(uint64_t integrateToThisTimeNanos)
 void Spacecraft::preIntegration(uint64_t integrateToThisTimeNanos)
 {
     this->timeStep = diffNanoToSec(integrateToThisTimeNanos, this->timeBeforeNanos); // - Find the time step in seconds
-    for (StateEffector* effector : this->states) {
-        effector->applyPrescribedCommands(this->timeBeforeNanos);
+    if (!this->pointMassTranslationalOnly && !this->useHubOnlyFastPath()) {
+        // Sample current effector motion and mass flow at the start of the delta-v interval.
+        for (StateEffector* effector : this->states) {
+            effector->applyPrescribedCommands(this->timeBeforeNanos);
+        }
+        this->updateSCMassProps(this->timeBefore);
     }
     if (integrateToThisTimeNanos == this->timeBeforeNanos) {
         this->applyPrescribedMotion();

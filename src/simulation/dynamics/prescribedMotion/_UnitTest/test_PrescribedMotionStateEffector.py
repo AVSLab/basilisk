@@ -24,11 +24,14 @@ import numpy as np
 import pytest
 
 from Basilisk.architecture import messaging, sysModel
+from Basilisk.simulation import fuelTank
 from Basilisk.simulation import gravityEffector
 from Basilisk.simulation import prescribedLinearTranslation
 from Basilisk.simulation import prescribedMotionStateEffector
 from Basilisk.simulation import prescribedRotation1DOF
 from Basilisk.simulation import spacecraft
+from Basilisk.simulation import spinningBodyOneDOFStateEffector
+from Basilisk.simulation import spinningBodyTwoDOFStateEffector
 from Basilisk.utilities import RigidBodyKinematics as rbk
 from Basilisk.utilities import SimulationBaseClass
 from Basilisk.utilities import macros
@@ -314,6 +317,159 @@ def test_direct_energy_after_prescribed_motion_command(gravity_query_time):
     assert sc.totRotEnergy == pytest.approx(1.5)  # [J]
     assert sc.totOrbEnergy == pytest.approx(1.0)  # [J]
     np.testing.assert_allclose(np.ravel(sc.totRotAngMomPntC_N), [0.0, 1.0, 0.0], atol=1e-14)  # [kg*m^2/s]
+
+
+@pytest.mark.parametrize("query_energy", [False, True])
+@pytest.mark.parametrize("republish_at_command_tick", [False, True])
+def test_prescribed_command_telemetry_is_independent_of_energy_query(query_energy, republish_at_command_tick):
+    """Publication and the next step use the same commanded center of mass with or without an energy query."""
+    sc, arm = _spacecraft_with_prescribed_body()
+    state = sc.scStateOutMsg.addSubscriber()
+    sc.Reset(0)
+    step = macros.sec2nano(1.0)  # [ns]
+    sc.UpdateState(step)
+
+    translation = messaging.PrescribedTranslationMsgPayload()
+    translation.r_PM_M = [0.0, 0.0, 2.0]  # [m]
+    translation.rPrime_PM_M = [0.0, 0.0, 2.0]  # [m/s]
+    source = messaging.PrescribedTranslationMsg().write(translation, step)
+    arm.prescribedTranslationInMsg.subscribeTo(source)
+    arm.UpdateState(step)
+    if query_energy:
+        sc.computeEnergyMomentum(1.0)  # [s]
+    if republish_at_command_tick:
+        sc.writeOutputStateMessages(step)
+        assert state.timeWritten() == step
+        np.testing.assert_allclose(state().r_CN_N, [0.0, 0.0, 1.0])  # [m]
+        np.testing.assert_allclose(state().v_CN_N, [0.0, 0.0, 1.0])  # [m/s]
+
+    sc.UpdateState(2 * step)
+    assert state.timeWritten() == 2 * step
+    np.testing.assert_allclose(state().v_CN_N, [0.0, 0.0, 1.0])  # [m/s]
+    # Constant velocity over the post-command interval contributes zero delta-v in both frames.
+    np.testing.assert_allclose(state().TotalAccumDV_CN_N, np.zeros(3), atol=1e-14)  # [m/s]
+    np.testing.assert_allclose(state().TotalAccumDVBdy, np.zeros(3), atol=1e-14)  # [m/s]
+
+
+@pytest.mark.parametrize("query_energy", [False, True])
+@pytest.mark.parametrize(
+    "arm_connected, arm_speed", [(True, 2.0), (True, 0.0), (False, 0.0)],  # [m/s]
+    ids=["moving", "zero-command", "disconnected"],
+)
+def test_prescribed_command_delta_v_with_fuel_leak(query_energy, arm_connected, arm_speed):
+    """The tank and arm set the delta-v baseline for connected and disconnected inputs, with or without a query."""
+    sim = SimulationBaseClass.SimBaseClass()
+    step = macros.sec2nano(1.0)  # [ns]
+    sim.CreateNewProcess("process").addTask(sim.CreateNewTask("task", step))
+    sc, arm = _spacecraft_with_prescribed_body()
+    tank = fuelTank.FuelTank()
+    model = fuelTank.FuelTankModelConstantVolume()
+    model.propMassInit = 1.0  # [kg]
+    model.radiusTankInit = 0.3  # [m]
+    tank.setTankModel(model)
+    tank.setR_TB_B([[3.0], [0.0], [0.0]])  # [m]
+    sc.addStateEffector(tank)
+    for module in (sc, arm, tank):
+        sim.AddModelToTask("task", module)
+
+    motion = messaging.PrescribedTranslationMsgPayload()
+    source = messaging.PrescribedTranslationMsg().write(motion)
+    if arm_connected:
+        arm.prescribedTranslationInMsg.subscribeTo(source)
+    flow = messaging.MassFlowRateMsgPayload()
+    leak = messaging.MassFlowRateMsg().write(flow)
+    tank.fuelLeakRateInMsg.subscribeTo(leak)
+    sim.InitializeSimulation()
+    sim.ConfigureStopTime(0)
+    sim.ExecuteSimulation()
+
+    motion.rPrime_PM_M = [0.0, 0.0, arm_speed]  # [m/s]
+    source.write(motion, step)
+    sim.ConfigureStopTime(step)
+    sim.ExecuteSimulation()
+    if query_energy:
+        sc.computeEnergyMomentum(1.0)  # [s]
+    flow.massFlowRate = 0.1  # [kg/s]
+    leak.write(flow, 2 * step)
+    sim.ConfigureStopTime(2 * step)
+    sim.ExecuteSimulation()
+
+    # At leak onset the tank is 2 m from the center of mass. Only the 1 kg arm contributes momentum along z.
+    initial_mass = 3.0  # [kg]
+    final_mass = initial_mass - flow.massFlowRate * (step * macros.NANO2SEC)  # [kg]
+    initial_velocity = np.array([-2.0 * flow.massFlowRate, 0.0, arm_speed]) / initial_mass  # [m/s]
+    # Both mass and first moment are linear in time, so center-of-mass velocity scales as 1 / mass**2.
+    expected_delta_v = initial_velocity * ((initial_mass / final_mass)**2 - 1.0)  # [m/s]
+    state = sc.scStateOutMsg.read()
+    np.testing.assert_allclose(state.TotalAccumDV_CN_N, expected_delta_v, rtol=0, atol=1e-12)
+    np.testing.assert_allclose(state.TotalAccumDVBdy, expected_delta_v, rtol=0, atol=1e-12)
+
+
+@pytest.mark.parametrize("diagnostic", ["energy", "publication"])
+@pytest.mark.parametrize("joint_on_arm", [False, True], ids=["hub-joint", "arm-joint"])
+@pytest.mark.parametrize("dof", [1, 2])
+def test_diagnostic_preserves_pending_joint_lock(diagnostic, joint_on_arm, dof):
+    """At the same task rate, diagnostics preserve the accepted joint rate until the next dynamics step."""
+    sim = SimulationBaseClass.SimBaseClass()
+    step = macros.sec2nano(1.0)  # [ns]
+    sim.CreateNewProcess("process").addTask(sim.CreateNewTask("task", step))
+    sc, arm = _spacecraft_with_prescribed_body()
+    initial_rate = 1.0  # [rad/s]
+    if dof == 1:
+        joint = spinningBodyOneDOFStateEffector.SpinningBodyOneDOFStateEffector()
+        joint.mass = 1.0  # [kg]
+        joint.IPntSc_S = np.eye(3).tolist()  # [kg*m^2]
+        joint.sHat_S = [[0.0], [0.0], [1.0]]
+        joint.thetaDotInit = initial_rate
+        rate_name = joint.nameOfThetaDotState
+        joint_output = joint.spinningBodyOutMsg.addSubscriber()
+        lock_flags = [1]
+    else:
+        joint = spinningBodyTwoDOFStateEffector.SpinningBodyTwoDOFStateEffector()
+        joint.mass1 = joint.mass2 = 0.5  # [kg] each
+        joint.IS2PntSc2_S2 = np.eye(3).tolist()  # [kg*m^2]
+        joint.s2Hat_S2 = [[0.0], [0.0], [1.0]]
+        joint.theta2DotInit = initial_rate
+        rate_name = joint.nameOfTheta2DotState
+        joint_output = joint.spinningBodyOutMsgs[1].addSubscriber()
+        lock_flags = [0, 1]
+    parent = arm if joint_on_arm else sc
+    parent.addStateEffector(joint)
+    for module in (sc, joint, arm):
+        sim.AddModelToTask("task", module)
+    lock = messaging.ArrayEffectorLockMsgPayload()
+    lock_source = messaging.ArrayEffectorLockMsg().write(lock)
+    joint.motorLockInMsg.subscribeTo(lock_source)
+    motion = messaging.PrescribedTranslationMsgPayload()
+    motion_source = messaging.PrescribedTranslationMsg().write(motion)
+    arm.prescribedTranslationInMsg.subscribeTo(motion_source)
+    sim.InitializeSimulation()
+    sim.ConfigureStopTime(0)
+    sim.ExecuteSimulation()
+
+    lock.effectorLockFlag = lock_flags
+    lock_source.write(lock, step)
+    motion.r_PM_M = [0.0, 0.0, 3.0]  # [m]
+    motion_source.write(motion, step)
+    sim.ConfigureStopTime(step)
+    sim.ExecuteSimulation()
+    rate = sc.dynManager.getStateObject(rate_name)
+    assert np.asarray(rate.getState()).item() == pytest.approx(initial_rate)
+    if diagnostic == "energy":
+        sc.computeEnergyMomentum(1.0)  # [s]
+        assert sc.totRotEnergy == pytest.approx(0.5)  # [J]
+    else:
+        sc.writeOutputStateMessages(step)
+        expected_z = 2.0 if joint_on_arm else 1.0  # [m]
+        assert sc.scStateOutMsg.read().r_CN_N[2] == pytest.approx(expected_z)
+    assert np.asarray(rate.getState()).item() == pytest.approx(initial_rate)
+    joint.writeOutputStateMessages(step)
+    assert joint_output().thetaDot == pytest.approx(initial_rate)
+
+    sim.ConfigureStopTime(2 * step)
+    sim.ExecuteSimulation()
+    assert joint_output.timeWritten() == 2 * step
+    assert np.asarray(rate.getState()).item() == joint_output().thetaDot == 0.0  # [rad/s]
 
 
 def test_branch_follows_accepted_attitude_reference():
