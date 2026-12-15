@@ -107,6 +107,12 @@ class SphericalHarmonicsGravityModel : public GravityModel
      */
     bool dependsOnOrientation() const override;
 
+    /** @brief Check the gravitational parameter copied during body initialization.
+     * @param mu Current gravitational parameter of the body [m^3/s^2].
+     * @return True if @c muBody equals @c mu exactly.
+     */
+    bool matchesBodyMu(double mu) const override { return this->muBody == mu; }
+
   public:
     double radEquator = 0; /**< [m] Reference radius of the spherical harmonics coefficients */
     double muBody = 0;     /**< [m^3/s^2] Gravitation parameter for the planet */

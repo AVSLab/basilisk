@@ -94,6 +94,12 @@ class PolyhedralGravityModel : public GravityModel
      */
     bool dependsOnOrientation() const override { return true; }
 
+    /** @brief Check the gravitational parameter copied during body initialization.
+     * @param mu Current gravitational parameter of the body [m^3/s^2].
+     * @return True if @c muBody equals @c mu exactly.
+     */
+    bool matchesBodyMu(double mu) const override { return this->muBody == mu; }
+
   private:
     /** @brief Check that the last initialization succeeded and mesh indices are safe to use.
      * @throw BasiliskError If the mesh is uninitialized, resized, or has invalid vertex indices.

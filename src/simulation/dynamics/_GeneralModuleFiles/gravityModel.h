@@ -101,6 +101,13 @@ class GravityModel
      */
     virtual bool dependsOnOrientation() const { return false; }
 
+    /** @brief Check the gravitational parameter of a body-backed model before evaluation.
+     * @param mu Current gravitational parameter of the body [m^3/s^2].
+     * @return True if the model accepts this value. Models that copy the body's gravitational
+     * parameter during initialization should override this check. The default accepts any value.
+     */
+    virtual bool matchesBodyMu(double mu [[maybe_unused]]) const { return true; }
+
   public:
     BSKLogger* bskLogger; /*!< pointer to bsk logging instance */
 };

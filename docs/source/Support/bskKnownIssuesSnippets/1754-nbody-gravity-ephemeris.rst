@@ -10,9 +10,9 @@
 
 - In Basilisk 2.12.2 and earlier affected releases, calling
   ``NBodyGravity.computeAccelerationFromSource()`` without a gravity model
-  could crash the simulation. Sharing a model between distinct registered bodies
-  could overwrite the first body's gravitational parameter. Both cases now raise
-  ``BasiliskError``.
+  could crash the simulation. An uninitialized, stale, or shared gravity
+  model could also return an incorrect acceleration if its gravitational
+  parameter differed from the body's. Both cases now raise ``BasiliskError``.
   Give each body its own gravity model. After configuring or changing a body,
   call ``body.initBody(gravity.moduleID)`` for a standalone source or
   ``gravity.Reset(currentSimNanos)`` for registered sources.

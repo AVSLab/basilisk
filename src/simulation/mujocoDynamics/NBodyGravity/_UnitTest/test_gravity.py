@@ -231,6 +231,29 @@ def test_standalone_source_without_model(from_body):
         gravity.computeAccelerationFromSource(source, position)
 
 
+def test_standalone_factory_source_initialization():
+    """Require explicit initialization of a standalone factory point mass with nonzero GM."""
+    gravity = NBodyGravity.NBodyGravity()
+    factory = simIncludeGravBody.gravBodyFactory()
+    body = factory.createCustomGravObject("planet", EPHEMERIS_TEST_MU)
+    source = NBodyGravity.GravitySource()
+    source.gravBody = body
+    position = [1000.0, 0.0, 0.0]  # [m]
+    gravity.Reset(0)  # Only registered sources are initialized.
+    with pytest.raises(BasiliskError, match="initBody"):
+        gravity.computeAccelerationFromSource(source, position)
+
+    body.initBody(gravity.moduleID)
+    acceleration = gravity.computeAccelerationFromSource(source, position)
+    np.testing.assert_allclose(np.ravel(acceleration), [-1.0, 0.0, 0.0])  # [m/s^2]
+
+    # A deliberately disabled point mass is a valid configuration.
+    body.mu = 0.0  # [m^3/s^2]
+    body.initBody(gravity.moduleID)
+    acceleration = gravity.computeAccelerationFromSource(source, position)
+    np.testing.assert_array_equal(np.ravel(acceleration), np.zeros(3))
+
+
 def test_standalone_polyhedral_source_initialization():
     """Reject a loaded polyhedral mesh until body initialization prepares it for evaluation."""
     gravity = NBodyGravity.NBodyGravity()
@@ -296,7 +319,15 @@ def test_shared_gravity_model(model_type):
         gravity.Reset(0)
     assert first.gravityModel.muBody == original_mu
 
+    # Direct queries must catch a different body's parameters outside the reset path.
+    standalone = NBodyGravity.GravitySource()
+    standalone.gravBody = first
+    second.initBody(gravity.moduleID)
     position = [40000.0, 30000.0, 10000.0]  # [m]
+    for entry in (standalone, source):
+        with pytest.raises(BasiliskError, match="muBody.*first"):
+            gravity.computeAccelerationFromSource(entry, position)
+
     second.usePointMassGravityModel()
     gravity.Reset(0)
     assert first.gravityModel.muBody == first.mu
@@ -306,6 +337,10 @@ def test_shared_gravity_model(model_type):
     relative = np.subtract(position, sample.PositionVector)
     expected = -second.mu * relative / np.linalg.norm(relative)**3
     np.testing.assert_allclose(np.ravel(gravity.computeAccelerationFromSource(other, position)), expected)
+
+    first.mu = 3 * EPHEMERIS_TEST_MU  # [m^3/s^2]
+    with pytest.raises(BasiliskError, match="muBody.*first"):
+        gravity.computeAccelerationFromSource(source, position)
 
 
 @pytest.mark.parametrize("from_body", [False, True], ids=["manual", "same_body"])
@@ -332,6 +367,51 @@ def test_shared_model_without_conflicting_bodies(from_body):
     position = [1000.0, 0.0, 0.0]  # [m]
     acceleration = gravity.computeAccelerationFromSource(gravity.getGravitySource("first"), position)
     np.testing.assert_allclose(np.ravel(acceleration), [-1.0, 0.0, 0.0])  # [m/s^2]
+
+
+@pytest.mark.parametrize("change", ["missing", "replacement", "changed_mu", "zero_mu"])
+def test_registered_model_change(change):
+    """Preserve the last force after a model error and resume publication after reset.
+
+    :param change: Change to the registered body after its first successful evaluation.
+    """
+    gravity = NBodyGravity.NBodyGravity()
+    factory = simIncludeGravBody.gravBodyFactory()
+    body = factory.createCustomGravObject("planet", EPHEMERIS_TEST_MU)
+    source = gravity.addGravitySourceFromBody("source", body)
+    position = [1000.0, 0.0, 0.0]  # [m]
+    target = _add_target(gravity, "target", position)
+    force = target.massFixedForceOutMsg.addSubscriber()
+    gravity.Reset(0)
+    tick = macros.sec2nano(1.0)  # [ns]
+    gravity.UpdateState(tick)
+    expected = [-1.0, 0.0, 0.0]  # [N]
+    np.testing.assert_allclose(force().force_S, expected)
+
+    if change == "missing":
+        body.gravityModel = None
+    elif change == "replacement":
+        body.usePointMassGravityModel()
+    elif change == "changed_mu":
+        body.mu = 2 * EPHEMERIS_TEST_MU  # [m^3/s^2]
+    else:
+        body.mu = 0.0  # [m^3/s^2]
+    error = "without a gravity model" if change == "missing" else "muBody.*planet"
+    with pytest.raises(BasiliskError, match=error):
+        gravity.computeAccelerationFromSource(source, position)
+    with pytest.raises(BasiliskError, match=error):
+        gravity.computeAccelerationOnTarget(target)
+    with pytest.raises(BasiliskError, match=error):
+        gravity.UpdateState(2 * tick)
+    assert force.timeWritten() == tick
+    np.testing.assert_allclose(force().force_S, expected)
+
+    if change == "missing":
+        body.usePointMassGravityModel()
+    gravity.Reset(2 * tick)
+    gravity.UpdateState(2 * tick)
+    assert force.timeWritten() == 2 * tick
+    np.testing.assert_allclose(force().force_S, np.array(expected) * (body.mu / EPHEMERIS_TEST_MU))
 
 
 @pytest.mark.parametrize("missing_central", [False, True])
