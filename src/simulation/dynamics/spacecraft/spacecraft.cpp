@@ -428,53 +428,46 @@ void Spacecraft::updateSCMassProps(double time)
 
 void Spacecraft::sumMassProps()
 {
-    // - Zero the properties which will get populated in this method
-    (*this->m_SC).setZero();
-    (*this->mDot_SC).setZero();
-    (*this->c_B).setZero();
-    (*this->ISCPntB_B).setZero();
-    (*this->cPrime_B).setZero();
-    (*this->cDot_B).setZero();
-    (*this->ISCPntBPrime_B).setZero();
-    this->mDotDynamics = 0.0;
+    // Accumulate in fixed-size locals before writing the shared, dynamically sized properties.
+    const auto& hubProps = this->hub.effProps;
+    double mass = hubProps.mEff;
+    double massRate = 0.0; // [kg/s]
+    Eigen::Matrix3d inertia_B = hubProps.IEffPntB_B;
+    Eigen::Matrix3d inertiaRate_B = Eigen::Matrix3d::Zero();
+    Eigen::Vector3d firstMoment_B = mass * hubProps.rEff_CB_B;
+    Eigen::Vector3d firstMomentPrime_B = Eigen::Vector3d::Zero();
+    this->mDotDynamics = 0.0; // [kg/s]
     this->cPrimeEffectorDynamics_B.setZero();
     this->ISCPntBPrimeDynamics_B.setZero();
 
-    // Add in hubs mass props to the spacecraft mass props
-    (*this->m_SC)(0, 0) += this->hub.effProps.mEff;
-    (*this->ISCPntB_B) += this->hub.effProps.IEffPntB_B;
-    (*this->c_B) += this->hub.effProps.mEff * this->hub.effProps.rEff_CB_B;
+    for (const StateEffector* effector : this->states) {
+        const auto& props = effector->effProps;
+        mass += props.mEff;
+        massRate += props.mEffDot;
+        inertia_B += props.IEffPntB_B;
+        inertiaRate_B += props.IEffPrimePntB_B;
+        firstMoment_B += props.mEff * props.rEff_CB_B;
+        firstMomentPrime_B += props.mEff * props.rEffPrime_CB_B + props.mEffDot * props.rEff_CB_B;
 
-    // - Loop through state effectors to get mass props
-    std::vector<StateEffector*>::iterator it;
-    for (it = this->states.begin(); it != this->states.end(); it++) {
-        // - Add in effectors mass props into mass props of spacecraft
-        (*this->m_SC)(0, 0) += (*it)->effProps.mEff;
-        (*this->ISCPntB_B) += (*it)->effProps.IEffPntB_B;
-        (*this->c_B) += (*it)->effProps.mEff * (*it)->effProps.rEff_CB_B;
-        (*this->mDot_SC)(0, 0) += (*it)->effProps.mEffDot;
-        (*this->ISCPntBPrime_B) += (*it)->effProps.IEffPrimePntB_B;
-        (*this->cPrime_B) +=
-            (*it)->effProps.mEff * (*it)->effProps.rEffPrime_CB_B + (*it)->effProps.mEffDot * (*it)->effProps.rEff_CB_B;
-        const bool hasDynamicsRates = (*it)->effProps.hasMassPropertyRateDynamics;
-        const double effectorMassRateDynamics =
-            hasDynamicsRates ? (*it)->effProps.mEffDotDynamics : (*it)->effProps.mEffDot;
-        this->mDotDynamics += effectorMassRateDynamics;
+        // Dynamics may omit mass-flow terms that still belong in the reported properties.
+        const bool useDynamicsRates = props.hasMassPropertyRateDynamics;
+        this->mDotDynamics += useDynamicsRates ? props.mEffDotDynamics : props.mEffDot;
         this->cPrimeEffectorDynamics_B +=
-            (*it)->effProps.mEff *
-            (hasDynamicsRates ? (*it)->effProps.rEffPrime_CB_BDynamics : (*it)->effProps.rEffPrime_CB_B);
-        this->ISCPntBPrimeDynamics_B +=
-            hasDynamicsRates ? (*it)->effProps.IEffPrimePntB_BDynamics : (*it)->effProps.IEffPrimePntB_B;
+            props.mEff * (useDynamicsRates ? props.rEffPrime_CB_BDynamics : props.rEffPrime_CB_B);
+        this->ISCPntBPrimeDynamics_B += useDynamicsRates ? props.IEffPrimePntB_BDynamics : props.IEffPrimePntB_B;
     }
 
-    // Divide c_B and cPrime_B by the total mass of the spaceCraft to finalize c_B and cPrime_B
-    (*this->c_B) = (*this->c_B) / (*this->m_SC)(0, 0);
-    (*this->cPrime_B) =
-        (*this->cPrime_B) / (*this->m_SC)(0, 0) - (*this->mDot_SC)(0, 0) * (*this->c_B) / (*this->m_SC)(0, 0);
-    this->cPrimeEffectorDynamics_B /= (*this->m_SC)(0, 0);
-    Eigen::Vector3d omegaLocal_BN_B = hubOmega_BN_B->stateView();
-    Eigen::Vector3d cLocal_B = (*this->c_B);
-    (*this->cDot_B) = (*this->cPrime_B) + omegaLocal_BN_B.cross(cLocal_B);
+    const Eigen::Vector3d center_B = firstMoment_B / mass;
+    const Eigen::Vector3d centerPrime_B = firstMomentPrime_B / mass - massRate * center_B / mass;
+    const Eigen::Vector3d omega_BN_B = this->hubOmega_BN_B->stateView();
+    (*this->m_SC)(0, 0) = mass;
+    (*this->mDot_SC)(0, 0) = massRate;
+    *this->ISCPntB_B = inertia_B;
+    *this->ISCPntBPrime_B = inertiaRate_B;
+    *this->c_B = center_B;
+    *this->cPrime_B = centerPrime_B;
+    *this->cDot_B = centerPrime_B + omega_BN_B.cross(center_B);
+    this->cPrimeEffectorDynamics_B /= mass;
 }
 
 /*! Return true if the spacecraft can use direct rigid-hub equations instead of
@@ -572,16 +565,12 @@ void Spacecraft::equationsOfMotion(double integTimeSeconds, double timeStep)
     // - Update the mass properties of the spacecraft
     this->updateSCMassProps(integTimeSeconds);
 
-    // - This is where gravity is computed (gravity needs to know c_B to calculated gravity about r_CN_N)
+    // Evaluate gravity at the current center of mass.
     Eigen::MRPd sigmaBNLoc(this->hubSigma->stateView().data());
-    Eigen::Matrix3d dcm_NB;
-    Eigen::Vector3d cLocal_N;
-
+    const Eigen::Matrix3d dcm_NB = sigmaBNLoc.toRotationMatrix();
     Eigen::Vector3d omegaState = this->hubOmega_BN_B->stateView();
-    dcm_NB = sigmaBNLoc.toRotationMatrix();
-    cLocal_N = dcm_NB * (*this->c_B);
-    Eigen::Vector3d rLocal_CN_N = this->hubR_N->stateView() + dcm_NB * (*this->c_B);
-    Eigen::Vector3d vLocal_CN_N = this->hubV_N->stateView() + dcm_NB * (*this->cDot_B);
+    Eigen::Vector3d rLocal_CN_N = this->hubR_N->stateView() + dcm_NB * Eigen::Vector3d(*this->c_B);
+    Eigen::Vector3d vLocal_CN_N = this->hubV_N->stateView() + dcm_NB * Eigen::Vector3d(*this->cDot_B);
 
     this->gravField.computeGravityField(rLocal_CN_N, vLocal_CN_N);
 

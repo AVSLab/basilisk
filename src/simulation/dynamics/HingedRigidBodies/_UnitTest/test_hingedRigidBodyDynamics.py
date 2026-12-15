@@ -92,6 +92,43 @@ def _assert_conserved(history, name):
     )
 
 
+def test_hinge_mass_properties_at_repeated_epoch():
+    """Recompute the center of mass and inertia rates when a hinge moves at the same tick."""
+    sim, body, panels, _ = _make_spacecraft(0.01, 0.0, (0.0, 0.0))  # [s], [N m/rad], [N m s/rad]
+    panel = panels[1]  # This hinge's axes are aligned with the hub.
+    panel.IPntS_S = (50.0 * np.eye(3)).tolist()  # [kg m^2] Spherical inertia isolates the parallel-axis term.
+    panel.r_HB_B = [-0.5, 0.4, 1.0]  # [m]
+    body.hub.v_CN_NInit = [1.0, -2.0, 0.5]  # [m/s]
+    pose = panel.hingedRigidBodyConfigLogOutMsg.addSubscriber()
+    sim.InitializeSimulation()
+    angle = body.dynManager.getStateObject(panel.nameOfThetaState)
+    rate = body.dynManager.getStateObject(panel.nameOfThetaDotState)
+    total_mass = body.hub.mHub + sum(p.mass for p in panels)
+    for theta, theta_dot in [(0.3, 0.2), (-0.4, -0.5)]:  # [rad], [rad/s]
+        angle.setState([[theta]])
+        rate.setState([[theta_dot]])
+        body.UpdateState(0)
+
+        arm = panel.d * np.array([-np.cos(theta), 0.0, np.sin(theta)])
+        r = np.ravel(panel.r_HB_B) + arm
+        v = np.cross([0.0, theta_dot, 0.0], arm)
+        # Differentiate m (|r|^2 I - r r^T) independently of the tilde-matrix implementation.
+        inertia_rate = panel.mass * (2.0 * np.dot(r, v) * np.eye(3) - np.outer(r, v) - np.outer(v, r))
+        center_rate = np.ravel(body.dynManager.getPropertyReference("centerOfMassPrimeSC"))
+        np.testing.assert_allclose(center_rate, panel.mass * v / total_mass, rtol=0.0, atol=1e-14)
+        inertia_prime = body.dynManager.getPropertyReference("inertiaPrimeSC")
+        np.testing.assert_allclose(inertia_prime, inertia_rate, rtol=0.0, atol=1e-12)
+
+        # With no hub rotation the hinge translates with the hub, while the panel center also swings.
+        hub = body.scStateOutMsg.read()
+        hinge_position = np.ravel(body.dynManager.getPropertyReference(panel.nameOfInertialPositionProperty))
+        hinge_velocity = np.ravel(body.dynManager.getPropertyReference(panel.nameOfInertialVelocityProperty))
+        np.testing.assert_allclose(hinge_position, hub.r_BN_N + np.ravel(panel.r_HB_B), rtol=0.0, atol=1e-14)
+        np.testing.assert_allclose(hinge_velocity, hub.v_BN_N, rtol=0.0, atol=1e-14)
+        np.testing.assert_allclose(pose().r_BN_N, hub.r_BN_N + r, rtol=0.0, atol=1e-14)
+        np.testing.assert_allclose(pose().v_BN_N, hub.v_BN_N + v, rtol=0.0, atol=1e-14)
+
+
 def test_hinge_reaction_waits_for_gravity():
     """Defer reaction loads while gravity is pending and recover on the first positive step."""
     time_step = 0.01  # [s]
