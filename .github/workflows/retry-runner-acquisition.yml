@@ -1,0 +1,37 @@
+# Copyright (c) 2026, Autonomous Vehicle Systems Lab, University of Colorado at Boulder
+
+name: Retry hosted runner acquisition
+
+# A sibling workflow can retry a completed run. Using pull_request also lets
+# us test this on a PR before the workflow exists on the default branch.
+on:
+  pull_request:
+
+concurrency:
+  group: retry-runner-acquisition-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+permissions: {}
+
+jobs:
+  watch:
+    if: >-
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      github.event.pull_request.user.login != 'dependabot[bot]'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 185  # [min]
+    permissions:
+      actions: write
+      checks: read
+      contents: read
+      pull-requests: read
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: /.github/scripts/retry_runner_acquisition.py
+      - name: Retry only jobs that GitHub could not assign
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 -I -u .github/scripts/retry_runner_acquisition.py
