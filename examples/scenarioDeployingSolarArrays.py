@@ -26,22 +26,10 @@ The spacecraft in this example consists of a rigid hub and two symmetrical solar
 collection of 10 prescribed motion elements. Therefore, 20 instances of the :ref:`prescribedMotionStateEffector` module
 are required to simulate the array deployments.
 
-Note that in order to simulate hub-relative prescribed motion, kinematic profiler modules must be connected to the
-prescribed motion state effector modules. The kinematic profiler modules specify the translational and rotational
-states of each prescribed sub-component relative to the spacecraft hub and write the sub-component states at each time
-step to the prescribed motions state effector modules using the Basilisk messaging system. Currently two kinematic
-profiler modules exist in Basilisk that can be used to simulate prescribed motion. The first
-:ref:`prescribedLinearTranslation` module prescribes linear translational motion of a prescribed sub-component
-relative to the hub; while the second :ref:`prescribedRotation1DOF` module prescribes 1 DOF rotational motion relative
-to the hub.
-
-The type of deployment simulated in this scenario is a purely 1 DOF rotational solar array deployment; therefore only the
-:ref:`prescribedRotation1DOF` module is used in this scenario to profile the array element prescribed motion. Note that
-20 instances of this rotational profiler module are required to profile the array deployments. Also note that because
-only rotational motion is profiled in this scenario, stand-alone :ref:`PrescribedTranslationMsgPayload` messages
-are required to be written for each array element and must be connected directly to the element prescribed motion state
-effector modules. This ensures that both the translational and rotational motion of each array element is defined
-relative to the hub for the entire simulation.
+Each element uses a :ref:`prescribedRotation1DOF` profiler for its rotation relative to the hub.
+The ten elements of each array share a single :ref:`PrescribedTranslationMsgPayload` message.
+Their offsets change only between deployment phases, so no :ref:`prescribedLinearTranslation`
+profiler is needed.
 
 In this deployment scenario, the solar array positioned along the +X hub-frame axis fully deploys first, followed
 by deployment of the second solar array. Further, each array deploys in two stages, meaning that there are four
@@ -49,13 +37,13 @@ simulation chunks required in this scenario. The 1 DOF rotational kinematic prof
 acceleration profile for each array element during both deployment phases. After first initializing all array elements
 to their stowed configuration, the array elements rotate together in the initial deployment phase downward away from the
 spacecraft hub. Array 1 rotates 108 degrees about +Y hub-frame axis while array 2 rotates -108 degrees about the
-+Y hub-frame axis. After the initial deployment phase for each array, the main deployment phase beings where the array
++Y hub-frame axis. After the initial deployment phase for each array, the main deployment phase begins when the array
 elements unfurl simultaneously to their final deployment configurations. Note that each array element is given a
 different acceleration profile such that all array elements lock into place together at the final time.
 
-Finally, note that in order to exclusively use the 1 DOF rotational profiler modules to prescribe the array deployments,
-the translational position of the array elements must be updated at the start of the main deployment phase for each
-array. The array element frames are shifted outwards to each array's deployed center of mass location.
+At the start of each array's main deployment phase, the script writes its new element offset
+with the current simulation time. This shifts the element frames outward by 4 m along the
+mount's positive X axis for array 1 and negative X axis for array 2.
 
 The script is found in the folder ``basilisk/examples`` and executed by using::
 
@@ -154,7 +142,8 @@ def run(show_plots):
     dataRecRate = macros.sec2nano(dataRecStep)  # [ns]
     simProc = scSim.CreateNewProcess(simProcessName)
     simProc.addTask(scSim.CreateNewTask(dynTaskName, dynProcessRate))
-    simProc.addTask(scSim.CreateNewTask(fswTaskName, fswProcessRate))
+    # Publish the current profiler commands before the array elements read them on the dynamics task.
+    simProc.addTask(scSim.CreateNewTask(fswTaskName, fswProcessRate), taskPriority=1)
 
     # Add the spacecraft module
     scObject = spacecraft.Spacecraft()
@@ -375,7 +364,7 @@ def run(show_plots):
     array2Element9PrescribedDataLog = array2RotProfilerList[8].spinningBodyOutMsg.recorder(dataRecRate)
     array2Element10PrescribedDataLog = array2RotProfilerList[9].spinningBodyOutMsg.recorder(dataRecRate)
 
-    scSim.AddModelToTask(fswTaskName, scStateData)
+    scSim.AddModelToTask(dynTaskName, scStateData)
     scSim.AddModelToTask(fswTaskName, array1Element1PrescribedDataLog)
     scSim.AddModelToTask(fswTaskName, array1Element2PrescribedDataLog)
     scSim.AddModelToTask(fswTaskName, array1Element3PrescribedDataLog)
@@ -448,19 +437,13 @@ def run(show_plots):
                                                        + (ramp_duration * ramp_duration))  # [rad/s^2]
         array1MaxRotAccelList2.append(thetaDDotMax)
 
-    # Update the array 1 stand-alone element translational state messages
-    array1ElementTranslationMessageData = messaging.PrescribedTranslationMsgPayload(
-        r_PM_M=r_PM1_M1Init2,   # [m]
-        rPrime_PM_M=np.array([0.0, 0.0, 0.0]),  # [m/s]
-        rPrimePrime_PM_M=np.array([0.0, 0.0, 0.0]),  # [m/s^2]
-    )
-    array1ElementTranslationMessage = messaging.PrescribedTranslationMsg().write(array1ElementTranslationMessageData)
+    # A new timestamp distinguishes the deployment command from the initial sample at time zero.
+    array1ElementTranslationMessageData.r_PM_M = r_PM1_M1Init2  # [m]
+    array1ElementTranslationMessage.write(array1ElementTranslationMessageData, scSim.TotalSim.CurrentNanos)
 
     array1ElementRefMsgList2 = list()
     for i in range(num_elements):
-        array1ElementList[i].prescribedTranslationInMsg.subscribeTo(array1ElementTranslationMessage)
         array1ElementList[i].setR_PcP_P([0.0, 0.0, - (2/3) * radius_array * np.sin(72 * macros.D2R)])
-        array1ElementList[i].setR_PM_M(r_PM1_M1Init2)  # [m]
         array1ElementList[i].setSigma_PM(sigma_PM1Init2)
 
         array1RotProfilerList[i].setThetaInit(array1ThetaInit2)  # [rad]
@@ -512,19 +495,13 @@ def run(show_plots):
                                                        + (ramp_duration * ramp_duration))  # [rad/s^2]
         array2MaxRotAccelList3.append(thetaDDotMax)
 
-    # Update the array 2 stand-alone element translational state messages
-    array2ElementTranslationMessageData = messaging.PrescribedTranslationMsgPayload(
-        r_PM_M=r_PM2_M2Init2,   # [m]
-        rPrime_PM_M=np.array([0.0, 0.0, 0.0]),   # [m/s]
-        rPrimePrime_PM_M=np.array([0.0, 0.0, 0.0]),   # [m/s^2]
-    )
-    array2ElementTranslationMessage = messaging.PrescribedTranslationMsg().write(array2ElementTranslationMessageData)
+    # Shift array 2 at the start of its main deployment phase.
+    array2ElementTranslationMessageData.r_PM_M = r_PM2_M2Init2  # [m]
+    array2ElementTranslationMessage.write(array2ElementTranslationMessageData, scSim.TotalSim.CurrentNanos)
 
     array2ElementRefMsgList3 = list()
     for i in range(num_elements):
-        array2ElementList[i].prescribedTranslationInMsg.subscribeTo(array2ElementTranslationMessage)
         array2ElementList[i].setR_PcP_P([0.0, 0.0, - (2/3) * radius_array * np.sin(72 * macros.D2R)])
-        array2ElementList[i].setR_PM_M(r_PM2_M2Init2)  # [m]
         array2ElementList[i].setSigma_PM(sigma_PM2Init2)
 
         array2RotProfilerList[i].setThetaInit(array2ThetaInit2)  # [rad]

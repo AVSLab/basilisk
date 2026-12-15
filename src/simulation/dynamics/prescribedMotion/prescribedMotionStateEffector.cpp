@@ -47,7 +47,6 @@ PrescribedMotionStateEffector::PrescribedMotionStateEffector()
     this->r_MB_B.setZero();
     this->r_PcP_P.setZero();
     this->sigma_MB.setIdentity();
-    this->currentSimTimeSec = 0.0;
 
     // Initialize prescribed states at epoch
     this->rEpoch_PM_M.setZero();
@@ -110,8 +109,6 @@ void PrescribedMotionStateEffector::validateMass(double candidateMass)
 */
 void PrescribedMotionStateEffector::writeOutputStateMessages(uint64_t currentClock)
 {
-    const auto epoch = this->inertialOutputEpoch(currentClock);
-
     // Write the prescribed translational motion output message if it is linked
     if (this->prescribedTranslationOutMsg.isLinked()) {
         PrescribedTranslationMsgPayload prescribedTranslationBuffer = this->prescribedTranslationOutMsg.zeroMsgPayload;
@@ -130,7 +127,15 @@ void PrescribedMotionStateEffector::writeOutputStateMessages(uint64_t currentClo
         this->prescribedRotationOutMsg.write(&prescribedRotationBuffer, this->moduleID, currentClock);
     }
 
-    // Write the config log message if it is linked
+    this->writeInertialState(currentClock);
+}
+
+/*! @brief Publish the platform center of mass and attitude once the inertial origin is known.
+ * @param currentClock [ns] Scheduled publication tick for a standalone effector.
+ */
+void PrescribedMotionStateEffector::writeInertialState(uint64_t currentClock)
+{
+    const auto epoch = this->inertialOutputEpoch(currentClock);
     if (epoch && this->prescribedMotionConfigLogOutMsg.isLinked()) {
         SCStatesMsgPayload configLogMsg = this->prescribedMotionConfigLogOutMsg.zeroMsgPayload;
 
@@ -140,6 +145,13 @@ void PrescribedMotionStateEffector::writeOutputStateMessages(uint64_t currentClo
         eigenMatrixXd2CArray(*this->sigma_PN, configLogMsg.sigma_BN);
         eigenMatrixXd2CArray(*this->omega_PN_P, configLogMsg.omega_BN_B);
         this->prescribedMotionConfigLogOutMsg.write(&configLogMsg, this->moduleID, *epoch);
+    }
+    // A nozzle can use a child joint's configuration message instead of the
+    // platform's. Its pose must follow the same accepted parent update.
+    if (epoch && this->inertialFrame) {
+        for (StateEffector* child : this->stateEffectors) {
+            child->writeOutputStateMessages(*epoch);
+        }
     }
 }
 
@@ -204,15 +216,28 @@ void PrescribedMotionStateEffector::registerProperties(DynParamManager& states)
 /** @brief Evaluate prescribed motion relative to the parent at the requested epoch.
  * @param integTime [s] Time at which to evaluate the motion.
  */
-void PrescribedMotionStateEffector::updateRelativeKinematics(double integTime)
+void PrescribedMotionStateEffector::propagatePrescribedState(double integTime)
 {
-    // Update the prescribed states
-    double dt = integTime - this->currentSimTimeSec;
+    // The spacecraft first evaluates mass properties at its reset epoch, even for an unscheduled effector.
+    if (!this->translationEpoch) {
+        this->translationEpoch = integTime;
+        this->rEpoch_PM_M = this->r_PM_M;
+        this->rPrimeEpoch_PM_M = this->rPrime_PM_M;
+    }
+    if (!this->rotationEpoch) {
+        this->rotationEpoch = integTime;
+        this->omegaEpoch_PM_P = this->omega_PM_P;
+    }
+    const double dt = integTime - *this->translationEpoch; // [s]
     this->r_PM_M = this->rEpoch_PM_M + (this->rPrimeEpoch_PM_M * dt) + (0.5 * this->rPrimePrime_PM_M * dt * dt);
     this->rPrime_PM_M = this->rPrimeEpoch_PM_M + (this->rPrimePrime_PM_M * dt);
-    this->omega_PM_P = this->omegaEpoch_PM_P + (this->omegaPrime_PM_P * dt);
+    this->omega_PM_P = this->omegaEpoch_PM_P + this->omegaPrime_PM_P * (integTime - *this->rotationEpoch);
     this->sigma_PM = Eigen::MRPd(this->sigma_PMState->stateView().data());
+}
 
+void PrescribedMotionStateEffector::updateRelativeKinematics(double integTime)
+{
+    this->propagatePrescribedState(integTime);
     // Compute dcm_BM
     this->dcm_BM = this->sigma_MB.toRotationMatrix();
 
@@ -259,6 +284,15 @@ void PrescribedMotionStateEffector::updateRelativeKinematics(double integTime)
 void PrescribedMotionStateEffector::updateEffectorMassProps(double integTime)
 {
     this->updateRelativeKinematics(integTime);
+    for (StateEffector* child : this->stateEffectors) {
+        child->effProps.hasMassPropertyRateDynamics = false;
+        child->updateEffectorMassProps(integTime);
+    }
+    this->sumMassProps();
+}
+
+void PrescribedMotionStateEffector::sumMassProps()
+{
     this->effProps.mEffDot = 0.0;
     this->effProps.mEffDotDynamics = 0.0;
     this->effProps.rEffPrime_CB_BDynamics.setZero();
@@ -289,8 +323,6 @@ void PrescribedMotionStateEffector::updateEffectorMassProps(double integTime)
     // Loop through attached state effectors and compute their contributions
     std::vector<StateEffector*>::iterator it;
     for (it = this->stateEffectors.begin(); it != this->stateEffectors.end(); it++) {
-        (*it)->effProps.hasMassPropertyRateDynamics = false;
-        (*it)->updateEffectorMassProps(integTime);
         if ((*it)->effProps.hasMassPropertyRateDynamics || (*it)->effProps.mEffDot != 0.0) {
             this->bskLogger.bskLog(
                 BSK_ERROR, "PrescribedMotionStateEffector does not support nested variable-mass state effectors.");
@@ -571,41 +603,67 @@ void PrescribedMotionStateEffector::computePrescribedMotionInertialStates()
                                                 this->omega_BN_B.cross((Eigen::Vector3d) * this->r_PB_B));
 }
 
-/*! This method updates the effector state at the dynamics frequency.
+void PrescribedMotionStateEffector::applyPrescribedCommands(uint64_t epoch)
+{
+    const bool newTranslation = this->prescribedTranslationInMsg.isLinked() &&
+                                this->prescribedTranslationInMsg.isWritten() &&
+                                this->prescribedTranslationInMsg.timeWritten() <= epoch &&
+                                this->prescribedTranslationInMsg.timeWritten() != this->translationWriteTime;
+    const bool newRotation = this->prescribedRotationInMsg.isLinked() && this->prescribedRotationInMsg.isWritten() &&
+                             this->prescribedRotationInMsg.timeWritten() <= epoch &&
+                             this->prescribedRotationInMsg.timeWritten() != this->rotationWriteTime;
+    if (!newTranslation && !newRotation) {
+        return;
+    }
 
- @param currentSimNanos [ns] Time the method is called
-*/
+    if (newTranslation) {
+        this->translationWriteTime = this->prescribedTranslationInMsg.timeWritten();
+        this->translationEpoch = epochSeconds(*this->translationWriteTime);
+        auto sample = this->prescribedTranslationInMsg();
+        this->rEpoch_PM_M = cArray2EigenVector3d(sample.r_PM_M);
+        this->rPrimeEpoch_PM_M = cArray2EigenVector3d(sample.rPrime_PM_M);
+        this->rPrimePrime_PM_M = cArray2EigenVector3d(sample.rPrimePrime_PM_M);
+    }
+
+    if (newRotation) {
+        this->rotationWriteTime = this->prescribedRotationInMsg.timeWritten();
+        this->rotationEpoch = epochSeconds(*this->rotationWriteTime);
+        auto sample = this->prescribedRotationInMsg();
+        this->omegaEpoch_PM_P = cArray2EigenVector3d(sample.omega_PM_P);
+        this->omegaPrime_PM_P = cArray2EigenVector3d(sample.omegaPrime_PM_P);
+        // Attitude is an integrated state. Apply the sampled attitude once, at receipt.
+        this->sigma_PMState->setState(cArray2EigenMRPd(sample.sigma_PM).coeffs());
+    }
+
+    const double time = epochSeconds(epoch); // [s]
+    if (!this->inertialFrame) {
+        this->propagatePrescribedState(time);
+        return;
+    }
+
+    if (this->inertialFrame->originReady) {
+        this->refreshPrescribedKinematics(time);
+        // A command received after publication changes the pose used by
+        // mounted thrusters at the start of the next interval.
+        this->writeInertialState(epoch);
+    } else {
+        this->updateRelativeKinematics(time);
+    }
+    this->sumMassProps();
+}
+
+/** @brief Publish the accepted state, including a command written after the spacecraft ran.
+ * @param currentSimNanos [ns] Scheduled task time.
+ */
 void PrescribedMotionStateEffector::UpdateState(uint64_t currentSimNanos)
 {
-    // Store the current simulation time
-    this->currentSimTimeSec = static_cast<double>(currentSimNanos) * NANO2SEC;
-
-    // Read the translational input message if it is linked and written
-    if (this->prescribedTranslationInMsg.isLinked() && this->prescribedTranslationInMsg.isWritten()) {
-        PrescribedTranslationMsgPayload incomingPrescribedTransStates = this->prescribedTranslationInMsg();
-        this->r_PM_M = cArray2EigenVector3d(incomingPrescribedTransStates.r_PM_M);
-        this->rPrime_PM_M = cArray2EigenVector3d(incomingPrescribedTransStates.rPrime_PM_M);
-        this->rPrimePrime_PM_M = cArray2EigenVector3d(incomingPrescribedTransStates.rPrimePrime_PM_M);
-
-        // Save off the prescribed translational states at each dynamics time step
-        this->rEpoch_PM_M = cArray2EigenVector3d(incomingPrescribedTransStates.r_PM_M);
-        this->rPrimeEpoch_PM_M = cArray2EigenVector3d(incomingPrescribedTransStates.rPrime_PM_M);
+    if (this->inertialFrame && this->inertialFrame->acceptedTimeNanos != currentSimNanos) {
+        return;
     }
-
-    // Read the rotational input message if it is linked and written
-    if (this->prescribedRotationInMsg.isLinked() && this->prescribedRotationInMsg.isWritten()) {
-        PrescribedRotationMsgPayload incomingPrescribedRotStates = this->prescribedRotationInMsg();
-        this->omega_PM_P = cArray2EigenVector3d(incomingPrescribedRotStates.omega_PM_P);
-        this->omegaPrime_PM_P = cArray2EigenVector3d(incomingPrescribedRotStates.omegaPrime_PM_P);
-        this->sigma_PM = cArray2EigenMRPd(incomingPrescribedRotStates.sigma_PM);
-
-        // Save off the prescribed rotational states at each dynamics time step
-        this->omegaEpoch_PM_P = cArray2EigenVector3d(incomingPrescribedRotStates.omega_PM_P);
-        this->sigma_PMState->setState(this->sigma_PM.coeffs());
+    this->applyPrescribedCommands(currentSimNanos);
+    if (!this->inertialFrame) {
+        this->computePrescribedMotionInertialStates();
     }
-
-    // Call the method to compute the effector's inertial states
-    this->computePrescribedMotionInertialStates();
 
     // Call the method to write the output messages
     this->writeOutputStateMessages(currentSimNanos);

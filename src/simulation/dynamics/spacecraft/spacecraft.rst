@@ -76,7 +76,11 @@ To prescribe hub motion, connect either or both optional references before
 initialization using ``scObject.attRefInMsg.subscribeTo(attitudeMsg)`` and
 ``scObject.transRefInMsg.subscribeTo(translationMsg)``.
 The attitude reference gives the hub attitude in ``sigma_RN`` and its angular
-velocity in inertial axes in ``omega_RN_N``. Until a reference
+velocity in inertial axes in ``omega_RN_N``. At reset, the spacecraft applies
+any written ``attRefInMsg`` and initial
+:ref:`prescribed-motion commands <prescribedMotionStateEffector>` before converting
+the center-of-mass state to the hub state. A written ``transRefInMsg`` specifies
+point :math:`B` directly and takes precedence over that conversion. Until a reference
 is written, the spacecraft keeps the corresponding configured or integrated state.
 
 With a central gravity body, express both the initial state of :math:`C` and
