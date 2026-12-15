@@ -85,6 +85,7 @@ class NBodyGravity : public SysModel
      *
      * Checks target connections, requires ephemeris connections for multiple sources,
      * permits at most one central source and initializes the gravity models.
+     * Distinct body descriptors must have separate gravity model instances.
      * Linked ephemerides may receive their first sample after reset.
      *
      * @param CurrentSimNanos The current simulation time in nanoseconds.
@@ -117,17 +118,18 @@ class NBodyGravity : public SysModel
     GravitySource& addGravitySource(std::string name, std::shared_ptr<GravityModel> gravityModel, bool isCentralBody);
 
     /**
-     * @brief Adds a gravity source described by a ``GravBodyData`` object.
+     * @brief Adds a gravity source described by a GravBodyData object.
      *
      * The source retains the shared descriptor and reads its gravity model,
      * central-body flag, and ephemeris input live. A linked @c stateInMsg overrides
      * the descriptor's @c planetBodyInMsg even before the first write.
      * During @c Reset(), the gravity model is initialized from the descriptor.
+     * Assign a separate model to each distinct body.
      *
      * @param name The name of the gravity source.
      * @param gravBody The canonical gravity-body descriptor.
-     * @return A reference to the newly added ``GravitySource``.
-     * @throw BasiliskError If ``gravBody`` is null or the source name is duplicated.
+     * @return A reference to the newly added GravitySource.
+     * @throw BasiliskError If @c gravBody is null or the source name is duplicated.
      */
     GravitySource& addGravitySource(std::string name, std::shared_ptr<GravBodyData> gravBody);
 

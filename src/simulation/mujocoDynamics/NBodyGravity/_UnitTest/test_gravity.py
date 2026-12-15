@@ -252,6 +252,71 @@ def test_disabled_source_at_central_body():
     np.testing.assert_allclose(target.massFixedForceOutMsg.read().force_S, [-1.0, 0.0, 0.0])  # [N]
 
 
+@pytest.mark.parametrize("model_type", ["point_mass", "spherical_harmonics", "polyhedral"])
+def test_shared_gravity_model(model_type):
+    """Reject conflicting model ownership before reset mutates the model.
+
+    :param model_type: Built-in gravity model shared by two distinct bodies.
+    """
+    gravity = NBodyGravity.NBodyGravity()
+    factory = simIncludeGravBody.gravBodyFactory()
+    first = factory.createCustomGravObject("first", EPHEMERIS_TEST_MU)
+    second = factory.createCustomGravObject("second", 2 * EPHEMERIS_TEST_MU)  # [m^3/s^2]
+    if model_type == "spherical_harmonics":
+        first.useSphericalHarmonicsGravityModel(str(get_path(DataFile.LocalGravData.GGM03S)), 0)
+    elif model_type == "polyhedral":
+        first.usePolyhedralGravityModel(str(get_path(DataFile.LocalGravData.eros007790)))
+    second.gravityModel = first.gravityModel
+    original_mu = first.gravityModel.muBody
+    source = gravity.addGravitySourceFromBody("first", first)
+    other = gravity.addGravitySourceFromBody("second", second)
+    origin = messaging.SpicePlanetStateMsgPayload()
+    source.stateInMsg.subscribeTo(messaging.SpicePlanetStateMsg().write(origin))
+    sample = messaging.SpicePlanetStateMsgPayload()
+    sample.PositionVector = [3000.0, 0.0, 0.0]  # [m]
+    other.stateInMsg.subscribeTo(messaging.SpicePlanetStateMsg().write(sample))
+    with pytest.raises(BasiliskError, match="cannot share.*first.*second"):
+        gravity.Reset(0)
+    assert first.gravityModel.muBody == original_mu
+
+    position = [40000.0, 30000.0, 10000.0]  # [m]
+    second.usePointMassGravityModel()
+    gravity.Reset(0)
+    assert first.gravityModel.muBody == first.mu
+    assert second.gravityModel.muBody == second.mu
+    acceleration = gravity.computeAccelerationFromSource(source, position)
+    np.testing.assert_allclose(acceleration, first.gravityModel.computeField(position))
+    relative = np.subtract(position, sample.PositionVector)
+    expected = -second.mu * relative / np.linalg.norm(relative)**3
+    np.testing.assert_allclose(np.ravel(gravity.computeAccelerationFromSource(other, position)), expected)
+
+
+@pytest.mark.parametrize("from_body", [False, True], ids=["manual", "same_body"])
+def test_shared_model_without_conflicting_bodies(from_body):
+    """Allow reuse when no second body can overwrite the model's parameters.
+
+    :param from_body: Register one body twice or use one manually configured model.
+    """
+    gravity = NBodyGravity.NBodyGravity()
+    if from_body:
+        factory = simIncludeGravBody.gravBodyFactory()
+        body = factory.createCustomGravObject("planet", EPHEMERIS_TEST_MU)
+    else:
+        model = _point_mass()
+
+    origin = messaging.SpicePlanetStateMsg().write(messaging.SpicePlanetStateMsgPayload())
+    for name in ("first", "second"):
+        if from_body:
+            source = gravity.addGravitySourceFromBody(name, body)
+        else:
+            source = gravity.addGravitySource(name, model, False)
+        source.stateInMsg.subscribeTo(origin)
+    gravity.Reset(0)
+    position = [1000.0, 0.0, 0.0]  # [m]
+    acceleration = gravity.computeAccelerationFromSource(gravity.getGravitySource("first"), position)
+    np.testing.assert_allclose(np.ravel(acceleration), [-1.0, 0.0, 0.0])  # [m/s^2]
+
+
 @pytest.mark.parametrize("missing_central", [False, True])
 def test_missing_source_ephemeris(missing_central):
     """A missing central or perturbing source must prevent every force write."""

@@ -66,6 +66,11 @@ and to the requested source in ``computeAccelerationFromSource()``.
 
 Gravity Model Initialization
 ----------------------------
+Give each distinct ``GravBodyData`` its own gravity model. During ``Reset()``, the module
+rejects a model shared by distinct registered bodies before initializing any model.
+Initializing the same model from two bodies would overwrite the first body's parameters.
+Multiple sources can still refer to the same body or share a manually configured model.
+
 To disable a point mass, set ``body.mu`` to zero and reinitialize it. A disabled point
 mass contributes zero acceleration even at the central body's position. The same
 ephemeris connection and first-write requirements still apply.

@@ -21,6 +21,7 @@
 
 #include <algorithm>
 #include <functional>
+#include <map>
 #include <optional>
 #include <string>
 #include <utility>
@@ -161,19 +162,33 @@ void NBodyGravity::Reset(uint64_t CurrentSimNanos [[maybe_unused]])
         }
     }
 
-    bool foundCentralSource = false;
-
+    // Check ownership before initializing any model. Initializing a shared instance
+    // from a second body would overwrite the first body's parameters.
+    std::map<const GravityModel*, std::string> firstSource;
     for (auto&& [name, source] : sources) {
-        const bool linked = stateReader(source) != nullptr;
-        if (sources.size() > 1 && !linked) {
+        if (sources.size() > 1 && !stateReader(source)) {
             missingEphemeris(bskLogger, ModelTag, name);
         }
 
-        auto gravityModel = getGravityModel(source);
+        const auto gravityModel = getGravityModel(source);
         if (!gravityModel) {
             bskLogger.bskError("%sSource '%s' has no gravity model!", errorPrefix.c_str(), name.c_str());
         }
+        if (source.gravBody) {
+            const auto [first, inserted] = firstSource.emplace(gravityModel.get(), name);
+            if (!inserted && sources.at(first->second).gravBody != source.gravBody) {
+                bskLogger.bskError("Distinct bodies cannot share a gravity model. "
+                                   "NBodyGravity '%s', sources '%s' and '%s'.",
+                                   ModelTag.c_str(),
+                                   first->second.c_str(),
+                                   name.c_str());
+            }
+        }
+    }
 
+    bool foundCentralSource = false;
+    for (auto&& [name, source] : sources) {
+        const auto gravityModel = getGravityModel(source);
         auto error = source.gravBody ? gravityModel->initializeParameters(*source.gravBody)
                                      : gravityModel->initializeParameters();
         if (error) {
@@ -183,7 +198,7 @@ void NBodyGravity::Reset(uint64_t CurrentSimNanos [[maybe_unused]])
                                error->c_str());
         }
 
-        if (gravityModel->dependsOnOrientation() && !linked) {
+        if (gravityModel->dependsOnOrientation() && !stateReader(source)) {
             bskLogger.bskLog(BSK_WARNING,
                              "%sSource '%s' uses an orientation-dependent gravity model, but no "
                              "ephemeris input is connected. The body will be treated as non-rotating.",
