@@ -64,9 +64,9 @@ XML_PATH_BALL = f"{TEST_FOLDER}/test_ball.xml"
 XML_PATH_DUMBBELL = f"{TEST_FOLDER}/test_dumbbell.xml"
 
 
-def _unit_mass_target(gravity, position):
+def _unit_mass_target(gravity, position, name="target"):
     """Add an inertially aligned, unit-mass target at the given position in meters."""
-    target = gravity.addGravityTarget("target")
+    target = gravity.addGravityTarget(name)
     mass = messaging.SCMassPropsMsgPayload()
     mass.massSC = 1.0  # [kg]
     state = messaging.SCStatesMsgPayload()
@@ -114,6 +114,32 @@ def test_moving_central_and_third_body():
     np.testing.assert_allclose(np.ravel(gravity.computeAccelerationOnTarget(target)), expected(2200.0), rtol=1e-13)
     direct = gravity.computeAccelerationFromSource(other, [0.0, 0.0, 0.0])
     np.testing.assert_allclose(np.ravel(direct), [mu_p / 2300.0**2, 0.0, 0.0], rtol=1e-13)
+
+
+def test_same_tick_source_rewrite():
+    """Both targets must see a revised ephemeris even when the stage and write times repeat."""
+    gravity = NBodyGravity.NBodyGravity()
+    model = pointMassGravityModel.PointMassGravityModel()
+    model.muBody = 1.0e6  # [m^3/s^2]
+    source = gravity.addGravitySource("moving", model, False)
+    ephemeris = messaging.SpicePlanetStateMsg()
+    source.stateInMsg.subscribeTo(ephemeris)
+    radii = (1000.0, 2000.0)  # [m]
+    targets = [_unit_mass_target(gravity, [r, 0.0, 0.0], str(i)) for i, r in enumerate(radii)]
+    gravity.Reset(0)
+
+    state = messaging.SpicePlanetStateMsgPayload()
+    speed = 10.0  # [m/s]
+    dt = 1.0  # [s]
+    state.VelocityVector = [speed, 0.0, 0.0]
+    tick = macros.sec2nano(dt)
+    for x in (0.0, 100.0):  # [m]
+        state.PositionVector = [x, 0.0, 0.0]
+        ephemeris.write(state, 0)
+        gravity.UpdateState(tick)
+        for target, radius in zip(targets, radii):
+            expected = -model.muBody / (radius - x - speed * dt)**2  # [N] for a unit mass
+            np.testing.assert_allclose(target.massFixedForceOutMsg.read().force_S, [expected, 0.0, 0.0], rtol=1e-13)
 
 
 def test_rotating_harmonic_source():
