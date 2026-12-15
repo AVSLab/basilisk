@@ -30,12 +30,20 @@
 #include <stdexcept>
 #include <string>
 
+#include "MJActuator.h"
+#include "MJBody.h"
+#include "MJEquality.h"
+#include "MJGeomInfo.h"
+#include "MJJoint.h"
+#include "MJSite.h"
 #include "MJSpec.h"
 #include "MJUtils.h"
+#include "architecture/_GeneralModuleFiles/sys_model.h"
 #include "architecture/_GeneralModuleFiles/sys_model_task.h"
 #include "architecture/messaging/messaging.h"
 #include "architecture/msgPayloadDefCpp/MJSceneStateMsgPayload.h"
 #include "simulation/dynamics/_GeneralModuleFiles/dynamicObject.h"
+#include "simulation/dynamics/_GeneralModuleFiles/stateData.h"
 
 #include <vector>
 
@@ -759,6 +767,8 @@ class MJScene : public DynamicObject
     void validateIntegratedState() override;
     void publishIntegratedState(uint64_t tick) override;
     void runAcceptedStateCallbacks() override;
+    bool canReuseAcceptedState();
+    void evaluateDrift(double t, bool reuseAcceptedState);
     void publishAcceptedState();
     bool deferAcceptedCallbacks = false; //!< The integrator runs callbacks after every peer publishes.
 

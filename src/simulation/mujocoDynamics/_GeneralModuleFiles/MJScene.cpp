@@ -24,6 +24,7 @@
 #include "StatefulSysModel.h"
 
 #include "architecture/utilities/macroDefinitions.h"
+#include "simulation/dynamics/_GeneralModuleFiles/stateVecIntegrator.h"
 #include "simulation/dynamics/_GeneralModuleFiles/svIntegratorAdaptiveRungeKutta.h"
 #include "simulation/dynamics/_GeneralModuleFiles/svIntegratorRK4.h"
 
@@ -35,6 +36,7 @@
 #include <iostream>
 #include <limits>
 #include <sstream>
+#include <typeinfo>
 #include <unordered_set>
 #include <vector>
 
@@ -393,6 +395,11 @@ double MJScene::getDynamicsTimeOffset(uint64_t taskTick, uint64_t messageTick)
 
 void MJScene::equationsOfMotion(double t, double timeStep [[maybe_unused]])
 {
+    this->evaluateDrift(t, false);
+}
+
+void MJScene::evaluateDrift(double t, bool reuseAcceptedState)
+{
     const auto fixedTick = this->getFixedStageTick();
     const uint64_t nanos = fixedTick ? *fixedTick : this->stageTimestamp(t);
 
@@ -406,9 +413,9 @@ void MJScene::equationsOfMotion(double t, double timeStep [[maybe_unused]])
     mjModel* model = this->spec.getMujocoModel();
     mjData* data = this->spec.getMujocoData();
 
-    // Copy data from Basilisk state objects to MuJoCo structs and refresh
-    // constants affected by evolving mass states.
-    this->synchronizeMujocoFromStates(model, data);
+    if (!reuseAcceptedState) {
+        this->synchronizeMujocoFromStates(model, data);
+    }
 
     // Keep MuJoCo's internal time in sync with the Basilisk simulation time so
     // diagnostics and MuJoCo warnings report the correct timestamp.
@@ -529,11 +536,32 @@ void MJScene::publishIntegratedState(uint64_t callTimeNanos)
     this->postIntegration(callTimeNanos);
 }
 
+bool MJScene::canReuseAcceptedState()
+{
+    // A peer, an override or a task ahead of forward kinematics can change constraints or
+    // forces without changing joint coordinates. Only reuse an uninterrupted forward pass.
+    if (typeid(*this) != typeid(MJScene) || this->getIntegrationOwner() ||
+        this->getIntegrator()->getDynamicsCount() != 1 ||
+        this->dynamicsTask.TaskModels.front().ModelPtr != this->ownedSysModel.front().get()) {
+        return false;
+    }
+
+    // Native contact and passive-force hooks, plugins and sleep transitions can have side effects.
+    const auto* model = this->getMujocoModel();
+    const bool contactsPossible = (model->ngeom > 1 || model->nflex) && !(model->opt.disableflags & mjDSBL_CONTACT);
+    return !contactsPossible && !mjcb_passive && !model->nplugin && !(model->opt.enableflags & mjENBL_SLEEP);
+}
+
 void MJScene::runAcceptedStateCallbacks()
 {
     if (this->extraEoMCall) {
-        this->equationsOfMotion(this->timeBefore, 0);
+        if (this->canReuseAcceptedState()) {
+            this->evaluateDrift(this->timeBefore, true);
+        } else {
+            this->equationsOfMotion(this->timeBefore, 0);
+        }
         this->equationsOfMotionDiffusion(this->timeBefore, 0);
+        // Re-read all states after callbacks, even when the joint coordinates are unchanged.
         this->publishAcceptedState();
     }
 }

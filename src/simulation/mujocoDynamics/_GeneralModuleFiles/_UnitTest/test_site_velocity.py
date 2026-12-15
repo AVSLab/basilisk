@@ -396,6 +396,84 @@ def test_late_point_mass_attitude_reference(primary_is_spacecraft, link_during_s
     assert sc.timeBeforeNanos == scene.timeBeforeNanos == step
 
 
+@pytest.mark.parametrize("from_peer", [False, True])
+def test_accepted_constraint_change_before_kinematics(from_peer):
+    """Activating an equality before accepted drift changes acceleration even with unchanged joints."""
+    xml = SLIDER_SITE_XML.replace(
+        "</mujoco>", '<equality><joint name="lock" joint1="slide" active="false"/></equality></mujoco>'
+    )
+    scene = mujoco.MJScene(xml)
+    scene.extraEoMCall = True
+    primary = mujoco.MJScene("<mujoco/>") if from_peer else scene
+    primary.setIntegrator(svIntegrators.svIntegratorEuler(primary))
+    if from_peer:
+        primary.syncDynamicsIntegration(scene)
+        primary.extraEoMCall = True
+    joint = scene.getBody("slider").getScalarJoint("slide")
+    lock = scene.getEquality("lock")
+    end = macros.sec2nano(1.0)  # [ns]
+
+    class ActivateLock(sysModel.SysModel):
+        def UpdateState(self, tick):
+            if tick == end:
+                lock.setActive(True)
+
+    callback = ActivateLock()
+    primary.AddModelToDynamicsTask(callback, scene.FWD_KINEMATICS_PRIORITY + 1)
+    primary.Reset(0)
+    if from_peer:
+        scene.Reset(0)
+    joint.setVelocity(1.0)  # [m/s]
+    primary.UpdateState(end)
+    assert joint.getPositionState().getState()[0][0] == pytest.approx(1.0)  # [m]
+    assert joint.getVelocityState().getStateDeriv()[0][0] < 0.0  # [m/s^2] restoring acceleration
+
+
+@pytest.mark.parametrize("change_rate", [False, True])
+def test_accepted_diffusion_refreshes_mass_and_passive_force(change_rate):
+    """Publish the accepted state before diffusion and refresh the mass matrix and damping afterward."""
+    from Basilisk.simulation import MJJointReactionForces, MJSystemMassMatrix
+
+    xml = SLIDER_SITE_XML.replace('type="slide"', 'type="slide" damping="2"')  # [N*s/m]
+    scene = mujoco.MJScene(xml)
+    scene.extraEoMCall = True
+    scene.setIntegrator(svIntegrators.svIntegratorEuler(scene))
+    body = scene.getBody("slider")
+    joint = body.getScalarJoint("slide")
+    site = scene.getSite("tip").stateOutMsg.addSubscriber()
+    mass = body.massPropertiesOutMsg.addSubscriber()
+    samples = []
+
+    class EditState(sysModel.SysModel):
+        def UpdateState(self, tick):
+            samples.append((tick, site.timeWritten(), site().v_BN_N[0], mass().massSC))
+            scene.getMassState().setState([[0.0], [3.0]])  # [kg]
+            if change_rate:
+                joint.getVelocityState().setState([[-2.0]])  # [m/s]
+
+    callback = EditState()
+    scene.AddModelToDiffusionDynamicsTask(callback)  # Euler only runs diffusion after acceptance.
+    start = 126_230_400_000_000_003  # [ns]
+    end = start + macros.sec2nano(1.0)  # [ns]
+    scene.Reset(start)
+    joint.setVelocity(1.0)  # [m/s]
+    scene.UpdateState(end)
+    assert samples == [(end, end, -1.0, 1.0)]  # [ns], [ns], [m/s], [kg]
+    assert site.timeWritten() == mass.timeWritten() == end
+    velocity = -2.0 if change_rate else -1.0  # [m/s]
+    assert site().v_BN_N[0] == pytest.approx(velocity)
+    assert mass().massSC == 3.0  # [kg]
+
+    matrix = MJSystemMassMatrix.MJSystemMassMatrix()
+    reactions = MJJointReactionForces.MJJointReactionForces()
+    for model in (matrix, reactions):
+        model.scene = scene
+        model.Reset(end)
+        model.UpdateState(end)
+    assert list(matrix.massMatrixOutMsg.read().massMatrix) == pytest.approx([3.0])  # [kg]
+    assert list(reactions.reactionForcesOutMsg.read().passiveForces) == pytest.approx([-2.0 * velocity])  # [N]
+
+
 def test_accepted_callback_reads_published_peer():
     """Accepted callbacks see the published peer and publish their own joint edits."""
     primary, secondary = mujoco.MJScene(SLIDER_SITE_XML), mujoco.MJScene(SLIDER_SITE_XML)
