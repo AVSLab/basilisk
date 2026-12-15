@@ -43,6 +43,19 @@ def test_bsk_log_treats_python_message_as_text():
     assert str(error.value) == message
 
 
+@pytest.mark.parametrize("suffix", ["x", "xx", "天%α" * 100])
+def test_error_message_buffer_boundary(suffix):
+    """Keep complete messages at the buffer limit and across a multi-byte character.
+
+    :param suffix: Text starting at the last byte available before the null terminator.
+    """
+    logger = bskLogging.BSKLogger()
+    message = "x" * (bskLogging.MAX_LOGGING_LENGTH - 2) + suffix
+    with pytest.raises(bskLogging.BasiliskError) as error:
+        logger.bskLog(bskLogging.BSK_ERROR, message)
+    assert str(error.value) == message
+
+
 def test_warning_level_output_is_flushed():
     """A ``BSK_WARNING`` must reach stdout at log time (issue #1444).
 

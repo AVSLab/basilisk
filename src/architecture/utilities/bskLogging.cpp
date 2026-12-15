@@ -20,9 +20,11 @@
 /// \cond DO_NOT_DOCUMENT
 
 #include "architecture/utilities/bskLogging.h"
+#include <cstddef>
 #include <stdarg.h>
 #include <stdexcept>
 #include <stdio.h>
+#include <string>
 
 logLevel_t LogLevel = BSK_DEBUG;
 
@@ -32,9 +34,25 @@ __attribute__((format(printf, 1, 0)))
 #endif
 std::string formatLogMessage(const char* info, va_list args)
 {
-    char formatMessage[MAX_LOGGING_LENGTH];
-    vsnprintf(formatMessage, sizeof(formatMessage), info, args);
-    return formatMessage;
+    char buffer[MAX_LOGGING_LENGTH];
+    va_list firstPass;
+    va_copy(firstPass, args);
+    const int required = vsnprintf(buffer, sizeof(buffer), info, firstPass);
+    va_end(firstPass);
+    if (required < 0) {
+        return "Failed to format Basilisk log message.";
+    }
+    const auto length = static_cast<std::size_t>(required);
+    if (length < sizeof(buffer)) {
+        return buffer;
+    }
+
+    // A truncated message can split a UTF-8 character and mask the original error in Python.
+    std::string message(length, '\0');
+    if (vsnprintf(message.data(), message.size() + 1, info, args) != required) {
+        return "Failed to format Basilisk log message.";
+    }
+    return message;
 }
 }
 
