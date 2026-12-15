@@ -1,3 +1,4 @@
 - :ref:`NBodyGravity` now raises ``BasiliskError`` if a linked source ephemeris has never been written. Publish an initial sample before the first gravity evaluation, including direct acceleration queries (issue 1754).
-- :ref:`NBodyGravity` now rejects missing gravity models and models shared by distinct registered bodies. Give each body its own model and call ``body.initBody(gravity.moduleID)`` before querying a standalone factory body.
+- :ref:`NBodyGravity` now rejects missing gravity models, models shared by distinct registered bodies, and built-in models whose ``muBody`` differs from the body's ``mu``. Give each body its own model and call ``body.initBody(gravity.moduleID)`` before querying a standalone factory body.
 - Point masses with a zero gravitational parameter now return zero acceleration and potential at their own position, including when a disabled source coincides with the central body.
+- Rebuild external C++ gravity models to pick up the new virtual ``GravityModel::matchesBodyMu()`` method. Models that copy the body's gravitational parameter can override it to check consistency during :ref:`NBodyGravity` evaluations.

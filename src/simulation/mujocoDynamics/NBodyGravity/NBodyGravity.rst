@@ -71,7 +71,11 @@ rejects a model shared by distinct registered bodies before initializing any mod
 Initializing the same model from two bodies would overwrite the first body's parameters.
 Multiple sources can still refer to the same body or share a manually configured model.
 
-Direct queries and force updates raise ``BasiliskError`` if the selected model is missing.
+Initialization copies ``body.mu`` into the point-mass, spherical-harmonic, or polyhedral
+model's ``muBody``. Direct queries and force updates raise ``BasiliskError`` if the selected
+model is missing or its gravitational parameter differs from the body's. After changing
+a registered body's model or parameters, call ``Reset()`` before the next evaluation.
+A failed parameter check leaves the last published force and its timestamp unchanged.
 
 To disable a point mass, set ``body.mu`` to zero and reinitialize it. A disabled point
 mass contributes zero acceleration even at the central body's position. The same

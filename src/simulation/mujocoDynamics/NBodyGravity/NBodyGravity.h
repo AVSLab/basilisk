@@ -207,7 +207,8 @@ class NBodyGravity : public SysModel
      * @param r_J2000 The position vector in the J2000 frame [m].
      * @return The gravitational acceleration vector in the J2000 frame [m/s^2].
      * @throw BasiliskError If the gravity model is missing or reports an initialization error,
-     * or a required ephemeris is missing or unwritten.
+     * a built-in model's @c muBody differs from its body's @c mu, or a required ephemeris is
+     * missing or unwritten.
      */
     Eigen::Vector3d computeAccelerationFromSource(GravitySource& source, Eigen::Vector3d r_J2000);
 

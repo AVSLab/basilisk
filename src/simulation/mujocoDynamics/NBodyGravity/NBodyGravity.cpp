@@ -75,6 +75,13 @@ NBodyGravity::SourcePose::SourcePose(NBodyGravity& gravity, GravitySource& sourc
         gravity.bskLogger.bskError("Cannot compute acceleration without a gravity model in NBodyGravity '%s'.",
                                    gravity.ModelTag.c_str());
     }
+    if (source.gravBody && !model->matchesBodyMu(source.gravBody->mu)) {
+        gravity.bskLogger.bskError("Gravity model is not initialized for this body. Model muBody differs from body mu. "
+                                   "Call initBody() for a standalone body or Reset() for registered sources. "
+                                   "NBodyGravity '%s', body '%s'.",
+                                   gravity.ModelTag.c_str(),
+                                   source.gravBody->planetName.c_str());
+    }
     if (!reader) {
         return;
     }
