@@ -24,7 +24,7 @@ provides information on what this message is used for.
     :caption: GravityEffector Module I/O Messages
 
     output centralBodyOutMsg SpicePlanetStateMsgPayload
-        Central planet body state output message.
+        Central planet state. A connected ephemeris is forwarded after its first write and retains its source timestamp.
 
 The gravity effector contains a list of ``GravBodyData`` objects which contain the planet mass and size properties etc.
 The following table lists the Spice planet ephemeris input message that can be connected to a ``GravBodyData`` object.
@@ -164,6 +164,12 @@ time supplied by the integrator in double-precision seconds. SOSRI can evaluate 
 zero. When the spacecraft accepts a state, the central body is extrapolated to the
 accepted clock tick. Subtracting the integer output and message timestamps before conversion to
 seconds preserves small offsets even years into a mission.
+A secondary subscribed to its primary's ``centralBodyOutMsg`` uses the sample forwarded at
+the start of the same integration step, with the original source timestamp.
 
-At reset and during zero-duration updates, the spacecraft stores that tick directly in the double-precision
-nanosecond component of ``systemTime``. Other stages report their signed stage time.
+With ``planetBodyInMsg`` unlinked, reset preserves a manually assigned ``localPlanet``.
+The next ephemeris read replaces it with the zero payload, even on an update at the reset tick.
+To use a nonzero planet state throughout the simulation, write a ``SpicePlanetStateMsg`` before
+reset and subscribe the body's ``planetBodyInMsg`` to it.
+
+For spacecraft initialization and synchronized outputs, see :ref:`spacecraft-ephemeris-timing`.

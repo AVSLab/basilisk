@@ -160,12 +160,13 @@ class Spacecraft : public DynamicObject
     void registerDynamics(); //!< Register and link dynamics during Reset
     /** @brief Refresh the hub and articulated poses at the accepted epoch. */
     void updateAcceptedInertialState();
+    void prepareIntegrationInputs(uint64_t callTimeNanos) final;
+    void refreshInitialDerivatives() final;
     /** @brief Store the signed stage time in the spacecraft system-time property.
      * @param stageTime Absolute simulation time of the integrator stage [s].
      */
     void updateSystemTime(double stageTime);
-    void readOptionalRefMsg(); //!< Read the optional attitude or translational reference input message and set the
-                               //!< reference states
+    void applyPrescribedMotion();    //!< Apply written attitude and translation references to the hub.
     bool useHubOnlyFastPath() const; //!< Return true if direct fixed-mass hub-only equations can be used
 };
 
