@@ -17,6 +17,10 @@
   The filter now retains each prediction and computes a new transition for
   each interval (GitHub issue 1751). Use the corrected filter for simulations
   with intermittent measurements.
+- In Basilisk 2.12.2, calling :ref:`smallBodyNavEKF` twice at the same epoch
+  could apply the same measurement correction twice. The filter now skips
+  repeated calls after completing an update (GitHub issue 1751). On affected
+  releases, schedule the filter only once per epoch.
 - In Basilisk 2.12.2, future writes could affect :ref:`smallBodyNavEKF`
   predictions and navigation outputs. The filter now defers those writes
   and preserves the last usable inputs (GitHub issue 1751). It also copies
