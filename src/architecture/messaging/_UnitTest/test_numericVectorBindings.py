@@ -55,6 +55,48 @@ for module_name in sys.argv[1:]:
         assert list(table.f_l[:]) == [2.2, 8.5]  # [GHz]
 print("Numeric-vector checks passed")
 '''
+    _check_imports(script, import_order)
+
+
+@pytest.mark.parametrize("import_order", list(itertools.permutations([
+    "simulation.jointArrayRefProfiler",
+    "fswAlgorithms.hingedJointArrayMotor",
+    "fswAlgorithms.inertialCartFeedback",
+])))
+def test_joint_vectors_survive_module_imports(import_order):
+    """Check joint vectors after each simulation or flight software import."""
+    script = r'''
+import importlib
+import sys
+
+from Basilisk.architecture import messaging
+
+payload = messaging.JointArrayStateMsgPayload()
+payload.states = messaging.DoubleVector([0.5, 1.0])  # [rad]
+message = messaging.JointArrayStateMsg().write(payload)
+reader = messaging.JointArrayStateMsgReader()
+reader.subscribeTo(message)
+
+for module_name in sys.argv[1:]:
+    module = importlib.import_module("Basilisk." + module_name)
+    if module_name == "fswAlgorithms.hingedJointArrayMotor":
+        motor = module.HingedJointArrayMotor()
+        motor.setUMax(module.DoubleVector([2.0]))  # [N*m]
+        assert motor.getUMax()[0] == 2.0  # [N*m]
+    for result in (message.read(), reader()):
+        values = result.states
+        assert values[0] == 0.5  # [rad]
+        assert list(values[:]) == [0.5, 1.0]  # [rad]
+        values[1] = 1.5  # [rad]
+        assert result.states[1] == 1.5  # [rad]
+        values[1] = 1.0  # [rad]
+print("Numeric-vector checks passed")
+'''
+    _check_imports(script, import_order)
+
+
+def _check_imports(script, import_order):
+    """Run each import order with a fresh SWIG type registry."""
     environment = os.environ.copy()
     package_parent = str(Path(Basilisk.__file__).resolve().parent.parent)
     environment["PYTHONPATH"] = os.pathsep.join(filter(None, [package_parent, environment.get("PYTHONPATH")]))

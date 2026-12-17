@@ -27,7 +27,8 @@
 %}
 
 %include "std_vector.i"
-%template(DoubleVector) std::vector<double>;
+// Reuse the messaging vector registration for the shared joint payloads.
+%template() std::vector<double, std::allocator<double>>;
 
 %pythoncode %{
     from Basilisk.architecture.swig_common_model import *
