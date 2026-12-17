@@ -11,6 +11,10 @@ A momentum request present at reset is treated as already processed. If the
 input was unwritten at reset, the first request can have a write time of zero.
 A changed request starts a dump once the impulse input has been written.
 A retained request allows the current dump to continue without restarting it.
+The first update after reset publishes zero on-time and starts the control
+clock. Even if that update runs at time zero, a request can fire on the next
+update. A repeated call at the same epoch preserves the current output
+and the number of control periods left to wait.
 
 Message Connection Descriptions
 -------------------------------

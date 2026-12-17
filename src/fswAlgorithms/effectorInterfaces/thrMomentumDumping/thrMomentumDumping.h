@@ -41,7 +41,8 @@ typedef struct
     uint64_t lastDeltaHInMsgTime;           //!< [ns] Last momentum change request time.
     int hasReadDeltaH;                      //!< Whether a momentum change request has been seen.
     double thrOnTimeRemaining[MAX_EFF_CNT]; //!<        vector of remaining thruster on times
-    uint64_t priorTime;                     //!< [ns]   Last time the attitude control is called
+    uint64_t priorTime;                     //!< [ns] Previous control update time.
+    int hasPriorTime;                       //!< Whether a control update has run since reset.
     int numThrusters;                       //!<        number of thrusters installed
     double thrMaxForce[MAX_EFF_CNT];        //!< [N]    vector of maximum thruster forces
 
