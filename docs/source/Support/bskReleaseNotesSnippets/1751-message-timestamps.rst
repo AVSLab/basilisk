@@ -3,6 +3,7 @@
 - :ref:`stepperMotor` now evaluates each step relative to its start time, including after a reset at a nonzero epoch. A late update completes the step at its target angle.
 - :ref:`smallBodyNavEKF` starts propagation at the first complete input set after reset and checks each measurement timestamp independently before correction.
 - :ref:`smallBodyNavEKF` now propagates covariance one interval at a time, retains predicted uncertainty between measurement corrections and ignores repeated calls at the last completed epoch.
+- :ref:`smallBodyNavEKF` reports an error before propagation if the interval between updates exceeds :math:`2^{53}` nanoseconds.
 - :ref:`smallBodyNavEKF` defers future inputs, retains usable samples for prediction and passes through the asteroid position, velocity and spacecraft accumulated delta-v.
 - :ref:`opNavPoint` defers future images and expires saved headings at the timeout, including limits converted with ``NANO2SEC`` and updates after long gaps.
 - :ref:`camera`, :ref:`houghCircles`, :ref:`limbFinding` and :ref:`centerRadiusCNN` wait for both the image write time and the capture time before decoding an image.

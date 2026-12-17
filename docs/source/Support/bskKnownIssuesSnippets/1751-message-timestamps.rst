@@ -26,6 +26,11 @@
   could apply the same measurement correction twice. The filter now skips
   repeated calls after completing an update (GitHub issue 1751). On affected
   releases, schedule the filter only once per epoch.
+- In Basilisk 2.12.2, a propagation interval greater than :math:`2^{53}`
+  nanoseconds could cause :ref:`smallBodyNavEKF` to publish nonfinite
+  estimates. The filter now rejects such intervals before propagation
+  (GitHub issue 1751). On affected releases, use shorter updates from
+  the start of the simulation.
 - In Basilisk 2.12.2, future writes could affect :ref:`smallBodyNavEKF`
   predictions and navigation outputs. The filter now defers those writes
   and preserves the last usable inputs (GitHub issue 1751). It also copies

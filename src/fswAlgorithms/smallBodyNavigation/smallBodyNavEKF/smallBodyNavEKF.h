@@ -67,9 +67,9 @@ class SmallBodyNavEKF : public SysModel
     void validateStateDimensions(); //!< Reject state and covariance dimensions incompatible with the filter.
     bool readMessages(uint64_t CurrentSimNanos);          //!< Whether prediction has all required inputs.
     void writeMessages(uint64_t CurrentSimNanos);         //!< Writes output messages
-    void predict(uint64_t CurrentSimNanos);               //!< Prediction step of Kalman filter
-    void aprioriState(uint64_t CurrentSimNanos);          //!< Computes the apriori state
-    void aprioriCovar(uint64_t CurrentSimNanos);          //!< Computes the apriori covariance
+    void predict(double timeStep);                        //!< Predict the state and covariance.
+    void aprioriState(double timeStep);                   //!< Integrate the state and transition matrix.
+    void aprioriCovar();                                  //!< Propagate the error covariance.
     void checkMRPSwitching();                             //!< Checks the MRPs for switching
     void computeDynamicsMatrix(const StateVector& x_hat); //!< Computes the new dynamics matrix, A_k
     void measurementUpdate();                             //!< Computes the measurement update for the EKF

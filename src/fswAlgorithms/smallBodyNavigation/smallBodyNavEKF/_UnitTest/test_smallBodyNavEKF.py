@@ -138,6 +138,34 @@ def test_delayed_filter_start(delay):
         np.testing.assert_allclose(estimate.covar, expected.covar)
 
 
+@pytest.mark.parametrize("gap", [2**53, 2**53 + 1, 2**63 - 1])  # [ns]
+def test_filter_propagation_interval(gap):
+    """Reject unrepresentable intervals before changing the estimate, inputs or output epoch."""
+    epoch = 2**63  # [ns]
+    module, inputs = make_timed_filter(epoch)
+    for source, payload in inputs.values():
+        source.write(payload, epoch)
+    module.UpdateState(epoch)
+    state = np.array(module.x_hat_k)
+    covariance = np.array(module.P_k)
+    output = module.smallBodyNavOutMsg.addSubscriber()
+    now = epoch + gap  # [ns]
+    if gap > 2**53:  # [ns]
+        with pytest.raises(bskLogging.BasiliskError, match="propagation interval"):
+            module.UpdateState(now)
+        assert output.timeWritten() == epoch
+        np.testing.assert_array_equal(module.x_hat_k, state)
+        np.testing.assert_array_equal(module.P_k, covariance)
+        for message in (module.smallBodyNavOutMsg, module.smallBodyNavOutMsgC):
+            np.testing.assert_array_equal(np.ravel(message.read().state), state.ravel())
+            np.testing.assert_array_equal(message.read().covar, covariance)
+        now = epoch + 1_000_000_000  # [ns] Retry from the last successful update.
+    module.UpdateState(now)
+    assert output.timeWritten() == now
+    assert np.isfinite(output().state).all()
+    assert np.isfinite(output().covar).all()
+
+
 @pytest.mark.parametrize("future", ["navTransInMsg", "navAttInMsg", "asteroidEphemerisInMsg", "sunEphemerisInMsg"])
 def test_future_input_at_startup(future):
     """Require a usable first sample on each input and invalidate retained data on reset."""

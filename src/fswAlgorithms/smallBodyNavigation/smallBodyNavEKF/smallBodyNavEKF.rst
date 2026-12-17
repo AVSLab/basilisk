@@ -142,6 +142,13 @@ Calling the filter again at the same time leaves the estimate, covariance
 and outputs unchanged. An initial call waiting for required inputs can be
 retried at the same time because it has not completed an update.
 
+An interval greater than :math:`2^{53}` nanoseconds between completed
+updates exceeds the precision limit of ``diffNanoToSec()``. The filter
+reports ``BSK_ERROR`` before changing its input history, state, covariance
+or outputs. Use a step appropriate for the dynamics or reset the filter
+with an estimate at the new epoch. The limit applies to the interval
+between updates. The initial epoch can be any simulation time.
+
 The filter defers future writes until their message-header time. During
 prediction it keeps the last usable value of each input, including the Sun
 and asteroid ephemerides, while a future write is pending. The optional
