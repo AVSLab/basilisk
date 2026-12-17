@@ -11,9 +11,14 @@ how to run it, as well as testing.
 Measurement Freshness
 ---------------------
 
-The module consumes each written limb message once. After the first write,
-its message-header write time must increase strictly, including after an invalid
-measurement. Unwritten, retained, or older inputs leave the output and its write
+The module defers a limb message with a future header write time until
+that time is reached. A deferred write leaves the output and the input
+history unchanged. If another write replaces it, the module evaluates the
+replacement against the last consumed write.
+
+The first eligible write is consumed once. Subsequent write times must
+increase strictly, including after an invalid measurement.
+Unwritten, retained, or older inputs leave the output and its write
 time unchanged, allowing slower consumers to read the last result. A new invalid
 input produces a zero output with ``valid = 0``. Consumers must check the output
 write time to detect new results. Updating camera or attitude data alone does not

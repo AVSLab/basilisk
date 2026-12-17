@@ -23,6 +23,11 @@
   asteroid position and velocity and spacecraft accumulated delta-v to
   the outputs correctly. On affected releases, publish inputs only when
   due and read these three quantities from the original input messages.
+- In Basilisk 2.12.2, :ref:`pixelLineConverter`, :ref:`horizonOpNav` and
+  :ref:`faultDetection` could publish a future measurement with the current
+  write time, allowing downstream guidance to use it early. Each source
+  now becomes eligible at its own write time (GitHub issue 1751). On
+  affected releases, delay publication until the measurement is due.
 - In Basilisk 2.12.2, :ref:`thrMomentumDumping` and the star tracker readers
   in :ref:`inertialUKF` could miss a first write at time zero after reset.
   They now track whether an input has been written separately from its time

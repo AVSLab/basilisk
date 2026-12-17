@@ -4,4 +4,5 @@
 - :ref:`smallBodyNavEKF` now propagates covariance one interval at a time and retains predicted uncertainty between measurement corrections.
 - :ref:`smallBodyNavEKF` defers future inputs, retains usable samples for prediction and passes through the asteroid position, velocity and spacecraft accumulated delta-v.
 - :ref:`opNavPoint` defers future images and expires saved headings at the timeout, including limits converted with ``NANO2SEC`` and updates after long gaps.
+- :ref:`pixelLineConverter`, :ref:`horizonOpNav` and :ref:`faultDetection` now defer future measurements before updating their input histories or publishing results.
 - :ref:`inertialUKF` and :ref:`thrMomentumDumping` distinguish a first write at time zero from an unwritten input.
