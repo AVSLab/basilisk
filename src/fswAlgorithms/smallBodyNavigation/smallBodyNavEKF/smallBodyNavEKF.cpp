@@ -22,6 +22,7 @@
 #include "architecture/utilities/macroDefinitions.h"
 #include "architecture/utilities/messageAge.h"
 #include "architecture/utilities/rigidBodyKinematics.h"
+#include <cmath>
 #include <cstddef>
 #include <math.h>
 
@@ -169,11 +170,10 @@ bool SmallBodyNavEKF::readMessages(uint64_t CurrentSimNanos)
     return true;
 }
 
-/*! This method performs the KF prediction step
-    @param CurrentSimNanos
-
-*/
-void SmallBodyNavEKF::predict(uint64_t CurrentSimNanos)
+/*! @brief Predict the state and covariance using the available inputs.
+ *  @param timeStep [s] Propagation interval since the last completed update.
+ */
+void SmallBodyNavEKF::predict(double timeStep)
 {
     /* Get the orbital elements of the asteroid, we assume the uncertainty on the pos. and vel. of the body are low
      * enough to consider them known apriori */
@@ -207,21 +207,18 @@ void SmallBodyNavEKF::predict(uint64_t CurrentSimNanos)
     cmdForce_B = cArray2EigenVector3d(cmdForceBodyInMsgBuffer.forceRequestBody);
 
     /* Compute aprior state estimate */
-    aprioriState(CurrentSimNanos);
+    aprioriState(timeStep);
 
     /* Compute apriori covariance */
-    aprioriCovar(CurrentSimNanos);
+    aprioriCovar();
 }
 
-/*! This method computes the apriori state estimate using RK4 integration
-    @param CurrentSimNanos
-
-*/
-void SmallBodyNavEKF::aprioriState(uint64_t CurrentSimNanos)
+/*! @brief Integrate the state and transition matrix using RK4.
+ *  @param timeStep [s] Propagation interval since the last completed update.
+ */
+void SmallBodyNavEKF::aprioriState(double timeStep)
 {
     const StateVector currentState = x_hat_k;
-    // The initial state belongs to the first update with all required inputs.
-    const double timeStep = diffNanoToSec(CurrentSimNanos, prevTime.value_or(CurrentSimNanos)); // [s]
     // P_k already includes earlier propagation. Integrate only this interval's transition.
     Phi_k.setIdentity();
 
@@ -298,11 +295,8 @@ void SmallBodyNavEKF::computeEquationsOfMotion(const StateVector& x_hat, const S
     Phi_dot_k = A_k * Phi;
 }
 
-/*! This method compute the apriori estimation error covariance through euler integration
-    @param CurrentSimNanos
-
-*/
-void SmallBodyNavEKF::aprioriCovar(uint64_t CurrentSimNanos [[maybe_unused]])
+/*! @brief Propagate the covariance with the integrated transition matrix and process noise. */
+void SmallBodyNavEKF::aprioriCovar()
 {
     const StateMatrix currentCovariance = P_k;
     const StateMatrix processNoise = Q;
@@ -438,10 +432,16 @@ void SmallBodyNavEKF::UpdateState(uint64_t CurrentSimNanos)
     if (this->prevTime == CurrentSimNanos) {
         return;
     }
+    // The initial state belongs to the first update with all required inputs.
+    const double timeStep = diffNanoToSec(CurrentSimNanos, this->prevTime.value_or(CurrentSimNanos)); // [s]
+    if (!std::isfinite(timeStep)) {
+        this->bskLogger.bskError("SmallBodyNavEKF propagation interval exceeds 2^53 ns. "
+                                 "Use shorter intervals or reset with an estimate at the new epoch.");
+    }
     if (!this->readMessages(CurrentSimNanos)) {
         return;
     }
-    this->predict(CurrentSimNanos);
+    this->predict(timeStep);
     this->checkMRPSwitching();
     if (this->newMeasurements) {
         /* Run the measurement update */
