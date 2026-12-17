@@ -72,12 +72,13 @@ class StepperMotor : public SysModel
     double thetaDDotMax{};          //!< [rad/s^2] Maximum angular acceleration of the stepper motor
 
     /* Temporal parameters */
-    double tInit{};                   //!< [s] Simulation time at the beginning of each step
-    double previousWrittenTime{ -1 }; //!< [ns] Time the last input message was written
-    double ts{};                      //!< [s] The simulation time halfway through each step (switch time for ang accel)
-    double tf{};                      //!< [s] Simulation time when the current step will be completed
+    double tInit{};                 //!< [s] Simulation time at the beginning of each step
+    uint64_t previousWrittenTime{}; //!< [ns] Time the last input message was written
+    double ts{};                    //!< [s] The simulation time halfway through each step (switch time for ang accel)
+    double tf{};                    //!< [s] Simulation time when the current step will be completed
 
     /* Boolean parameters */
+    bool hasReadCommand{};          //!< Whether a command has been consumed since reset.
     bool actuationComplete{ true }; //!< Boolean designating the motor has fully completed the commanded actuation
     bool stepComplete{ true };      //!< Boolean designating the completion of a step
     bool newMsg{};                  //!< Boolean designating a new command message is written

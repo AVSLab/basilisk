@@ -29,12 +29,30 @@
 #include "architecture/messaging/ownedMessage.h"
 #include "architecture/utilities/astroConstants.h"
 #include "architecture/utilities/linearAlgebra.h"
+#include "architecture/utilities/messageAge.h"
 #include "architecture/utilities/rigidBodyKinematics.h"
 #include "vizInterface.h"
 #include <google/protobuf/io/coded_stream.h>
 #include <google/protobuf/io/zero_copy_stream_impl.h>
 
 namespace {
+
+// Keep the publication flag set until the next Vizard frame consumes it.
+template<typename Payload>
+bool updateMessageStatus(ReadFunctor<Payload>& reader, MsgCurrStatus& status)
+{
+    if (!reader.isWritten()) {
+        return false;
+    }
+    const uint64_t written = reader.timeWritten(); // [ns]
+    if (!hasMessageTimeChanged(written, status.lastTimeTag, status.hasRead)) {
+        return false;
+    }
+    status.lastTimeTag = written;
+    status.hasRead = true;
+    status.dataFresh = true;
+    return true;
+}
 
 /*! Scoped owner for an initialized ZeroMQ message. */
 class ZmqMessage
@@ -179,8 +197,7 @@ void VizInterface::Reset(uint64_t CurrentSimNanos [[maybe_unused]])
     for (scIt = this->scData.begin(); scIt != this->scData.end(); scIt++) {
         /* Check spacecraft input message */
         if (scIt->scStateInMsg.isLinked()) {
-            scIt->scStateInMsgStatus.dataFresh = false;
-            scIt->scStateInMsgStatus.lastTimeTag = 0xFFFFFFFFFFFFFFFF;
+            scIt->scStateInMsgStatus = {};
         } else {
             bskLogger.bskError("vizInterface: spacecraft msg not linked.");
         }
@@ -188,8 +205,6 @@ void VizInterface::Reset(uint64_t CurrentSimNanos [[maybe_unused]])
         /* Check CSS data input messages */
         {
             MsgCurrStatus cssStatus;
-            cssStatus.dataFresh = false;
-            cssStatus.lastTimeTag = 0xFFFFFFFFFFFFFFFF;
             scIt->cssConfLogInMsgStatus.clear();
             scIt->cssInMessage.clear();
             for (size_t idx = 0; idx < (size_t)scIt->cssInMsgs.size(); idx++) {
@@ -205,8 +220,6 @@ void VizInterface::Reset(uint64_t CurrentSimNanos [[maybe_unused]])
         /* Check RW input message */
         {
             MsgCurrStatus rwStatus;
-            rwStatus.dataFresh = false;
-            rwStatus.lastTimeTag = 0xFFFFFFFFFFFFFFFF;
             scIt->rwInMsgStatus.clear();
             scIt->rwInMessage.clear();
             for (size_t idx = 0; idx < (size_t)scIt->rwInMsgs.size(); idx++) {
@@ -222,8 +235,8 @@ void VizInterface::Reset(uint64_t CurrentSimNanos [[maybe_unused]])
         /* Check Thr input message */
         {
             MsgCurrStatus thrStatus;
-            thrStatus.dataFresh = false;
-            thrStatus.lastTimeTag = 0xFFFFFFFFFFFFFFFF;
+            scIt->thrMsgStatus.clear();
+            scIt->thrOutputMessage.clear();
             for (size_t thrCounter = 0; thrCounter < scIt->thrInMsgs.size(); thrCounter++) {
                 if (scIt->thrInMsgs.at(thrCounter).isLinked()) {
                     scIt->thrMsgStatus.push_back(thrStatus);
@@ -244,8 +257,7 @@ void VizInterface::Reset(uint64_t CurrentSimNanos [[maybe_unused]])
     /* Check Camera input messages */
     for (size_t camCounter = 0; camCounter < this->cameraConfInMsgs.size(); camCounter++) {
         if (this->cameraConfInMsgs[camCounter].isLinked()) {
-            this->cameraConfMsgStatus[camCounter].dataFresh = false;
-            this->cameraConfMsgStatus[camCounter].lastTimeTag = 0xFFFFFFFFFFFFFFFF;
+            this->cameraConfMsgStatus[camCounter] = {};
         }
     }
 
@@ -253,7 +265,6 @@ void VizInterface::Reset(uint64_t CurrentSimNanos [[maybe_unused]])
     {
         MsgCurrStatus spiceStatus;
         spiceStatus.dataFresh = true; // this ensures that default planet states are also used
-        spiceStatus.lastTimeTag = 0xFFFFFFFFFFFFFFFF;
         this->spiceInMsgStatus.clear();
         this->spiceMessage.clear();
         for (long unsigned int c = 0; c < this->gravBodyInformation.size(); c++) {
@@ -299,6 +310,7 @@ void VizInterface::Reset(uint64_t CurrentSimNanos [[maybe_unused]])
     this->epochMsgBuffer.hours = EPOCH_HOUR;
     this->epochMsgBuffer.minutes = EPOCH_MIN;
     this->epochMsgBuffer.seconds = EPOCH_SEC;
+    this->epochMsgStatus = {};
     this->epochMsgStatus.dataFresh = true;
 
     return;
@@ -313,29 +325,16 @@ void VizInterface::ReadBSKMessages()
     for (scIt = this->scData.begin(); scIt != this->scData.end(); scIt++) {
         /* Read BSK spacecraft state msg */
         if (scIt->scStateInMsg.isLinked()) {
-            SCStatesMsgPayload localSCStateArray;
-            localSCStateArray = scIt->scStateInMsg();
-            if (scIt->scStateInMsg.isWritten() &&
-                scIt->scStateInMsg.timeWritten() != scIt->scStateInMsgStatus.lastTimeTag) {
-                scIt->scStateInMsgStatus.lastTimeTag = scIt->scStateInMsg.timeWritten();
-                scIt->scStateInMsgStatus.dataFresh = true;
-            }
-            scIt->scStateMsgBuffer = localSCStateArray;
+            updateMessageStatus(scIt->scStateInMsg, scIt->scStateInMsgStatus);
+            scIt->scStateMsgBuffer = scIt->scStateInMsg();
         }
 
         /* Read BSK RW constellation msg */
         {
             for (size_t idx = 0; idx < (size_t)scIt->rwInMsgs.size(); idx++) {
-                if (scIt->rwInMsgs[idx].isLinked()) {
-                    RWConfigLogMsgPayload localRWArray;
-                    localRWArray = scIt->rwInMsgs.at(idx)();
-
-                    if (scIt->rwInMsgs.at(idx).isWritten() &&
-                        scIt->rwInMsgs.at(idx).timeWritten() != scIt->rwInMsgStatus[idx].lastTimeTag) {
-                        scIt->rwInMsgStatus[idx].lastTimeTag = scIt->rwInMsgs.at(idx).timeWritten();
-                        scIt->rwInMsgStatus[idx].dataFresh = true;
-                        scIt->rwInMessage[idx] = localRWArray;
-                    }
+                if (scIt->rwInMsgs[idx].isLinked() &&
+                    updateMessageStatus(scIt->rwInMsgs[idx], scIt->rwInMsgStatus[idx])) {
+                    scIt->rwInMessage[idx] = scIt->rwInMsgs[idx]();
                 }
             }
         }
@@ -343,15 +342,9 @@ void VizInterface::ReadBSKMessages()
         /* Read incoming Thruster constellation msg */
         {
             for (size_t idx = 0; idx < (size_t)scIt->thrInMsgs.size(); idx++) {
-                if (scIt->thrInMsgs[idx].isLinked()) {
-                    THROutputMsgPayload localThrusterArray;
-                    localThrusterArray = scIt->thrInMsgs.at(idx)();
-                    if (scIt->thrInMsgs.at(idx).isWritten() &&
-                        scIt->thrInMsgs.at(idx).timeWritten() != scIt->thrMsgStatus[idx].lastTimeTag) {
-                        scIt->thrMsgStatus[idx].lastTimeTag = scIt->thrInMsgs.at(idx).timeWritten();
-                        scIt->thrMsgStatus[idx].dataFresh = true;
-                        scIt->thrOutputMessage[idx] = localThrusterArray;
-                    }
+                if (scIt->thrInMsgs[idx].isLinked() &&
+                    updateMessageStatus(scIt->thrInMsgs[idx], scIt->thrMsgStatus[idx])) {
+                    scIt->thrOutputMessage[idx] = scIt->thrInMsgs[idx]();
                 }
             }
         }
@@ -359,15 +352,9 @@ void VizInterface::ReadBSKMessages()
         /* Read CSS constellation log msg */
         {
             for (size_t idx = 0; idx < (size_t)scIt->cssInMsgs.size(); idx++) {
-                if (scIt->cssInMsgs[idx].isLinked()) {
-                    CSSConfigLogMsgPayload localCSSMsg;
-                    localCSSMsg = scIt->cssInMsgs.at(idx)();
-                    if (scIt->cssInMsgs.at(idx).isWritten() &&
-                        scIt->cssInMsgs.at(idx).timeWritten() != scIt->cssConfLogInMsgStatus[idx].lastTimeTag) {
-                        scIt->cssConfLogInMsgStatus[idx].lastTimeTag = scIt->cssInMsgs.at(idx).timeWritten();
-                        scIt->cssConfLogInMsgStatus[idx].dataFresh = true;
-                        scIt->cssInMessage[idx] = localCSSMsg;
-                    }
+                if (scIt->cssInMsgs[idx].isLinked() &&
+                    updateMessageStatus(scIt->cssInMsgs[idx], scIt->cssConfLogInMsgStatus[idx])) {
+                    scIt->cssInMessage[idx] = scIt->cssInMsgs[idx]();
                 }
             }
         }
@@ -496,41 +483,22 @@ void VizInterface::ReadBSKMessages()
     /*! Read incoming camera config msg */
     for (size_t camCounter = 0; camCounter < this->cameraConfInMsgs.size(); camCounter++) {
         if (this->cameraConfInMsgs[camCounter].isLinked()) {
-            CameraConfigMsgPayload localCameraConfigArray;
-            localCameraConfigArray = this->cameraConfInMsgs[camCounter]();
-            if (this->cameraConfInMsgs[camCounter].isWritten() &&
-                this->cameraConfInMsgs[camCounter].timeWritten() != this->cameraConfMsgStatus[camCounter].lastTimeTag) {
-                this->cameraConfMsgStatus[camCounter].lastTimeTag = this->cameraConfInMsgs[camCounter].timeWritten();
-                this->cameraConfMsgStatus[camCounter].dataFresh = true;
-            }
-            this->cameraConfigBuffers[camCounter] = localCameraConfigArray;
+            updateMessageStatus(this->cameraConfInMsgs[camCounter], this->cameraConfMsgStatus[camCounter]);
+            this->cameraConfigBuffers[camCounter] = this->cameraConfInMsgs[camCounter]();
         }
     }
 
     /*! Read incoming epoch msg */
-    if (this->epochInMsg.isLinked()) {
-        EpochMsgPayload epochMsg_Buffer;
-        epochMsg_Buffer = this->epochInMsg();
-        if (this->epochInMsg.isWritten() && this->epochInMsg.timeWritten() != this->epochMsgStatus.lastTimeTag) {
-            this->epochMsgStatus.lastTimeTag = this->epochInMsg.timeWritten();
-            this->epochMsgStatus.dataFresh = true;
-            this->epochMsgBuffer = epochMsg_Buffer;
-        }
+    if (this->epochInMsg.isLinked() && updateMessageStatus(this->epochInMsg, this->epochMsgStatus)) {
+        this->epochMsgBuffer = this->epochInMsg();
     }
 
     /*! Read BSK Spice constellation msg */
     {
         for (size_t i = 0; i < this->spiceInMsgs.size(); i++) {
-            if (this->spiceInMsgs.at(i).isLinked()) {
-                // If the spice msg is not linked then the default zero planet emphemeris is used
-                SpicePlanetStateMsgPayload localSpiceArray;
-                localSpiceArray = this->spiceInMsgs.at(i)();
-                if (this->spiceInMsgs.at(i).isWritten() &&
-                    this->spiceInMsgs.at(i).timeWritten() != this->spiceInMsgStatus[i].lastTimeTag) {
-                    this->spiceInMsgStatus[i].lastTimeTag = this->spiceInMsgs.at(i).timeWritten();
-                    this->spiceInMsgStatus[i].dataFresh = true;
-                    this->spiceMessage[i] = localSpiceArray;
-                }
+            if (this->spiceInMsgs.at(i).isLinked() &&
+                updateMessageStatus(this->spiceInMsgs.at(i), this->spiceInMsgStatus[i])) {
+                this->spiceMessage[i] = this->spiceInMsgs.at(i)();
             }
         }
     }

@@ -18,6 +18,7 @@
 
 #include "stepperMotor.h"
 #include "architecture/utilities/macroDefinitions.h"
+#include "architecture/utilities/messageAge.h"
 #include <cassert>
 #include <cmath>
 
@@ -34,7 +35,8 @@ void StepperMotor::Reset(uint64_t callTime [[maybe_unused]])
     this->thetaDDot = 0.0;
     this->tInit = 0.0;
     this->stepCount = 0;
-    this->previousWrittenTime = -1;
+    this->hasReadCommand = false;
+    this->stepsCommanded = 0; // [steps]
     this->actuationComplete = true;
     this->stepComplete = true;
     this->newMsg = false;
@@ -50,15 +52,11 @@ void StepperMotor::Reset(uint64_t callTime [[maybe_unused]])
 */
 void StepperMotor::UpdateState(uint64_t callTime)
 {
-    MotorStepCommandMsgPayload motorStepCommandIn{};
-
-    // Read the input message
     if (this->motorStepCommandInMsg.isWritten()) {
-        motorStepCommandIn = this->motorStepCommandInMsg();
-        const double writtenTime = static_cast<double>(this->motorStepCommandInMsg.timeWritten());
-        // Store the number of commanded motor steps when a new message is written
-        if (this->previousWrittenTime < writtenTime) {
-            this->stepsCommanded = motorStepCommandIn.stepsCommanded;
+        const uint64_t writtenTime = this->motorStepCommandInMsg.timeWritten(); // [ns]
+        if (isMessageNew(writtenTime, this->previousWrittenTime, this->hasReadCommand)) {
+            this->stepsCommanded = this->motorStepCommandInMsg().stepsCommanded;
+            this->hasReadCommand = true;
             this->previousWrittenTime = writtenTime;
 
             // Update booleans

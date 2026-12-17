@@ -250,6 +250,24 @@ def test_offset_arm_reset_with_hub_attitude_reference(translation_reference):
     np.testing.assert_allclose(state.v_CN_N, np.add(hub_velocity, [0, 0, 0.5]), rtol=0, atol=1e-12)  # [m/s]
 
 
+def test_prescribed_motion_waits_for_command_epoch():
+    """Defer a future command and accept a different, earlier timestamp once it arrives."""
+    sc, arm = _spacecraft_with_prescribed_body()
+    sample = messaging.PrescribedTranslationMsgPayload()
+    sample.r_PM_M = [1.0, 0.0, 0.0]  # [m]
+    epoch = 100  # [ns]
+    source = messaging.PrescribedTranslationMsg().write(sample, epoch)
+    arm.prescribedTranslationInMsg.subscribeTo(source)
+    sc.Reset(0)
+    for tick, expected in [(epoch - 1, 0.0), (epoch, 1.0), (epoch + 1, 2.0)]:  # [ns, m]
+        if tick > epoch:
+            sample.r_PM_M = [2.0, 0.0, 0.0]  # [m]
+            source.write(sample, 0)
+        sc.UpdateState(tick)
+        arm.UpdateState(tick)
+        assert arm.prescribedTranslationOutMsg.read().r_PM_M[0] == expected
+
+
 @pytest.mark.parametrize("epoch", [0, 120_000_000_000_000_000])  # [ns]
 def test_prescribed_commands_propagate_from_each_write_time(epoch):
     """Late samples use their own write times, and held samples leave the integrated attitude free to advance."""

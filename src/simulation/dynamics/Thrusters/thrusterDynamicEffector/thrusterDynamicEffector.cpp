@@ -24,6 +24,7 @@
 #include "architecture/utilities/avsEigenSupport.h"
 #include "architecture/utilities/linearAlgebra.h"
 #include "architecture/utilities/macroDefinitions.h"
+#include "architecture/utilities/messageAge.h"
 #include "simulation/dynamics/Thrusters/thrusterMomentum.h"
 #include "simulation/dynamics/Thrusters/thrusterOutput.h"
 #include "thrusterDynamicEffector.h"
@@ -287,7 +288,7 @@ void ThrusterDynamicEffector::UpdateThrusterProperties()
         if (!mount.pose.isLinked()) {
             continue;
         }
-        if (!mount.pose.isWritten() || mount.pose.timeWritten() != epoch) {
+        if (!mount.pose.isWritten() || !isMessageTimeMatched(epoch, mount.pose.timeWritten())) {
             // A publisher may already be one tick ahead. A pose matched at the last endpoint is still current.
             if (this->parentFrame->scheduledEndNanos && !mount.warned && mount.sampleTime != epoch &&
                 (!mount.sampleTime || mount.pose.timeWritten() != *mount.sampleTime)) {
@@ -546,7 +547,7 @@ void ThrusterDynamicEffector::computeStateContribution(double integTime)
     for (size_t i = 0; i < this->thrusterData.size(); ++i) {
         auto& mount = this->mounts.at(i);
         if (!mount.ready() && !(this->initialFlowEpoch && mount.pose.isWritten() &&
-                                mount.pose.timeWritten() == *this->initialFlowEpoch)) {
+                                isMessageTimeMatched(*this->initialFlowEpoch, mount.pose.timeWritten()))) {
             continue;
         }
         // The tank evaluates flow before force. Preview the stage without advancing the live ramp clocks.

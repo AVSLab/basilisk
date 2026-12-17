@@ -8,6 +8,9 @@
 #ifndef vizStructures_h
 #define vizStructures_h
 
+#include <Eigen/Core>
+#include <cstdint>
+#include <string>
 #include <vector>
 
 #include "architecture/msgPayloadDefC/ColorMsgPayload.h"
@@ -31,8 +34,9 @@ typedef struct
     MsgCurrStatus
 //@endcond
 {
-    uint64_t lastTimeTag = 0xFFFFFFFFFFFFFFFF; //!< [ns] The previous read time-tag for msg
-    bool dataFresh = false;                    //!< Flag indicating that new data has been read
+    uint64_t lastTimeTag{}; //!< [ns] Write time of the last processed message.
+    bool dataFresh = false; //!< Flag indicating that new data has been read
+    bool hasRead = false;   //!< Whether this input has supplied a sample.
 } MsgCurrStatus;
 
 /*! Structure to store a thruster group information. */
