@@ -20,6 +20,7 @@
 #include "simulation/mujocoDynamics/thrOnTimeToForce/thrOnTimeToForce.h"
 #include "architecture/messaging/ownedMessage.h"
 #include "architecture/utilities/macroDefinitions.h"
+#include "architecture/utilities/messageAge.h"
 #include <algorithm>
 
 void ThrOnTimeToForce::Reset(uint64_t CurrentSimNanos)
@@ -48,19 +49,16 @@ void ThrOnTimeToForce::Reset(uint64_t CurrentSimNanos)
     }
 
     this->firingTimeRemaining.assign(this->numThr, 0.0);
-    this->previousUpdateTimeSec = static_cast<double>(CurrentSimNanos) * NANO2SEC;
-    this->prevCommandWriteNanos = 0xFFFFFFFFFFFFFFFF;
+    this->previousUpdateNanos = CurrentSimNanos;
+    this->hasReadCommand = false;
 }
 
 void ThrOnTimeToForce::UpdateState(uint64_t CurrentSimNanos)
 {
-    const double currentTimeSec = static_cast<double>(CurrentSimNanos) * NANO2SEC;
-    bool newOnTimeCmd = false;
-
     // if a new on-time command message has been written since the last update, latch the new command and reset timers
     if (this->onTimeInMsg.isLinked() && this->onTimeInMsg.isWritten() &&
-        this->onTimeInMsg.timeWritten() != this->prevCommandWriteNanos) {
-        newOnTimeCmd = true;
+        hasMessageTimeChanged(this->onTimeInMsg.timeWritten(), this->prevCommandWriteNanos, this->hasReadCommand)) {
+        this->hasReadCommand = true;
         THRArrayOnTimeCmdMsgPayload onTime = this->onTimeInMsg();
         this->prevCommandWriteNanos = this->onTimeInMsg.timeWritten();
 
@@ -77,16 +75,9 @@ void ThrOnTimeToForce::UpdateState(uint64_t CurrentSimNanos)
                 this->firingTimeRemaining[i] = cmdTime;
             }
         }
-    }
-
-    // if there is a new command do not decrement timers, if there is no new command, decrement timers based on time
-    // elapsed since last update this is needed to avoid decrementing by large amounts if there is a gap between when
-    // the on-time command message is written and the first time this module is used to process that command
-    if (newOnTimeCmd || this->previousUpdateTimeSec < 0.0) {
-        this->previousUpdateTimeSec = currentTimeSec;
-    } else {
-        const double dt = std::max(0.0, currentTimeSec - this->previousUpdateTimeSec);
-        this->previousUpdateTimeSec = currentTimeSec;
+    } else if (CurrentSimNanos > this->previousUpdateNanos) {
+        // A new pulse starts on receipt. Count down only on subsequent updates.
+        const double dt = static_cast<double>(CurrentSimNanos - this->previousUpdateNanos) * NANO2SEC; // [s]
         for (double& timeRemaining : this->firingTimeRemaining) {
             timeRemaining = std::max(0.0, timeRemaining - dt);
             if (timeRemaining < 1e-12) { // to avoid numerical issues with very small remaining times, treat as zero
@@ -94,6 +85,7 @@ void ThrOnTimeToForce::UpdateState(uint64_t CurrentSimNanos)
             }
         }
     }
+    this->previousUpdateNanos = CurrentSimNanos;
 
     // write output messages based on remaining firing time
     for (size_t i = 0; i < this->numThr; ++i) {

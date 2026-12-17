@@ -23,6 +23,7 @@
 #include "architecture/utilities/avsEigenSupport.h"
 #include "architecture/utilities/linearAlgebra.h"
 #include "architecture/utilities/macroDefinitions.h"
+#include "architecture/utilities/messageAge.h"
 #include "simulation/dynamics/Thrusters/thrusterMomentum.h"
 #include "simulation/dynamics/Thrusters/thrusterOutput.h"
 #include <algorithm>
@@ -370,7 +371,7 @@ void ThrusterStateEffector::UpdateThrusterProperties()
     for (size_t i = 0; i < this->attachedBodyInMsgs.size(); ++i) {
         auto& reader = this->attachedBodyInMsgs[i];
         // Subtracting inertial positions from different ticks creates a fictitious moment arm.
-        if (!reader.isLinked() || !reader.isWritten() || reader.timeWritten() != epoch) {
+        if (!reader.isLinked() || !reader.isWritten() || !isMessageTimeMatched(epoch, reader.timeWritten())) {
             continue;
         }
         auto pose = reader();
@@ -668,7 +669,7 @@ void ThrusterStateEffector::updateEffectorMassProps(double integTime [[maybe_unu
         // needed here. Compute the actual transform once the hub state has been initialized.
         auto& pose = this->attachedBodyInMsgs[i];
         if (this->bodyToHubInfo[i] || (this->initialFlowEpoch && pose.isLinked() && pose.isWritten() &&
-                                       pose.timeWritten() == *this->initialFlowEpoch)) {
+                                       isMessageTimeMatched(*this->initialFlowEpoch, pose.timeWritten()))) {
             this->mDotTotal += nozzleMassFlow(*this->thrusterData[i], this->loadFactor(i));
         }
     }

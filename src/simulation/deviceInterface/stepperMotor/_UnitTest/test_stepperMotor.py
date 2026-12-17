@@ -26,6 +26,34 @@ from Basilisk.utilities import SimulationBaseClass
 from Basilisk.utilities import macros
 
 
+def test_stepper_command_timestamps():
+    """Accept zero and adjacent ticks at a large epoch, ignoring retained and older commands."""
+    motor = stepperMotor.StepperMotor()
+    motor.setStepTime(1.0)  # [s]
+    motor.setStepAngle(0.1)  # [rad]
+    command = messaging.MotorStepCommandMsg()
+    motor.motorStepCommandInMsg.subscribeTo(command)
+    motor.Reset(0)
+    motor.UpdateState(0)
+    assert motor.stepperMotorOutMsg.read().stepsCommanded == 0
+
+    data = messaging.MotorStepCommandMsgPayload()
+    epoch = 2**53  # [ns]
+    # Update time [ns], write time [ns], requested steps, expected latched steps.
+    cases = [(0, 0, 1, 1), (1, 0, 2, 1), (epoch, epoch, 3, 3),
+             (epoch + 1, epoch + 1, 4, 4), (epoch + 2, epoch, 5, 4)]
+    for now, written, requested, expected in cases:
+        data.stepsCommanded = requested
+        command.write(data, written)
+        motor.UpdateState(now)
+        assert motor.stepperMotorOutMsg.read().stepsCommanded == expected
+
+    motor.Reset(0)
+    command.write(data, 0)
+    motor.UpdateState(0)
+    assert motor.stepperMotorOutMsg.read().stepsCommanded == 5
+
+
 @pytest.mark.parametrize("motor_theta_init", [0.0 * macros.D2R, 10.0 * macros.D2R, -5.0 * macros.D2R])
 @pytest.mark.parametrize("steps_commanded_1", [0, 10, -15])
 @pytest.mark.parametrize("steps_commanded_2", [0, 10, -15])

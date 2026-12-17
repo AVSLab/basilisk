@@ -38,6 +38,28 @@
 
 namespace {
 
+TEST(VizInterfaceMessages, FirstWriteAndRetainedFrame)
+{
+    Message<CameraConfigMsgPayload> camera;
+    VizInterface viz;
+    viz.addCamMsgToModule(&camera);
+    auto& status = viz.cameraConfMsgStatus.at(0);
+    viz.ReadBSKMessages();
+    EXPECT_FALSE(status.hasRead);
+    CameraConfigMsgPayload payload{};
+    camera.write(&payload, 0, UINT64_MAX);
+    viz.ReadBSKMessages();
+    EXPECT_TRUE(status.dataFresh);
+    viz.ReadBSKMessages();
+    EXPECT_TRUE(status.dataFresh);
+    status.dataFresh = false;
+    viz.ReadBSKMessages();
+    EXPECT_FALSE(status.dataFresh);
+    camera.write(&payload, 0, 0);
+    viz.ReadBSKMessages();
+    EXPECT_TRUE(status.dataFresh);
+}
+
 constexpr uint64_t stepDuration = 1000000000; // [ns]
 constexpr int lastStep = 21;
 constexpr int64_t cameraId = 7;

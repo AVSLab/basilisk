@@ -20,7 +20,9 @@
 #include "prescribedMotionStateEffector.h"
 #include "architecture/utilities/avsEigenSupport.h"
 #include "architecture/utilities/macroDefinitions.h"
+#include "architecture/utilities/messageAge.h"
 #include <cmath>
+#include <optional>
 #include <string>
 
 /*! This is the constructor, setting variables to default values. */
@@ -605,13 +607,15 @@ void PrescribedMotionStateEffector::computePrescribedMotionInertialStates()
 
 void PrescribedMotionStateEffector::applyPrescribedCommands(uint64_t epoch)
 {
-    const bool newTranslation = this->prescribedTranslationInMsg.isLinked() &&
-                                this->prescribedTranslationInMsg.isWritten() &&
-                                this->prescribedTranslationInMsg.timeWritten() <= epoch &&
-                                this->prescribedTranslationInMsg.timeWritten() != this->translationWriteTime;
-    const bool newRotation = this->prescribedRotationInMsg.isLinked() && this->prescribedRotationInMsg.isWritten() &&
-                             this->prescribedRotationInMsg.timeWritten() <= epoch &&
-                             this->prescribedRotationInMsg.timeWritten() != this->rotationWriteTime;
+    const auto commandReady = [epoch](auto& reader, const std::optional<uint64_t>& previous) {
+        if (!reader.isLinked() || !reader.isWritten()) {
+            return false;
+        }
+        const uint64_t written = reader.timeWritten(); // [ns]
+        return written <= epoch && hasMessageTimeChanged(written, previous.value_or(0), previous.has_value());
+    };
+    const bool newTranslation = commandReady(this->prescribedTranslationInMsg, this->translationWriteTime);
+    const bool newRotation = commandReady(this->prescribedRotationInMsg, this->rotationWriteTime);
     if (!newTranslation && !newRotation) {
         return;
     }

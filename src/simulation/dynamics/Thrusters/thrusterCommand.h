@@ -22,6 +22,7 @@
 
 #include "architecture/messaging/messaging.h"
 #include "architecture/msgPayloadDefC/THRArrayOnTimeCmdMsgPayload.h"
+#include "architecture/utilities/messageAge.h"
 #include <algorithm>
 #include <cstddef>
 #include <cstdint>
@@ -58,8 +59,11 @@ struct Input
             std::fill(requests.begin(), requests.end(), 0.0); // [s]
             return true;
         }
-        const uint64_t epoch = input.timeWritten();
-        if (!input.isWritten() || epoch < this->earliest || (this->lastWrite && epoch <= *this->lastWrite)) {
+        if (!input.isWritten()) {
+            return false;
+        }
+        const uint64_t epoch = input.timeWritten(); // [ns]
+        if (epoch < this->earliest || !isMessageNew(epoch, this->lastWrite.value_or(0), this->lastWrite.has_value())) {
             return false;
         }
         this->lastWrite = epoch;

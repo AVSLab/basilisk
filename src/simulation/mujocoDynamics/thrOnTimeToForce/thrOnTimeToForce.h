@@ -69,8 +69,9 @@ class ThrOnTimeToForce : public SysModel
     size_t numThr = 0;                       //!< number of thrusters
     std::vector<double> thrMag;              //!< [N] fixed force magnitude for each thruster
     std::vector<double> firingTimeRemaining; //!< [s] remaining commanded firing time for each thruster
-    uint64_t prevCommandWriteNanos;          //!< [ns] last processed command message time stamp
-    double previousUpdateTimeSec;            //!< [s] previous module update time
+    uint64_t prevCommandWriteNanos{};        //!< [ns] last processed command message time stamp
+    uint64_t previousUpdateNanos{};          //!< [ns] Previous module update time.
+    bool hasReadCommand{};                   //!< Whether a command has been processed since reset.
 
     // Public output-message vectors are borrowed views; only these smart pointers own the messages.
     std::vector<std::unique_ptr<Message<SingleActuatorMsgPayload>>>
