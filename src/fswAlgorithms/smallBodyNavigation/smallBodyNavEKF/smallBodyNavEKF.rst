@@ -133,11 +133,17 @@ The apriori estimation error covariance :math:`P_{k+1}^-` is then computed by pr
 
     P_{k+1}^- = \Phi(k+1, k) P_k^+ \Phi(k+1, k)^T + L_kQ_kL_k^T
 
-After reset, the filter waits for the first write on all four required inputs.
-A write at time zero counts. The filter treats the initial state as valid at
+After reset, the filter waits until all four required inputs have been
+written at or before the current simulation time. A write at time zero
+counts. The filter treats the initial state as valid at
 the first complete update and uses a zero propagation interval for that update.
 Subsequent predictions use the elapsed time since the last completed update.
-The Sun ephemeris can be retained across updates.
+
+The filter defers future writes until their message-header time. During
+prediction it keeps the last usable value of each input, including the Sun
+and asteroid ephemerides, while a future write is pending. The optional
+commanded force and thruster inputs contribute zero until they supply
+usable data. Reset clears the retained input history.
 
 The filter applies the measurement correction below only when the write
 times of ``navTransInMsg``, ``navAttInMsg`` and ``asteroidEphemerisInMsg``
@@ -219,4 +225,5 @@ The user then must set the following module variables:
 - ``P_k`` to initialize :math:`P_0`
 
 
-The user must connect to each input message described in Table 1.
+Connect the translational navigation, attitude, asteroid ephemeris and Sun
+ephemeris inputs. The force command and thruster inputs are optional.

@@ -65,7 +65,7 @@ class SmallBodyNavEKF : public SysModel
     using StateMatrix = Eigen::Matrix<double, stateSize, stateSize>;
 
     void validateStateDimensions(); //!< Reject state and covariance dimensions incompatible with the filter.
-    void readMessages(uint64_t CurrentSimNanos);          //!< Reads input messages
+    bool readMessages(uint64_t CurrentSimNanos);          //!< Whether prediction has all required inputs.
     void writeMessages(uint64_t CurrentSimNanos);         //!< Writes output messages
     void predict(uint64_t CurrentSimNanos);               //!< Prediction step of Kalman filter
     void aprioriState(uint64_t CurrentSimNanos);          //!< Computes the apriori state

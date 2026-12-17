@@ -22,6 +22,7 @@
 #include "architecture/utilities/macroDefinitions.h"
 #include "architecture/utilities/messageAge.h"
 #include "architecture/utilities/rigidBodyKinematics.h"
+#include <cstddef>
 #include <math.h>
 
 /*! This is the constructor for the module class.  It sets default variable
@@ -125,36 +126,47 @@ void SmallBodyNavEKF::addThrusterToFilter(ReadFunctor<THROutputMsgPayload> reade
     this->thrusterInMsgs.push_back(reader);
 }
 
-/*! @brief Read the filter inputs and check the three measurement epochs independently.
+/*! @brief Read available filter inputs and check the three measurement epochs independently.
  *  @param CurrentSimNanos [ns] Current simulation time.
+ *  @return True when all required inputs are available for prediction.
  */
-void SmallBodyNavEKF::readMessages(uint64_t CurrentSimNanos)
+bool SmallBodyNavEKF::readMessages(uint64_t CurrentSimNanos)
 {
+    // A future write can replace the source payload before it is due. Only a completed
+    // update since reset guarantees that the retained buffers are usable.
+    const auto readAvailable = [this, CurrentSimNanos](auto& input, auto& buffer) {
+        if (!input.isLinked() || !input.isWritten()) {
+            return false;
+        }
+        if (input.timeWritten() > CurrentSimNanos) {
+            return this->prevTime.has_value();
+        }
+        buffer = input();
+        return true;
+    };
+    if (!readAvailable(this->navTransInMsg, this->navTransInMsgBuffer) ||
+        !readAvailable(this->navAttInMsg, this->navAttInMsgBuffer) ||
+        !readAvailable(this->asteroidEphemerisInMsg, this->asteroidEphemerisInMsgBuffer) ||
+        !readAvailable(this->sunEphemerisInMsg, this->sunEphemerisInMsgBuffer)) {
+        return false;
+    }
     this->newMeasurements = isMessageTimeMatched(CurrentSimNanos, this->navTransInMsg.timeWritten()) &&
                             isMessageTimeMatched(CurrentSimNanos, this->navAttInMsg.timeWritten()) &&
                             isMessageTimeMatched(CurrentSimNanos, this->asteroidEphemerisInMsg.timeWritten());
-    this->navTransInMsgBuffer = this->navTransInMsg();
-    this->navAttInMsgBuffer = this->navAttInMsg();
-    this->asteroidEphemerisInMsgBuffer = this->asteroidEphemerisInMsg();
-    this->sunEphemerisInMsgBuffer = this->sunEphemerisInMsg();
-
-    if (this->cmdForceBodyInMsg.isLinked()) {
-        this->cmdForceBodyInMsgBuffer = this->cmdForceBodyInMsg();
-    } else {
+    if (!readAvailable(this->cmdForceBodyInMsg, this->cmdForceBodyInMsgBuffer)) {
         this->cmdForceBodyInMsgBuffer = this->cmdForceBodyInMsg.zeroMsgPayload;
     }
 
-    /* Read the thruster messages */
-    THROutputMsgPayload thrusterMsg;
-    this->thrusterInMsgBuffer.clear();
-    if (this->thrusterInMsgs.size() > 0) {
-        for (long unsigned int c = 0; c < this->thrusterInMsgs.size(); c++) {
-            thrusterMsg = this->thrusterInMsgs.at(c)();
-            this->thrusterInMsgBuffer.push_back(thrusterMsg);
-        }
-    } else {
+    this->thrusterInMsgBuffer.resize(this->thrusterInMsgs.size());
+    if (this->thrusterInMsgs.empty()) {
         bskLogger.bskLog(BSK_WARNING, "Small Body Nav EKF has no thruster messages to read.");
     }
+    for (std::size_t i = 0; i < this->thrusterInMsgs.size(); ++i) {
+        if (!readAvailable(this->thrusterInMsgs[i], this->thrusterInMsgBuffer[i])) {
+            this->thrusterInMsgBuffer[i] = {};
+        }
+    }
+    return true;
 }
 
 /*! This method performs the KF prediction step
@@ -423,12 +435,9 @@ void SmallBodyNavEKF::computeDynamicsMatrix(const StateVector& x_hat)
 void SmallBodyNavEKF::UpdateState(uint64_t CurrentSimNanos)
 {
     this->validateStateDimensions();
-    // Wait for initial data before using the ephemerides and attitude in prediction.
-    if (!this->navTransInMsg.isWritten() || !this->navAttInMsg.isWritten() ||
-        !this->asteroidEphemerisInMsg.isWritten() || !this->sunEphemerisInMsg.isWritten()) {
+    if (!this->readMessages(CurrentSimNanos)) {
         return;
     }
-    this->readMessages(CurrentSimNanos);
     this->predict(CurrentSimNanos);
     this->checkMRPSwitching();
     if (this->newMeasurements) {
@@ -466,13 +475,11 @@ void SmallBodyNavEKF::writeMessages(uint64_t CurrentSimNanos)
     eigenMatrixXd2CArray(cArray2EigenVector3d(asteroidEphemerisInMsgBuffer.v_BdyZero_N) +
                              dcm_ON.transpose() * x_hat_k.segment(3, 3),
                          navTransOutMsgBuffer.v_BN_N);
-    v3Copy(navTransOutMsgBuffer.vehAccumDV, navTransInMsgBuffer.vehAccumDV); // Not an estimated parameter, pass through
+    v3Copy(navTransInMsgBuffer.vehAccumDV, navTransOutMsgBuffer.vehAccumDV);
 
     /* Assign values to the asteroid ephemeris output message */
-    v3Copy(asteroidEphemerisOutMsgBuffer.r_BdyZero_N,
-           asteroidEphemerisInMsgBuffer.r_BdyZero_N); // Not an estimated parameter
-    v3Copy(asteroidEphemerisOutMsgBuffer.v_BdyZero_N,
-           asteroidEphemerisInMsgBuffer.v_BdyZero_N); // Not an estimated parameter
+    v3Copy(asteroidEphemerisInMsgBuffer.r_BdyZero_N, asteroidEphemerisOutMsgBuffer.r_BdyZero_N);
+    v3Copy(asteroidEphemerisInMsgBuffer.v_BdyZero_N, asteroidEphemerisOutMsgBuffer.v_BdyZero_N);
     eigenMatrixXd2CArray(x_hat_k.segment(6, 3), asteroidEphemerisOutMsgBuffer.sigma_BN);
     eigenMatrixXd2CArray(x_hat_k.segment(9, 3), asteroidEphemerisOutMsgBuffer.omega_BN_B);
     asteroidEphemerisOutMsgBuffer.timeTag = asteroidEphemerisInMsgBuffer.timeTag;
