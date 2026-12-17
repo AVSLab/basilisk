@@ -16,11 +16,14 @@
 
 """Check dynamic nozzle flow against stage loads, mount availability and integrated impulse."""
 
+import math
+
 import numpy as np
 import pytest
 
 from Basilisk.architecture import messaging
-from Basilisk.simulation import fuelTank, spacecraft, thrusterDynamicEffector
+from Basilisk.simulation import fuelTank, spacecraft, svIntegrators, thrusterDynamicEffector
+from Basilisk.utilities import macros
 
 STEP = 100_000_000  # [ns]
 HUB_MASS = 10.0  # [kg]
@@ -29,6 +32,13 @@ THRUST = 2.0  # [N]
 ISP = 220.0  # [s]
 GRAVITY = 9.80665  # [m/s^2]
 FLOW = THRUST / (ISP * GRAVITY)  # [kg/s]
+
+
+def _request(seconds):
+    """Request a single burn of the given duration."""
+    cmd = messaging.THRArrayOnTimeCmdMsgPayload()
+    cmd.OnTimeRequest = [seconds]
+    return cmd
 
 
 def _dynamic_tank(mount=None):
@@ -80,3 +90,125 @@ def test_dynamic_mount_reset_velocity(repeat):
     # The moving center of mass offsets the hub velocity by -d(m_fuel * arm / m_total)/dt.
     correction = flow * arm * HUB_MASS / (HUB_MASS + FUEL_MASS)**2
     assert state.v_BN_N[0] == pytest.approx(velocity[0] + correction, abs=1e-14)  # [m/s]
+
+
+@pytest.mark.parametrize("publish_first", [False, True])
+@pytest.mark.parametrize("command", ["continue", "start", "stop"])
+def test_first_dynamic_mount_flow(publish_first, command):
+    """The first pose enables instantaneous flow but cannot change the mass used before it arrived."""
+    mount = messaging.SCStatesMsg()
+    sc, thrusters, tank, _ = _dynamic_tank(mount)
+    message = messaging.THRArrayOnTimeCmdMsg()
+    if command != "start":
+        message.write(_request(1.0), 0)  # [s]
+    thrusters.cmdsInMsg.subscribeTo(message)
+    thrusters.Reset(0)
+    sc.Reset(0)
+    thrusters.UpdateState(0)
+    if publish_first:
+        mount.write(messaging.SCStatesMsgPayload(), STEP)
+    sc.UpdateState(STEP)
+    if not publish_first:
+        mount.write(messaging.SCStatesMsgPayload(), STEP)
+    if command != "continue":
+        message.write(_request(1.0 if command == "start" else 0.0), STEP)  # [s]
+    thrusters.UpdateState(STEP)
+    tank.UpdateState(STEP)
+    # Telemetry describes the completed ramp before a command at this tick takes effect.
+    firing = command != "start"
+    assert thrusters.thrusterOutMsgs[0].read().thrustForce == pytest.approx(THRUST * firing)
+    assert tank.fuelTankOutMsg.read().fuelMass == FUEL_MASS
+    assert tank.fuelTankOutMsg.read().fuelMassDot == pytest.approx(-FLOW * firing)
+    assert thrusters.mDotTotal == pytest.approx(FLOW * firing)
+    sc.UpdateState(2 * STEP)
+    tank.UpdateState(2 * STEP)
+    expected = FUEL_MASS if command == "stop" else FUEL_MASS - FLOW * STEP * macros.NANO2SEC
+    assert tank.fuelTankOutMsg.read().fuelMass == pytest.approx(expected, rel=0, abs=1e-13)  # [kg]
+
+
+@pytest.mark.parametrize("method", [svIntegrators.svIntegratorEuler, svIntegrators.svIntegratorRK4])
+@pytest.mark.parametrize("thrusters_first", [False, True])
+@pytest.mark.parametrize("start, stop", [(0, "cutoff"), (1, "cutoff"), (2, "cutoff"), (1, "zero"), (1, "unlink")])
+def test_dynamic_pulse_timing(method, thrusters_first, start, stop):
+    """Check startup, a step-aligned cutoff and an explicit shutdown in both task orders."""
+    sc, thrusters, tank, _ = _dynamic_tank()
+    sc.setIntegrator(method(sc))
+    message = messaging.THRArrayOnTimeCmdMsg()
+    thrusters.cmdsInMsg.subscribeTo(message)
+    thrusters.Reset(0)
+    sc.Reset(0)
+    period = STEP * macros.NANO2SEC
+    for tick in range(start + 4):
+        now = tick * STEP
+        if tick == start:
+            message.write(_request(period if stop == "cutoff" else 1.0), now)  # [s]
+        elif stop == "zero" and tick == start + 1:
+            message.write(_request(0.0), now)  # [s]
+        elif stop == "unlink" and tick == start + 1:
+            thrusters.cmdsInMsg.unsubscribe()
+        elif stop == "unlink" and tick == start + 2:
+            # Reconnecting to the stale publisher must not replay the canceled burn.
+            thrusters.cmdsInMsg.subscribeTo(message)
+        if thrusters_first:
+            thrusters.UpdateState(now)
+        sc.UpdateState(now)
+        if not thrusters_first:
+            thrusters.UpdateState(now)
+        tank.UpdateState(now)
+        elapsed = period if tick > start else 0.0  # [s]
+        expected_mass = FUEL_MASS - FLOW * elapsed
+        assert tank.fuelTankOutMsg.read().fuelMass == pytest.approx(expected_mass, abs=1e-13, rel=0)
+        initial_mass = HUB_MASS + FUEL_MASS
+        if method is svIntegrators.svIntegratorEuler:
+            speed = THRUST * elapsed / initial_mass
+        else:
+            speed = -GRAVITY * ISP * math.log1p(-FLOW * elapsed / initial_mass)
+        assert sc.scStateOutMsg.read().v_CN_N[0] == pytest.approx(speed, abs=1e-14, rel=0)
+
+
+def test_dynamic_blowdown():
+    """For thrust proportional to remaining propellant, RK4 gives a known polynomial in the step size."""
+    sc, thrusters, tank, nozzle = _dynamic_tank()
+    nozzle.steadyIsp = 0.1  # [s] amplify changes in mass between stages
+    slope = THRUST / FUEL_MASS  # [N/kg]
+    nozzle.thrBlowDownCoeff.push_back(slope)
+    nozzle.thrBlowDownCoeff.push_back(0.0)  # [N]
+    message = messaging.THRArrayOnTimeCmdMsg().write(_request(1.0), 0)  # [s]
+    thrusters.cmdsInMsg.subscribeTo(message)
+    thrusters.Reset(0)
+    sc.Reset(0)
+    thrusters.UpdateState(0)
+    sc.UpdateState(STEP)
+    thrusters.UpdateState(STEP)
+    tank.UpdateState(STEP)
+    z = -slope * STEP * macros.NANO2SEC / (nozzle.steadyIsp * GRAVITY)
+    expected = FUEL_MASS * sum(z**k / math.factorial(k) for k in range(5))
+    assert tank.fuelTankOutMsg.read().fuelMass == pytest.approx(expected, rel=0, abs=1e-13)
+    assert tank.fuelTankOutMsg.read().fuelMassDot == pytest.approx(-slope * expected / (nozzle.steadyIsp * GRAVITY))
+    force = thrusters.thrusterOutMsgs[0].read().thrustForce
+    assert force == pytest.approx(slope * expected, rel=0, abs=1e-13)  # [N]
+
+
+@pytest.mark.parametrize("method", [svIntegrators.svIntegratorEuler, svIntegrators.svIntegratorRK4])
+def test_dynamic_ramp(method):
+    """A proportional thrust and specific impulse ramp has constant mass flow after the first stage."""
+    sc, thrusters, tank, nozzle = _dynamic_tank()
+    sc.setIntegrator(method(sc))
+    point = thrusterDynamicEffector.THRTimePair()
+    point.TimeDelta = 0.2  # [s]
+    point.ThrustFactor = 1.0  # [-]
+    point.IspFactor = 1.0  # [-]
+    nozzle.ThrusterOnRamp = thrusterDynamicEffector.ThrusterTimeVector([point])
+    message = messaging.THRArrayOnTimeCmdMsg().write(_request(1.0), 0)  # [s]
+    thrusters.cmdsInMsg.subscribeTo(message)
+    thrusters.Reset(0)
+    sc.Reset(0)
+    thrusters.UpdateState(0)
+    sc.UpdateState(STEP)
+    thrusters.UpdateState(STEP)
+    tank.UpdateState(STEP)
+    weight = 0.0 if method is svIntegrators.svIntegratorEuler else 5 / 6  # [-] ignore the stage at zero Isp
+    expected = FUEL_MASS - weight * FLOW * STEP * macros.NANO2SEC
+    assert tank.fuelTankOutMsg.read().fuelMass == pytest.approx(expected, abs=1e-13, rel=0)
+    assert tank.fuelTankOutMsg.read().fuelMassDot == pytest.approx(-FLOW)
+    assert thrusters.thrusterOutMsgs[0].read().thrustForce == pytest.approx(THRUST / 2)

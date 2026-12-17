@@ -132,9 +132,10 @@ def thrusterIntegratedTest(show_plots):
     dataPos = [dataPos[0][0], dataPos[1][0], dataPos[2][0]]
     dataSigma = [dataSigma[0][0], dataSigma[1][0], dataSigma[2][0]]
 
-    truePos = [-6.7815933935338277e+06, 4.9468685979815889e+06, 5.4867416696776701e+06]
-
-    trueSigma = [1.4401781243854264e-01, -6.4168702021364002e-02, 3.0166086824900967e-01]
+    # Independent RK4 solution of the two-body orbit, Euler and MRP equations and tank mass.
+    # Fire for exactly 99 steps of 0.1 s with I = I_hub + 2 m_fuel R^2 / 5.
+    truePos = [-6781593.40204449, 4946868.591289942, 5486741.668009688]  # [m]
+    trueSigma = [0.14452488441899955, -0.06254923357190151, 0.2981276828920145]  # [-]
 
     accuracy = 1e-8
     numpy.testing.assert_allclose(dataPos, truePos, rtol=accuracy, verbose=True)

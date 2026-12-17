@@ -425,7 +425,7 @@ def test_massDepletionTest(show_plots, thrusterConstructor):
 
     # add thruster devices
     thFactory = simIncludeThruster.thrusterFactory()
-    thFactory.create(
+    nozzle = thFactory.create(
         'TEST_Thruster',
         [1, 0, 0],  # location in B-frame
         [0, 1, 0]  # direction in B-frame
@@ -543,8 +543,9 @@ def test_massDepletionTest(show_plots, thrusterConstructor):
     dataSigma = [[dataSigma[0][0], dataSigma[1][0], dataSigma[2][0]]]
 
     if thrustersEffector.__class__.__name__ == "ThrusterDynamicEffector":
-        truePos = [[-6.7815933935338277e+06, 4.9468685979815889e+06, 5.4867416696776701e+06]]
-        trueSigma = [[1.4401781243854264e-01, -6.4168702021364002e-02, 3.0166086824900967e-01]]
+        # Independent rigid-body RK4 solution with a spherical tank, firing for exactly 99 steps of 0.1 s.
+        truePos = [[-6781593.40204449, 4946868.591289942, 5486741.668009688]]  # [m]
+        trueSigma = [[0.14452488441899955, -0.06254923357190151, 0.2981276828920145]]  # [-]
     elif thrustersEffector.__class__.__name__ == "ThrusterStateEffector":
         # Independent rigid-body RK4 integration with a spherical tank and an analytical mean
         # thrust factor on each 0.1 s step. The command lasts 99 steps, followed by decay.
@@ -560,8 +561,12 @@ def test_massDepletionTest(show_plots, thrusterConstructor):
         assert position_error < 3e-5  # [m] for the 0.1 s spacecraft period
         assert attitude_error < 1.5e-7  # [rad]
 
-    for i in range(0, len(truePos)):
-        np.testing.assert_allclose(dataPos[i], truePos[i], rtol=1e-6, err_msg="Thruster position not equal")
+    # After complete shutdown, both models deliver the nominal thrust times commanded on-time.
+    impulse = nozzle.MaxThrust * ThrustMessage.OnTimeRequest[0]
+    expected_mass = initialFuelMass - impulse / (9.80665 * nozzle.steadyIsp)  # [kg], g0 [m/s^2]
+    np.testing.assert_allclose(fuelMass[-1], expected_mass, rtol=0, atol=1e-11)  # [kg]
+
+    np.testing.assert_allclose(dataPos, truePos, rtol=0, atol=1e-3, err_msg="Thruster position not equal")  # [m]
 
     for i in range(0, len(trueSigma)):
         # check a vector values

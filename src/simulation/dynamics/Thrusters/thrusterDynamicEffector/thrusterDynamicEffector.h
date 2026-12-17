@@ -21,6 +21,7 @@
 #define THRUSTER_DYNAMIC_EFFECTOR_H
 
 #include "architecture/_GeneralModuleFiles/sys_model.h"
+#include "simulation/dynamics/Thrusters/thrusterCommand.h"
 #include "simulation/dynamics/_GeneralModuleFiles/BodyToHubInfo.h"
 #include "simulation/dynamics/_GeneralModuleFiles/THROperation.h"
 #include "simulation/dynamics/_GeneralModuleFiles/THRSimConfig.h"
@@ -98,7 +99,6 @@ class ThrusterDynamicEffector final
     void validateConfiguration(); //!< Validate dimensions before accessing thruster data or commands
     std::vector<THROutputMsgPayload> thrusterOutBuffer; //!< Message buffer for thruster data
 
-    THRArrayOnTimeCmdMsgPayload incomingCmdBuffer;
     struct NozzleMount
     {
         ReadFunctor<SCStatesMsgPayload> pose;
@@ -112,13 +112,24 @@ class ThrusterDynamicEffector final
     void prepareInitialFlow(const DynParamManager::InertialFrame& frame);
     std::optional<uint64_t> initialFlowEpoch; //!< [ns] Reset time before the parent pose is available.
     std::vector<std::weak_ptr<std::function<void(double)>>> tankFlowCallbacks;
+    void evaluateOperatingPoint(const std::shared_ptr<THRSimConfig>& nozzle, THROperation& ops, double time);
+    void advanceOnRamp(const std::shared_ptr<THRSimConfig>& nozzle, THROperation& ops, double time);
+    void advanceOffRamp(const std::shared_ptr<THRSimConfig>& nozzle, THROperation& ops, double time);
+    void applyBlowdown(const std::shared_ptr<THRSimConfig>& nozzle, THROperation& ops) const;
     void linkMounts(DynParamManager& states);
     std::shared_ptr<DynParamManager::ExternalPoseReader> externalPoseReader;
     bool hasExternalMounts = false;
     const Eigen::MatrixXd* inertialVelocityProperty = nullptr;   //!< [m/s] Inertial velocity of the parent origin.
     const DynParamManager::InertialFrame* parentFrame = nullptr; //!< Parent epoch for sampling external mounts.
 
-    uint64_t prevCommandTime; //!< [ns] Time of previous valid command.
+    struct Command
+    {
+        uint64_t epoch;               //!< [ns] Actuation time.
+        std::vector<double> requests; //!< [s] Requested firing durations.
+    };
+    thrusterCommand::Input commandInput;
+    std::vector<Command> pendingCommands; //!< Commands observed ahead of the parent spacecraft.
+    void applyPendingCommands(double time);
 
     // Public output-message vectors are borrowed views; only these smart pointers own the messages.
     std::vector<std::unique_ptr<Message<THROutputMsgPayload>>> ownedThrusterOutMsgs; //!< Storage for thrusterOutMsgs.

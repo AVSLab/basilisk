@@ -55,6 +55,36 @@ data. Direct calls to ``ConfigureThrustRequests()`` may supply partial ``NewThru
 cannot exceed the thruster count. Schedule
 the effector to read commands and publish thruster outputs.
 
+Command Timing and Propellant Use
+---------------------------------
+
+Run the publisher before the thruster task and stamp each request with
+its write time. A request read at a spacecraft step boundary affects
+the following interval. This holds in either task order. If a firing
+ends at a step boundary, the final stage of that step includes the
+firing and the next step starts in shutdown. For example, a 100 ms
+request with no ramps delivers one full step of thrust when the
+spacecraft period is 100 ms.
+
+An unlinked input supplies zero on-time at the actuator tick. After a
+disconnect or reset the input accepts a write at that tick and ignores
+older messages. Observe each command before the spacecraft advances
+past its write time.
+
+At each integration stage, the tank uses the same ramp and blowdown
+factors as the nozzle load. Sampling flow leaves the ramp clocks
+unchanged. The effector finishes the ramp calculation at the accepted
+endpoint even if the integrator evaluates forces only at the start.
+Schedule the thruster set after the spacecraft for endpoint telemetry.
+At a command boundary the nozzle and tank report the completed ramp
+before the new command takes effect, even if the first matching mount
+pose arrives at the same tick.
+
+Use a fixed step that resolves the ramps and command boundaries.
+A pulse entirely between stage evaluations can be missed. For a
+first-order response with arbitrary pulse timing, see the
+:ref:`analytical averaging model <thrusterStateEffector>`.
+
 Momentum Carried by the Exhaust
 -------------------------------
 
