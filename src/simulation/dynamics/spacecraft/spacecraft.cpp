@@ -29,6 +29,24 @@
 namespace {
 constexpr double unavailableEnergy = std::numeric_limits<double>::quiet_NaN();
 constexpr double initialDerivativeTimeStep = 1.0; // [s] Nominal step supplied to effectors during initialization.
+
+// Share the stage tick with gravity only for this evaluation. Reset and zero-duration
+// updates can already have an exact epoch when the integrator supplies no tick.
+struct ScopedStageTick
+{
+    ScopedStageTick(DynParamManager::InertialFrame& frame, std::optional<uint64_t> tick)
+        : epoch(frame.exactStageTimeNanos)
+        , previous(epoch)
+    {
+        if (tick) {
+            epoch = tick;
+        }
+    }
+    ~ScopedStageTick() { epoch = previous; }
+
+    std::optional<uint64_t>& epoch;
+    const std::optional<uint64_t> previous;
+};
 } // namespace
 
 /*! This is the constructor, setting variables to default values */
@@ -120,10 +138,7 @@ void Spacecraft::updateAcceptedInertialState()
 
 void Spacecraft::updateSystemTime(double stageTime)
 {
-    auto tick = this->getFixedStageTick();
-    if (!tick) {
-        tick = this->dynManager.inertialFrame.exactStageTimeNanos;
-    }
+    const auto& tick = this->dynManager.inertialFrame.exactStageTimeNanos;
     const double nanos = tick ? static_cast<double>(*tick) : std::round(stageTime * SEC2NANO); // [ns]
     *this->sysTime << nanos, stageTime;
 }
@@ -136,6 +151,7 @@ void Spacecraft::prepareConstraintEndpoints(double time)
     }
     this->dynManager.inertialFrame.originReady = this->gravField.originReady;
     if (this->gravField.originReady) {
+        const ScopedStageTick stage(this->dynManager.inertialFrame, this->getFixedStageTick());
         this->updateSystemTime(time);
         this->gravField.updateInertialPosAndVel(this->hubR_N->stateView(), this->hubV_N->stateView());
         this->refreshArticulatedEndpoints(time);
@@ -309,12 +325,7 @@ void Spacecraft::linkInStates(DynParamManager& statesIn)
 void Spacecraft::registerDynamics()
 {
     // Mass flow can depend on a mount message stamped at the exact reset epoch.
-    struct ClearInitialEpoch
-    {
-        std::optional<uint64_t>& epoch;
-        ~ClearInitialEpoch() { epoch.reset(); }
-    } clear{ this->dynManager.inertialFrame.exactStageTimeNanos };
-    this->dynManager.inertialFrame.exactStageTimeNanos = this->timeBeforeNanos;
+    const ScopedStageTick initial(this->dynManager.inertialFrame, this->timeBeforeNanos);
 
     // - Spacecraft initiates all of the spaceCraft mass properties
     Eigen::MatrixXd initM_SC(1, 1);
@@ -490,6 +501,7 @@ bool Spacecraft::useHubOnlyFastPath() const
 void Spacecraft::equationsOfMotion(double integTimeSeconds, double timeStep)
 {
     this->stateEffectorDerivativesReady = false;
+    const ScopedStageTick stage(this->dynManager.inertialFrame, this->getFixedStageTick());
     this->updateSystemTime(integTimeSeconds);
     // A planet publisher may run after the spacecraft at reset or on the zero-duration initial tick.
     if (!this->gravField.ephemeridesReady()) {

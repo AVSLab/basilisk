@@ -153,7 +153,7 @@ class DynParamManager
         bool originReady = false; //!< True when the integration origin can be located in inertial coordinates.
         std::optional<uint64_t> acceptedTimeNanos;   //!< [ns] Empty while the endpoint holds a trial pose.
         std::optional<uint64_t> scheduledEndNanos;   //!< [ns] Target of the current forward spacecraft step.
-        std::optional<uint64_t> exactStageTimeNanos; //!< [ns] Set during reset and zero-duration stages.
+        std::optional<uint64_t> exactStageTimeNanos; //!< [ns] Reset or stage tick, if available.
         Eigen::Vector3d originPosition = Eigen::Vector3d::Zero(); //!< [m] Integration origin in inertial coordinates.
         Eigen::Vector3d originVelocity = Eigen::Vector3d::Zero(); //!< [m/s] Integration origin in inertial coordinates.
     };
