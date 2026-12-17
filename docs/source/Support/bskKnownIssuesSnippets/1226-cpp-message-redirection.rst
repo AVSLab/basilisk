@@ -13,4 +13,6 @@
   bytes while current.
 - Fixed Python iterator crashes and numeric-vector access errors that depended
   on module import order, including storage-message reads and :ref:`linkBudget`
-  lookup tables.
+  lookup tables. Importing :ref:`hingedJointArrayMotor` could also cause a
+  ``TypeError`` when indexing joint states from :ref:`jointArrayRefProfiler`.
+  Both modules now use the same vector type as the messaging bindings.
