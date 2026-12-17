@@ -79,7 +79,8 @@ typedef struct
     double switchMag;    //!< [-] Threshold for where we switch MRP set
 
     double dt;                       //!< [s] seconds since last data epoch
-    double timeTag;                  //!< [s]  Time tag for statecovar/etc
+    double timeTag;                  //!< [s] State and covariance epoch for the output messages.
+    uint64_t timeTagNanos;           //!< [ns] State and covariance epoch for tracker comparisons and propagation.
     double gyrAggTimeTag;            //!< [s] Time-tag for aggregated gyro data
     double aggSigma_b2b1[3];         //!< [-] Aggregated attitude motion from gyros
     double dcm_BdyGyrpltf[3][3];     //!< [-] DCM for converting gyro data to body frame

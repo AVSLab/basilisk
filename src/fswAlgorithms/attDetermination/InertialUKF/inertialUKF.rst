@@ -20,6 +20,14 @@ including a measurement at time zero. It processes all new samples at
 that epoch once. The payload time determines propagation even when the
 tracker writes the measurement later.
 
+The filter compares tracker epochs and computes elapsed time in integer
+nanoseconds. This preserves one-nanosecond differences even when two epochs
+round to the same output ``timeTag`` in seconds. A positive ``maxTimeJump``
+limits the propagation interval in seconds. The accepted measurement
+epoch ``timeTagNanos`` still advances to the full tracker timestamp.
+The direct ``inertialUKFTimeUpdate()`` function takes seconds and returns
+``-1`` for a nonfinite time or a time outside the simulation clock range.
+
 Message Connection Descriptions
 -------------------------------
 The following diagram and table list all the module input and output messages.  The module message connection is

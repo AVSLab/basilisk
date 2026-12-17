@@ -68,6 +68,15 @@
   sample early or discard it at reset. The filter now waits for both the
   write time and the measurement time (GitHub issue 1751). On affected
   releases, publish each sample when both times have arrived.
+- In Basilisk 2.12.2, :ref:`inertialUKF` could fuse an older tracker sample
+  at initialization or lose a short propagation interval when large
+  timestamps rounded to the same value in seconds. The filter now compares
+  and subtracts integer timestamps (GitHub issue 1751). On affected
+  releases, use a simulation epoch near the start of the observation period.
+- In Basilisk 2.12.2, directly invoking :ref:`inertialUKF` without a logger
+  could crash when the tracker interval exceeded ``maxTimeJump``. The filter
+  now checks for a logger before issuing that warning (GitHub issue 1751).
+  On affected releases, supply a logger before calling the filter directly.
 - In Basilisk 2.12.2, :ref:`thrMomentumDumping` could delay a dump by one
   control period after an initial update at time zero. The first update
   now starts the control clock at any epoch (GitHub issue 1751). On

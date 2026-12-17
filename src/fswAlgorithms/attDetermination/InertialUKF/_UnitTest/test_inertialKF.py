@@ -157,6 +157,8 @@ def test_pending_tracker_during_updates():
 
 @pytest.mark.parametrize("written, tags", [
     (0, [0, None]), (0, [0, 0]), (1_000_000_000, [None, 0]), (1_000_000_000, [1_000_000_000, 0]),
+    (2**53 + 1, [2**53, 2**53 + 1]), (2**53 + 1, [2**53 + 1, 2**53]),
+    (2**64 - 2, [2**64 - 2, 2**64 - 2]),
 ])  # [ns] Header time and measurement times. None denotes an unwritten tracker.
 def test_first_tracker_measurement(written, tags):
     """Initialize with the newest fresh payload epoch, including zero, and fuse each write once."""
@@ -175,11 +177,70 @@ def test_first_tracker_measurement(written, tags):
     assert module.firstPassComplete
     newest = max(tag for tag in tags if tag is not None)  # [ns]
     estimate = module.filtDataOutMsg.read()
+    assert module.timeTagNanos == newest
     assert estimate.timeTag == pytest.approx(newest * macros.NANO2SEC)
     assert estimate.numObs == tags.count(newest)
     numpy.testing.assert_allclose(estimate.state[:3], [0.3, 0.4, 0.5], atol=1e-5)
     module.UpdateState(written + 1)
     assert module.filtDataOutMsg.read().numObs == 0
+
+
+@pytest.mark.parametrize("epoch", [2**53, 2**64 - 5])  # [ns]
+def test_tracker_epoch_order(epoch):
+    """Resolve adjacent epochs during propagation and reject a late write with an older measurement."""
+    module, sources = make_tracker_filter()
+    module.Reset(epoch)
+    data = messaging.STAttMsgPayload()
+    data.timeTag = epoch
+    sources[0].write(data, epoch)
+    module.UpdateState(epoch)
+    assert module.filtDataOutMsg.read().numObs == 1
+
+    data.timeTag = epoch + 1  # [ns]
+    sources[0].write(data, epoch + 1)
+    module.UpdateState(epoch + 1)
+    assert module.filtDataOutMsg.read().numObs == 1
+    assert module.dt == macros.NANO2SEC  # [s]
+    state = module.filtDataOutMsg.read()
+
+    data.timeTag = epoch
+    sources[1].write(data, epoch + 2)
+    module.UpdateState(epoch + 2)
+    retained = module.filtDataOutMsg.read()
+    assert retained.numObs == 0
+    numpy.testing.assert_array_equal(retained.state, state.state)
+    numpy.testing.assert_array_equal(retained.covar, state.covar)
+
+    # The jump limit bounds propagation without moving the accepted measurement epoch.
+    module.maxTimeJump = macros.NANO2SEC  # [s]
+    data.timeTag = epoch + 3  # [ns]
+    sources[1].write(data, epoch + 3)
+    module.UpdateState(epoch + 3)
+    assert module.filtDataOutMsg.read().numObs == 1
+    assert module.dt == macros.NANO2SEC  # [s]
+    data.timeTag = epoch + 2  # [ns]
+    sources[1].write(data, epoch + 4)
+    module.UpdateState(epoch + 4)
+    assert module.filtDataOutMsg.read().numObs == 0
+
+
+def test_direct_time_update():
+    """Keep the seconds-based time update consistent with the next scheduled tracker update."""
+    module, sources = make_tracker_filter()
+    module.Reset(0)
+    data = messaging.STAttMsgPayload()
+    sources[0].write(data, 0)
+    module.UpdateState(0)
+    config = module.getConfig()
+    assert inertialUKF.inertialUKFTimeUpdate(config, 0.5) == 0  # [s]
+    assert module.timeTagNanos == 500_000_000  # [ns]
+    data.timeTag = 500_000_001  # [ns]
+    sources[0].write(data, data.timeTag)
+    module.UpdateState(data.timeTag)
+    assert module.dt == macros.NANO2SEC  # [s]
+    for invalid in [-1.0, float("nan"), float("inf"), 2**35]:  # [s]
+        assert inertialUKF.inertialUKFTimeUpdate(config, invalid) == -1
+        assert module.timeTagNanos == data.timeTag
 
 
 # uncomment this line is this test is to be skipped in the global unit test run, adjust message as needed
