@@ -22,6 +22,11 @@
 
 #include "architecture/_GeneralModuleFiles/sys_model.h"
 #include "architecture/messaging/messaging.h"
+#include "architecture/msgPayloadDefC/CmdForceBodyMsgPayload.h"
+#include "architecture/msgPayloadDefC/EphemerisMsgPayload.h"
+#include "architecture/msgPayloadDefC/NavAttMsgPayload.h"
+#include "architecture/msgPayloadDefC/NavTransMsgPayload.h"
+#include "architecture/msgPayloadDefC/SmallBodyNavMsgPayload.h"
 #include "architecture/msgPayloadDefCpp/THROutputMsgPayload.h"
 #include "architecture/utilities/avsEigenSupport.h"
 #include "architecture/utilities/bskLogging.h"
@@ -33,6 +38,7 @@
 #include "cMsgCInterface/SmallBodyNavMsg_C.h"
 #include <Eigen/Dense>
 #include <cstdint>
+#include <optional>
 #include <vector>
 
 /*! @brief This module estimates relative spacecraft position and velocity with respect to the body and attitude and
@@ -108,7 +114,8 @@ class SmallBodyNavEKF : public SysModel
     std::vector<THROutputMsgPayload> thrusterInMsgBuffer;         //!< Buffer for thruster force and torques
     CmdForceBodyMsgPayload cmdForceBodyInMsgBuffer;               //!< Buffer for the commanded force input
 
-    uint64_t prevTime;          //!< Previous time, ns
+    std::optional<uint64_t> prevTime; //!< [ns] Last completed filter update since reset.
+
     Eigen::Vector3d thrust_B;   //!< Thrust expressed in body-frame components
     Eigen::Vector3d cmdForce_B; //!< External force expressed in body-frame components
     StateVector x_hat_dot_k;    //!< Rate of change of state estimate

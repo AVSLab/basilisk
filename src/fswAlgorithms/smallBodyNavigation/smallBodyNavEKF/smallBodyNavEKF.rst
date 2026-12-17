@@ -133,9 +133,11 @@ The apriori estimation error covariance :math:`P_{k+1}^-` is then computed by pr
 
     P_{k+1}^- = \Phi(k+1, k) P_k^+ \Phi(k+1, k)^T + L_kQ_kL_k^T
 
-The filter starts its propagation clock at reset. It waits for the first
-write on all four required inputs before predicting or publishing estimates.
-A write at time zero counts. The Sun ephemeris can be retained across updates.
+After reset, the filter waits for the first write on all four required inputs.
+A write at time zero counts. The filter treats the initial state as valid at
+the first complete update and uses a zero propagation interval for that update.
+Subsequent predictions use the elapsed time since the last completed update.
+The Sun ephemeris can be retained across updates.
 
 The filter applies the measurement correction below only when the write
 times of ``navTransInMsg``, ``navAttInMsg`` and ``asteroidEphemerisInMsg``

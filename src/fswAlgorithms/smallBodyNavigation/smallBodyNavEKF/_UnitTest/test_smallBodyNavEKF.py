@@ -116,6 +116,28 @@ def test_wait_for_initial_filter_inputs(missing):
     assert output().state[0] != initial[0]
 
 
+@pytest.mark.parametrize("delay", [1_000_000_000, 2**53 + 1])  # [ns]
+def test_delayed_filter_start(delay):
+    """The initial estimate belongs to the first complete input epoch, even after a long wait."""
+    delayed, inputs = make_timed_filter(0)
+    reference, reference_inputs = make_timed_filter(delay)
+    delayed.UpdateState(0)
+    assert not delayed.smallBodyNavOutMsg.addSubscriber().isWritten()
+
+    for module, sources in ((delayed, inputs), (reference, reference_inputs)):
+        for source, payload in sources.values():
+            source.write(payload, delay)
+        module.UpdateState(delay)
+
+    expected = reference.smallBodyNavOutMsg.read()
+    for output in (delayed.smallBodyNavOutMsg, delayed.smallBodyNavOutMsgC):
+        estimate = output.read()
+        assert np.isfinite(estimate.state).all()
+        assert np.isfinite(estimate.covar).all()
+        np.testing.assert_allclose(estimate.state, expected.state)
+        np.testing.assert_allclose(estimate.covar, expected.covar)
+
+
 @pytest.mark.parametrize("offsets", [(0, 0, 0), (-1, 1, 0), (1, 0, -1), (0, -1, 1), (0, 0, -1)])  # [ns]
 def test_measurement_epochs(offsets):
     """Only three individually synchronized measurements may reduce the predicted covariance."""

@@ -59,7 +59,6 @@ SmallBodyNavEKF::SmallBodyNavEKF()
     this->k2_phi.setZero();
     this->k3_phi.setZero();
     this->k4_phi.setZero();
-    this->prevTime = 0;
     return;
 }
 
@@ -77,9 +76,10 @@ void SmallBodyNavEKF::SelfInit()
 /*! @brief Validate filter dimensions and required input message connections.
     @param CurrentSimNanos Current simulation time [ns].
 */
-void SmallBodyNavEKF::Reset(uint64_t CurrentSimNanos)
+void SmallBodyNavEKF::Reset(uint64_t CurrentSimNanos [[maybe_unused]])
 {
-    this->prevTime = CurrentSimNanos;
+    this->prevTime.reset();
+    this->Phi_k.setIdentity();
     this->validateStateDimensions();
 
     /* check that required input messages are connected */
@@ -193,10 +193,8 @@ void SmallBodyNavEKF::predict(uint64_t CurrentSimNanos)
         thrust_B += cArray2EigenVector3d(thrusterInMsgBuffer[c].thrustForce_B);
     }
 
-    /* Add the commanded force */
-    if (this->cmdForceBodyInMsg.isLinked()) {
-        cmdForce_B = cArray2EigenVector3d(cmdForceBodyInMsgBuffer.forceRequestBody);
-    }
+    // The input buffer supplies zero force when no command source is connected.
+    cmdForce_B = cArray2EigenVector3d(cmdForceBodyInMsgBuffer.forceRequestBody);
 
     /* Compute aprior state estimate */
     aprioriState(CurrentSimNanos);
@@ -212,7 +210,8 @@ void SmallBodyNavEKF::predict(uint64_t CurrentSimNanos)
 void SmallBodyNavEKF::aprioriState(uint64_t CurrentSimNanos)
 {
     const StateVector currentState = x_hat_k;
-    const double timeStep = diffNanoToSec(CurrentSimNanos, prevTime);
+    // The initial state belongs to the first update with all required inputs.
+    const double timeStep = diffNanoToSec(CurrentSimNanos, prevTime.value_or(CurrentSimNanos)); // [s]
 
     /* First RK4 step */
     computeEquationsOfMotion(currentState, Phi_k);
