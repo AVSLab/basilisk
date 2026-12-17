@@ -6,6 +6,13 @@ This module filters incoming star tracker measurements and reaction wheel data i
 More information on can be found in the
 :download:`PDF Description </../../src/fswAlgorithms/attDetermination/InertialUKF/_Documentation/Basilisk-inertialUKF-20190402.pdf>`
 
+The filter tracks the last write time separately for each star tracker.
+A sample present at reset establishes that tracker's initial write time.
+For a previously unwritten input, a first write at zero counts as new.
+Subsequent changes in either direction count as new writes. The filter
+still orders measurements and evaluates propagation using the payload
+time tags.
+
 Message Connection Descriptions
 -------------------------------
 The following diagram and table list all the module input and output messages.  The module message connection is

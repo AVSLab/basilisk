@@ -7,9 +7,12 @@ Module Assumptions and Limitations
 ----------------------------------
 Each input is consumed once per strictly increasing message-header write time,
 including invalid measurements. Unwritten, retained, and older inputs are treated
-as unavailable. The fault modes operate only on fresh valid inputs in the current
-update: mode 0 accepts either source, mode 1 accepts a primary alone, and mode 2
-requires both sources. Inputs are not buffered for pairing on a later update.
+as unavailable. The module checks each source independently for new writes
+without enforcing an age limit. Mode 0 accepts either valid source, mode 1
+accepts a valid primary alone, and mode 2 requires both sources to supply
+new valid measurements in the same update. Inputs are not buffered for
+pairing on a later update.
+
 If neither input has a new write, the output and its write time remain unchanged,
 allowing slower consumers to read the last result. When a new input arrives but
 the fault mode finds no usable measurement, the output is zero with ``valid = 0``.

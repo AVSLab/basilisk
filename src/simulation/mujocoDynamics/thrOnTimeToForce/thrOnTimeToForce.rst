@@ -6,8 +6,10 @@ The ``thrOnTimeToForce`` module converts commanded thruster on times into thrust
     This module uses a zero-order-hold approach to convert on-time commands to forces and is designed to be used with fixed thruster force magnitudes.
     This module additionally assumes that the on-time commands are built using some external logic and this module is not responsible for enforcing any minimum off-time or maximum duty cycle limits on the thrusters.
 
-    The module only latches a new on-time command when the input message has a new ``timeWritten`` value. If a Python user rewrites the command without advancing ``timeWritten`` (or only writes once and expects it to be interpreted as a new command later), the module treats it as stale and does not re-latch it.
-
+    The module starts a pulse when it first receives a written command or
+    the write time changes. Repeated reads leave the pulse running. The
+    countdown uses the difference between integer simulation timestamps,
+    so a delayed command gets its full requested duration from receipt.
 
 Message Connection Descriptions
 -------------------------------

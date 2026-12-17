@@ -1,0 +1,22 @@
+- In Basilisk 2.12.2, :ref:`stepperMotor` and :ref:`thrusterStateEffector`
+  could ignore distinct commands because floating-point timestamps lost
+  nanosecond precision. :ref:`thrOnTimeToForce` could also miscalculate
+  short pulses at large simulation times. The modules now compare integer
+  write times and subtract integer update times before converting elapsed
+  time to seconds (GitHub issue 1751). On affected releases, space commands
+  and updates far enough apart to remain distinguishable in seconds.
+- In Basilisk 2.12.2, :ref:`smallBodyNavEKF` could apply a correction when
+  early and late measurement timestamps canceled in their sum. Unwritten
+  inputs could also corrupt the initial estimate. The filter now waits for
+  the first write on all required inputs and checks each measurement epoch
+  separately (GitHub issue 1751). On affected releases, initialize all inputs
+  and schedule the three measurement producers together before the filter.
+- In Basilisk 2.12.2, :ref:`thrMomentumDumping` and the star tracker readers
+  in :ref:`inertialUKF` could miss a first write at time zero after reset.
+  They now track whether an input has been written separately from its time
+  (GitHub issue 1751). On affected releases, publish the first new request or
+  tracker sample at a positive simulation time.
+- In Basilisk 2.12.2, :ref:`thrusterDynamicEffector`, :ref:`thrOnTimeToForce`
+  and :ref:`vizInterface` could ignore a first write at ``UINT64_MAX``
+  nanoseconds. They now track the first read explicitly (GitHub issue 1751).
+  On affected releases, avoid using that timestamp for the first write.

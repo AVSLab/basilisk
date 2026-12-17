@@ -58,6 +58,10 @@ the effector to read commands and publish thruster outputs.
 Command Timing and Propellant Use
 ---------------------------------
 
+The effector accepts the first eligible command and each later write.
+It distinguishes writes one nanosecond apart and ignores repeated or
+older timestamps, so a retained command cannot restart a burn.
+
 Run the publisher before the thruster task and stamp each request with
 its write time. A request read at a spacecraft step boundary affects
 the following interval. This holds in either task order. If a firing

@@ -44,6 +44,37 @@ The input message object has the following support methods.  The argument to eac
     Returns a zero'd structure copy of the message type associated with this input message.
 
 
+.. _bskCMessageTime:
+
+Consuming a command once
+~~~~~~~~~~~~~~~~~~~~~~~~
+
+A command can remain available for many updates. This C example accepts the
+first command and each later write once it is due. Include
+``architecture/utilities/messageAge.h`` and store ``lastWriteTime`` and
+``hasReadCommand`` in the module configuration. Initialize both to zero in
+``Reset``. The example assumes that the command is required for this update.
+
+.. code-block:: c
+
+    MotorStepCommandMsg_C* input = &configData->motorStepCommandInMsg;
+    if (!MotorStepCommandMsg_C_isLinked(input) || !MotorStepCommandMsg_C_isWritten(input)) {
+        return;
+    }
+    const uint64_t written = MotorStepCommandMsg_C_timeWritten(input); // [ns]
+    if (written > callTime ||
+        !isMessageNew(written, configData->lastWriteTime, configData->hasReadCommand)) {
+        return;
+    }
+    configData->stepsCommanded = MotorStepCommandMsg_C_read(input).stepsCommanded;
+    configData->lastWriteTime = written;
+    configData->hasReadCommand = true;
+
+Advance history when the module consumes the command. If the module needs
+to continue an existing maneuver between writes, guard only the command
+processing block. See :ref:`bskMessageTimeChecks` for retained measurements,
+timeouts and synchronization.
+
 Output Message
 --------------
 To create an output message of type ``SomeMsg`` in C, the same command is used.  The only difference is that the output message variable name needs to end in ``...OutMsg``.
