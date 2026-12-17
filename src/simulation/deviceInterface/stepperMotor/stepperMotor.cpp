@@ -40,8 +40,7 @@ void StepperMotor::Reset(uint64_t callTime)
     this->stepsCommanded = 0; // [steps]
     this->actuationComplete = true;
     this->stepComplete = true;
-    this->newMsg = false;
-    this->interruptMsg = false;
+    this->commandPending = false;
 
     // Set motor maximum angular acceleration
     this->thetaDDotMax = this->stepAngle / (0.25 * this->stepTime * this->stepTime); // [rad/s^2]
@@ -60,30 +59,18 @@ void StepperMotor::UpdateState(uint64_t callTime)
             this->hasReadCommand = true;
             this->previousWrittenTime = writtenTime;
 
-            // Update booleans
-            this->newMsg = true;
+            this->commandPending = true;
             if (this->actuationComplete) {
-                this->interruptMsg = false;
                 // An idle motor cannot accrue motion before the new command is due.
                 this->stepStartTime = std::max(this->stepStartTime, writtenTime);
-            } else {
-                this->interruptMsg = true;
-            }
-            if (this->stepsCommanded == 0) {
-                this->actuationComplete = true;
-                this->stepCount = 0;
-            } else {
-                this->actuationComplete = false;
             }
         }
     }
 
-    // Actuate the motor only if a current actuation segment is not complete
-    if (!(this->actuationComplete)) {
-        // Reset the motor immediately after a new non-interrupting request is received
-        if ((this->newMsg && !this->interruptMsg) || (this->interruptMsg && this->stepComplete)) {
-            this->resetMotor();
-        }
+    if (this->commandPending && this->stepComplete) {
+        this->beginCommand();
+    }
+    if (!this->actuationComplete) {
         this->actuateMotor(callTime);
     } else {
         this->stepStartTime = callTime;
@@ -130,14 +117,16 @@ void StepperMotor::actuateMotor(uint64_t callTime)
     this->theta = origin + 0.5 * this->thetaDot * offset;
 }
 
-/*! This method resets the motor states when the current request is complete and a new request is received.
+/*! @brief Start the pending command from rest at a step boundary.
  */
-void StepperMotor::resetMotor()
+void StepperMotor::beginCommand()
 {
     this->stepCount = 0;
-    this->thetaInit = this->theta;
-    this->newMsg = false;
-    this->interruptMsg = false;
+    this->commandPending = false;
+    this->actuationComplete = this->stepsCommanded == 0;
+    if (!this->actuationComplete) {
+        this->thetaInit = this->theta;
+    }
 }
 
 /*! This method updates the step parameters after a step is completed.
@@ -160,6 +149,12 @@ void StepperMotor::computeStepComplete(uint64_t callTime)
     this->theta = this->intermediateThetaRef;
     this->stepStartTime = callTime;
 
+    // A stop takes effect at this endpoint even if the next update brings a new command.
+    if (this->commandPending && this->stepsCommanded == 0) {
+        this->beginCommand();
+        return;
+    }
+
     // Update the motor step count
     if (this->intermediateThetaRef > this->intermediateThetaInit) {
         this->stepCount++;
@@ -168,7 +163,7 @@ void StepperMotor::computeStepComplete(uint64_t callTime)
     }
 
     // Update the actuationComplete boolean variable only when motor actuation is complete
-    if ((this->stepCount == this->stepsCommanded) && !this->interruptMsg) {
+    if (this->stepCount == this->stepsCommanded && !this->commandPending) {
         this->actuationComplete = true;
     }
 }
