@@ -7,7 +7,12 @@ More information on can be found in the
 :download:`PDF Description </../../src/fswAlgorithms/attDetermination/InertialUKF/_Documentation/Basilisk-inertialUKF-20190402.pdf>`
 
 The filter tracks the last write time separately for each star tracker.
-A sample present at reset establishes that tracker's initial write time.
+At reset and during scheduled updates, both the header write time and
+the payload ``timeTag`` must be at or before the current simulation time.
+A sample already due at reset establishes that tracker's initial write time.
+A future sample remains eligible for a later update if the publisher leaves
+it in place. Calling ``Read_STMessages()`` directly reads without a time cutoff.
+
 For a previously unwritten input, a first write at zero counts as new.
 Subsequent changes in either direction count as new writes. The filter
 initializes at the latest payload ``timeTag`` among new tracker samples,
