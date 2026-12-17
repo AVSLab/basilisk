@@ -2,5 +2,6 @@
 - :ref:`stepperMotor` and :ref:`thrusterStateEffector` now distinguish commands written one nanosecond apart. :ref:`thrOnTimeToForce` counts down pulses using integer timestamp differences.
 - :ref:`smallBodyNavEKF` starts propagation at the first complete input set after reset and checks each measurement timestamp independently before correction.
 - :ref:`smallBodyNavEKF` now propagates covariance one interval at a time and retains predicted uncertainty between measurement corrections.
+- :ref:`smallBodyNavEKF` defers future inputs, retains usable samples for prediction and passes through the asteroid position, velocity and spacecraft accumulated delta-v.
 - :ref:`opNavPoint` defers future images and expires saved headings at the timeout, including limits converted with ``NANO2SEC`` and updates after long gaps.
 - :ref:`inertialUKF` and :ref:`thrMomentumDumping` distinguish a first write at time zero from an unwritten input.

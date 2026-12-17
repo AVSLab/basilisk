@@ -17,6 +17,12 @@
   The filter now retains each prediction and computes a new transition for
   each interval (GitHub issue 1751). Use the corrected filter for simulations
   with intermittent measurements.
+- In Basilisk 2.12.2, future writes could affect :ref:`smallBodyNavEKF`
+  predictions and navigation outputs. The filter now defers those writes
+  and preserves the last usable inputs (GitHub issue 1751). It also copies
+  asteroid position and velocity and spacecraft accumulated delta-v to
+  the outputs correctly. On affected releases, publish inputs only when
+  due and read these three quantities from the original input messages.
 - In Basilisk 2.12.2, :ref:`thrMomentumDumping` and the star tracker readers
   in :ref:`inertialUKF` could miss a first write at time zero after reset.
   They now track whether an input has been written separately from its time

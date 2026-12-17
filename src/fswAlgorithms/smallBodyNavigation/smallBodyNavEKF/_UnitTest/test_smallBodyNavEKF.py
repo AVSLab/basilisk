@@ -138,19 +138,90 @@ def test_delayed_filter_start(delay):
         np.testing.assert_allclose(estimate.covar, expected.covar)
 
 
+@pytest.mark.parametrize("future", ["navTransInMsg", "navAttInMsg", "asteroidEphemerisInMsg", "sunEphemerisInMsg"])
+def test_future_input_at_startup(future):
+    """Require a usable first sample on each input and invalidate retained data on reset."""
+    epoch = 2**63  # [ns]
+    module, inputs = make_timed_filter(epoch)
+    output = module.smallBodyNavOutMsg.addSubscriber()
+    for name, (source, payload) in inputs.items():
+        source.write(payload, epoch + 1 if name == future else epoch)
+    module.UpdateState(epoch)
+    assert not output.isWritten()
+    module.UpdateState(epoch + 1)
+    assert output.isWritten()
+    assert output.timeWritten() == epoch + 1
+    assert np.isfinite(output().state).all()
+
+    module.Reset(epoch + 2)
+    source, payload = inputs[future]
+    source.write(payload, epoch + 3)
+    module.UpdateState(epoch + 2)
+    assert output.timeWritten() == epoch + 1
+
+
+def test_prediction_uses_last_available_inputs():
+    """A future delivery must match a delivery made exactly when the inputs become due."""
+    early, early_inputs = make_timed_filter(0)
+    on_time, on_time_inputs = make_timed_filter(0)
+    step = 1_000_000_000  # [ns]
+    due = 2 * step  # [ns]
+    for module, inputs in ((early, early_inputs), (on_time, on_time_inputs)):
+        inputs["force"] = (messaging.CmdForceBodyMsg(), messaging.CmdForceBodyMsgPayload())
+        module.cmdForceBodyInMsg.subscribeTo(inputs["force"][0])
+        inputs["thruster"] = (messaging.THROutputMsg(), messaging.THROutputMsgPayload())
+        module.addThrusterToFilter(inputs["thruster"][0])
+        inputs["force"][1].forceRequestBody = [1.0, 0.0, 0.0]  # [N]
+        inputs["thruster"][1].thrustForce_B = [0.0, 1.0, 0.0]  # [N]
+        for source, payload in inputs.values():
+            source.write(payload, 0)
+        module.UpdateState(0)
+
+        inputs["navTransInMsg"][1].timeTag = 2.0  # [s]
+        inputs["navTransInMsg"][1].vehAccumDV = [0.1, 0.2, 0.3]  # [m/s]
+        inputs["navAttInMsg"][1].sigma_BN = [0.2, 0.0, 0.0]  # [-]
+        inputs["asteroidEphemerisInMsg"][1].r_BdyZero_N = [2.01e11, 0.0, 0.0]  # [m]
+        inputs["sunEphemerisInMsg"][1].r_BdyZero_N = [1.99e11, 0.0, 0.0]  # [m]
+        inputs["force"][1].forceRequestBody = [3.0, 0.0, 0.0]  # [N]
+        inputs["thruster"][1].thrustForce_B = [0.0, 4.0, 0.0]  # [N]
+
+    for now, inputs in ((step, early_inputs), (due, on_time_inputs)):
+        for source, payload in inputs.values():
+            source.write(payload, due)
+        early.UpdateState(now)
+        on_time.UpdateState(now)
+        assert early.smallBodyNavOutMsg.addSubscriber().timeWritten() == now
+        expected = on_time.smallBodyNavOutMsg.read()
+        for output in (early.smallBodyNavOutMsg, early.smallBodyNavOutMsgC):
+            actual = output.read()
+            np.testing.assert_allclose(actual.state, expected.state)
+            np.testing.assert_allclose(actual.covar, expected.covar)
+        nav = early.navTransOutMsg.read()
+        assert nav.timeTag == on_time.navTransOutMsg.read().timeTag
+        np.testing.assert_allclose(nav.r_BN_N, on_time.navTransOutMsg.read().r_BN_N)
+        np.testing.assert_array_equal(nav.vehAccumDV, on_time_inputs["navTransInMsg"][0].read().vehAccumDV)
+        asteroid = on_time_inputs["asteroidEphemerisInMsg"][0].read()
+        for output in (early.asteroidEphemerisOutMsg, early.asteroidEphemerisOutMsgC):
+            np.testing.assert_array_equal(output.read().r_BdyZero_N, asteroid.r_BdyZero_N)
+            np.testing.assert_array_equal(output.read().v_BdyZero_N, asteroid.v_BdyZero_N)
+
+
 @pytest.mark.parametrize("offsets", [(0, 0, 0), (-1, 1, 0), (1, 0, -1), (0, -1, 1), (0, 0, -1)])  # [ns]
 def test_measurement_epochs(offsets):
     """Only three individually synchronized measurements may reduce the predicted covariance."""
     epoch = 2**63  # [ns]
-    module, inputs = make_timed_filter(epoch)
+    module, inputs = make_timed_filter(epoch - 1)
+    for source, payload in inputs.values():
+        source.write(payload, epoch - 1)
+    module.UpdateState(epoch - 1)
+    # Over one nanosecond the change in position variance due to motion is negligible.
+    predicted = np.asarray(module.P_k)[0, 0] + np.asarray(module.Q)[0, 0]  # [m^2]
     for name, offset in zip(("navTransInMsg", "navAttInMsg", "asteroidEphemerisInMsg"), offsets):
         source, payload = inputs[name]
         source.write(payload, epoch + offset)
     sun, payload = inputs["sunEphemerisInMsg"]
     sun.write(payload, 0)  # Retained solar ephemeris is valid for prediction.
     module.UpdateState(epoch)
-    # At zero propagation interval the predicted variance is P + Q. H is the identity.
-    predicted = 0.2  # [m^2]
     noise = 0.1  # [m^2]
     expected = predicted if any(offsets) else predicted * noise / (predicted + noise)
     for output in (module.smallBodyNavOutMsg, module.smallBodyNavOutMsgC):
