@@ -48,7 +48,7 @@ class StepperMotor : public SysModel
 
   private:
     void actuateMotor(uint64_t callTime);
-    void resetMotor();
+    void beginCommand();
     void updateStepParameters();
     void computeStepComplete(uint64_t callTime);
 
@@ -75,8 +75,7 @@ class StepperMotor : public SysModel
     bool hasReadCommand{};          //!< Whether a command has been consumed since reset.
     bool actuationComplete{ true }; //!< Boolean designating the motor has fully completed the commanded actuation
     bool stepComplete{ true };      //!< Boolean designating the completion of a step
-    bool newMsg{};                  //!< Boolean designating a new command message is written
-    bool interruptMsg{};            //!< Boolean designating the new command message is interrupting motor actuation
+    bool commandPending{};          //!< The latest request is waiting for a step boundary.
 };
 
 #endif

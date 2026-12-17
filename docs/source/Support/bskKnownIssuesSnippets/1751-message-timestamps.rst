@@ -15,6 +15,10 @@
   elapsed time from the reset or step start and stops at the target
   (GitHub issue 1751). On affected releases, start at time zero and choose
   an update period that divides the step duration evenly.
+- In Basilisk 2.12.2, a zero-step command could freeze :ref:`stepperMotor`
+  mid-step with nonzero angular rate and disrupt the next move. The motor
+  now finishes the active step and stops at its target (GitHub issue 1751).
+  On affected releases, issue zero-step commands only between steps.
 - In Basilisk 2.12.2, :ref:`smallBodyNavEKF` could apply a correction when
   early and late measurement timestamps canceled in their sum. Unwritten
   inputs could also corrupt the initial estimate. The filter now waits for

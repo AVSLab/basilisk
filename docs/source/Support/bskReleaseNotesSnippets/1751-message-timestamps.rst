@@ -1,6 +1,7 @@
 - Added :ref:`C and C++ message timestamp checks <bskMessageTimeChecks>` for inclusive age limits, timeouts, new writes and synchronization (GitHub issue 1751).
 - :ref:`stepperMotor` and :ref:`thrusterStateEffector` now distinguish commands written one nanosecond apart. :ref:`thrOnTimeToForce` counts down pulses using integer timestamp differences.
 - :ref:`stepperMotor` now evaluates each step relative to its start time, including after a reset at a nonzero epoch. A late update completes the step at its target angle.
+- A zero-step command to :ref:`stepperMotor` now finishes the active step, cancels any remaining steps and holds the resulting angle until the next move.
 - :ref:`smallBodyNavEKF` starts propagation at the first complete input set after reset and checks each measurement timestamp independently before correction.
 - :ref:`smallBodyNavEKF` now propagates covariance one interval at a time, retains predicted uncertainty between measurement corrections and ignores repeated calls at the last completed epoch.
 - :ref:`smallBodyNavEKF` reports an error before propagation if the interval between updates exceeds :math:`2^{53}` nanoseconds.

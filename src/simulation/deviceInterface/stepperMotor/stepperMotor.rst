@@ -20,6 +20,12 @@ elapsed nanoseconds from the start of each step. The acceleration changes
 sign at the midpoint. If an update falls past the end of a step, the motor
 reports the target angle at rest and counts the completed step once.
 
+A command with ``stepsCommanded = 0`` cancels the remaining steps. If a
+step is in progress, the motor finishes that step at its original target
+and then holds the angle with zero angular rate. Between steps the motor
+stops immediately. The zero-step command resets the step count to zero.
+The next move starts from the held angle.
+
 Message Connection Description
 ------------------------------
 The following table lists the module input and output messages.

@@ -109,6 +109,51 @@ def test_future_step_command():
     assert motor.stepperMotorOutMsg.read().theta == pytest.approx(0.1)  # [rad]
 
 
+@pytest.mark.parametrize("direction", [-1, 1])
+@pytest.mark.parametrize("stop_tick", [1, 2, 3, 4, 5])
+def test_zero_step_interrupt(direction, stop_tick):
+    """Finish only the active step, hold at rest, then reverse from the completed position."""
+    motor = stepperMotor.StepperMotor()
+    motor.setStepTime(1.0)  # [s]
+    motor.setStepAngle(0.1)  # [rad]
+    command = messaging.MotorStepCommandMsg()
+    motor.motorStepCommandInMsg.subscribeTo(command)
+    epoch = 2**53  # [ns]
+    tick = 250_000_000  # [ns]
+    motor.Reset(epoch)
+    data = messaging.MotorStepCommandMsgPayload()
+    data.stepsCommanded = 3 * direction  # [steps]
+    command.write(data, epoch)
+    motor.UpdateState(epoch)
+    data.stepsCommanded = 0
+    command.write(data, epoch + stop_tick * tick)
+
+    # Angle [rad] and rate [rad/s] through the endpoint and two idle updates.
+    profile = [(0.0125, 0.1), (0.05, 0.2), (0.0875, 0.1), (0.1, 0.0), (0.1, 0.0), (0.1, 0.0)]
+    for index, (angle, rate) in enumerate(profile, start=1):
+        motor.UpdateState(epoch + index * tick)
+        output = motor.stepperMotorOutMsg.read()
+        assert output.stepsCommanded == (0 if index >= stop_tick else 3 * direction)
+        assert output.theta == pytest.approx(direction * angle)
+        assert output.thetaDot == pytest.approx(direction * rate)
+        if index > 4:
+            assert output.stepCount == 0
+            assert output.thetaDDot == 0.0  # [rad/s^2]
+
+    restart = epoch + 7 * tick  # [ns]
+    data.stepsCommanded = -direction  # [steps]
+    command.write(data, restart)
+    motor.UpdateState(restart)
+    assert motor.stepperMotorOutMsg.read().theta == pytest.approx(direction * 0.1)  # [rad]
+    motor.UpdateState(restart + tick)
+    assert motor.stepperMotorOutMsg.read().thetaDot == pytest.approx(-direction * 0.1)  # [rad/s]
+    motor.UpdateState(restart + 4 * tick)
+    final = motor.stepperMotorOutMsg.read()
+    assert final.theta == pytest.approx(0.0)  # [rad]
+    assert final.thetaDot == 0.0  # [rad/s]
+    assert final.stepCount == -direction
+
+
 def test_stepper_command_timestamps():
     """Accept zero and adjacent ticks at a large epoch, ignoring retained and older commands."""
     motor = stepperMotor.StepperMotor()
