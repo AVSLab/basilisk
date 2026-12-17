@@ -484,7 +484,8 @@ def test_external_mount_future_pose():
     assert not output.isWritten()
     sc.UpdateState(step)
     np.testing.assert_array_equal(sc.scStateOutMsg.read().v_BN_N, [0, 1, 0])  # [m/s]
-    assert thrusters.mDotTotal == 0.0  # [kg/s]
+    expected_flow = nozzle.MaxThrust / (9.80665 * nozzle.steadyIsp)  # [kg/s], g0 [m/s^2]
+    assert thrusters.mDotTotal == pytest.approx(expected_flow)
     assert output.timeWritten() == step
     np.testing.assert_allclose(output().thrustTorquePntB_B, [0, 0, -4], atol=1e-12)  # [N*m]
     sc.UpdateState(2 * step)

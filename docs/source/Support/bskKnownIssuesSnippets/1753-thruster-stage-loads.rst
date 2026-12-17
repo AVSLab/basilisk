@@ -23,6 +23,17 @@
   leave the nozzle and tank in update-only mode if neglecting these effects
   is acceptable.
 
+- In releases 2.1.5 through v2.12.2, :ref:`thrusterDynamicEffector` could
+  apply an external nozzle's load at the hub before receiving its first
+  mount pose. It could also combine parent and mount poses from different
+  times, producing an incorrect moment arm. Nozzle telemetry could still
+  report loads from the previous mount pose. The fix waits for a matching
+  pair, samples both poses at spacecraft step boundaries and recomputes
+  nozzle loads at publication (GitHub issue 1753). On affected releases,
+  run the spacecraft, mount publisher and thruster set in that order at
+  the same rate. Supply the initial pose before firing. For moving mounts,
+  reconstruct instantaneous loads from the matched pose and thrust factor.
+
 - In releases 2.1.4 through v2.12.2, :ref:`thrusterStateEffector` could undercount separate
   firings because the thrust factor remained slightly positive after
   shutdown. The C++ firing counter now uses the same idle threshold as

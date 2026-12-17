@@ -359,12 +359,14 @@ void ThrusterStateEffector::UpdateThrusterProperties()
         return;
     }
     const uint64_t epoch = *this->inertialFrame->acceptedTimeNanos;
+    this->initialFlowEpoch.reset();
     const Eigen::Vector3d r_BN_N = *this->inertialPositionProperty;
     const Eigen::Vector3d omega_BN_B = this->hubOmega->stateView();
     const Eigen::MRPd sigma_BN(this->hubSigma->stateView().data());
     const Eigen::Matrix3d dcm_BN = sigma_BN.toRotationMatrix().transpose();
 
     bool updated = false;
+    bool firstMatch = false;
     for (size_t i = 0; i < this->attachedBodyInMsgs.size(); ++i) {
         auto& reader = this->attachedBodyInMsgs[i];
         // Subtracting inertial positions from different ticks creates a fictitious moment arm.
@@ -373,6 +375,7 @@ void ThrusterStateEffector::UpdateThrusterProperties()
         }
         auto pose = reader();
         const Eigen::MRPd sigma_FN = cArray2EigenMRPd(pose.sigma_BN);
+        firstMatch = firstMatch || !this->bodyToHubInfo[i];
         auto& mount = this->bodyToHubInfo[i].emplace();
         mount.dcm_BF = dcm_BN * sigma_FN.toRotationMatrix();
         mount.r_FB_B = dcm_BN * (cArray2EigenVector3d(pose.r_BN_N) - r_BN_N);
@@ -382,8 +385,18 @@ void ThrusterStateEffector::UpdateThrusterProperties()
         updated = true;
     }
     if (updated) {
-        // updateContributions() uses this load throughout the next integration interval.
+        // A late platform sample can change the accepted load at the same spacecraft tick.
         this->updateThrusterLoads(omega_BN_B);
+    }
+    if (firstMatch) {
+        // The completed interval used the old mount availability. Refresh only the instantaneous rates.
+        const double time = epochSeconds(epoch); // [s]
+        this->updateEffectorMassProps(time);
+        for (const auto& callback : this->tankFlowCallbacks) {
+            if (const auto refresh = callback.lock()) {
+                (*refresh)(time);
+            }
+        }
     }
 }
 
@@ -467,6 +480,17 @@ void ThrusterStateEffector::linkInStates(DynParamManager& states)
 void ThrusterStateEffector::registerStates(DynParamManager& states)
 {
     this->validateConfiguration();
+    // A repeated registration starts a new run. Wait for the new accepted hub and mount poses.
+    this->inertialFrame = nullptr;
+    this->initialFlowEpoch = this->hasExternalMounts && states.inertialFrame.originReady
+                                 ? states.inertialFrame.exactStageTimeNanos
+                                 : std::nullopt;
+    for (size_t i = 0; i < this->attachedBodyInMsgs.size(); ++i) {
+        if (this->attachedBodyInMsgs[i].isLinked()) {
+            this->bodyToHubInfo[i].reset();
+            thrusterOutput::invalidate(*this->thrusterOutMsgs.at(i), this->moduleID);
+        }
+    }
     this->acceptedFirings.resize(this->thrusterData.size());
     this->stepEnd.reset();
     this->steps.resize(this->thrusterData.size());
@@ -640,7 +664,11 @@ void ThrusterStateEffector::updateEffectorMassProps(double integTime [[maybe_unu
     // The tank can request flow before the hub asks for the loads at this stage.
     this->mDotTotal = 0.0; // [kg/s]
     for (size_t i = 0; i < this->thrusterData.size(); ++i) {
-        if (this->bodyToHubInfo[i]) {
+        // The initial center-of-mass velocity depends on flow. Only pose availability is
+        // needed here. Compute the actual transform once the hub state has been initialized.
+        auto& pose = this->attachedBodyInMsgs[i];
+        if (this->bodyToHubInfo[i] || (this->initialFlowEpoch && pose.isLinked() && pose.isWritten() &&
+                                       pose.timeWritten() == *this->initialFlowEpoch)) {
             this->mDotTotal += nozzleMassFlow(*this->thrusterData[i], this->loadFactor(i));
         }
     }

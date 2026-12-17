@@ -64,6 +64,48 @@ nominal mass flow calculation as tank depletion, including the ramp and
 blowdown factors. Magnitude dispersion affects the applied thrust only.
 The individual nozzle messages omit the additional loads.
 
+External Mount Timing
+---------------------
+
+For a nozzle added with an external pose message, supply the inertial
+position and velocity of the same mount reference point, together with its
+attitude and angular rate. Stamp the message with the time of the pose.
+Rotation about the mount origin moves the exit center only through the
+local nozzle offset.
+
+The spacecraft samples external poses when it accepts the parent state and
+again before advancing from that state. A publisher can run before or
+after the spacecraft. If it computes the mount pose from the spacecraft
+output, run the spacecraft first so both poses describe the same epoch.
+The matching relative geometry and motion apply over the following step.
+
+Schedule the thruster set after both the spacecraft and the mount publisher
+for same-tick telemetry. When the set publishes, it uses the latest matched
+pose and the current ramp and blowdown factors to compute the nozzle force
+and torque. This includes the first matching pose. Publishing leaves the
+ramp clocks and the loads applied during the completed step unchanged.
+
+Until the first matching pose, the external nozzle contributes no load or
+propellant flow and its output remains unwritten. Its firing and ramp clocks
+continue to advance. A late initial pose cannot recover missed impulse.
+The first match refreshes instantaneous nozzle and tank flow without
+changing the propellant already consumed. If the nozzle is firing at
+reset, supply its pose at the exact reset time before spacecraft
+initialization. This lets the spacecraft account for the mass rate
+of an offset tank when initializing the center-of-mass velocity.
+Hub-mounted nozzles in the same set operate independently.
+
+Resetting the spacecraft clears the previous external nozzle samples
+while keeping existing subscribers connected. A subscriber reports
+``isWritten() == False`` until the nozzle publishes again with a matching
+mount pose.
+
+Between matching samples the effector holds the last relative geometry.
+A missing initial pose or a new pose with a mismatched timestamp at the
+start of a step produces a warning. A successful match clears the warning
+condition. Sample moving mounts at the spacecraft rate to resolve their
+motion.
+
 Attaching to a State Effector
 -----------------------------
 This effector supports the branching described in :ref:`bskPrinciples-11`, so its load can be

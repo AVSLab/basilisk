@@ -27,8 +27,8 @@ splitPath = path.split('simulation')
 
 from Basilisk.utilities import simHelpers
 from Basilisk.utilities import SimulationBaseClass, unitTestSupport, macros, RigidBodyKinematics as rbk
-from Basilisk.simulation import spacecraft, thrusterDynamicEffector
-from Basilisk.architecture import messaging
+from Basilisk.simulation import spacecraft, spinningBodyOneDOFStateEffector, thrusterDynamicEffector
+from Basilisk.architecture import bskLogging, messaging
 from Basilisk.architecture import sysModel
 import matplotlib.pyplot as plt
 
@@ -267,6 +267,215 @@ class attachedBodyModule(sysModel.SysModel):
         bodyOutMsgBuffer.omega_BN_B = omega_FB_F
         bodyOutMsgBuffer.r_BN_N = r_FN_N
         self.bodyOutMsg.write(bodyOutMsgBuffer, CurrentSimNanos, self.moduleID)
+
+
+class _MovingMount(sysModel.SysModel):
+    """Publish an independently known inertial trajectory before or after the spacecraft."""
+
+    def __init__(self):
+        super().__init__()
+        self.ModelTag = "movingMount"
+        self.output = messaging.SCStatesMsg()
+
+    def UpdateState(self, current_time):
+        """Translate along the stationary parent's X axis."""
+        pose = messaging.SCStatesMsgPayload()
+        speed = 10.0  # [m/s]
+        pose.r_BN_N = [2.0 + speed * current_time * macros.NANO2SEC, 0, 0]  # [m]
+        pose.v_BN_N = [speed, 0, 0]  # [m/s]
+        self.output.write(pose, current_time)
+
+
+def _mounted_thrusters(pose_message, include_hub=False, appendage=None):
+    """Fix the hub at the inertial origin so the torque directly measures the sampled arm."""
+    sc = spacecraft.Spacecraft()
+    sc.hub.mHub = 10.0  # [kg]
+    sc.hub.IHubPntBc_B = np.eye(3).tolist()  # [kg*m^2]
+    sc.attRefInMsg.subscribeTo(messaging.AttRefMsg().write(messaging.AttRefMsgPayload()))
+    sc.transRefInMsg.subscribeTo(messaging.TransRefMsg().write(messaging.TransRefMsgPayload()))
+    thrusters = thrusterDynamicEffector.ThrusterDynamicEffector()
+    for index in range(2 if include_hub else 1):
+        nozzle = thrusterDynamicEffector.THRSimConfig()
+        nozzle.thrLoc_B = [0, 0, 0]  # [m]
+        nozzle.thrDir_B = [0, 1, 0] if index == 0 else [1, 0, 0]  # [-]
+        nozzle.MaxThrust = 1.0  # [N]
+        nozzle.steadyIsp = 220.0  # [s]
+        if index == 0:
+            thrusters.addThruster(nozzle, pose_message)
+        else:
+            thrusters.addThruster(nozzle)
+    if appendage is None:
+        sc.addDynamicEffector(thrusters)
+    else:
+        appendage.addDynamicEffector(thrusters)
+        sc.addStateEffector(appendage)
+    thrusters.bskLogger.setLogLevel(bskLogging.WARNING)
+    command = messaging.THRArrayOnTimeCmdMsgPayload()
+    command.OnTimeRequest = [1.0] * (2 if include_hub else 1)  # [s]
+    thrusters.cmdsInMsg.subscribeTo(messaging.THRArrayOnTimeCmdMsg().write(command))
+    return sc, thrusters
+
+
+@pytest.mark.parametrize("order", ["SPT", "STP", "PST", "PTS", "TSP", "TPS"])
+@pytest.mark.parametrize("on_appendage", [False, True], ids=["hub", "appendage"])
+def test_moving_mount_task_order(order, on_appendage, capfd):
+    """Use the start pose for each interval for all orders of spacecraft, publisher and thrusters."""
+    sim = SimulationBaseClass.SimBaseClass()
+    step = macros.sec2nano(0.1)  # [ns]
+    sim.CreateNewProcess("process").addTask(sim.CreateNewTask("dynamics", step))
+    publisher = _MovingMount()
+    appendage = None
+    offset = 0.5 if on_appendage else 0.0  # [m] parent origin along hub X
+    if on_appendage:
+        appendage = spinningBodyOneDOFStateEffector.SpinningBodyOneDOFStateEffector()
+        appendage.mass = 1.0  # [kg]
+        appendage.IPntSc_S = np.eye(3)  # [kg*m^2]
+        appendage.sHat_S = [1, 0, 0]  # [-] transverse torque leaves the joint at rest
+        appendage.dcm_S0B = np.eye(3)
+        appendage.r_SB_B = [offset, 0, 0]  # [m]
+        appendage.r_ScS_S = [0, 0, 0]  # [m]
+    sc, thrusters = _mounted_thrusters(publisher.output, appendage=appendage)
+    models = {"S": sc, "P": publisher, "T": thrusters}
+    for priority, key in enumerate(reversed(order), start=1):
+        sim.AddModelToTask("dynamics", models[key], priority)
+    sim.InitializeSimulation()
+    sim.TotalSim.SingleStepProcesses()
+    for arm in (2, 3, 4, 5, 6):  # [m]
+        sim.TotalSim.SingleStepProcesses()
+        np.testing.assert_allclose(np.ravel(thrusters.torqueExternalPntB_B), [0, 0, arm - offset], atol=1e-13)  # [N*m]
+    assert "no pose matching" not in capfd.readouterr().out
+
+
+@pytest.mark.parametrize("publish_first", [True, False], ids=["before-spacecraft", "after-spacecraft"])
+def test_external_nozzle_telemetry_at_pose_change(publish_first):
+    """Report the matched pose immediately while retaining the loads applied during the completed step."""
+    step = macros.sec2nano(0.1)  # [ns]
+    message = messaging.SCStatesMsg()
+    sc, thrusters = _mounted_thrusters(message)
+    nozzle = thrusters.thrusterData[0]
+    nozzle.MaxSwirlTorque = 0.4  # [N*m]
+    nozzle.thrusterMagDisp = 0.25  # [-]
+    nozzle.thrBlowDownCoeff.push_back(0.8)  # [N] 0.8 N nominal thrust gives 1 N after dispersion
+    thrusters.fuelMass = 2.0  # [kg]
+    thrusters.Reset(0)
+    sc.Reset(0)
+    thrusters.UpdateState(0)
+    reader = thrusters.thrusterOutMsgs[0].addSubscriber()
+    assert not reader.isWritten()
+
+    previous_torque = np.zeros(3)  # [N*m]
+    for i, arm in enumerate((2.0, 4.0, 6.0), start=1):  # [m]
+        tick = i * step  # [ns]
+        pose = messaging.SCStatesMsgPayload()
+        pose.r_BN_N = [arm, 0, 0]  # [m]
+        sign = 1.0 if i < 3 else -1.0  # [-] turn the nozzle over on the last step
+        if sign < 0:
+            pose.sigma_BN = [1, 0, 0]  # [-] half turn about X
+        if publish_first:
+            message.write(pose, tick)
+        sc.UpdateState(tick)
+        if not publish_first:
+            message.write(pose, tick)
+        thrusters.UpdateState(tick)
+        assert reader.isWritten() and reader.timeWritten() == tick
+        sample = reader()
+        assert sample.thrustFactor == pytest.approx(1.0)
+        assert sample.thrustForce == pytest.approx(1.0)  # [N]
+        np.testing.assert_allclose(sample.thrustForce_B, [0, sign, 0], atol=1e-14)  # [N]
+        torque = sign * np.array([0, 0.32, arm])  # [N*m] swirl scales with blowdown alone
+        np.testing.assert_allclose(sample.thrustTorquePntB_B, torque, atol=1e-14)  # [N*m]
+        np.testing.assert_allclose(np.ravel(thrusters.torqueExternalPntB_B), previous_torque, atol=1e-14)  # [N*m]
+        previous_torque = torque
+
+
+def test_first_external_nozzle_after_linking():
+    """A dynamic set linked while empty must still track a subsequently added external nozzle."""
+    sc = spacecraft.Spacecraft()
+    sc.hub.mHub = 10.0  # [kg]
+    sc.hub.IHubPntBc_B = np.eye(3).tolist()  # [kg*m^2]
+    thrusters = thrusterDynamicEffector.ThrusterDynamicEffector()
+    sc.addDynamicEffector(thrusters)
+    sc.Reset(0)
+    thrusters.Reset(0)
+    pose = messaging.SCStatesMsgPayload()
+    pose.r_BN_N = [2, 0, 0]  # [m]
+    nozzle = thrusterDynamicEffector.THRSimConfig()
+    nozzle.thrLoc_B = [0, 0, 0]  # [m]
+    nozzle.thrDir_B = [0, 1, 0]  # [-]
+    nozzle.MaxThrust = 1.0  # [N]
+    nozzle.steadyIsp = 220.0  # [s]
+    thrusters.addThruster(nozzle, messaging.SCStatesMsg().write(pose))
+    command = messaging.THRArrayOnTimeCmdMsgPayload()
+    command.OnTimeRequest = [1.0]  # [s]
+    thrusters.cmdsInMsg.subscribeTo(messaging.THRArrayOnTimeCmdMsg().write(command))
+    thrusters.UpdateState(0)
+    sc.UpdateState(macros.sec2nano(0.1))  # [s]
+    assert sc.scStateOutMsg.read().omega_BN_B[2] == pytest.approx(0.2)  # [rad/s]
+
+
+def test_reset_invalidates_external_nozzle_output():
+    """Keep the subscriber connected while awaiting a matching pose after a new spacecraft reset."""
+    step = macros.sec2nano(0.1)  # [ns]
+    message = messaging.SCStatesMsg()
+    pose = messaging.SCStatesMsgPayload()
+    message.write(pose, 0)
+    sc, thrusters = _mounted_thrusters(message)
+    reader = thrusters.thrusterOutMsgs[0].addSubscriber()
+    sc.Reset(0)
+    thrusters.UpdateState(0)
+    message.write(pose, step)
+    sc.UpdateState(step)
+    thrusters.UpdateState(step)
+    assert reader.isWritten() and reader().thrustForce > 0.0  # [N]
+
+    thrusters.Reset(0)
+    sc.Reset(0)
+    thrusters.UpdateState(0)
+    assert not reader.isWritten()
+    assert reader.timeWritten() == 0  # [ns]
+    assert reader().thrustForce == 0.0  # [N]
+    sc.UpdateState(step)
+    thrusters.UpdateState(step)
+    assert reader.isWritten() and reader.timeWritten() == step
+
+
+def test_missing_mount_and_recovery(capfd):
+    """Gate the external nozzle alone and retain a matched transform across a missed sample."""
+    step = macros.sec2nano(0.1)  # [ns]
+    message = messaging.SCStatesMsg()
+    sc, thrusters = _mounted_thrusters(message, include_hub=True)
+    sc.Reset(0)
+    thrusters.UpdateState(0)
+    external = thrusters.thrusterOutMsgs[0].addSubscriber()
+    assert not external.isWritten()
+    flow = 1.0 / (9.80665 * 220.0)  # [kg/s] 1 N, g0 [m/s^2], Isp [s]
+    pose = messaging.SCStatesMsgPayload()
+    pose.r_BN_N = [2, 0, 0]  # [m]
+    message.write(pose, 2 * step)
+    for tick in (step, 2 * step):
+        sc.UpdateState(tick)
+        thrusters.computeStateContribution(tick * macros.NANO2SEC)
+        np.testing.assert_allclose(np.ravel(thrusters.forceExternal_B), [1, 0, 0], atol=1e-14)  # [N]
+        if tick == step:
+            assert thrusters.mDotTotal == pytest.approx(flow)
+            thrusters.UpdateState(tick)
+            assert not external.isWritten()
+    assert capfd.readouterr().out.count("Loads and flow are disabled") == 1
+    sc.UpdateState(3 * step)
+    thrusters.UpdateState(3 * step)
+    assert external.isWritten()
+    assert external().thrustTorquePntB_B[2] == pytest.approx(2.0)  # [N*m]
+    thrusters.computeStateContribution(3 * step * macros.NANO2SEC)
+    assert thrusters.mDotTotal == pytest.approx(2 * flow)
+    pose.r_BN_N = [8, 0, 0]  # [m]
+    message.write(pose, 3 * step + step // 2)  # [ns] no matching parent tick
+    sc.UpdateState(4 * step)
+    sc.UpdateState(5 * step)
+    assert np.ravel(thrusters.torqueExternalPntB_B)[2] == pytest.approx(2.0)  # [N*m]
+    assert capfd.readouterr().out.count("Holding the last relative pose") == 1
+    message.write(pose, 5 * step)
+    sc.UpdateState(6 * step)
+    assert np.ravel(thrusters.torqueExternalPntB_B)[2] == pytest.approx(8.0)  # [N*m]
 
 
 if __name__ == "__main__":

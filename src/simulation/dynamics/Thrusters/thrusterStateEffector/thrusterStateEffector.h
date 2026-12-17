@@ -39,6 +39,7 @@
 #include <Eigen/Dense>
 #include <cstddef>
 #include <cstdint>
+#include <functional>
 #include <memory>
 #include <optional>
 #include <string>
@@ -165,7 +166,11 @@ class ThrusterStateEffector final
     // An external mount has no transform until the hub and platform poses share an epoch.
     std::vector<std::optional<BodyToHubInfo>> bodyToHubInfo;
     bool hasExternalMounts = false;
+    std::optional<uint64_t> initialFlowEpoch; //!< [ns] Reset epoch for flow before hub kinematics are available.
     const Eigen::MatrixXd* inertialVelocityProperty = nullptr; //!< [m/s] Inertial velocity of the hub origin.
+    // Tanks own their callbacks so destroying a tank cannot leave a dangling observer.
+    friend class FuelTank;
+    std::vector<std::weak_ptr<std::function<void(double)>>> tankFlowCallbacks;
 
     struct Firing
     {

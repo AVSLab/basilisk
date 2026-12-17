@@ -458,6 +458,139 @@ def test_unlink_before_future_request():
     assert sc.scStateOutMsg.read().v_BN_N[0] == 0.0  # [m/s]
 
 
+def test_reset_discards_external_mount():
+    """A previous run's mount must not produce a load or consume fuel during a new run."""
+    sc = spacecraft.Spacecraft()
+    sc.hub.mHub = HUB_MASS
+    thrusters = thrusterStateEffector.ThrusterStateEffector()
+    mount = messaging.SCStatesMsg()
+    pose = messaging.SCStatesMsgPayload()
+    mount.write(pose, 0)
+    hub = _nozzle()
+    external = _nozzle()
+    external.thrDir_B = [0, 1, 0]  # [-]
+    hub.cutoffFrequency = external.cutoffFrequency = 0.0  # [rad/s] hold both factors
+    thrusters.addThruster(hub)
+    thrusters.addThruster(external, mount)
+    thrusters.kappaInit = messaging.DoubleVector([1.0, 1.0])  # [-]
+    sc.addStateEffector(thrusters)
+    step = macros.sec2nano(0.1)  # [ns]
+    sc.Reset(0)
+    mount.write(pose, 2 * step)
+    sc.UpdateState(2 * step)
+    np.testing.assert_allclose(np.ravel(thrusters.forceOnBody_B), [hub.MaxThrust, external.MaxThrust, 0])
+    reader = thrusters.thrusterOutMsgs[1].addSubscriber()
+    assert reader.isWritten() and reader.timeWritten() == 2 * step
+
+    thrusters.Reset(0)
+    sc.Reset(0)
+    assert not reader.isWritten()
+    assert reader.timeWritten() == 0  # [ns]
+    assert reader().thrustForce == 0.0  # [N]
+    sc.UpdateState(step)
+    assert not reader.isWritten()
+    np.testing.assert_allclose(np.ravel(thrusters.forceOnBody_B), [hub.MaxThrust, 0, 0])
+    assert sc.scStateOutMsg.read().v_BN_N[1] == 0.0  # [m/s]
+    assert thrusters.mDotTotal == pytest.approx(hub.MaxThrust / (STANDARD_GRAVITY * hub.steadyIsp))
+    sc.UpdateState(2 * step)
+    assert sc.scStateOutMsg.read().v_BN_N[1] == 0.0  # [m/s] no retroactive impulse
+    assert reader.isWritten() and reader.timeWritten() == 2 * step
+    assert reader().thrustForce == pytest.approx(external.MaxThrust)
+
+
+@pytest.mark.parametrize("tank_first", [False, True])
+@pytest.mark.parametrize("epoch", [0, 1_000_000_007])  # [ns]
+def test_mounted_initial_mass_flow(tank_first, epoch):
+    """An initially flowing nozzle must preserve the specified COM velocity with an offset tank."""
+    def run(external, pose_time):
+        sc = spacecraft.Spacecraft()
+        sc.hub.mHub = HUB_MASS
+        sc.hub.IHubPntBc_B = (HUB_INERTIA * np.eye(3)).tolist()
+        sc.hub.v_CN_NInit = [1.0, 2.0, 3.0]  # [m/s]
+        mount = messaging.SCStatesMsg().write(messaging.SCStatesMsgPayload(), pose_time)
+        thrusters = thrusterStateEffector.ThrusterStateEffector()
+        nozzle = _nozzle()
+        if external:
+            thrusters.addThruster(nozzle, mount)
+        else:
+            thrusters.addThruster(nozzle)
+        thrusters.kappaInit = messaging.DoubleVector([1.0])  # [-]
+        tank = fuelTank.FuelTank()
+        model = fuelTank.FuelTankModelConstantVolume()
+        model.propMassInit = 20.0  # [kg]
+        model.radiusTankInit = 0.5  # [m]
+        tank.setTankModel(model)
+        tank.setR_TB_B([2.0, 0.0, 0.0])  # [m]
+        tank.addThrusterSet(thrusters)
+        for effector in ((tank, thrusters) if tank_first else (thrusters, tank)):
+            sc.addStateEffector(effector)
+        thrusters.Reset(epoch)
+        sc.Reset(epoch)
+        rate = -nozzle.MaxThrust / (STANDARD_GRAVITY * nozzle.steadyIsp) if pose_time == epoch else 0.0  # [kg/s]
+        for at_reset in (True, False):
+            if not at_reset:
+                sc.UpdateState(epoch)
+            np.testing.assert_allclose(sc.dynManager.getPropertyReference("mDot_SC"), rate, rtol=1e-13)
+            assert tank.effProps.mEffDot == pytest.approx(rate)
+            state = sc.scStateOutMsg.read()
+            np.testing.assert_allclose(state.v_CN_N, np.ravel(sc.hub.v_CN_NInit), rtol=0, atol=1e-15)
+            np.testing.assert_array_equal(state.TotalAccumDV_CN_N, np.zeros(3))
+        sc.UpdateState(epoch + macros.sec2nano(0.1))  # [s]
+        return sc.scStateOutMsg.read().v_CN_N
+
+    np.testing.assert_allclose(run(True, epoch), run(False, epoch), rtol=0, atol=1e-14)
+    np.testing.assert_allclose(run(True, epoch + 1), [1.0, 2.0, 3.0], rtol=0, atol=1e-14)  # [m/s]
+
+
+@pytest.mark.parametrize("tank_first", [False, True])
+@pytest.mark.parametrize("late", [False, True], ids=["before-spacecraft", "after-spacecraft"])
+def test_first_mount_endpoint_flow(tank_first, late):
+    """The first matched pose enables instantaneous flow without changing the completed step."""
+    sc = spacecraft.Spacecraft()
+    sc.hub.mHub = HUB_MASS
+    thrusters = thrusterStateEffector.ThrusterStateEffector()
+    nozzle = _nozzle()
+    mount = messaging.SCStatesMsg()
+    thrusters.addThruster(nozzle, mount)
+    tank = fuelTank.FuelTank()
+    model = fuelTank.FuelTankModelConstantVolume()
+    model.propMassInit = 20.0  # [kg]
+    model.radiusTankInit = 0.5  # [m]
+    tank.setTankModel(model)
+    tank.addThrusterSet(thrusters)
+    for effector in ((tank, thrusters) if tank_first else (thrusters, tank)):
+        sc.addStateEffector(effector)
+    command = messaging.THRArrayOnTimeCmdMsgPayload()
+    command.OnTimeRequest = [1.0]  # [s]
+    thrusters.cmdsInMsg.subscribeTo(messaging.THRArrayOnTimeCmdMsg().write(command))
+    sc.Reset(0)
+    thrusters.UpdateState(0)
+    duration = 0.1  # [s]
+    step = macros.sec2nano(duration)
+    pose = messaging.SCStatesMsgPayload()
+    if not late:
+        mount.write(pose, step)
+    sc.UpdateState(step)
+    if late:
+        assert thrusters.mDotTotal == 0.0  # [kg/s]
+        mount.write(pose, step)
+        thrusters.UpdateState(step)
+    tank.UpdateState(step)
+    factor = -math.expm1(-nozzle.cutoffFrequency * duration)
+    steady_flow = nozzle.MaxThrust / (STANDARD_GRAVITY * nozzle.steadyIsp)
+    assert thrusters.thrusterOutMsgs[0].read().thrustForce == pytest.approx(nozzle.MaxThrust * factor)
+    assert thrusters.mDotTotal == pytest.approx(steady_flow * factor)
+    assert tank.effProps.mEffDot == pytest.approx(-steady_flow * factor)
+    assert tank.fuelTankOutMsg.read().fuelMassDot == pytest.approx(-steady_flow * factor)
+    assert tank.fuelTankOutMsg.read().fuelMass == model.propMassInit
+    np.testing.assert_array_equal(sc.scStateOutMsg.read().TotalAccumDV_BN_B, np.zeros(3))
+    sc.UpdateState(2 * step)
+    tank.UpdateState(2 * step)
+    final = -math.expm1(-2 * nozzle.cutoffFrequency * duration)
+    consumed = steady_flow * (duration - (final - factor) / nozzle.cutoffFrequency)
+    assert model.propMassInit - tank.fuelTankOutMsg.read().fuelMass == pytest.approx(consumed, abs=1e-14)
+
+
 def test_multiple_pending_commands():
     """Preserve two commands read between spacecraft ticks and both nozzles' individual cutoffs."""
     sc = spacecraft.Spacecraft()

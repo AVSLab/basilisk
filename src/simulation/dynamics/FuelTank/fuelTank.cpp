@@ -157,6 +157,7 @@ void FuelTank::addThrusterSet(ThrusterDynamicEffector* dynEff)
     }
     thrDynEffectors.push_back(dynEff);
     dynEff->fuelMass = this->fuelTankModel->propMassInit;
+    dynEff->tankFlowCallbacks.push_back(this->mountedFlowCallback());
 }
 
 /*! @brief Attach a thruster state effector to the tank.
@@ -171,6 +172,22 @@ void FuelTank::addThrusterSet(ThrusterStateEffector* stateEff)
         this->bskLogger.bskError("FuelTank: thruster connections require a non-null effector");
     }
     thrStateEffectors.push_back(stateEff);
+    stateEff->tankFlowCallbacks.push_back(this->mountedFlowCallback());
+}
+
+/*! @brief Provide both thruster models with a way to refresh instantaneous flow at a first pose match.
+ * @return A callback that expires with this tank.
+ */
+std::weak_ptr<std::function<void(double)>> FuelTank::mountedFlowCallback()
+{
+    if (!this->refreshMountedFlow) {
+        this->refreshMountedFlow = std::make_shared<std::function<void(double)>>([this](double time) {
+            if (this->massState) {
+                this->updateEffectorMassProps(time);
+            }
+        });
+    }
+    return this->refreshMountedFlow;
 }
 
 /*! Link states that the module accesses
@@ -205,6 +222,10 @@ void FuelTank::registerStates(DynParamManager& states)
     massMatrix(0, 0) = this->fuelTankModel->propMassInit;
     this->massState->setState(massMatrix);
     this->emptyTankWarningPrinted = false;
+    // The first mass-property evaluation precedes dynamic effector linking and the hub velocity correction.
+    for (auto* thrusters : this->thrDynEffectors) {
+        thrusters->prepareInitialFlow(states.inertialFrame);
+    }
 }
 
 /*! Update derivatives of the retained tank mass properties.
