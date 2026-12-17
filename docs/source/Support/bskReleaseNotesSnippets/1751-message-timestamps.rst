@@ -9,3 +9,4 @@
 - :ref:`pixelLineConverter`, :ref:`horizonOpNav` and :ref:`faultDetection` now defer future measurements before updating their input histories or publishing results.
 - :ref:`thrMomentumDumping` can fire on the first control interval after an update at time zero and counts each interval only once.
 - :ref:`inertialUKF` and :ref:`thrMomentumDumping` distinguish a first write at time zero from an unwritten input.
+- :ref:`inertialUKF` accepts the first star tracker measurement at payload time zero, including when published later.

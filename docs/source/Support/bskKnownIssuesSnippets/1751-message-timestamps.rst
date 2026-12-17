@@ -46,7 +46,10 @@
   in :ref:`inertialUKF` could miss a first write at time zero after reset.
   They now track whether an input has been written separately from its time
   (GitHub issue 1751). On affected releases, publish the first new request or
-  tracker sample at a positive simulation time.
+  tracker sample at a positive simulation time. The filter also used to
+  ignore an initial measurement with a zero payload time even if written
+  later. It now accepts that measurement. On affected releases, provide
+  a tracker measurement taken after time zero to initialize the filter.
 - In Basilisk 2.12.2, :ref:`thrMomentumDumping` could delay a dump by one
   control period after an initial update at time zero. The first update
   now starts the control clock at any epoch (GitHub issue 1751). On

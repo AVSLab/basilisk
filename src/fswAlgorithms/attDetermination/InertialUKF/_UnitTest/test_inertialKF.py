@@ -21,6 +21,7 @@ import os
 
 import matplotlib.pyplot as plt
 import numpy
+import pytest
 from Basilisk.architecture import messaging
 from Basilisk.fswAlgorithms import inertialUKF  # import the module that is to be tested
 from Basilisk.utilities import simHelpers
@@ -88,6 +89,45 @@ def setupFilterData(filterObject):
     lpDataUse.hStep = 0.5
     lpDataUse.omegCutoff = 15.0/(2.0*math.pi)
     filterObject.gyroFilt = [lpDataUse, lpDataUse, lpDataUse]
+
+
+@pytest.mark.parametrize("written, tags", [
+    (0, [0, None]), (0, [0, 0]), (1_000_000_000, [None, 0]), (1_000_000_000, [1_000_000_000, 0]),
+])  # [ns] Header time and measurement times. None denotes an unwritten tracker.
+def test_first_tracker_measurement(written, tags):
+    """Initialize with the newest fresh payload epoch, including zero, and fuse each write once."""
+    module = inertialUKF.inertialUKF()
+    setupFilterData(module)
+    vehicle = messaging.VehicleConfigMsgPayload()
+    vehicle.ISCPntB_B = numpy.eye(3).ravel().tolist()  # [kg m^2]
+    module.massPropsInMsg.subscribeTo(messaging.VehicleConfigMsg().write(vehicle))
+    module.rwSpeedsInMsg.subscribeTo(messaging.RWSpeedMsg().write(messaging.RWSpeedMsgPayload()))
+    module.rwParamsInMsg.subscribeTo(messaging.RWArrayConfigMsg().write(messaging.RWArrayConfigMsgPayload()))
+    module.gyrBuffInMsg.subscribeTo(messaging.AccDataMsg().write(messaging.AccDataMsgPayload()))
+    sources = [messaging.STAttMsg(), messaging.STAttMsg()]
+    for index, source in enumerate(sources):
+        module.STDatasStruct.STMessages[index].stInMsg.subscribeTo(source)
+    module.SelfInit()
+    module.Reset(0)
+    module.UpdateState(0)
+    assert not module.firstPassComplete
+
+    for source, tag in zip(sources, tags):
+        if tag is not None:
+            data = messaging.STAttMsgPayload()
+            data.timeTag = tag
+            data.MRP_BdyInrtl = [0.3, 0.4, 0.5]  # [-]
+            source.write(data, written)
+    module.UpdateState(written)
+    assert module.firstPassComplete
+    newest = max(tag for tag in tags if tag is not None)  # [ns]
+    estimate = module.filtDataOutMsg.read()
+    assert estimate.timeTag == pytest.approx(newest * macros.NANO2SEC)
+    assert estimate.numObs == tags.count(newest)
+    numpy.testing.assert_allclose(estimate.state[:3], [0.3, 0.4, 0.5], atol=1e-5)
+    module.UpdateState(written + 1)
+    assert module.filtDataOutMsg.read().numObs == 0
+
 
 # uncomment this line is this test is to be skipped in the global unit test run, adjust message as needed
 # @pytest.mark.skipif(conditionstring)

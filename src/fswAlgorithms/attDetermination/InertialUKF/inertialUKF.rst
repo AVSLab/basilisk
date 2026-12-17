@@ -10,8 +10,10 @@ The filter tracks the last write time separately for each star tracker.
 A sample present at reset establishes that tracker's initial write time.
 For a previously unwritten input, a first write at zero counts as new.
 Subsequent changes in either direction count as new writes. The filter
-still orders measurements and evaluates propagation using the payload
-time tags.
+initializes at the latest payload ``timeTag`` among new tracker samples,
+including a measurement at time zero. It processes all new samples at
+that epoch once. The payload time determines propagation even when the
+tracker writes the measurement later.
 
 Message Connection Descriptions
 -------------------------------
