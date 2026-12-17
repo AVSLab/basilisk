@@ -31,6 +31,8 @@ typedef struct
     Eigen::Vector3d r_FB_B;     //!< position vector of the frame F relative to frame B
     Eigen::Vector3d omega_FB_B; //!< angular velocity of F relative to B
     Eigen::Matrix3d dcm_BF;     //!< DCM of B relative to F
+
+    Eigen::Vector3d rPrime_FB_B = Eigen::Vector3d::Zero(); //!< [m/s] Derivative of r_FB_B in the rotating hub frame.
 } BodyToHubInfo;
 
 #endif

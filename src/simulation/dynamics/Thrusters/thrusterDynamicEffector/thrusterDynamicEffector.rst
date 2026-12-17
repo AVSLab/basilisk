@@ -55,6 +55,15 @@ data. Direct calls to ``ConfigureThrustRequests()`` may supply partial ``NewThru
 cannot exceed the thruster count. Schedule
 the effector to read commands and publish thruster outputs.
 
+Momentum Carried by the Exhaust
+-------------------------------
+
+Set ``updateOnly = False`` on a nozzle to include the additional force and
+torque from :ref:`momentum carried by the exhaust <thrusterExpelledMomentum>`. These loads use the same
+nominal mass flow calculation as tank depletion, including the ramp and
+blowdown factors. Magnitude dispersion affects the applied thrust only.
+The individual nozzle messages omit the additional loads.
+
 Attaching to a State Effector
 -----------------------------
 This effector supports the branching described in :ref:`bskPrinciples-11`, so its load can be

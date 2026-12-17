@@ -23,8 +23,36 @@
 #include "architecture/utilities/astroConstants.h"
 #include "architecture/utilities/avsEigenSupport.h"
 #include "architecture/utilities/linearAlgebra.h"
+#include "architecture/utilities/macroDefinitions.h"
+#include "simulation/dynamics/Thrusters/thrusterMomentum.h"
+#include "simulation/dynamics/Thrusters/thrusterOutput.h"
 #include "thrusterDynamicEffector.h"
+#include <algorithm>
 #include <cmath>
+#include <limits>
+#include <utility>
+
+namespace {
+// Refresh only the nozzle's operating data. The aggregate loads belong to the dynamics evaluation.
+thrusterOutput::NozzleLoad updateNozzleLoad(THRSimConfig& nozzle, const BodyToHubInfo& mount)
+{
+    auto& ops = nozzle.ThrustOps;
+    const auto load = thrusterOutput::nozzleLoad(nozzle, mount, ops.ThrustFactor, ops.thrustBlowDownFactor);
+    eigenVector3d2CArray(load.force_B, ops.opThrustForce_B);
+    eigenVector3d2CArray(load.torquePntB_B, ops.opThrustTorquePntB_B);
+    return load;
+}
+
+// The tank and the momentum flux use the same nominal thrust before magnitude dispersion.
+double nozzleMassFlow(const THRSimConfig& nozzle, const THROperation& ops)
+{
+    if (nozzle.steadyIsp * ops.IspFactor * ops.ispBlowDownFactor > 0.0) {
+        return nozzle.MaxThrust * ops.ThrustFactor * ops.thrustBlowDownFactor /
+               (EARTH_GRAV * nozzle.steadyIsp * ops.IspFactor * ops.ispBlowDownFactor);
+    }
+    return 0.0; // [kg/s]
+}
+}
 
 /*! The Constructor.*/
 ThrusterDynamicEffector::ThrusterDynamicEffector()
@@ -228,7 +256,16 @@ void ThrusterDynamicEffector::UpdateThrusterProperties()
             // Populate the relative state structure
             this->bodyToHubInfo.at(index).r_FB_B = dcm_BN * (r_FN_N - r_BN_N);
             this->bodyToHubInfo.at(index).dcm_BF = dcm_BF;
-            this->bodyToHubInfo.at(index).omega_FB_B = dcm_BF * omega_FN_F - omega_BN_B;
+            auto& geometry = this->bodyToHubInfo.at(index);
+            geometry.omega_FB_B = dcm_BF * omega_FN_F - omega_BN_B;
+            if (this->inertialVelocityProperty) {
+                const Eigen::Vector3d v_FN_N = cArray2EigenVector3d(this->attachedBodyBuffer.v_BN_N);
+                geometry.rPrime_FB_B =
+                    dcm_BN * (v_FN_N - *this->inertialVelocityProperty) - omega_BN_B.cross(geometry.r_FB_B);
+            } else if (!this->thrusterData.at(index)->updateOnly) {
+                this->bskLogger.bskError(
+                    "ThrusterDynamicEffector: external nozzle momentum requires the parent velocity.");
+            }
         }
     }
 }
@@ -245,6 +282,10 @@ void ThrusterDynamicEffector::linkInStates(DynParamManager& states)
     this->hubOmega = states.getStateObject(this->stateNameOfOmega);
 
     this->inertialPositionProperty = states.getPropertyReference(this->propName_inertialPosition);
+    // Standalone users can link just the attitude and position for body-fixed nozzles.
+    this->inertialVelocityProperty = this->propName_inertialVelocity.empty()
+                                         ? nullptr
+                                         : states.getPropertyReference(this->propName_inertialVelocity);
 
     for (const auto& thrusterConfig : this->thrusterData) {
         if (this->fuelMass < 0.0 &&
@@ -266,6 +307,7 @@ void ThrusterDynamicEffector::linkInProperties(DynParamManager& properties)
     this->inertialAttitudeProperty = properties.getPropertyReference(this->propName_inertialAttitude);
     this->inertialAngVelocityProperty = properties.getPropertyReference(this->propName_inertialAngVelocity);
     this->inertialPositionProperty = properties.getPropertyReference(this->propName_inertialPosition);
+    this->inertialVelocityProperty = properties.getPropertyReference(this->propName_inertialVelocity);
 }
 
 /*! This method computes the Forces on Torque on the Spacecraft Body.
@@ -283,94 +325,37 @@ void ThrusterDynamicEffector::computeForceTorque(double integTime, double timeSt
         omegaLocal_BN_B = *this->inertialAngVelocityProperty;
     }
 
-    // Force and torque variables
-    Eigen::Vector3d SingleThrusterForce;
-    Eigen::Vector3d SingleThrusterTorque;
-    double tmpThrustMag = 0;
-
-    // Define the relative variables between the attached body and the hub
-    Eigen::Vector3d thrustDirection_B;
-    Eigen::Vector3d thrustLocation_B;
-
-    // Expelled momentum variables
-    Eigen::Matrix3d BMj;
-    Eigen::Matrix3d axesWeightMatrix;
-    Eigen::Vector3d BM1, BM2, BM3;
-    double mDotNozzle;
-
     // Zero out the structure force/torque for the thruster set
     this->forceExternal_B.setZero();
     this->forceExternal_N.setZero();
     this->torqueExternalPntB_B.setZero();
-    double dt = integTime - prevFireTime;
-
-    axesWeightMatrix << 2, 0, 0, 0, 1, 0, 0, 0, 1;
-
-    // Loop variables
-    THROperation* ops;
-
-    // Iterate through all of the thrusters to aggregate the force/torque in the system
-    size_t index;
-    for (index = 0; index < this->thrusterData.size(); ++index) {
+    for (size_t index = 0; index < this->thrusterData.size(); ++index) {
         const auto& it = this->thrusterData[index];
-        ops = &it->ThrustOps;
-
-        // Compute the thruster properties wrt the hub (note that B refers to the F frame when extracting from the
-        // thruster info)
-        thrustDirection_B = this->bodyToHubInfo.at(index).dcm_BF * it->thrDir_B;
-        thrustLocation_B = this->bodyToHubInfo.at(index).r_FB_B + this->bodyToHubInfo.at(index).dcm_BF * it->thrLoc_B;
-
-        // If the connected fuel tank is subject to blow down effects, update them here
+        auto& ops = it->ThrustOps;
         if (this->fuelMass >= 0.0 && (!it->thrBlowDownCoeff.empty() || !it->ispBlowDownCoeff.empty())) {
             this->computeBlowDownDecay(it);
         }
-
-        // For each thruster see if the on-time is still valid and if so, call ComputeThrusterFire()
-        if ((ops->ThrustOnCmd + ops->ThrusterStartTime - integTime) >= -dt * 10E-10 && ops->ThrustOnCmd > 0.0) {
-            ComputeThrusterFire(it, integTime);
+        const double dt = integTime - this->prevFireTime; // [s]
+        if (ops.ThrustOnCmd > 0.0 && ops.ThrusterStartTime + ops.ThrustOnCmd - integTime >= -dt * 1e-9) {
+            this->ComputeThrusterFire(it, integTime);
+        } else if (ops.ThrustFactor > 0.0) {
+            this->ComputeThrusterShut(it, integTime);
         }
-        // If we are not actively firing, continue shutdown process for active thrusters
-        else if (ops->ThrustFactor > 0.0) {
-            ComputeThrusterShut(it, integTime);
-        }
-
-        // For each thruster, aggregate the current thrust direction into composite body force
-        tmpThrustMag = it->MaxThrust * ops->ThrustFactor * ops->thrustBlowDownFactor;
-
-        // Apply dispersion to magnitude
-        tmpThrustMag *= (1. + it->thrusterMagDisp);
-        SingleThrusterForce = tmpThrustMag * thrustDirection_B;
-        this->forceExternal_B += SingleThrusterForce;
-
-        // Compute the point B relative torque and aggregate into the composite body torque
-        SingleThrusterTorque = thrustLocation_B.cross(SingleThrusterForce) +
-                               ops->ThrustFactor * ops->thrustBlowDownFactor * it->MaxSwirlTorque * thrustDirection_B;
-        this->torqueExternalPntB_B += SingleThrusterTorque;
+        const auto& mount = this->bodyToHubInfo.at(index);
+        const auto load = updateNozzleLoad(*it, mount);
+        this->forceExternal_B += load.force_B;
+        this->torqueExternalPntB_B += load.torquePntB_B;
 
         if (!it->updateOnly) {
-            // Add the mass depletion force contribution
-            mDotNozzle = 0.0;
-            if (it->steadyIsp * ops->IspFactor * ops->ispBlowDownFactor > 0.0) {
-                mDotNozzle = tmpThrustMag / (EARTH_GRAV * it->steadyIsp * ops->IspFactor * ops->ispBlowDownFactor);
-            }
-            this->forceExternal_B +=
-                2 * mDotNozzle * (this->bodyToHubInfo.at(index).omega_FB_B + omegaLocal_BN_B).cross(thrustLocation_B);
-
-            // Add the mass depletion torque contribution
-            BM1 = thrustDirection_B;
-            BM2 << -BM1(1), BM1(0), BM1(2);
-            BM3 = BM1.cross(BM2);
-            BMj.col(0) = BM1;
-            BMj.col(1) = BM2;
-            BMj.col(2) = BM3;
-            this->torqueExternalPntB_B += mDotNozzle *
-                                          (eigenTilde(thrustDirection_B) * eigenTilde(thrustDirection_B).transpose() +
-                                           it->areaNozzle / (4 * M_PI) * BMj * axesWeightMatrix * BMj.transpose()) *
-                                          (this->bodyToHubInfo.at(index).omega_FB_B + omegaLocal_BN_B);
+            thruster::addExpelledMomentum(nozzleMassFlow(*it, ops),
+                                          it->areaNozzle,
+                                          load.location_B,
+                                          load.direction_B,
+                                          mount,
+                                          omegaLocal_BN_B,
+                                          this->forceExternal_B,
+                                          this->torqueExternalPntB_B);
         }
-        // Save force and torque values for messages
-        eigenVector3d2CArray(SingleThrusterForce, it->ThrustOps.opThrustForce_B);
-        eigenVector3d2CArray(SingleThrusterTorque, it->ThrustOps.opThrustTorquePntB_B);
     }
     // Once all thrusters have been checked, update time-related variables for next evaluation
     prevFireTime = integTime;
@@ -474,18 +459,10 @@ void ThrusterDynamicEffector::computeStateContribution(double integTime [[maybe_
 {
 
     THROperation* ops;
-    double mDotSingle = 0.0;
-    this->mDotTotal = 0.0;
+    this->mDotTotal = 0.0; // [kg/s]
     this->stateDerivContribution.setZero();
-    // Iterate through all of the thrusters to aggregate the force/torque in the system
-    for (const auto& it : this->thrusterData) {
-        ops = &it->ThrustOps;
-        mDotSingle = 0.0;
-        if (it->steadyIsp * ops->IspFactor * ops->ispBlowDownFactor > 0.0) {
-            mDotSingle = it->MaxThrust * ops->ThrustFactor * ops->thrustBlowDownFactor /
-                         (EARTH_GRAV * it->steadyIsp * ops->IspFactor * ops->ispBlowDownFactor);
-        }
-        this->mDotTotal += mDotSingle;
+    for (const auto& nozzle : this->thrusterData) {
+        this->mDotTotal += nozzleMassFlow(*nozzle, nozzle->ThrustOps);
     }
     this->stateDerivContribution(0) = this->mDotTotal;
 

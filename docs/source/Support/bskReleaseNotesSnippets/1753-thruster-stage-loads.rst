@@ -1,0 +1,2 @@
+- With ``updateOnly = False``, :ref:`thrusterDynamicEffector` and :ref:`thrusterStateEffector` now account for :ref:`momentum carried by the exhaust <thrusterExpelledMomentum>` using the correct reaction signs, nozzle offset and circular exit geometry.
+- External thruster mounts now use the supplied mount velocity and local nozzle offset to compute the exhaust reaction. Provide ``v_BN_N`` for the same point as ``r_BN_N`` in the mount state message.
