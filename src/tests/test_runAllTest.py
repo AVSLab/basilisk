@@ -14,11 +14,13 @@
 # ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF
 # OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
 
-"""Test fast Rust feature detection in the repository test runner."""
+"""Test suite ordering and Rust feature detection in the repository test runner."""
 
 import importlib.util
+import subprocess
 from pathlib import Path
 from types import SimpleNamespace
+from unittest.mock import Mock, call
 
 import pytest
 
@@ -31,6 +33,59 @@ assert RUNNER_SPEC is not None
 assert RUNNER_SPEC.loader is not None
 RUNNER = importlib.util.module_from_spec(RUNNER_SPEC)
 RUNNER_SPEC.loader.exec_module(RUNNER)
+
+
+@pytest.fixture
+def suite_calls(monkeypatch):
+    """Record the runner's phases without launching tests or Vizard."""
+    calls = Mock()
+    monkeypatch.setattr(RUNNER, "subprocess", calls)
+    monkeypatch.setattr(RUNNER, "run_rust_tests", calls.rust)
+    return calls
+
+
+def test_live_vizard_runs_last(suite_calls):
+    """Keep the OpNav unit tests parallel and run only the live scenarios separately."""
+    source = REPOSITORY_ROOT / "src"
+    live_test = "tests/test_bskTestOpNav.py::test_opnavBskScenarios"
+
+    RUNNER.main()
+
+    assert suite_calls.mock_calls == [
+        call.run(["ctest", "-C", "Release"], cwd=REPOSITORY_ROOT / "dist3", check=True),
+        call.rust(REPOSITORY_ROOT),
+        call.run(["pytest", "-n", "auto", "--deselect", live_test], cwd=source, check=True),
+        call.run(["pytest", "-n", "0", "-rs", live_test], cwd=source, check=True, timeout=300),  # [s]
+    ]
+
+
+def test_live_vizard_timeout_propagates(suite_calls):
+    """Fail the suite without retrying if the live pytest process hangs."""
+    timeout = subprocess.TimeoutExpired("pytest", 300)  # [s]
+    suite_calls.run.side_effect = [None, None, timeout]
+
+    with pytest.raises(subprocess.TimeoutExpired) as caught:
+        RUNNER.main()
+
+    assert caught.value is timeout
+    assert suite_calls.run.call_count == 3
+
+
+@pytest.mark.parametrize("phase", ["ctest", "rust", "parallel", "vizard"])
+def test_runner_stops_at_first_failure(suite_calls, phase):
+    """Propagate failures, including a failed live test, without starting later phases."""
+    failure = subprocess.CalledProcessError(1, phase)
+    if phase == "rust":
+        suite_calls.rust.side_effect = failure
+    else:
+        preceding = ["ctest", "parallel", "vizard"].index(phase)
+        suite_calls.run.side_effect = [None] * preceding + [failure]
+
+    with pytest.raises(subprocess.CalledProcessError) as caught:
+        RUNNER.main()
+
+    assert caught.value is failure
+    assert len(suite_calls.mock_calls) == ["ctest", "rust", "parallel", "vizard"].index(phase) + 1
 
 
 def _writeBuildInfo(package_directory: Path, rust_modules: object) -> None:
