@@ -142,7 +142,10 @@ The Sun ephemeris can be retained across updates.
 The filter applies the measurement correction below only when the write
 times of ``navTransInMsg``, ``navAttInMsg`` and ``asteroidEphemerisInMsg``
 each match the current simulation time. Otherwise it publishes the predicted
-state and covariance without a measurement correction.
+state and covariance without a measurement correction. Both become the
+starting values for the next update. Each prediction starts the state
+transition matrix at the identity and adds process noise once, including
+when several consecutive updates have no synchronized measurements.
 
 .. math::
     :label: eq:kalman_gain
