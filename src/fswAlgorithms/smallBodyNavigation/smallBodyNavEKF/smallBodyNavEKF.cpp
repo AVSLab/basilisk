@@ -435,6 +435,9 @@ void SmallBodyNavEKF::computeDynamicsMatrix(const StateVector& x_hat)
 void SmallBodyNavEKF::UpdateState(uint64_t CurrentSimNanos)
 {
     this->validateStateDimensions();
+    if (this->prevTime == CurrentSimNanos) {
+        return;
+    }
     if (!this->readMessages(CurrentSimNanos)) {
         return;
     }

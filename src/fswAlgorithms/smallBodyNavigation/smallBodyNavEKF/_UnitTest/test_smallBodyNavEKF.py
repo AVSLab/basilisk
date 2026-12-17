@@ -228,6 +228,28 @@ def test_measurement_epochs(offsets):
         assert np.asarray(output.read().covar)[0, 0] == pytest.approx(expected)
 
 
+@pytest.mark.parametrize("epoch", [0, 2**63])  # [ns]
+@pytest.mark.parametrize("correction", [False, True])
+def test_repeated_filter_update(epoch, correction):
+    """A completed epoch may add process noise and apply a correction only once."""
+    module, inputs = make_timed_filter(epoch)
+    for source, payload in inputs.values():
+        source.write(payload, epoch)
+    module.UpdateState(epoch)
+    if not correction:
+        epoch += 1_000_000_000  # [ns] Predict without new measurements.
+        module.UpdateState(epoch)
+
+    state = np.array(module.x_hat_k).reshape(-1)
+    covariance = np.array(module.P_k)
+    module.UpdateState(epoch)
+    np.testing.assert_array_equal(np.ravel(module.x_hat_k), state)
+    np.testing.assert_array_equal(module.P_k, covariance)
+    for output in (module.smallBodyNavOutMsg, module.smallBodyNavOutMsgC):
+        np.testing.assert_array_equal(np.ravel(output.read().state), state)
+        np.testing.assert_array_equal(output.read().covar, covariance)
+
+
 def test_prediction_covariance_between_corrections():
     """Propagate uncertainty across two missed corrections and use it at the next measurement."""
     module, inputs = make_timed_filter(0)

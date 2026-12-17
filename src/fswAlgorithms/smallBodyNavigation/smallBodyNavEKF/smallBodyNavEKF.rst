@@ -138,6 +138,9 @@ written at or before the current simulation time. A write at time zero
 counts. The filter treats the initial state as valid at
 the first complete update and uses a zero propagation interval for that update.
 Subsequent predictions use the elapsed time since the last completed update.
+Calling the filter again at the same time leaves the estimate, covariance
+and outputs unchanged. An initial call waiting for required inputs can be
+retried at the same time because it has not completed an update.
 
 The filter defers future writes until their message-header time. During
 prediction it keeps the last usable value of each input, including the Sun
