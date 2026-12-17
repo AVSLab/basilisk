@@ -3,8 +3,10 @@ Executive Summary
 -----------------
 
 Each nozzle has a thrust factor that rises toward 1 when commanded on and
-decays toward 0 after shutdown. The spacecraft integrates these factors
-alongside its motion, so the model supports variable-step integrators.
+decays toward 0 after shutdown. The effector solves this response analytically
+over each scheduled spacecraft step, including pulses shorter than the step.
+The average factor drives the loads and fuel consumption. Telemetry reports
+the instantaneous factor at the accepted spacecraft time.
 For prescribed ramps with a fixed-step integrator, use :ref:`thrusterDynamicEffector`.
 
 Message Connection Descriptions
@@ -14,7 +16,7 @@ Message Connection Descriptions
     :caption: Module I/O Messages
 
     input cmdsInMsg THRArrayOnTimeCmdMsgPayload
-        Optional on-time requests [s] in nozzle order. An unlinked input supplies zero commands.
+        Optional on-time requests [s] in nozzle order. An unlinked input supplies zero commands at the actuator tick.
     output thrusterOutMsgs THROutputMsgPayload
         One message per nozzle with the thrust factor, force, torque and configured geometry.
 
@@ -32,11 +34,17 @@ to ``cutoffFrequency = 10.0`` rad/s. Ramp settings have no effect on
 :ref:`thrusterDynamicEffector` with both ramps disabled. That module requires
 a **fixed-step integrator**.
 
-During startup and shutdown the applied force and torque are held between
-spacecraft updates while the thrust factor evolves. Choose a dynamics task
-period short compared with the time constant. Reduce the period until the
-delivered impulse and propellant use converge. Tightening the integrator
-tolerances alone can still leave a large impulse error.
+The flight software can issue commands more slowly than the spacecraft
+updates. Schedule the thruster set to read each command. The thrust factor
+continues to evolve between reads.
+
+The analytical average preserves each nozzle's nominal scalar impulse over a
+spacecraft step. Applying that impulse uniformly can change displacement,
+attitude, the direction of the inertial velocity change and the excitation
+of flexible or slosh modes. Choose the spacecraft task period to resolve
+the fastest response of interest, including mount motion and changes in
+mass properties. See :ref:`thrusterAveragingLimits` for examples and a
+convergence check.
 
 User Guide
 ----------
@@ -62,8 +70,8 @@ First, set up a :ref:`spacecraft` with a 10 ms task period.
     scSim.AddModelToTask("dynamics", scObject, 3)
 
 Specify both the position and the unit thrust direction in hub axes.
-The factory attaches the thruster set to the spacecraft. Schedule the set
-after the spacecraft so it can read commands and publish the current load.
+The factory attaches the thruster set to the spacecraft. In this example the
+set runs after the spacecraft and publishes the load at the current tick.
 
 .. code-block:: python
 
@@ -109,8 +117,7 @@ The output uses the spacecraft's last accepted timestamp. If the thruster runs
 before the spacecraft advances, its scheduled write still carries the previous
 accepted time.
 
-- ``thrustFactor`` is the integrated :math:`\kappa_i` at the accepted time.
-  An integrator's last intermediate evaluation can have a different value.
+- ``thrustFactor`` is the analytical endpoint :math:`\kappa_i` at the accepted time.
 - ``thrusterLocation`` and ``thrusterDirection`` retain the configured frame,
   :math:`F` for a platform or :math:`B` for the hub.
 - ``thrustForce_B`` and ``thrustTorquePntB_B`` give the instantaneous nozzle
@@ -199,19 +206,152 @@ Here :math:`t` is the time since the start of the corresponding phase and
 Command Timing and Applied Loads
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-The scheduled effector reads ``cmdsInMsg`` and ignores repeated write times.
-For an accepted on-time request, the end time is the message write time
-plus the requested duration. Schedule the publisher before the thruster set
-so it reads each new command on the tick when it is written. In Python,
-``write(command)`` defaults to time zero. For later firings between simulation
-runs, use ``commandMsg.write(command, scSim.TotalSim.CurrentNanos)``.
+Only the thruster set's ``UpdateState()`` reads ``cmdsInMsg`` during a
+simulation. Attaching the set to the spacecraft enables its dynamics.
+Add the set to a task to receive commands. Disabling that task stops new
+reads. Previously observed requests retain their original cutoff times and
+the spacecraft continues to propagate the response and publish telemetry.
+To stop a burn early, let the set read a zero request before disabling it.
 
-The spacecraft integrates the thrust factor while holding the nozzle load
-in hub axes over the integration interval. Both the spacecraft and the
-scheduled thruster set can publish the nozzle message. Each write uses the
-accepted spacecraft time and recomputes the instantaneous load from the
-accepted factor and available mount pose. With ``updateOnly = False``, the
-dynamics also include expelled-momentum terms that the nozzle message omits.
+If ``cmdsInMsg`` is unlinked, the next actuator update supplies a zero
+request for each nozzle at that update's time. A firing already underway
+retains its impulse up to that tick and then enters shutdown. For example,
+if the set observes a firing at 20 ms and detects disconnection at 60 ms,
+it commands 40 ms of firing even if the spacecraft advances from 0 to
+100 ms in one step. The set discards any future-dated requests from the
+disconnected source. A new publisher can write a request at that same
+tick. Reconnecting a publisher with an older message leaves the nozzle
+in shutdown. Disabling the task prevents detection of a disconnect until
+the task resumes.
+
+The effector queues observed commands with increasing write times.
+Each accepted request replaces the remaining on-time for its nozzle. Its
+duration is rounded to the nearest nanosecond. A request below ``MinOnTime``
+can continue an active response when the factor exceeds :math:`10^{-5}`.
+A zero request starts shutdown.
+
+The C++ counter ``ThrustOps.fireCounter`` counts firings from idle. A new
+firing counts when the preceding command has ended, the thrust factor is
+at or below :math:`10^{-5}` and at least one nanosecond of accepted
+on-time remains. Extending an ongoing command adds no firing, even
+during a slow startup. The threshold leaves the exponential tail in the
+thrust response. ``Reset()`` clears the counter.
+
+Schedule the command publisher before the thruster set. For several commands
+between spacecraft updates, run the set often enough to observe every write.
+For example, a pulse from 40 to 60 ms must be read before the spacecraft
+advances from 0 to 100 ms. Running the set on the publisher's task after
+the publisher achieves this. A set running only after the spacecraft at
+100 ms would miss the pulse.
+
+Only the latest message is available to each read. On resuming a task, a
+late request can affect only the remaining time before its original cutoff.
+A request that has already expired delivers no impulse.
+In Python, ``write(command)`` defaults to time zero. For later firings between
+simulation runs, use ``commandMsg.write(command, scSim.TotalSim.CurrentNanos)``.
+
+A request read at the spacecraft tick when it was written first affects
+the interval beginning at that tick, regardless of whether the thruster
+set runs before or after the spacecraft. For example, a command issued at
+100 ms cannot impart impulse during the first 100 ms of the simulation.
+
+Analytical Average over a Spacecraft Step
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+For each nozzle, let :math:`h>0` be the duration of the scheduled spacecraft
+step and :math:`u` the command, either zero or one. The effector advances the
+factor through each firing or shutdown phase of duration :math:`\Delta t`
+using the phase's initial factor :math:`\kappa_a`,
+
+.. math::
+
+    \kappa_b = u + (\kappa_a - u)e^{-\omega\Delta t}.
+
+Let :math:`T_{\mathrm{on}}` be the total time commanded on during the step.
+Integrating :math:`\dot{\kappa}=\omega(u-\kappa)` gives the average factor
+for the step from the initial and final factors :math:`\kappa_0,\kappa_f`,
+
+.. math::
+
+    \bar{\kappa} = \frac{1}{h}\left(T_{\mathrm{on}} +
+        \frac{\kappa_0 - \kappa_f}{\omega}\right).
+
+The implementation sums the phase integrals and uses a series for short
+startups to avoid cancellation. A zero cutoff frequency holds the initial
+factor constant. Negative or nonfinite rates raise ``BasiliskError``.
+
+Each integration stage uses the same :math:`\bar{\kappa}` for thrust, swirl
+torque and nominal propellant flow. For positive specific impulse, the
+nominal scalar impulse and propellant use of a mounted nozzle are
+
+.. math::
+
+    J = F_{\max} h\bar{\kappa}, \qquad
+    \Delta m_{\mathrm{used}} = \frac{J}{g_0 I_{sp}}.
+
+Here :math:`F_{\max}` is the nominal maximum thrust before magnitude
+dispersion. The mass expression assumes sufficient propellant. The relative
+mount geometry stays fixed over the step. The spacecraft still evaluates
+its attitude and angular velocity at each stage, including the rate used in
+the exhaust reaction.
+
+For example, consider an initially idle 1 N nozzle with a 0.1 s time
+constant and an accepted 15 ms pulse at the start of a 100 ms step. The
+average force is 0.090465 N and the endpoint force is 0.059535 N. The
+first step delivers 0.009046 N s. The remaining impulse arrives during
+shutdown, giving 0.015 N s after complete decay.
+
+The registered state advances at the equivalent rate
+:math:`(\kappa_f-\kappa_0)/h`. Intermediate state values represent a linear
+interpolation or extrapolation. Loads use the analytical mean even for
+extrapolated SOSRI stages. A pulse boundary requests no additional solver
+steps or stochastic increments. The accepted state, output loads and
+endpoint mass flow use :math:`\kappa_f`.
+
+Both the spacecraft and the scheduled thruster set can publish the nozzle
+message. Each write uses the accepted spacecraft time, thrust factor and
+available mount pose. The message omits the expelled-momentum contributions.
+
+.. _thrusterAveragingLimits:
+
+Accuracy of the Coupled Spacecraft Motion
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+For a fixed inertial thrust direction and constant mass :math:`m`, the
+velocity change depends on the scalar impulse :math:`J`. The displacement
+due to thrust also depends on when the impulse is delivered. With time
+measured from the start of the step, the continuous and averaged models give
+
+.. math::
+
+    \Delta v &= J/m, \\
+    \Delta r_{\mathrm{continuous}} &=
+        \frac{F_{\max}}{m}\int_0^h (h-t)\kappa(t)\,dt, \\
+    \Delta r_{\mathrm{average}} &= \frac{hJ}{2m}.
+
+The average places the impulse at the midpoint for this displacement
+calculation. It overestimates displacement for a step entirely in startup
+and underestimates it for a step entirely in shutdown. Similar timing
+effects occur in rotation. Two opposing
+nozzles can deliver equal angular impulses at different times, rotating a
+spacecraft that starts and ends at rest. Averaging the two torques over one
+step can cancel the entire maneuver. On a rotating spacecraft, the thrust
+direction in inertial axes also changes during the step.
+
+An undamped spring driven by a constant force for one natural period returns
+to its initial rest state. A short pulse with the same impulse can leave
+the spring oscillating. Averaging over a full period can therefore miss
+the vibration even when the center-of-mass momentum change is accurate.
+The same concern applies to flexible appendages and propellant slosh.
+
+To check convergence, keep the command times and durations fixed and
+halve the spacecraft task period repeatedly. Compare the quantities that
+matter for the simulation, such as pointing error, residual vibration or
+inertial velocity change. Sample moving mounts at the finer rate as well.
+For the fixed-mount opposing torques in the unit test, halving the period
+reduces the resolved attitude error by about a factor of four, even with
+RK4. An adaptive integrator uses the same mean on every internal substep.
+Tightening solver tolerances alone cannot recover the timing within a step.
 
 .. _thrusterExpelledMomentum:
 
@@ -294,11 +434,17 @@ a zero to ``kappaInit``. If you replace the vector, supply one finite value in
 or values raise ``BasiliskError``.
 
 - **State registration** validates ``kappaInit``, allocates command storage
-  and initializes the integrated thrust factors from the vector. It fixes
+  and initializes the thrust factors from the vector. It fixes
   the nozzle count. Subsequent calls to ``addThruster()`` raise ``BasiliskError``.
-- **Reset** validates the configuration again and zeros command storage
-  and total mass flow. It leaves the integrated factors unchanged. Calling
-  ``Reset()`` before registration does not freeze the count.
+- **Actuator reset.** Resetting just the thruster task cancels remaining
+  on-time at the reset tick and clears the firing counters. The registered
+  factors continue to decay. When the spacecraft runs more slowly than
+  the actuator, it still integrates the earlier part of the firing. For
+  example, a 20 ms pulse starting at 20 ms still delivers its impulse
+  when the actuator resets at 60 ms and the spacecraft next runs at
+  100 ms. A new command stamped at 60 ms can start another firing.
+  Older messages are ignored. Calling ``Reset()`` before registration
+  does not freeze the count.
 - **Changing the count** requires a new effector and simulation. Changing the
   length of ``thrusterData`` after registration raises an error on reset,
   command processing, publication or dynamics access, even for an unscheduled

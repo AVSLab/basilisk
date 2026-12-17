@@ -1,2 +1,7 @@
+- :ref:`thrusterStateEffector` now solves its first-order response analytically. The average thrust factor over each spacecraft task interval drives force, torque and propellant use, including for short pulses. Telemetry reports instantaneous endpoint values (issue 1753).
+- Schedule :ref:`thrusterStateEffector` to read each command. Disabling the task stops new reads while accepted pulses continue. Commands read at their write tick take effect from that tick, independent of spacecraft task priority.
+- Resetting a faster :ref:`thrusterStateEffector` task preserves the impulse delivered before reset, including pulses the spacecraft has yet to integrate.
+- Pulse boundaries leave the integration schedule and stochastic noise sequence unchanged. Reduce the spacecraft task period to check :ref:`pointing, displacement and flexible-mode accuracy <thrusterAveragingLimits>`.
 - With ``updateOnly = False``, :ref:`thrusterDynamicEffector` and :ref:`thrusterStateEffector` now account for :ref:`momentum carried by the exhaust <thrusterExpelledMomentum>` using the correct reaction signs, nozzle offset and circular exit geometry.
 - External thruster mounts now use the supplied mount velocity and local nozzle offset to compute the exhaust reaction. Provide ``v_BN_N`` for the same point as ``r_BN_N`` in the mount state message.
+- :ref:`thrusterStateEffector` counts separate firings once the thrust factor decays to the idle threshold, preserving the residual thrust.

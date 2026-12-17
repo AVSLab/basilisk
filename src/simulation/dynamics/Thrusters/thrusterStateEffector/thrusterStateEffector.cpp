@@ -39,6 +39,25 @@ double nozzleMassFlow(const THRSimConfig& nozzle, double factor)
     }
     return 0.0; // [kg/s]
 }
+
+// Advance one constant-command phase and return its integrated thrust factor [s].
+double integratePhase(double& factor, bool firing, double omega, double duration)
+{
+    const double x = omega * duration; // [-]
+    if (x == 0.0) {
+        return duration * factor;
+    }
+    const double rise = -std::expm1(-x); // [-]
+    const double initial = factor;
+    if (!firing) {
+        factor = initial * std::exp(-x);
+        return duration * initial * (rise / x);
+    }
+    factor = initial + (1.0 - initial) * rise;
+    // For short pulses, subtracting two nearly equal terms loses the entire startup impulse.
+    const double meanRise = x < 1.0e-3 ? x * (0.5 - x * (1.0 / 6.0 - x * (1.0 / 24.0 - x / 120.0))) : 1.0 - rise / x;
+    return duration * (initial + (1.0 - initial) * meanRise);
+}
 }
 
 /*! The Constructor.*/
@@ -58,7 +77,6 @@ ThrusterStateEffector::ThrusterStateEffector()
 
     // initialize internal variables
     CallCounts = 0;
-    this->prevCommandTime = -1.0; // initialize to a negative number to allow an onTime command at t=0
     this->mDotTotal = 0.0;
     this->nameOfKappaState = "kappaState" + std::to_string(this->effectorID);
     this->effectorID++;
@@ -76,18 +94,29 @@ uint64_t ThrusterStateEffector::effectorID = 1;
 /*! The destructor. */
 ThrusterStateEffector::~ThrusterStateEffector() = default;
 
-/*! This method is used to reset the module.
- *
+/*! @brief Reset the firing schedule at the actuator tick.
  * @param[in] CurrentSimNanos [ns] Current simulation time.
+ * @note A faster actuator can reset before the spacecraft has integrated the preceding commands.
  */
-void ThrusterStateEffector::Reset(uint64_t CurrentSimNanos [[maybe_unused]])
+void ThrusterStateEffector::Reset(uint64_t CurrentSimNanos)
 {
     this->validateConfiguration();
-    // Clear out any currently firing thrusters and re-init cmd array
-    this->NewThrustCmds.clear();
-    this->NewThrustCmds.insert(this->NewThrustCmds.begin(), this->thrusterData.size(), 0.0);
+    this->NewThrustCmds.assign(this->thrusterData.size(), 0.0); // [s]
+    this->commandInput.reset(CurrentSimNanos);
+    if (this->inertialFrame && this->inertialFrame->acceptedTimeNanos &&
+        CurrentSimNanos > *this->inertialFrame->acceptedTimeNanos) {
+        while (!this->pendingCommands.empty() && this->pendingCommands.back().epoch >= CurrentSimNanos) {
+            this->pendingCommands.pop_back();
+        }
+        this->pendingCommands.push_back({ CurrentSimNanos, {}, true });
+        return;
+    }
+    this->pendingCommands.clear();
+    this->stepEnd.reset();
+    this->acceptedFirings.assign(this->thrusterData.size(), {});
+    this->publishFirings();
 
-    // Reset the mas flow value
+    // Reset the mass flow value
     this->mDotTotal = 0.0;
 
     return;
@@ -126,36 +155,7 @@ void ThrusterStateEffector::validateRegisteredCount()
 bool ThrusterStateEffector::ReadInputs()
 {
     this->validateConfiguration();
-    this->NewThrustCmds.resize(this->thrusterData.size(), 0.0); // [s]
-    // Initialize local variables
-    uint64_t i;
-    bool dataGood;
-
-    // Check if the message has been linked
-    if (this->cmdsInMsg.isLinked()) {
-        //! - Read the incoming command array
-        this->incomingCmdBuffer = this->cmdsInMsg();
-        dataGood = this->cmdsInMsg.isWritten();
-
-        //! - Check if message has already been read, if so then stale return
-        if (abs(this->prevCommandTime - static_cast<double>(this->cmdsInMsg.timeWritten()) * NANO2SEC) < 1E-9 ||
-            !dataGood) {
-            return (false);
-        }
-        this->prevCommandTime = static_cast<double>(this->cmdsInMsg.timeWritten()) * NANO2SEC;
-    } else {
-        this->incomingCmdBuffer = this->cmdsInMsg.zeroMsgPayload;
-        this->prevCommandTime = 0.0;
-        this->NewThrustCmds.assign(this->thrusterData.size(), 0.0); // [s]
-        return true;
-    }
-
-    // Set the NewThrustCmds vector.  Using the data() method for raw speed
-    double* CmdPtr;
-    for (i = 0, CmdPtr = NewThrustCmds.data(); i < this->thrusterData.size(); CmdPtr++, i++) {
-        *CmdPtr = this->incomingCmdBuffer.OnTimeRequest[i];
-    }
-    return (true);
+    return this->commandInput.read(this->cmdsInMsg, this->thrusterData.size(), this->NewThrustCmds);
 }
 
 /*! @brief Publish nozzle telemetry at the accepted spacecraft tick.
@@ -183,7 +183,7 @@ void ThrusterStateEffector::writeOutputStateMessages(uint64_t CurrentClock)
         tmpThruster.maxThrust = it->MaxThrust;
         if (this->kappaState) {
             // The integrator may have accepted a state different from its last derivative sample.
-            tmpThruster.thrustFactor = this->kappaState->stateView()(static_cast<Eigen::Index>(idx), 0);
+            tmpThruster.thrustFactor = this->thrustFactor(idx);
             const auto load = thrusterOutput::nozzleLoad(*it, *mount, tmpThruster.thrustFactor);
             eigenVector3d2CArray(load.force_B, tmpThruster.thrustForce_B);
             eigenVector3d2CArray(load.torquePntB_B, tmpThruster.thrustTorquePntB_B);
@@ -198,52 +198,155 @@ void ThrusterStateEffector::writeOutputStateMessages(uint64_t CurrentClock)
     }
 }
 
-/*! This method is used to read the new commands vector and set the thruster
- firings appropriately.  It assumes that the ReadInputs method has already been
- run successfully.  It honors all previous thruster firings if they are still
- active.  Note that for unit testing purposes you can insert firings directly
- into NewThrustCmds.
-
- */
+/*! @brief Retain a future command until the spacecraft reaches its write time. */
 void ThrusterStateEffector::ConfigureThrustRequests()
 {
     this->validateRegisteredCount();
     if (this->NewThrustCmds.size() > this->thrusterData.size()) {
         this->bskLogger.bskError("ThrusterStateEffector: NewThrustCmds must not exceed the thruster count.");
     }
-    std::vector<double>::iterator CmdIt;
-    size_t THIter = 0;
-    //! - Iterate through the list of thruster commands that we read in.
-    for (CmdIt = NewThrustCmds.begin(); CmdIt != NewThrustCmds.end(); CmdIt++) {
-        if (*CmdIt >= this->thrusterData[THIter]->MinOnTime) /// - Check to see if we have met minimum for each thruster
-        {
-            //! - For each case where we are above the minimum firing request, reset the thruster
-            this->thrusterData[THIter]->ThrustOps.ThrustOnCmd = *CmdIt;
-            this->thrusterData[THIter]->ThrustOps.fireCounter +=
-                this->thrusterData[THIter]->ThrustOps.ThrustFactor > 0.0 ? 0u : 1u;
-        } else {
-            //! - Will ensure that thruster shuts down once this cmd expires
-            this->thrusterData[THIter]->ThrustOps.ThrustOnCmd =
-                this->thrusterData[THIter]->ThrustOps.ThrustFactor > 1E-5 ? *CmdIt : 0.0;
-        }
-        this->thrusterData[THIter]->ThrustOps.ThrusterEndTime =
-            this->prevCommandTime + this->thrusterData[THIter]->ThrustOps.ThrustOnCmd;
-        //! After we have assigned the firing to the internal thruster, zero the command request.
-        *CmdIt = 0.0;
-        THIter++;
+    const uint64_t epoch = this->commandInput.lastWrite.value_or(this->commandInput.earliest);
+    if (this->inertialFrame &&
+        (!this->inertialFrame->acceptedTimeNanos || epoch > *this->inertialFrame->acceptedTimeNanos)) {
+        this->pendingCommands.push_back({ epoch, this->NewThrustCmds });
+    } else {
+        this->acceptCommand(epoch, this->NewThrustCmds);
     }
-
-    return;
+    std::fill(this->NewThrustCmds.begin(), this->NewThrustCmds.end(), 0.0); // [s]
 }
 
-/*! @brief Refresh the load held over the next interval, including platform messages written
- * after the scheduled thruster update.
+/*! @brief Evaluate one request at its write time.
+ * @param index Nozzle index.
+ * @param epoch [ns] Command write time.
+ * @param request [s] Requested firing duration.
+ * @param factor Thrust factor reached at this command.
+ * @param[in,out] firing Firing schedule for the nozzle.
+ */
+void ThrusterStateEffector::applyRequest(size_t index,
+                                         uint64_t epoch,
+                                         double request,
+                                         double factor,
+                                         Firing& firing) const
+{
+    constexpr double activeThreshold = 1e-5; // [-]
+    const bool active = factor > activeThreshold;
+    // A late command can only fire for the time remaining after the last accepted spacecraft tick.
+    const uint64_t start =
+        this->inertialFrame ? std::max(epoch, this->inertialFrame->acceptedTimeNanos.value_or(epoch)) : epoch;
+    const bool extending = firing.duration > 0.0 && start <= firing.cutoff;
+    const bool meetsMinimum = request >= this->thrusterData[index]->MinOnTime;
+    firing.duration = meetsMinimum || active ? request : 0.0; // [s]
+    // Round the duration before adding it to the integer epoch, even on long missions.
+    const auto remaining = std::numeric_limits<uint64_t>::max() - epoch;
+    const double ticks = std::round(std::max(0.0, firing.duration) * SEC2NANO); // [ns]
+    firing.cutoff = epoch + (ticks < static_cast<double>(remaining) ? static_cast<uint64_t>(ticks) : remaining);
+    // Shutdown leaves a positive exponential tail. Use the same idle threshold as the minimum on-time rule.
+    if (!active && !extending && firing.cutoff > start) {
+        ++firing.count;
+    }
+}
+
+void ThrusterStateEffector::acceptCommand(uint64_t epoch, const std::vector<double>& requests)
+{
+    for (size_t i = 0; i < requests.size(); ++i) {
+        this->applyRequest(i, epoch, requests[i], this->thrustFactor(i), this->acceptedFirings[i]);
+    }
+    this->publishFirings();
+}
+
+/*! @brief Copy only accepted command data to the public nozzle configuration. */
+void ThrusterStateEffector::publishFirings()
+{
+    for (size_t i = 0; i < this->thrusterData.size(); ++i) {
+        const auto& firing = this->acceptedFirings[i];
+        auto& ops = this->thrusterData[i]->ThrustOps;
+        ops.ThrustOnCmd = firing.duration;
+        ops.ThrusterEndTime = epochSeconds(firing.cutoff);
+        ops.fireCounter = firing.count;
+    }
+}
+
+/*! @brief Compute each nozzle's response once for the full scheduled step.
+ * @param start [ns] Accepted spacecraft time.
+ * @param end [ns] Requested spacecraft time, strictly later than start.
+ */
+void ThrusterStateEffector::prepareStep(uint64_t start, uint64_t end)
+{
+    const double duration = diffNanoToSec(end, start); // [s]
+    for (size_t i = 0; i < this->thrusterData.size(); ++i) {
+        const double omega = this->thrusterData[i]->cutoffFrequency;
+        if (!std::isfinite(omega) || omega < 0.0) {
+            this->bskLogger.bskError("ThrusterStateEffector: cutoffFrequency must be finite and nonnegative.");
+        }
+        auto& step = this->steps[i];
+        step.firing = this->acceptedFirings[i];
+        const double initial = this->thrustFactor(i);
+        double factor = initial;
+        double integral = 0.0; // [s]
+        uint64_t cursor = start;
+        const auto advanceTo = [&](uint64_t tick) {
+            const uint64_t cutoff = std::clamp(step.firing.cutoff, cursor, tick);
+            integral += integratePhase(factor, true, omega, diffNanoToSec(cutoff, cursor));
+            integral += integratePhase(factor, false, omega, diffNanoToSec(tick, cutoff));
+            cursor = tick;
+        };
+        for (const auto& command : this->pendingCommands) {
+            if (command.epoch >= end) {
+                break;
+            }
+            if (command.reset) {
+                advanceTo(command.epoch);
+                step.firing = {};
+            } else if (i < command.requests.size()) {
+                advanceTo(command.epoch);
+                this->applyRequest(i, command.epoch, command.requests[i], factor, step.firing);
+            }
+        }
+        advanceTo(end);
+        step.finalFactor = factor;
+        step.averageFactor = integral / duration;
+        step.rate = (factor - initial) / duration;
+    }
+    this->stepEnd = end;
+}
+
+/*! @brief Commit completed firings and prepare the next scheduled response.
  * @param epoch [ns] Accepted spacecraft tick.
  */
 void ThrusterStateEffector::applyPrescribedCommands(uint64_t epoch)
 {
+    this->validateRegisteredCount();
+    const bool completed = this->stepEnd == epoch;
+    if (completed) {
+        // Retain the analytical endpoint even when an almost complete decay loses precision in the RK sum.
+        for (size_t i = 0; i < this->steps.size(); ++i) {
+            this->kappaState->stateView()(static_cast<Eigen::Index>(i), 0) = this->steps[i].finalFactor;
+            this->acceptedFirings[i] = this->steps[i].firing;
+        }
+        this->publishFirings();
+    }
+    this->stepEnd.reset();
+    const auto end = this->inertialFrame ? this->inertialFrame->scheduledEndNanos : std::nullopt;
+    // Only the scheduled thruster task samples cmdsInMsg. Dynamics advances already observed requests.
+    auto next = this->pendingCommands.begin();
+    while (next != this->pendingCommands.end() && next->epoch <= epoch) {
+        // Requests strictly inside a completed step were already applied at their analytical factors.
+        if (!completed || next->epoch == epoch) {
+            if (next->reset) {
+                this->acceptedFirings.assign(this->thrusterData.size(), {});
+                this->publishFirings();
+            } else {
+                this->acceptCommand(next->epoch, next->requests);
+            }
+        }
+        ++next;
+    }
+    this->pendingCommands.erase(this->pendingCommands.begin(), next);
     if (this->inertialFrame && this->inertialFrame->acceptedTimeNanos == epoch) {
         this->UpdateThrusterProperties();
+    }
+    if (end) {
+        this->prepareStep(epoch, *end);
     }
 }
 
@@ -293,6 +396,7 @@ void ThrusterStateEffector::addThruster(std::shared_ptr<THRSimConfig> newThruste
 {
     this->requireMutableTopology("ThrusterStateEffector::addThruster");
     this->thrusterData.push_back(newThruster);
+    this->acceptedFirings.emplace_back();
 
     // Create corresponding output message
     addOwnedMessage(this->ownedThrusterOutMsgs, this->thrusterOutMsgs);
@@ -363,6 +467,9 @@ void ThrusterStateEffector::linkInStates(DynParamManager& states)
 void ThrusterStateEffector::registerStates(DynParamManager& states)
 {
     this->validateConfiguration();
+    this->acceptedFirings.resize(this->thrusterData.size());
+    this->stepEnd.reset();
+    this->steps.resize(this->thrusterData.size());
     this->NewThrustCmds.resize(this->thrusterData.size(), 0.0); // [s]
     if (this->thrusterData.empty()) {
         this->registeredThrusterCount = 0;
@@ -384,7 +491,29 @@ void ThrusterStateEffector::registerStates(DynParamManager& states)
     return;
 }
 
-/*! This method is used to find the derivatives for the thruster stateEffector
+/*! @brief Read the current integration state or the standalone nozzle's operating value.
+ * @param index Zero-based nozzle index.
+ * @return Dimensionless thrust factor.
+ */
+double ThrusterStateEffector::thrustFactor(size_t index) const
+{
+    if (!this->kappaState) {
+        return this->thrusterData[index]->ThrustOps.ThrustFactor;
+    }
+    return std::as_const(*this->kappaState).stateView()(static_cast<Eigen::Index>(index), 0);
+}
+
+// Accepted load and flow samples use the instantaneous factor. Trial stages share the same mean.
+double ThrusterStateEffector::loadFactor(size_t index) const
+{
+    if (!this->stepEnd || this->inertialFrame->acceptedTimeNanos) {
+        return this->thrustFactor(index);
+    }
+    // The spacecraft evaluates endpoint mass properties before committing prescribed commands.
+    return this->inertialFrame->scheduledEndNanos ? this->steps[index].averageFactor : this->steps[index].finalFactor;
+}
+
+/*! @brief Advance the registered state at the equivalent constant rate during a scheduled step.
  *
  * @param[in] integTime [s] Current integration time.
  * @param[in] rDDot_BN_N [m/s^2] Hub translational acceleration expressed in inertial-frame components.
@@ -400,34 +529,20 @@ void ThrusterStateEffector::computeDerivatives(double integTime,
     if (this->thrusterData.empty()) {
         return;
     }
-    std::vector<std::shared_ptr<THRSimConfig>>::iterator itp;
-    std::shared_ptr<THRSimConfig> it;
-    THROperation* ops;
-    Eigen::Index i;
-
-    // - Compute Derivatives
-    Eigen::MatrixXd kappaDot(this->thrusterData.size(), 1);
-    const auto kappa = this->kappaState->stateView();
-
-    // Loop through all thrusters to initialize each state variable
-    for (itp = this->thrusterData.begin(), i = 0; itp != this->thrusterData.end(); itp++, i++) {
-        it = *itp;
-        // Grab the thruster operations payload
-        ops = &it->ThrustOps;
-
-        //! - For each thruster check if the end time is greater than the current time, and if so thrust
-        if ((ops->ThrusterEndTime - integTime) >= 0.0 && ops->ThrustOnCmd > 0.0) {
-            kappaDot(i, 0) = (1.0 - kappa(i, 0)) * it->cutoffFrequency;
-        } else {
-            kappaDot(i, 0) = -kappa(i, 0) * it->cutoffFrequency;
+    const auto kappa = std::as_const(*this->kappaState).stateView();
+    auto kappaDot = this->kappaState->derivativeView();
+    for (Eigen::Index i = 0; i < kappa.rows(); ++i) {
+        const size_t index = static_cast<size_t>(i);
+        if (this->stepEnd) {
+            kappaDot(i, 0) = this->steps[index].rate;
+            continue;
         }
-
-        // Save the state to thruster ops
-        ops->ThrustFactor = kappa(i, 0);
+        // Initialization and standalone evaluations use the instantaneous filter equation.
+        const auto& nozzle = *this->thrusterData[index];
+        const auto& ops = nozzle.ThrustOps;
+        const bool firing = ops.ThrustOnCmd > 0.0 && integTime < ops.ThrusterEndTime;
+        kappaDot(i, 0) = ((firing ? 1.0 : 0.0) - kappa(i, 0)) * nozzle.cutoffFrequency;
     }
-    this->kappaState->setDerivative(kappaDot);
-
-    return;
 }
 
 /*! @brief Calculate the force and torque exerted on the attached body.
@@ -440,53 +555,64 @@ void ThrusterStateEffector::calcForceTorqueOnBody(double integTime [[maybe_unuse
     this->updateThrusterLoads(omega_BN_B);
 }
 
+/*! @brief Refresh the accepted body and nozzle loads for logging and command processing.
+ * @param omega_BN_B [rad/s] Accepted hub angular velocity in body components.
+ */
 void ThrusterStateEffector::updateThrusterLoads(const Eigen::Vector3d& omega_BN_B)
 {
-    this->validateRegisteredCount();
-
-    //! - Zero out the structure force/torque for the thruster set
-    // MassProps are missing, so setting CoM to zero momentarily
-    this->forceOnBody_B.setZero();
-    this->torqueOnBodyPntB_B.setZero();
     this->torqueOnBodyPntC_B.setZero();
+    this->evaluateThrusterLoads(omega_BN_B, this->forceOnBody_B, this->torqueOnBodyPntB_B, LoadEvaluation::Accepted);
+}
 
-    // Loop variables
-    std::shared_ptr<THRSimConfig> it;
-    THROperation* ops;
-
-    //! - Iterate through all of the thrusters to aggregate the force/torque in the system
-    size_t index;
-    for (index = 0; index < this->thrusterData.size(); ++index) {
-        // Save the thruster ops information
-        it = this->thrusterData[index];
-        ops = &it->ThrustOps;
-
-        const auto& mount = this->bodyToHubInfo[index];
+/*! @brief Sum nozzle loads using the current thrust factors and sampled mount geometry.
+ * @param[in] omega_BN_B [rad/s] Hub angular velocity in body components.
+ * @param[out] force_B [N] Total force on the hub in body components.
+ * @param[out] torquePntB_B [N*m] Total torque about point B in body components.
+ * @param[in] evaluation Only accepted evaluations update nozzle operating data.
+ */
+void ThrusterStateEffector::evaluateThrusterLoads(const Eigen::Vector3d& omega_BN_B,
+                                                  Eigen::Vector3d& force_B,
+                                                  Eigen::Vector3d& torquePntB_B,
+                                                  LoadEvaluation evaluation)
+{
+    this->validateRegisteredCount();
+    force_B.setZero();
+    torquePntB_B.setZero();
+    for (size_t i = 0; i < this->thrusterData.size(); ++i) {
+        auto& nozzle = *this->thrusterData[i];
+        const double factor = evaluation == LoadEvaluation::Stage ? this->loadFactor(i) : this->thrustFactor(i);
+        if (evaluation == LoadEvaluation::Accepted) {
+            // Command processing also needs the accepted factor while awaiting the first mount pose.
+            nozzle.ThrustOps.ThrustFactor = factor;
+        }
+        const auto& mount = this->bodyToHubInfo[i];
         if (!mount) {
             continue;
         }
-        const auto load = thrusterOutput::nozzleLoad(*it, *mount, ops->ThrustFactor);
-        this->forceOnBody_B += load.force_B;
-        this->torqueOnBodyPntB_B += load.torquePntB_B;
-        eigenVector3d2CArray(load.force_B, ops->opThrustForce_B);
-        eigenVector3d2CArray(load.torquePntB_B, ops->opThrustTorquePntB_B);
-
-        if (!it->updateOnly) {
-            thruster::addExpelledMomentum(nozzleMassFlow(*it, ops->ThrustFactor),
-                                          it->areaNozzle,
-                                          load.location_B,
-                                          load.direction_B,
-                                          *mount,
-                                          omega_BN_B,
-                                          this->forceOnBody_B,
-                                          this->torqueOnBodyPntB_B);
+        const auto load = thrusterOutput::nozzleLoad(nozzle, *mount, factor);
+        force_B += load.force_B;
+        torquePntB_B += load.torquePntB_B;
+        if (evaluation == LoadEvaluation::Accepted) {
+            eigenVector3d2CArray(load.force_B, nozzle.ThrustOps.opThrustForce_B);
+            eigenVector3d2CArray(load.torquePntB_B, nozzle.ThrustOps.opThrustTorquePntB_B);
         }
-    }
+        if (nozzle.updateOnly) {
+            continue;
+        }
 
-    return;
+        // Expelled momentum acts on the hub and is excluded from nozzle telemetry.
+        thruster::addExpelledMomentum(nozzleMassFlow(nozzle, factor),
+                                      nozzle.areaNozzle,
+                                      load.location_B,
+                                      load.direction_B,
+                                      *mount,
+                                      omega_BN_B,
+                                      force_B,
+                                      torquePntB_B);
+    }
 }
 
-/*! @brief Update the effector Backsubstitution contributions.
+/*! @brief Evaluate the hub force and torque at the current integration stage.
  *
  * @param[in] integTime [s] Current integration time.
  * @param[in,out] backSubContr Backsubstitution contributions.
@@ -497,16 +623,13 @@ void ThrusterStateEffector::updateThrusterLoads(const Eigen::Vector3d& omega_BN_
 void ThrusterStateEffector::updateContributions(double integTime [[maybe_unused]],
                                                 BackSubMatrices& backSubContr,
                                                 Eigen::MRPd sigma_BN [[maybe_unused]],
-                                                Eigen::Vector3d omega_BN_B [[maybe_unused]],
+                                                Eigen::Vector3d omega_BN_B,
                                                 Eigen::Vector3d g_N [[maybe_unused]])
 {
-    // Define the translational and rotational contributions from the computed force and torque
-    backSubContr.vecTrans = this->forceOnBody_B;
-    backSubContr.vecRot = this->torqueOnBodyPntB_B;
+    this->evaluateThrusterLoads(omega_BN_B, backSubContr.vecTrans, backSubContr.vecRot, LoadEvaluation::Stage);
 }
 
-/*! This is the method for the thruster effector to add its contributions to the mass props and mass prop rates of the
- * vehicle
+/*! @brief Supply the current propellant flow to connected fuel tanks.
  *
  * @param[in] integTime [s] Current integration time.
  */
@@ -514,18 +637,14 @@ void ThrusterStateEffector::updateEffectorMassProps(double integTime [[maybe_unu
 {
     this->validateRegisteredCount();
 
-    this->mDotTotal = 0.0;
-    this->stateDerivContribution.setZero();
+    // The tank can request flow before the hub asks for the loads at this stage.
+    this->mDotTotal = 0.0; // [kg/s]
     for (size_t i = 0; i < this->thrusterData.size(); ++i) {
-        if (!this->bodyToHubInfo[i]) {
-            continue;
+        if (this->bodyToHubInfo[i]) {
+            this->mDotTotal += nozzleMassFlow(*this->thrusterData[i], this->loadFactor(i));
         }
-        const auto& nozzle = *this->thrusterData[i];
-        this->mDotTotal += nozzleMassFlow(nozzle, nozzle.ThrustOps.ThrustFactor);
     }
     this->stateDerivContribution(0) = this->mDotTotal;
-
-    return;
 }
 
 /*! This method is the main cyclical call for the scheduled part of the thruster
@@ -540,6 +659,15 @@ void ThrusterStateEffector::UpdateState(uint64_t CurrentSimNanos)
 {
     //! - Read the inputs and then call ConfigureThrustRequests to set up dynamics
     if (this->ReadInputs()) {
+        // An unlinked input supplies a zero request at the sampling tick, with no message timestamp.
+        if (!this->commandInput.lastWrite) {
+            // This is a synthetic shutdown. A publisher can still write at this exact tick.
+            this->commandInput.reset(CurrentSimNanos);
+            // A disconnected publisher can no longer supply a pending future-dated command.
+            while (!this->pendingCommands.empty() && this->pendingCommands.back().epoch > CurrentSimNanos) {
+                this->pendingCommands.pop_back();
+            }
+        }
         this->ConfigureThrustRequests();
     }
     this->writeOutputStateMessages(CurrentSimNanos);

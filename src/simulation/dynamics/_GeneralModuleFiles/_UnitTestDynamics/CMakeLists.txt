@@ -1,7 +1,7 @@
 # Copyright (c) 2026, Autonomous Vehicle Systems Lab, University of Colorado at Boulder
 # Distributed under the ISC license; see LICENSE.
 
-foreach(test_target IN ITEMS test_dynamicObject test_gravityEffectorEnergy)
+foreach(test_target IN ITEMS test_dynamicObject test_gravityEffectorEnergy test_thrusterFireCounter)
   add_executable(${test_target} ${test_target}.cpp)
   target_link_libraries(${test_target} PRIVATE GTest::gtest_main dynamicsLib)
 
