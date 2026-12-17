@@ -28,6 +28,7 @@
 #include <string.h>
 
 static void readSTMessagesAtTime(InertialUKFConfig* configData, uint64_t callTime);
+static int propagateInertialUKF(InertialUKFConfig* configData, double dt);
 
 /*! This method creates the two module output messages.
 
@@ -76,6 +77,7 @@ void Reset_inertialUKF(InertialUKFConfig* configData, uint64_t callTime, int64_t
 
     /*! - Initialize filter parameters to max values */
     configData->timeTag = (double)callTime * NANO2SEC; /* [s] */
+    configData->timeTagNanos = callTime;               /* [ns] */
     configData->dt = 0.0;                              /* [s] */
     configData->numStates = AKF_N_STATES;              /* [-] */
     configData->countHalfSPs = AKF_N_STATES;           /* [-] */
@@ -189,7 +191,6 @@ static void readSTMessagesAtTime(InertialUKFConfig* configData, uint64_t callTim
  */
 void Update_inertialUKF(InertialUKFConfig* configData, uint64_t callTime, int64_t moduleID)
 {
-    double newTimeTag;                              /* [s] Local Time-tag variable*/
     uint64_t timeOfRWSpeeds;                        /* [ns] Read time for the RWs*/
     int32_t trackerValid;                           /* [-] Indicates whether the star tracker was valid*/
     double sigma_BNSum[3];                          /* [-] Local MRP for propagated state*/
@@ -226,7 +227,8 @@ void Update_inertialUKF(InertialUKFConfig* configData, uint64_t callTime, int64_
         for (i = configData->STDatasStruct.numST; i > 0; --i) {
             const int index = configData->stSensorOrder[i - 1];
             if (configData->isFreshST[index]) {
-                configData->timeTag = (double)configData->stSensorIn[index].timeTag * NANO2SEC; // [s]
+                configData->timeTagNanos = configData->stSensorIn[index].timeTag;
+                configData->timeTag = (double)configData->timeTagNanos * NANO2SEC; // [s]
                 configData->firstPassComplete = 1;
                 break;
             }
@@ -243,32 +245,36 @@ void Update_inertialUKF(InertialUKFConfig* configData, uint64_t callTime, int64_
     inertialDataOutBuffer.numObs = 0;
     trackerValid = 0;
     for (i = 0; i < configData->STDatasStruct.numST; i++) {
-        newTimeTag = (double)configData->stSensorIn[configData->stSensorOrder[i]].timeTag * NANO2SEC; /* [s] */
-        int isFresh = configData->isFreshST[configData->stSensorOrder[i]];                            /* [-] */
-
-        /*! - If the star tracker has provided a new message compared to last time,
-              update the filter to the new measurement*/
-        if (newTimeTag >= configData->timeTag && isFresh) {
-            trackerValid = 1;
-            if ((newTimeTag - configData->timeTag) > configData->maxTimeJump && configData->maxTimeJump > 0) {
-                configData->timeTag = newTimeTag - configData->maxTimeJump; /* [s] */
-                _bskLog(configData->bskLogger, BSK_WARNING, "Large jump in state time that was set to max.");
-            }
-            trackerValid += inertialUKFTimeUpdate(configData, newTimeTag);
-            trackerValid += inertialUKFMeasUpdate(configData, configData->stSensorOrder[i]);
-            inertialDataOutBuffer.numObs += trackerValid;
+        const int index = configData->stSensorOrder[i];
+        const uint64_t epoch = configData->stSensorIn[index].timeTag; // [ns]
+        if (!configData->isFreshST[index] || epoch < configData->timeTagNanos) {
+            continue;
         }
+
+        double dt = (double)(epoch - configData->timeTagNanos) * NANO2SEC; // [s]
+        if (configData->maxTimeJump > 0.0 && dt > configData->maxTimeJump) {
+            dt = configData->maxTimeJump;
+            if (configData->bskLogger != NULL) {
+                _bskLog(configData->bskLogger, BSK_WARNING, "Tracker propagation interval limited to maxTimeJump.");
+            }
+        }
+        if (propagateInertialUKF(configData, dt) < 0) {
+            continue;
+        }
+        configData->timeTagNanos = epoch;
+        configData->timeTag = (double)epoch * NANO2SEC; // [s]
+        trackerValid = 1 + inertialUKFMeasUpdate(configData, index);
+        inertialDataOutBuffer.numObs += trackerValid;
     }
     /*! - If current clock time is further ahead than the measured time, then
      propagate to this current time-step*/
-    newTimeTag = (double)callTime * NANO2SEC; /* [s] */
     if (trackerValid < 1) {
         /*! - If no star tracker measurement was available, propagate the state
          on the gyro measurements received since the last ST update.  Note
          that the rate estimate is just smoothed gyro data in this case*/
 
         /*! - Assemble the aggregrate rotation from the gyro buffer*/
-        inertialUKFAggGyrData(configData, configData->timeTagOut, newTimeTag, &gyrBuffer);
+        inertialUKFAggGyrData(configData, configData->timeTagOut, (double)callTime * NANO2SEC, &gyrBuffer);
         /*! - Propagate the attitude quaternion with the aggregate rotation*/
         addMRP(configData->sigma_BNOut, configData->aggSigma_b2b1, sigma_BNSum);
         /*! - Switch the MRPs if necessary*/
@@ -355,14 +361,32 @@ void inertialStateProp(InertialUKFConfig* configData, double* stateInOut, double
     return;
 }
 
-/*! This method performs the time update for the inertial Kalman filter.
-     It propagates the sigma points forward in time and then gets the current
-     covariance and state estimates.
-
-     @param configData The configuration data associated with the Inertial UKF estimator
-     @param updateTime The time that we need to fix the filter to (seconds)
-*/
+/*! @brief Advance the filter to a directly supplied epoch in seconds.
+ *  @param configData Filter state and covariance.
+ *  @param updateTime [s] Desired filter epoch.
+ *  @return Zero on success or -1 for an invalid epoch or failed propagation.
+ */
 int inertialUKFTimeUpdate(InertialUKFConfig* configData, double updateTime)
+{
+    const double latestTime = (double)UINT64_MAX * NANO2SEC; // [s]
+    if (!isfinite(updateTime) || updateTime < 0.0 || updateTime > latestTime) {
+        return -1;
+    }
+    const int status = propagateInertialUKF(configData, updateTime - configData->timeTag);
+    if (status == 0 && updateTime != configData->timeTag) {
+        configData->timeTag = updateTime;
+        // The largest nanosecond epoch rounds to 2^64 when represented as a double.
+        configData->timeTagNanos = updateTime == latestTime ? UINT64_MAX : secToNano(updateTime);
+    }
+    return status;
+}
+
+/*! @brief Propagate the sigma points and covariance over a precomputed interval.
+ *  @param configData Filter state and covariance.
+ *  @param dt [s] Propagation interval.
+ *  @return Zero on success or -1 if the update fails.
+ */
+static int propagateInertialUKF(InertialUKFConfig* configData, double dt)
 {
     size_t i;
     size_t Index;
@@ -378,7 +402,7 @@ int inertialUKFTimeUpdate(InertialUKFConfig* configData, double updateTime)
     double procNoise[AKF_N_STATES * AKF_N_STATES];               /* [-] */
     int32_t badUpdate = 0;
 
-    configData->dt = updateTime - configData->timeTag; /* [s] */
+    configData->dt = dt;
     vCopy(configData->state, configData->numStates, configData->statePrev);
     mCopy(configData->sBar, configData->numStates, configData->numStates, configData->sBarPrev);
     mCopy(configData->covar, configData->numStates, configData->numStates, configData->covarPrev);
@@ -467,8 +491,6 @@ int inertialUKFTimeUpdate(InertialUKFConfig* configData, double updateTime)
     if (badUpdate < 0) {
         inertialUKFCleanUpdate(configData);
         return (-1);
-    } else {
-        configData->timeTag = updateTime; /* [s] */
     }
     return (0);
 }

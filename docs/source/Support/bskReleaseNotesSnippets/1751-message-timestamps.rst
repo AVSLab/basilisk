@@ -14,3 +14,5 @@
 - :ref:`inertialUKF` and :ref:`thrMomentumDumping` distinguish a first write at time zero from an unwritten input.
 - :ref:`inertialUKF` accepts the first star tracker measurement at payload time zero, including when published later.
 - :ref:`inertialUKF` waits for both the write time and the measurement time before consuming a star tracker sample, including at reset.
+- :ref:`inertialUKF` compares tracker epochs and subtracts timestamps in integer nanoseconds. Direct calls to ``inertialUKFTimeUpdate()`` reject invalid simulation times.
+- :ref:`inertialUKF` now applies ``maxTimeJump`` safely when called directly without a logger.
