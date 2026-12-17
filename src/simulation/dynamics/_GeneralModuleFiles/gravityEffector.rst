@@ -187,11 +187,13 @@ gravitational parameter, orientation, and orientation derivative in its own stat
 Spacecraft sharing a ``GravBodyData`` see the same sample validity. After a missing ephemeris
 is written, sampling it on either spacecraft makes that body's data available to both.
 
-For spacecraft dynamics, gravity extrapolates planet position and orientation to the signed stage
-time supplied by the integrator in double-precision seconds. SOSRI can evaluate a stage before time
-zero. When the spacecraft accepts a state, the central body is extrapolated to the
-accepted clock tick. Subtracting the integer output and message timestamps before conversion to
-seconds preserves small offsets even years into a mission.
+At a fixed Runge–Kutta stage, gravity extrapolates planet position and orientation to the
+whole nanosecond at or immediately before the stage. Gravity subtracts the ephemeris write
+tick from the stage tick before converting the interval to seconds. This preserves small
+offsets even years into a mission. When no integer tick is available, gravity uses signed
+stage seconds, including for SOSRI stages before time zero.
+
+When the spacecraft accepts a state, it extrapolates the central body to the accepted clock tick.
 A secondary subscribed to its primary's ``centralBodyOutMsg`` uses the sample forwarded at
 the start of the same integration step, with the original source timestamp.
 

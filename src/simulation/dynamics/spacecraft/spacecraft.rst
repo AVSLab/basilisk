@@ -205,8 +205,10 @@ Effectors can read two representations of the evaluation time from ``systemTime`
   stage seconds to the nearest nanosecond.
 
 At long mission times a double cannot distinguish adjacent nanoseconds.
-The spacecraft retains the integer tick separately for initial derivatives,
-zero-duration gravity evaluations and accepted output timestamps.
+Gravity uses the integer tick directly at reset, on zero-duration updates and
+at fixed Runge–Kutta stages when available. It subtracts the ephemeris write
+tick before converting the interval to seconds. Otherwise it uses signed
+stage seconds. Output timestamps retain the accepted integer tick.
 
 State-effector reaction loads start at zero until the spacecraft has evaluated
 derivatives with a complete gravity sample. Hinge reactions use the accepted
