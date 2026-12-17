@@ -60,6 +60,10 @@
   ignore an initial measurement with a zero payload time even if written
   later. It now accepts that measurement. On affected releases, provide
   a tracker measurement taken after time zero to initialize the filter.
+- In Basilisk 2.12.2, :ref:`inertialUKF` could use a future star tracker
+  sample early or discard it at reset. The filter now waits for both the
+  write time and the measurement time (GitHub issue 1751). On affected
+  releases, publish each sample when both times have arrived.
 - In Basilisk 2.12.2, :ref:`thrMomentumDumping` could delay a dump by one
   control period after an initial update at time zero. The first update
   now starts the control clock at any epoch (GitHub issue 1751). On

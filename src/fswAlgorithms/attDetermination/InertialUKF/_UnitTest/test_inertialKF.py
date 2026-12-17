@@ -91,11 +91,8 @@ def setupFilterData(filterObject):
     filterObject.gyroFilt = [lpDataUse, lpDataUse, lpDataUse]
 
 
-@pytest.mark.parametrize("written, tags", [
-    (0, [0, None]), (0, [0, 0]), (1_000_000_000, [None, 0]), (1_000_000_000, [1_000_000_000, 0]),
-])  # [ns] Header time and measurement times. None denotes an unwritten tracker.
-def test_first_tracker_measurement(written, tags):
-    """Initialize with the newest fresh payload epoch, including zero, and fuse each write once."""
+def make_tracker_filter():
+    """Connect two independent tracker publishers and return the filter before reset."""
     module = inertialUKF.inertialUKF()
     setupFilterData(module)
     vehicle = messaging.VehicleConfigMsgPayload()
@@ -108,6 +105,62 @@ def test_first_tracker_measurement(written, tags):
     for index, source in enumerate(sources):
         module.STDatasStruct.STMessages[index].stInMsg.subscribeTo(source)
     module.SelfInit()
+    return module, sources
+
+
+@pytest.mark.parametrize("before_reset", [False, True])
+@pytest.mark.parametrize("written, tag", [(10, 0), (0, 10), (7, 10), (10, 7)])  # [ns]
+def test_future_tracker_measurement(written, tag, before_reset):
+    """Wait for both timestamps without consuming a pending sample at reset or during initialization."""
+    module, sources = make_tracker_filter()
+    data = messaging.STAttMsgPayload()
+    data.timeTag = tag
+    if not before_reset:
+        module.Reset(0)
+    sources[0].write(data, written)
+    if before_reset:
+        module.Reset(0)
+    due = max(written, tag)  # [ns]
+    module.UpdateState(due - 1)
+    assert not module.firstPassComplete
+    assert not module.hasReadST[0]
+    assert not messaging.InertialFilterMsg_C_isWritten(module.filtDataOutMsg)
+    module.UpdateState(due)
+    assert module.firstPassComplete
+    assert module.filtDataOutMsg.read().numObs == 1
+    assert module.filtDataOutMsg.read().timeTag == tag * macros.NANO2SEC
+    module.UpdateState(due + 1)
+    assert module.filtDataOutMsg.read().numObs == 0
+
+
+def test_pending_tracker_during_updates():
+    """A future write must neither block another tracker nor replace the last consumed write time."""
+    module, sources = make_tracker_filter()
+    data = messaging.STAttMsgPayload()
+    sources[0].write(data, 0)
+    module.Reset(0)
+    module.UpdateState(0)
+    assert not module.firstPassComplete
+    data.timeTag = 10  # [ns]
+    sources[0].write(data, 1)  # [ns]
+    data.timeTag = 1  # [ns]
+    sources[1].write(data, 1)  # [ns]
+    module.UpdateState(1)  # [ns]
+    assert module.ClockTimeST[:2] == [0, 1]  # [ns]
+    assert module.filtDataOutMsg.read().timeTag == macros.NANO2SEC
+    module.UpdateState(9)  # [ns]
+    assert module.filtDataOutMsg.read().numObs == 0
+    module.UpdateState(10)  # [ns]
+    assert module.filtDataOutMsg.read().numObs == 1
+    assert module.ClockTimeST[:2] == [1, 1]  # [ns]
+
+
+@pytest.mark.parametrize("written, tags", [
+    (0, [0, None]), (0, [0, 0]), (1_000_000_000, [None, 0]), (1_000_000_000, [1_000_000_000, 0]),
+])  # [ns] Header time and measurement times. None denotes an unwritten tracker.
+def test_first_tracker_measurement(written, tags):
+    """Initialize with the newest fresh payload epoch, including zero, and fuse each write once."""
+    module, sources = make_tracker_filter()
     module.Reset(0)
     module.UpdateState(0)
     assert not module.firstPassComplete

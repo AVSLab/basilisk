@@ -24,7 +24,10 @@
 #include "architecture/utilities/rigidBodyKinematics.h"
 #include "architecture/utilities/ukfUtilities.h"
 #include <math.h>
+#include <stdbool.h>
 #include <string.h>
+
+static void readSTMessagesAtTime(InertialUKFConfig* configData, uint64_t callTime);
 
 /*! This method creates the two module output messages.
 
@@ -124,7 +127,7 @@ void Reset_inertialUKF(InertialUKFConfig* configData, uint64_t callTime, int64_t
     configData->timeTagOut = configData->timeTag; /* [s] */
     memset(configData->ClockTimeST, 0, sizeof(configData->ClockTimeST));
     memset(configData->hasReadST, 0, sizeof(configData->hasReadST));
-    Read_STMessages(configData);
+    readSTMessagesAtTime(configData, callTime);
 
     if (badUpdate < 0) {
         _bskLog(configData->bskLogger, BSK_WARNING, "Reset method contained bad update");
@@ -132,12 +135,19 @@ void Reset_inertialUKF(InertialUKFConfig* configData, uint64_t callTime, int64_t
     return;
 }
 
-/*! This method reads in the messages from all available star trackers and orders them with respect to time of
- measurement
-
- @param configData The configuration data associated with the Inertial UKF estimator
+/*! @brief Read and order star tracker messages without a simulation time cutoff.
+ *  @param configData Filter whose per-tracker write history is updated.
  */
 void Read_STMessages(InertialUKFConfig* configData)
+{
+    readSTMessagesAtTime(configData, UINT64_MAX);
+}
+
+/*! @brief Order available tracker measurements without consuming future writes or measurements.
+ *  @param configData Filter whose per-tracker write history is updated.
+ *  @param callTime [ns] Latest eligible write and measurement time.
+ */
+static void readSTMessagesAtTime(InertialUKFConfig* configData, uint64_t callTime)
 {
     int bufferSTIndice; /* [-] Local ST message to copy and organize */
     int i;
@@ -145,16 +155,17 @@ void Read_STMessages(InertialUKFConfig* configData)
 
     for (i = 0; i < configData->STDatasStruct.numST; i++) {
         STAttMsg_C* input = &configData->STDatasStruct.STMessages[i].stInMsg;
+        const bool written = STAttMsg_C_isLinked(input) && STAttMsg_C_isWritten(input);
+        const uint64_t writeTime = written ? STAttMsg_C_timeWritten(input) : 0; // [ns]
+        const bool available = written && writeTime <= callTime;
+        configData->stSensorIn[i] = available ? STAttMsg_C_read(input) : STAttMsg_C_zeroMsgPayload();
+        // Keep the sensor order by measurement time, but only consume a sample once both times are due.
         configData->isFreshST[i] = 0;
-        if (STAttMsg_C_isLinked(input) && STAttMsg_C_isWritten(input)) {
-            const uint64_t written = STAttMsg_C_timeWritten(input); // [ns]
-            configData->stSensorIn[i] = STAttMsg_C_read(input);
+        if (available && configData->stSensorIn[i].timeTag <= callTime) {
             configData->isFreshST[i] =
-                hasMessageTimeChanged(written, configData->ClockTimeST[i], configData->hasReadST[i]);
-            configData->ClockTimeST[i] = written;
+                hasMessageTimeChanged(writeTime, configData->ClockTimeST[i], configData->hasReadST[i]);
+            configData->ClockTimeST[i] = writeTime;
             configData->hasReadST[i] = 1;
-        } else {
-            configData->stSensorIn[i] = STAttMsg_C_zeroMsgPayload();
         }
 
         configData->stSensorOrder[i] = i;
@@ -201,7 +212,7 @@ void Update_inertialUKF(InertialUKFConfig* configData, uint64_t callTime, int64_
     gyrBuffer = AccDataMsg_C_read(&configData->gyrBuffInMsg);
     configData->rwSpeeds = RWSpeedMsg_C_read(&configData->rwSpeedsInMsg);
     timeOfRWSpeeds = RWSpeedMsg_C_timeWritten(&configData->rwSpeedsInMsg); /* [ns] */
-    Read_STMessages(configData);
+    readSTMessagesAtTime(configData, callTime);
 
     m33Inverse(RECAST3X3 configData->localConfigData.ISCPntB_B, configData->IInv);
     /*! - Handle initializing time in filter and discard initial messages*/
@@ -210,7 +221,7 @@ void Update_inertialUKF(InertialUKFConfig* configData, uint64_t callTime, int64_
         configData->rwSpeedPrev = configData->rwSpeeds; /* [rad/s] */
         configData->timeWheelPrev = timeOfRWSpeeds;     /* [ns] */
 
-        // Read_STMessages sorts the integer measurement times in ascending order.
+        // Tracker measurement times are sorted in ascending order.
         // The newest fresh sample can have a measurement time of zero.
         for (i = configData->STDatasStruct.numST; i > 0; --i) {
             const int index = configData->stSensorOrder[i - 1];

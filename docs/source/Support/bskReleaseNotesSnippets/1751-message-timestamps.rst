@@ -12,3 +12,4 @@
 - :ref:`thrMomentumDumping` can fire on the first control interval after an update at time zero and counts each interval only once.
 - :ref:`inertialUKF` and :ref:`thrMomentumDumping` distinguish a first write at time zero from an unwritten input.
 - :ref:`inertialUKF` accepts the first star tracker measurement at payload time zero, including when published later.
+- :ref:`inertialUKF` waits for both the write time and the measurement time before consuming a star tracker sample, including at reset.
