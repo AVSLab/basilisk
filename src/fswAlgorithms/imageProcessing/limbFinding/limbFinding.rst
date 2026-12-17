@@ -14,6 +14,12 @@ The following diagram and table list all the module input and output messages.  
 set by the user from Python.  The message type contains a link to the message structure definition, while the
 description provides information on what this message is used for.
 
+The module decodes an image from ``imageInMsg`` only when its write time
+has arrived and its capture time (``timeTag``) matches the current update.
+It defers future images without publishing a new measurement.
+An old capture produces an invalid output. A file selected with
+``filename`` is independent of the input message timing.
+
 .. bsk-module-io:: limbFinding
     :caption: Module I/O Messages
 

@@ -27,6 +27,7 @@
 
 /* modify the path to reflect the new module names */
 #include "limbFinding.h"
+#include "architecture/utilities/cameraImage.h"
 #include "architecture/utilities/macroDefinitions.h"
 
 /*! The constructor for the HoughCircles module. It also sets some default values at its creation.  */
@@ -68,10 +69,8 @@ void LimbFinding::Reset(uint64_t CurrentSimNanos [[maybe_unused]])
 void LimbFinding::UpdateState(uint64_t CurrentSimNanos)
 {
     std::string dirName;
-    CameraImageMsgPayload imageBuffer;
     OpNavLimbMsgPayload limbMsg;
 
-    imageBuffer = this->imageInMsg.zeroMsgPayload;
     limbMsg = this->opnavLimbOutMsg.zeroMsgPayload;
 
     cv::Mat imageCV, blurred, edgeImage;
@@ -82,14 +81,16 @@ void LimbFinding::UpdateState(uint64_t CurrentSimNanos)
     }
 
     /*! - Read in the bitmap*/
-    if (this->imageInMsg.isLinked()) {
-        imageBuffer = this->imageInMsg();
-        this->sensorTimeTag = this->imageInMsg.timeWritten();
+    const auto sample = readCameraImage(this->imageInMsg, CurrentSimNanos);
+    if (sample.pending && this->filename.empty()) {
+        return;
     }
+    const auto& imageBuffer = sample.payload;
+    this->sensorTimeTag = sample.written;
     /* Added for debugging purposes*/
     if (!this->filename.empty()) {
         imageCV = imread(this->filename, cv::IMREAD_COLOR);
-    } else if (imageBuffer.valid == 1 && imageBuffer.timeTag >= CurrentSimNanos) {
+    } else if (sample.isCurrent(CurrentSimNanos)) {
         /*! - Recast image pointer to CV type*/
         std::vector<unsigned char> vectorBuffer((char*)imageBuffer.imagePointer,
                                                 (char*)imageBuffer.imagePointer + imageBuffer.imageBufferLength);

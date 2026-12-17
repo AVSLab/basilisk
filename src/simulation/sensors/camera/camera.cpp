@@ -29,6 +29,7 @@
 /* modify the path to reflect the new module names */
 #include "camera.h"
 #include "architecture/utilities/astroConstants.h"
+#include "architecture/utilities/cameraImage.h"
 #include "architecture/utilities/linearAlgebra.h"
 #include "architecture/utilities/macroDefinitions.h"
 #include "architecture/utilities/rigidBodyKinematics.h"
@@ -323,7 +324,6 @@ void Camera::UpdateState(uint64_t currentSimNanos)
 {
     this->localCurrentSimNanos = currentSimNanos;
     std::string localPath;
-    CameraImageMsgPayload imageBuffer = {};
     CameraImageMsgPayload imageOut;
     CameraConfigMsgPayload cameraMsg;
 
@@ -365,15 +365,17 @@ void Camera::UpdateState(uint64_t currentSimNanos)
         localPath = this->saveDir + std::to_string(static_cast<double>(currentSimNanos) * NANO2SEC) + ".png";
     }
     /*! - Read in the bitmap*/
-    if (this->imageInMsg.isLinked()) {
-        imageBuffer = this->imageInMsg();
-        this->sensorTimeTag = this->imageInMsg.timeWritten();
+    const auto sample = readCameraImage(this->imageInMsg, currentSimNanos);
+    if (sample.pending && this->filename.empty()) {
+        return;
     }
+    const auto& imageBuffer = sample.payload;
+    this->sensorTimeTag = sample.written;
 
     if (!this->filename.empty()) {
         imageCV = imread(this->filename, cv::IMREAD_COLOR);
         usingFilename = true;
-    } else if (imageBuffer.valid == 1 && imageBuffer.timeTag >= currentSimNanos) {
+    } else if (sample.isCurrent(currentSimNanos)) {
         /*! - Recast image pointer to CV type*/
         std::vector<unsigned char> vectorBuffer((char*)imageBuffer.imagePointer,
                                                 (char*)imageBuffer.imagePointer + imageBuffer.imageBufferLength);

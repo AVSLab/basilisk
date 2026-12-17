@@ -27,6 +27,11 @@
   asteroid position and velocity and spacecraft accumulated delta-v to
   the outputs correctly. On affected releases, publish inputs only when
   due and read these three quantities from the original input messages.
+- In Basilisk 2.12.2, :ref:`camera`, :ref:`houghCircles`, :ref:`limbFinding`
+  and :ref:`centerRadiusCNN` could process a future image early and publish
+  a result with the current timestamp. They now defer future write and
+  capture times (GitHub issue 1751). On affected releases, publish images
+  at their capture time.
 - In Basilisk 2.12.2, :ref:`pixelLineConverter`, :ref:`horizonOpNav` and
   :ref:`faultDetection` could publish a future measurement with the current
   write time, allowing downstream guidance to use it early. Each source
