@@ -33,6 +33,25 @@ if mujocoEnabled:
     from Basilisk.simulation import thrOnTimeToForce
 
 
+def test_future_pulse():
+    """Count down the active pulse while a future command waits for its write time."""
+    module = thrOnTimeToForce.ThrOnTimeToForce()
+    module.setThrMag([1.0])  # [N]
+    module.addThruster()
+    source = messaging.THRArrayOnTimeCmdMsg()
+    module.onTimeInMsg.subscribeTo(source)
+    epoch = 2**53  # [ns]
+    module.Reset(epoch)
+    data = messaging.THRArrayOnTimeCmdMsgPayload()
+    data.OnTimeRequest = [2e-9]  # [s]
+    source.write(data, epoch)
+    module.UpdateState(epoch)
+    source.write(data, epoch + 3)  # [ns]
+    for offset, force in [(1, 1.0), (2, 0.0), (3, 1.0), (4, 1.0), (5, 0.0)]:  # [ns, N]
+        module.UpdateState(epoch + offset)
+        assert module.thrusterForceOutMsgs[0].read().input == force
+
+
 def test_nanosecond_pulse_at_large_epoch():
     """Start a delayed command on receipt and expire it exactly one nanosecond later."""
     module = thrOnTimeToForce.ThrOnTimeToForce()

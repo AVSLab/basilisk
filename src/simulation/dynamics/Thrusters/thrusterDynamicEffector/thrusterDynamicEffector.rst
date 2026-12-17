@@ -61,6 +61,11 @@ Command Timing and Propellant Use
 The effector accepts the first eligible command and each later write.
 It distinguishes writes one nanosecond apart and ignores repeated or
 older timestamps, so a retained command cannot restart a burn.
+The thruster task defers a future write until its timestamp arrives.
+A command that is already due can remain queued while the spacecraft
+catches up. For manual reads, pass the current time in nanoseconds to
+``ReadInputs()`` to apply the same cutoff. Omitting the argument removes
+only the upper time limit.
 
 Run the publisher before the thruster task and stamp each request with
 its write time. A request read at a spacecraft step boundary affects

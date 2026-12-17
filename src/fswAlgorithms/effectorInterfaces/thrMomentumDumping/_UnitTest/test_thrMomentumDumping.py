@@ -76,6 +76,24 @@ def test_first_control_interval(epoch):
         assert module.thrusterOnTimeOutMsg.read().OnTimeRequest[0] == pytest.approx(expected)
 
 
+@pytest.mark.parametrize("request_tick, impulse_tick, before_reset", [(2, 0, False), (0, 2, False), (2, 2, True)])
+def test_future_dump_inputs(request_tick, impulse_tick, before_reset):
+    """Wait for both parts of a dump request, including a future write visible at reset."""
+    module, request, impulse = make_dump_controller()
+    step = 1_000_000_000  # [ns]
+    if not before_reset:
+        module.Reset(0)
+    data = messaging.THRArrayCmdForceMsgPayload()
+    data.thrForce = [1.0]  # [N s]
+    request.write(messaging.CmdTorqueBodyMsgPayload(), request_tick * step)
+    impulse.write(data, impulse_tick * step)
+    if before_reset:
+        module.Reset(0)
+    for tick, expected in enumerate([0.0, 0.0, 0.5, 0.0]):  # [s]
+        module.UpdateState(tick * step)
+        assert module.thrusterOnTimeOutMsg.read().OnTimeRequest[0] == expected
+
+
 def test_first_zero_time_request():
     """Wait for a complete request, process it once and ignore preexisting requests on reset."""
     module, request, impulse = make_dump_controller()

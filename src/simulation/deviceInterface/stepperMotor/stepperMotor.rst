@@ -11,7 +11,9 @@ unfinished motor actuation sequence. Because the stepper motor is unable to stop
 finish actuating through the current step before it can begin following a new reference command.
 
 After reset, the first written command is accepted even at time zero.
-Subsequent commands must have strictly increasing write times. The module
+Subsequent commands must have strictly increasing write times. A future
+command leaves the current step unchanged until its write time arrives.
+An idle motor starts a step no earlier than the command write time. The module
 compares integer nanoseconds so adjacent writes remain distinct during
 long simulations. The step clock starts at the reset time and measures
 elapsed nanoseconds from the start of each step. The acceleration changes

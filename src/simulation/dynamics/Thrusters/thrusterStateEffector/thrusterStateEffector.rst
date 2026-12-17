@@ -227,6 +227,12 @@ the task resumes.
 The effector queues observed commands with increasing write times.
 It distinguishes writes one nanosecond apart and ignores repeated or
 older timestamps, so a retained command cannot restart a burn.
+The thruster task defers a future write until its timestamp arrives.
+A command that is already due can remain queued while the spacecraft
+catches up. For manual reads, pass the current time in nanoseconds to
+``ReadInputs()`` to apply the same cutoff. Omitting the argument removes
+only the upper time limit.
+
 Each accepted request replaces the remaining on-time for its nozzle. Its
 duration is rounded to the nearest nanosecond. A request below ``MinOnTime``
 can continue an active response when the factor exceeds :math:`10^{-5}`.

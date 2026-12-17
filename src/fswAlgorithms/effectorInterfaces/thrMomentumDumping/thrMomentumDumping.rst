@@ -7,9 +7,11 @@ The output of the module is a setup of thruster firing times.  Each thruster can
 :download:`PDF Description </../../src/fswAlgorithms/effectorInterfaces/thrMomentumDumping/_Documentation/Basilisk-thrMomentumDumping-20160820.pdf>` contains further information on this module's function, how to run it, as well as testing.
 
 
-A momentum request present at reset is treated as already processed. If the
-input was unwritten at reset, the first request can have a write time of zero.
-A changed request starts a dump once the impulse input has been written.
+A momentum request due at or before reset is treated as already processed.
+A future request remains pending. If the input was unwritten at reset,
+the first request can have a write time of zero. A changed request starts
+a dump once both the request and the impulse input have been written
+and their write times have arrived.
 A retained request allows the current dump to continue without restarting it.
 The first update after reset publishes zero on-time and starts the control
 clock. Even if that update runs at time zero, a request can fire on the next

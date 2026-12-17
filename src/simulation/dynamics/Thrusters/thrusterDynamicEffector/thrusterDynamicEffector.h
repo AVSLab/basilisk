@@ -67,7 +67,7 @@ class ThrusterDynamicEffector final
     void addThruster(std::shared_ptr<THRSimConfig> newThruster, ReadFunctor<SCStatesMsgPayload> bodyStateReader);
     void UpdateState(uint64_t CurrentSimNanos) override;
     void writeOutputMessages(uint64_t CurrentClock);
-    bool ReadInputs();
+    bool ReadInputs(uint64_t currentSimNanos = UINT64_MAX);
     void ConfigureThrustRequests(double currentTime);
     void ComputeThrusterFire(const std::shared_ptr<THRSimConfig>& CurrentThruster, double currentTime);
     void ComputeThrusterShut(const std::shared_ptr<THRSimConfig>& CurrentThruster, double currentTime);

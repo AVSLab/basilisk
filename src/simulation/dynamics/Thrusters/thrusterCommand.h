@@ -49,9 +49,13 @@ struct Input
      * @param input On-time request subscriber.
      * @param count Number of configured nozzles, checked against the payload capacity for a linked input.
      * @param[out] requests [s] Requested on-time for each nozzle when a sample is available.
+     * @param currentSimNanos [ns] Latest eligible write time at this actuator update.
      * @return True for a new publisher write or a zero request from an unlinked input.
      */
-    bool read(ReadFunctor<THRArrayOnTimeCmdMsgPayload>& input, std::size_t count, std::vector<double>& requests)
+    bool read(ReadFunctor<THRArrayOnTimeCmdMsgPayload>& input,
+              std::size_t count,
+              std::vector<double>& requests,
+              uint64_t currentSimNanos)
     {
         requests.resize(count, 0.0); // [s]
         if (!input.isLinked()) {
@@ -63,7 +67,8 @@ struct Input
             return false;
         }
         const uint64_t epoch = input.timeWritten(); // [ns]
-        if (epoch < this->earliest || !isMessageNew(epoch, this->lastWrite.value_or(0), this->lastWrite.has_value())) {
+        if (epoch > currentSimNanos || epoch < this->earliest ||
+            !isMessageNew(epoch, this->lastWrite.value_or(0), this->lastWrite.has_value())) {
             return false;
         }
         this->lastWrite = epoch;

@@ -77,6 +77,38 @@ def test_overdue_step():
     assert state.stepCount == 1
 
 
+def test_future_step_command():
+    """Start an idle step when due and keep following it while a later command is pending."""
+    motor = stepperMotor.StepperMotor()
+    motor.setStepTime(1.0)  # [s]
+    motor.setStepAngle(0.1)  # [rad]
+    data = messaging.MotorStepCommandMsgPayload()
+    data.stepsCommanded = 1
+    epoch = 2**53  # [ns]
+    due = epoch + 1  # [ns]
+    source = messaging.MotorStepCommandMsg().write(data, due)
+    motor.motorStepCommandInMsg.subscribeTo(source)
+    motor.Reset(epoch)
+    motor.UpdateState(epoch)
+    assert motor.stepperMotorOutMsg.read().stepsCommanded == 0
+    motor.UpdateState(due)
+    start = motor.stepperMotorOutMsg.read()
+    assert start.stepsCommanded == 1
+    assert start.thetaDot == 0.0  # [rad/s]
+
+    data.stepsCommanded = -1
+    source.write(data, due + 2_000_000_000)  # [ns]
+    motor.UpdateState(due + 500_000_000)  # [ns]
+    halfway = motor.stepperMotorOutMsg.read()
+    assert halfway.stepsCommanded == 1
+    assert halfway.theta == pytest.approx(0.05)  # [rad]
+    motor.UpdateState(due + 1_000_000_000)  # [ns]
+    assert motor.stepperMotorOutMsg.read().stepCount == 1
+    motor.UpdateState(due + 2_000_000_000)  # [ns]
+    assert motor.stepperMotorOutMsg.read().stepsCommanded == -1
+    assert motor.stepperMotorOutMsg.read().theta == pytest.approx(0.1)  # [rad]
+
+
 def test_stepper_command_timestamps():
     """Accept zero and adjacent ticks at a large epoch, ignoring retained and older commands."""
     motor = stepperMotor.StepperMotor()
