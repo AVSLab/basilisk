@@ -34,6 +34,24 @@ cannot change, and new states cannot be added to a finalized manager.
 Setup errors propagate to the caller. The manager does not checkpoint values or
 provide a registration rollback operation.
 
+Spacecraft step timing
+----------------------
+
+In C++, the spacecraft sets ``inertialFrame.scheduledEndNanos`` before calling
+``applyPrescribedCommands()`` at the start of a forward step. The callback
+receives the accepted start tick. Effectors can use the two integer ticks
+to average an input over the full task interval. The target stays fixed
+through trial stages and adaptive substeps. The spacecraft clears it before
+evaluating endpoint mass properties and publishing the accepted state.
+
+Dynamic effectors with external pose messages can register a reader in
+``externalPoseReaders`` during linking. The spacecraft invokes the readers
+after refreshing the accepted hub and articulated poses and again before
+advancing from that epoch. This allows a message written on either side
+of a spacecraft update to match its parent by timestamp.
+Each effector owns its reader. The manager holds weak references and the
+spacecraft clears the list on reset.
+
 Native storage access
 ---------------------
 
