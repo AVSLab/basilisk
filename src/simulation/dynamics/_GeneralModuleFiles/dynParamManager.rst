@@ -49,6 +49,8 @@ Dynamic effectors with external pose messages can register a reader in
 after refreshing the accepted hub and articulated poses and again before
 advancing from that epoch. This allows a message written on either side
 of a spacecraft update to match its parent by timestamp.
+:ref:`thrusterDynamicEffector` also uses this callback to finish the ramp
+at the accepted time before applying commands for the next interval.
 Each effector owns its reader. The manager holds weak references and the
 spacecraft clears the list on reset.
 

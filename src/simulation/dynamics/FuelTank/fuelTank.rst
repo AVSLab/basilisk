@@ -84,7 +84,9 @@ A thruster effector can be attached to a tank effector to simulate fuel mass dep
     fuelTankEffector.addThrusterSet(thrustersEffector)
 
 For :ref:`thrusterStateEffector`, the analytical mean flow determines fuel
-consumption over each spacecraft step.
+consumption over each spacecraft step. For :ref:`thrusterDynamicEffector`,
+the tank evaluates flow at each stage using that stage's ramp factors
+and total fuel mass, including slosh particles, for blowdown.
 
 For both models the tank reports the instantaneous mass rate in
 ``fuelTankOutMsg.fuelMassDot``. When a nozzle first acquires

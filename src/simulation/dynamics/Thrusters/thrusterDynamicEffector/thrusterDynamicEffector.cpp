@@ -60,7 +60,6 @@ ThrusterDynamicEffector::ThrusterDynamicEffector()
     , mDotTotal(0.0)
     , fuelMass(-1.0)
     , prevFireTime(0.0)
-    , prevCommandTime(0xFFFFFFFFFFFFFFFF)
 {
     CallCounts = 0;
     forceExternal_B.fill(0.0);
@@ -82,12 +81,15 @@ ThrusterDynamicEffector::~ThrusterDynamicEffector() = default;
  *
  * @param[in] CurrentSimNanos [ns] Current simulation time.
  */
-void ThrusterDynamicEffector::Reset(uint64_t CurrentSimNanos [[maybe_unused]])
+void ThrusterDynamicEffector::Reset(uint64_t CurrentSimNanos)
 {
     this->validateConfiguration();
-    //! Clear out any currently firing thrusters and re-init cmd array
-    NewThrustCmds.clear();
-    NewThrustCmds.insert(this->NewThrustCmds.begin(), this->thrusterData.size(), 0.0);
+    this->NewThrustCmds.assign(this->thrusterData.size(), 0.0); // [s]
+    // Retain observed commands from the elapsed part of a slower spacecraft step.
+    while (!this->pendingCommands.empty() && this->pendingCommands.back().epoch >= CurrentSimNanos) {
+        this->pendingCommands.pop_back();
+    }
+    this->commandInput.reset(CurrentSimNanos);
     mDotTotal = 0.0;
 
     return;
@@ -145,33 +147,7 @@ void ThrusterDynamicEffector::validateConfiguration()
 bool ThrusterDynamicEffector::ReadInputs()
 {
     this->validateConfiguration();
-    this->NewThrustCmds.resize(this->thrusterData.size(), 0.0); // [s]
-    uint64_t i;
-    bool dataGood;
-
-    if (this->cmdsInMsg.isLinked()) {
-        // read the incoming command array
-        this->incomingCmdBuffer = this->cmdsInMsg();
-        dataGood = this->cmdsInMsg.isWritten();
-
-        // Check if message has already been read, if stale return
-        if (this->prevCommandTime == this->cmdsInMsg.timeWritten() || !dataGood) {
-            return (false);
-        }
-        this->prevCommandTime = this->cmdsInMsg.timeWritten();
-    } else {
-        this->incomingCmdBuffer = this->cmdsInMsg.zeroMsgPayload;
-        this->prevCommandTime = 0;
-        this->NewThrustCmds.assign(this->thrusterData.size(), 0.0); // [s]
-        return true;
-    }
-
-    // Set the NewThrustCmds vector.  Using the data() method for raw speed
-    double* CmdPtr;
-    for (i = 0, CmdPtr = NewThrustCmds.data(); i < this->thrusterData.size(); CmdPtr++, i++) {
-        *CmdPtr = this->incomingCmdBuffer.OnTimeRequest[i];
-    }
-    return (true);
+    return this->commandInput.read(this->cmdsInMsg, this->thrusterData.size(), this->NewThrustCmds);
 }
 
 /*! This method is used to read the new commands vector and set the thruster
@@ -213,6 +189,30 @@ void ThrusterDynamicEffector::ConfigureThrustRequests(double currentTime)
     }
 }
 
+/*! @brief Apply commands in time order before sampling either flow or force.
+ * @param time [s] Stage or accepted parent time.
+ * @note A command at the end of a step belongs to the following interval, including at the final RK stage.
+ */
+void ThrusterDynamicEffector::applyPendingCommands(double time)
+{
+    if (this->pendingCommands.empty()) {
+        return;
+    }
+    const auto accepted = this->parentFrame->acceptedTimeNanos;
+    const auto end = this->parentFrame->scheduledEndNanos;
+    auto next = this->pendingCommands.begin();
+    while (next != this->pendingCommands.end()) {
+        const double start = epochSeconds(next->epoch); // [s]
+        if (accepted ? next->epoch > *accepted : (!end || next->epoch >= *end || start > time)) {
+            break;
+        }
+        this->NewThrustCmds.swap(next->requests);
+        this->ConfigureThrustRequests(start);
+        ++next;
+    }
+    this->pendingCommands.erase(this->pendingCommands.begin(), next);
+}
+
 /*! @brief Discard previous mount availability before converting initial center-of-mass velocity to hub velocity.
  * @param frame Parent frame at tank registration.
  */
@@ -240,8 +240,23 @@ void ThrusterDynamicEffector::linkMounts(DynParamManager& states)
             thrusterOutput::invalidate(*this->thrusterOutMsgs.at(i), this->moduleID);
         }
     }
-    this->externalPoseReader =
-        std::make_shared<DynParamManager::ExternalPoseReader>([this]() { this->UpdateThrusterProperties(); });
+    this->externalPoseReader = std::make_shared<DynParamManager::ExternalPoseReader>([this]() {
+        if (this->parentFrame->acceptedTimeNanos && !this->parentFrame->scheduledEndNanos) {
+            const double time = epochSeconds(*this->parentFrame->acceptedTimeNanos); // [s]
+            // Euler has no endpoint stage. Finish the ramp before accepting commands at this tick.
+            // The aggregate load remains the one used by the integrator.
+            for (const auto& nozzle : this->thrusterData) {
+                if (time > this->prevFireTime) {
+                    this->evaluateOperatingPoint(nozzle, nozzle->ThrustOps, time);
+                } else if (this->fuelMass >= 0.0) {
+                    this->applyBlowdown(nozzle, nozzle->ThrustOps);
+                }
+            }
+            this->prevFireTime = time;
+            this->applyPendingCommands(time);
+        }
+        this->UpdateThrusterProperties();
+    });
     states.externalPoseReaders.emplace_back(this->externalPoseReader);
 }
 
@@ -357,6 +372,7 @@ void ThrusterDynamicEffector::linkInProperties(DynParamManager& properties)
  */
 void ThrusterDynamicEffector::computeForceTorque(double integTime, double timeStep [[maybe_unused]])
 {
+    this->applyPendingCommands(integTime);
     // Save omega_BN_B
     Eigen::Vector3d omegaLocal_BN_B;
     if (!this->stateNameOfSigma.empty()) {
@@ -372,15 +388,7 @@ void ThrusterDynamicEffector::computeForceTorque(double integTime, double timeSt
     for (size_t index = 0; index < this->thrusterData.size(); ++index) {
         const auto& it = this->thrusterData[index];
         auto& ops = it->ThrustOps;
-        if (this->fuelMass >= 0.0 && (!it->thrBlowDownCoeff.empty() || !it->ispBlowDownCoeff.empty())) {
-            this->computeBlowDownDecay(it);
-        }
-        const double dt = integTime - this->prevFireTime; // [s]
-        if (ops.ThrustOnCmd > 0.0 && ops.ThrusterStartTime + ops.ThrustOnCmd - integTime >= -dt * 1e-9) {
-            this->ComputeThrusterFire(it, integTime);
-        } else if (ops.ThrustFactor > 0.0) {
-            this->ComputeThrusterShut(it, integTime);
-        }
+        this->evaluateOperatingPoint(it, ops, integTime);
 
         // Firing and ramp clocks advance while waiting for the first valid external pose.
         auto& mount = this->mounts.at(index);
@@ -455,30 +463,61 @@ void ThrusterDynamicEffector::addThruster(std::shared_ptr<THRSimConfig> newThrus
  */
 void ThrusterDynamicEffector::computeBlowDownDecay(const std::shared_ptr<THRSimConfig>& CurrentThruster)
 {
-    THROperation* ops = &(CurrentThruster->ThrustOps);
+    this->applyBlowdown(CurrentThruster, CurrentThruster->ThrustOps);
+}
 
-    if (!CurrentThruster->thrBlowDownCoeff.empty()) {
+void ThrusterDynamicEffector::applyBlowdown(const std::shared_ptr<THRSimConfig>& nozzle, THROperation& ops) const
+{
+
+    if (!nozzle->thrBlowDownCoeff.empty()) {
         double thrustBlowDown = 0.0;
         double thrOrder = 1.0;
-        for (auto thrCoeff = CurrentThruster->thrBlowDownCoeff.rbegin();
-             thrCoeff != CurrentThruster->thrBlowDownCoeff.rend();
+        for (auto thrCoeff = nozzle->thrBlowDownCoeff.rbegin(); thrCoeff != nozzle->thrBlowDownCoeff.rend();
              thrCoeff++) {
             thrustBlowDown += *thrCoeff * thrOrder;
             thrOrder *= fuelMass; // Fuel mass assigned in fuel tank's updateEffectorMassProps method
         }
-        ops->thrustBlowDownFactor = std::clamp(thrustBlowDown / CurrentThruster->MaxThrust, double(0.0), double(1.0));
+        ops.thrustBlowDownFactor = std::clamp(thrustBlowDown / nozzle->MaxThrust, double(0.0), double(1.0));
     }
 
-    if (!CurrentThruster->ispBlowDownCoeff.empty()) {
+    if (!nozzle->ispBlowDownCoeff.empty()) {
         double ispBlowDown = 0.0;
         double ispOrder = 1.0;
-        for (auto ispCoeff = CurrentThruster->ispBlowDownCoeff.rbegin();
-             ispCoeff != CurrentThruster->ispBlowDownCoeff.rend();
+        for (auto ispCoeff = nozzle->ispBlowDownCoeff.rbegin(); ispCoeff != nozzle->ispBlowDownCoeff.rend();
              ispCoeff++) {
             ispBlowDown += *ispCoeff * ispOrder;
             ispOrder *= fuelMass; // Fuel mass assigned in fuel tank's updateEffectorMassProps method
         }
-        ops->ispBlowDownFactor = std::clamp(ispBlowDown / CurrentThruster->steadyIsp, double(0.0), double(1.0));
+        ops.ispBlowDownFactor = std::clamp(ispBlowDown / nozzle->steadyIsp, double(0.0), double(1.0));
+    }
+}
+
+/*! @brief Evaluate ramp and blowdown factors for both load and tank calculations.
+ * @param nozzle Configured nozzle.
+ * @param[in,out] ops Operating data or a private copy for a flow evaluation.
+ * @param time [s] Integration stage time.
+ */
+void ThrusterDynamicEffector::evaluateOperatingPoint(const std::shared_ptr<THRSimConfig>& nozzle,
+                                                     THROperation& ops,
+                                                     double time)
+{
+    if (this->fuelMass >= 0.0) {
+        this->applyBlowdown(nozzle, ops);
+    }
+    const double dt = time - this->prevFireTime;                             // [s]
+    const double remaining = ops.ThrusterStartTime + ops.ThrustOnCmd - time; // [s]
+    bool firing = remaining >= -dt * 1e-9;
+    if (this->parentFrame && this->parentFrame->originReady) {
+        // At a step-aligned cutoff the last stage sees the burn, the next step starts in shutdown.
+        const auto end = this->parentFrame->scheduledEndNanos;
+        const double tolerance = 4.0 * std::numeric_limits<double>::epsilon() * std::abs(time); // [s]
+        firing = remaining > tolerance ||
+                 (remaining >= -tolerance && (!end || std::abs(epochSeconds(*end) - time) <= tolerance));
+    }
+    if (ops.ThrustOnCmd > 0.0 && firing) {
+        this->advanceOnRamp(nozzle, ops, time);
+    } else if (ops.ThrustFactor > 0.0) {
+        this->advanceOffRamp(nozzle, ops, time);
     }
 }
 
@@ -488,16 +527,27 @@ void ThrusterDynamicEffector::computeBlowDownDecay(const std::shared_ptr<THRSimC
  */
 void ThrusterDynamicEffector::computeStateContribution(double integTime)
 {
+    this->applyPendingCommands(integTime);
     this->mDotTotal = 0.0; // [kg/s]
     this->stateDerivContribution.setZero();
+    // A first mount match can refresh flow after a command for the next interval was read.
+    // Use the completed ramp for that sample, just as the nozzle output does.
+    const bool acceptedSample = this->parentFrame && !this->parentFrame->scheduledEndNanos &&
+                                this->parentFrame->acceptedTimeNanos &&
+                                epochSeconds(*this->parentFrame->acceptedTimeNanos) == integTime;
     for (size_t i = 0; i < this->thrusterData.size(); ++i) {
         auto& mount = this->mounts.at(i);
         if (!mount.ready() && !(this->initialFlowEpoch && mount.pose.isWritten() &&
                                 mount.pose.timeWritten() == *this->initialFlowEpoch)) {
             continue;
         }
+        // The tank evaluates flow before force. Preview the stage without advancing the live ramp clocks.
         const auto& nozzle = this->thrusterData[i];
-        this->mDotTotal += nozzleMassFlow(*nozzle, nozzle->ThrustOps);
+        auto sample = nozzle->ThrustOps;
+        if (this->initialFlowEpoch || (this->parentFrame && this->parentFrame->originReady && !acceptedSample)) {
+            this->evaluateOperatingPoint(nozzle, sample, integTime);
+        }
+        this->mDotTotal += nozzleMassFlow(*nozzle, sample);
     }
     this->stateDerivContribution(0) = this->mDotTotal;
 
@@ -514,31 +564,37 @@ void ThrusterDynamicEffector::computeStateContribution(double integTime)
 void ThrusterDynamicEffector::ComputeThrusterFire(const std::shared_ptr<THRSimConfig>& CurrentThruster,
                                                   double currentTime)
 {
+    this->advanceOnRamp(CurrentThruster, CurrentThruster->ThrustOps, currentTime);
+}
+
+void ThrusterDynamicEffector::advanceOnRamp(const std::shared_ptr<THRSimConfig>& nozzle,
+                                            THROperation& ops,
+                                            double currentTime)
+{
     std::vector<THRTimePair>::iterator it;
-    THROperation* ops = &(CurrentThruster->ThrustOps);
     // Set the current ramp time for the thruster firing
-    if (ops->ThrustOnRampTime == 0.0 && CurrentThruster->ThrusterOnRamp.size() > 0) {
-        ops->ThrustOnRampTime = thrFactorToTime(CurrentThruster, &(CurrentThruster->ThrusterOnRamp));
+    if (ops.ThrustOnRampTime == 0.0 && nozzle->ThrusterOnRamp.size() > 0) {
+        ops.ThrustOnRampTime = thrFactorToTime(nozzle, &(nozzle->ThrusterOnRamp));
     }
-    double LocalOnRamp = (currentTime - ops->PreviousIterTime) + ops->ThrustOnRampTime;
+    double LocalOnRamp = (currentTime - ops.PreviousIterTime) + ops.ThrustOnRampTime;
     LocalOnRamp = LocalOnRamp >= 0.0 ? LocalOnRamp : 0.0;
     double prevValidThrFactor = 0.0;
     double prevValidIspFactor = 0.0;
     double prevValidDelta = 0.0;
 
     // Iterate through the on-ramp for the thruster data to find where we are in ramp
-    for (it = CurrentThruster->ThrusterOnRamp.begin(); it != CurrentThruster->ThrusterOnRamp.end(); it++) {
+    for (it = nozzle->ThrusterOnRamp.begin(); it != nozzle->ThrusterOnRamp.end(); it++) {
         // If the current on-time is less than the ramp delta, set that ramp thrust factor
         if (LocalOnRamp < it->TimeDelta) {
-            ops->ThrustFactor = (it->ThrustFactor - prevValidThrFactor) / (it->TimeDelta - prevValidDelta) *
-                                    (LocalOnRamp - prevValidDelta) +
-                                prevValidThrFactor;
-            ops->IspFactor = (it->IspFactor - prevValidIspFactor) / (it->TimeDelta - prevValidDelta) *
-                                 (LocalOnRamp - prevValidDelta) +
-                             prevValidIspFactor;
-            ops->ThrustOnRampTime = LocalOnRamp;
-            ops->totalOnTime += (currentTime - ops->PreviousIterTime);
-            ops->PreviousIterTime = currentTime;
+            ops.ThrustFactor = (it->ThrustFactor - prevValidThrFactor) / (it->TimeDelta - prevValidDelta) *
+                                   (LocalOnRamp - prevValidDelta) +
+                               prevValidThrFactor;
+            ops.IspFactor = (it->IspFactor - prevValidIspFactor) / (it->TimeDelta - prevValidDelta) *
+                                (LocalOnRamp - prevValidDelta) +
+                            prevValidIspFactor;
+            ops.ThrustOnRampTime = LocalOnRamp;
+            ops.totalOnTime += (currentTime - ops.PreviousIterTime);
+            ops.PreviousIterTime = currentTime;
             return;
         }
         prevValidThrFactor = it->ThrustFactor;
@@ -547,11 +603,11 @@ void ThrusterDynamicEffector::ComputeThrusterFire(const std::shared_ptr<THRSimCo
     }
     // If we did not find the current time in the on-ramp, then we are at steady-state
 
-    ops->ThrustOnSteadyTime += (currentTime - ops->PreviousIterTime);
-    ops->totalOnTime += (currentTime - ops->PreviousIterTime);
-    ops->PreviousIterTime = currentTime;
-    ops->ThrustFactor = ops->IspFactor = 1.0;
-    ops->ThrustOffRampTime = 0.0;
+    ops.ThrustOnSteadyTime += (currentTime - ops.PreviousIterTime);
+    ops.totalOnTime += (currentTime - ops.PreviousIterTime);
+    ops.PreviousIterTime = currentTime;
+    ops.ThrustFactor = ops.IspFactor = 1.0;
+    ops.ThrustOffRampTime = 0.0;
 }
 
 /*! This method is used to go through the process of shutting down a thruster
@@ -565,30 +621,36 @@ void ThrusterDynamicEffector::ComputeThrusterFire(const std::shared_ptr<THRSimCo
 void ThrusterDynamicEffector::ComputeThrusterShut(const std::shared_ptr<THRSimConfig>& CurrentThruster,
                                                   double currentTime)
 {
+    this->advanceOffRamp(CurrentThruster, CurrentThruster->ThrustOps, currentTime);
+}
+
+void ThrusterDynamicEffector::advanceOffRamp(const std::shared_ptr<THRSimConfig>& nozzle,
+                                             THROperation& ops,
+                                             double currentTime)
+{
     std::vector<THRTimePair>::iterator it;
-    THROperation* ops = &(CurrentThruster->ThrustOps);
 
     // Set the current off-ramp time based on the previous clock time and now
-    if (ops->ThrustOffRampTime == 0.0 && CurrentThruster->ThrusterOffRamp.size() > 0) {
-        ops->ThrustOffRampTime = thrFactorToTime(CurrentThruster, &(CurrentThruster->ThrusterOffRamp));
+    if (ops.ThrustOffRampTime == 0.0 && nozzle->ThrusterOffRamp.size() > 0) {
+        ops.ThrustOffRampTime = thrFactorToTime(nozzle, &(nozzle->ThrusterOffRamp));
     }
-    double LocalOffRamp = (currentTime - ops->PreviousIterTime) + ops->ThrustOffRampTime;
+    double LocalOffRamp = (currentTime - ops.PreviousIterTime) + ops.ThrustOffRampTime;
     LocalOffRamp = LocalOffRamp >= 0.0 ? LocalOffRamp : 0.0;
     double prevValidThrFactor = 1.0;
     double prevValidIspFactor = 1.0;
     double prevValidDelta = 0.0;
     // Iterate through the off-ramp to find the place where we are in the shutdown ramp
-    for (it = CurrentThruster->ThrusterOffRamp.begin(); it != CurrentThruster->ThrusterOffRamp.end(); it++) {
+    for (it = nozzle->ThrusterOffRamp.begin(); it != nozzle->ThrusterOffRamp.end(); it++) {
         // Once we find the location in the off-ramp, set that thrust factor to current
         if (LocalOffRamp < it->TimeDelta) {
-            ops->ThrustFactor = (it->ThrustFactor - prevValidThrFactor) / (it->TimeDelta - prevValidDelta) *
-                                    (LocalOffRamp - prevValidDelta) +
-                                prevValidThrFactor;
-            ops->IspFactor = (it->IspFactor - prevValidIspFactor) / (it->TimeDelta - prevValidDelta) *
-                                 (LocalOffRamp - prevValidDelta) +
-                             prevValidIspFactor;
-            ops->ThrustOffRampTime = LocalOffRamp;
-            ops->PreviousIterTime = currentTime;
+            ops.ThrustFactor = (it->ThrustFactor - prevValidThrFactor) / (it->TimeDelta - prevValidDelta) *
+                                   (LocalOffRamp - prevValidDelta) +
+                               prevValidThrFactor;
+            ops.IspFactor = (it->IspFactor - prevValidIspFactor) / (it->TimeDelta - prevValidDelta) *
+                                (LocalOffRamp - prevValidDelta) +
+                            prevValidIspFactor;
+            ops.ThrustOffRampTime = LocalOffRamp;
+            ops.PreviousIterTime = currentTime;
             return;
         }
         prevValidThrFactor = it->ThrustFactor;
@@ -596,8 +658,8 @@ void ThrusterDynamicEffector::ComputeThrusterShut(const std::shared_ptr<THRSimCo
         prevValidDelta = it->TimeDelta;
     }
     // If we did not find the location in the off-ramp, we've reached the end state and zero thrust
-    ops->ThrustFactor = ops->IspFactor = 0.0;
-    ops->ThrustOnRampTime = 0.0;
+    ops.ThrustFactor = ops.IspFactor = 0.0;
+    ops.ThrustOnRampTime = 0.0;
 }
 
 /*! This method finds the location in the time in the specified ramp that
@@ -655,7 +717,24 @@ void ThrusterDynamicEffector::UpdateState(uint64_t CurrentSimNanos)
 {
     // Read the inputs and then call ConfigureThrustRequests to set up dynamics
     if (this->ReadInputs()) {
-        this->ConfigureThrustRequests(static_cast<double>(this->prevCommandTime) * NANO2SEC);
+        const uint64_t epoch = this->commandInput.lastWrite.value_or(CurrentSimNanos);
+        if (!this->commandInput.lastWrite) {
+            this->commandInput.reset(CurrentSimNanos);
+        }
+        // A replacement or disconnect supersedes requests from this tick onward.
+        while (!this->pendingCommands.empty() && this->pendingCommands.back().epoch >= epoch) {
+            this->pendingCommands.pop_back();
+        }
+        if (this->parentFrame && this->parentFrame->acceptedTimeNanos &&
+            epoch > *this->parentFrame->acceptedTimeNanos) {
+            this->pendingCommands.push_back({ epoch, this->NewThrustCmds });
+        } else {
+            // Standalone callers use the original nanosecond conversion for their ramp clocks.
+            const double start = this->parentFrame && this->parentFrame->acceptedTimeNanos
+                                     ? epochSeconds(epoch)
+                                     : static_cast<double>(epoch) * NANO2SEC; // [s]
+            this->ConfigureThrustRequests(start);
+        }
     }
     this->UpdateThrusterProperties();
     this->writeOutputMessages(CurrentSimNanos);

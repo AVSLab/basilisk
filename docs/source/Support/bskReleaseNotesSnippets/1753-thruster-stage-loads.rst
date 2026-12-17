@@ -1,8 +1,10 @@
 - :ref:`thrusterStateEffector` now solves its first-order response analytically. The average thrust factor over each spacecraft task interval drives force, torque and propellant use, including for short pulses. Telemetry reports instantaneous endpoint values (issue 1753).
 - Schedule :ref:`thrusterStateEffector` to read each command. Disabling the task stops new reads while accepted pulses continue. Commands read at their write tick take effect from that tick, independent of spacecraft task priority.
+- Disconnecting ``cmdsInMsg`` cancels the active request when either thruster set next runs. A new write at the disconnect tick is accepted. Older commands cannot restart the firing.
 - Resetting a faster :ref:`thrusterStateEffector` task preserves the impulse delivered before reset, including pulses the spacecraft has yet to integrate.
 - After a spacecraft reset, both thruster models wait for a matching external mount pose. The first match updates instantaneous loads and tank flow without changing impulse or propellant use for the completed step.
 - With a matching pose at reset, both thruster models include initial propellant flow when converting center-of-mass velocity to hub velocity for an offset tank.
+- :ref:`thrusterDynamicEffector` uses consistent ramp and blowdown factors for stage loads and tank depletion. Step-aligned starts and cutoffs take effect in the correct interval for either task priority.
 - Both thruster effectors clear stale external nozzle messages on spacecraft reset without disconnecting subscribers.
 - Pulse boundaries leave the integration schedule and stochastic noise sequence unchanged. Reduce the spacecraft task period to check :ref:`pointing, displacement and flexible-mode accuracy <thrusterAveragingLimits>`.
 - With ``updateOnly = False``, :ref:`thrusterDynamicEffector` and :ref:`thrusterStateEffector` now account for :ref:`momentum carried by the exhaust <thrusterExpelledMomentum>` using the correct reaction signs, nozzle offset and circular exit geometry.
