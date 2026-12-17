@@ -33,6 +33,12 @@
 #include <utility>
 
 namespace {
+// Allow for rounding when stage times and command or ramp boundaries are computed separately.
+double timeTolerance(double time)
+{
+    return 4.0 * std::numeric_limits<double>::epsilon() * std::abs(time); // [s]
+}
+
 // Refresh only the nozzle's operating data. The aggregate loads belong to the dynamics evaluation.
 thrusterOutput::NozzleLoad updateNozzleLoad(THRSimConfig& nozzle, const BodyToHubInfo& mount)
 {
@@ -388,7 +394,7 @@ void ThrusterDynamicEffector::computeForceTorque(double integTime, double timeSt
     for (size_t index = 0; index < this->thrusterData.size(); ++index) {
         const auto& it = this->thrusterData[index];
         auto& ops = it->ThrustOps;
-        this->evaluateOperatingPoint(it, ops, integTime);
+        const double flow = this->evaluateOperatingPoint(it, ops, integTime); // [kg/s]
 
         // Firing and ramp clocks advance while waiting for the first valid external pose.
         auto& mount = this->mounts.at(index);
@@ -402,7 +408,7 @@ void ThrusterDynamicEffector::computeForceTorque(double integTime, double timeSt
         this->torqueExternalPntB_B += load.torquePntB_B;
 
         if (!it->updateOnly) {
-            thruster::addExpelledMomentum(nozzleMassFlow(*it, ops),
+            thruster::addExpelledMomentum(flow,
                                           it->areaNozzle,
                                           load.location_B,
                                           load.direction_B,
@@ -496,10 +502,11 @@ void ThrusterDynamicEffector::applyBlowdown(const std::shared_ptr<THRSimConfig>&
  * @param nozzle Configured nozzle.
  * @param[in,out] ops Operating data or a private copy for a flow evaluation.
  * @param time [s] Integration stage time.
+ * @return [kg/s] Outward mass flow for the tank and exhaust reaction at this stage.
  */
-void ThrusterDynamicEffector::evaluateOperatingPoint(const std::shared_ptr<THRSimConfig>& nozzle,
-                                                     THROperation& ops,
-                                                     double time)
+double ThrusterDynamicEffector::evaluateOperatingPoint(const std::shared_ptr<THRSimConfig>& nozzle,
+                                                       THROperation& ops,
+                                                       double time)
 {
     if (this->fuelMass >= 0.0) {
         this->applyBlowdown(nozzle, ops);
@@ -510,15 +517,16 @@ void ThrusterDynamicEffector::evaluateOperatingPoint(const std::shared_ptr<THRSi
     if (this->parentFrame && this->parentFrame->originReady) {
         // At a step-aligned cutoff the last stage sees the burn, the next step starts in shutdown.
         const auto end = this->parentFrame->scheduledEndNanos;
-        const double tolerance = 4.0 * std::numeric_limits<double>::epsilon() * std::abs(time); // [s]
+        const double tolerance = timeTolerance(time); // [s]
         firing = remaining > tolerance ||
                  (remaining >= -tolerance && (!end || std::abs(epochSeconds(*end) - time) <= tolerance));
     }
     if (ops.ThrustOnCmd > 0.0 && firing) {
         this->advanceOnRamp(nozzle, ops, time);
     } else if (ops.ThrustFactor > 0.0) {
-        this->advanceOffRamp(nozzle, ops, time);
+        return this->advanceOffRamp(nozzle, ops, time);
     }
+    return nozzleMassFlow(*nozzle, ops);
 }
 
 /*! This method computes contributions to the fuel mass depletion.
@@ -543,11 +551,12 @@ void ThrusterDynamicEffector::computeStateContribution(double integTime)
         }
         // The tank evaluates flow before force. Preview the stage without advancing the live ramp clocks.
         const auto& nozzle = this->thrusterData[i];
-        auto sample = nozzle->ThrustOps;
         if (this->initialFlowEpoch || (this->parentFrame && this->parentFrame->originReady && !acceptedSample)) {
-            this->evaluateOperatingPoint(nozzle, sample, integTime);
+            auto sample = nozzle->ThrustOps;
+            this->mDotTotal += this->evaluateOperatingPoint(nozzle, sample, integTime);
+        } else {
+            this->mDotTotal += nozzleMassFlow(*nozzle, nozzle->ThrustOps);
         }
-        this->mDotTotal += nozzleMassFlow(*nozzle, sample);
     }
     this->stateDerivContribution(0) = this->mDotTotal;
 
@@ -624,9 +633,15 @@ void ThrusterDynamicEffector::ComputeThrusterShut(const std::shared_ptr<THRSimCo
     this->advanceOffRamp(CurrentThruster, CurrentThruster->ThrustOps, currentTime);
 }
 
-void ThrusterDynamicEffector::advanceOffRamp(const std::shared_ptr<THRSimConfig>& nozzle,
-                                             THROperation& ops,
-                                             double currentTime)
+/*! @brief Advance the shutdown ramp and set both factors to zero at its end.
+ * @param nozzle Configured nozzle.
+ * @param[in,out] ops Operating data or a private copy for a flow evaluation.
+ * @param currentTime [s] Time at which to evaluate the ramp.
+ * @return [kg/s] Outward flow, using the left limit for the last stage of a step ending at shutdown.
+ */
+double ThrusterDynamicEffector::advanceOffRamp(const std::shared_ptr<THRSimConfig>& nozzle,
+                                               THROperation& ops,
+                                               double currentTime)
 {
     std::vector<THRTimePair>::iterator it;
 
@@ -639,8 +654,23 @@ void ThrusterDynamicEffector::advanceOffRamp(const std::shared_ptr<THRSimConfig>
     double prevValidThrFactor = 1.0;
     double prevValidIspFactor = 1.0;
     double prevValidDelta = 0.0;
+    double endFlow = 0.0;                                // [kg/s]
+    const double tolerance = timeTolerance(currentTime); // [s]
     // Iterate through the off-ramp to find the place where we are in the shutdown ramp
     for (it = nozzle->ThrusterOffRamp.begin(); it != nozzle->ThrusterOffRamp.end(); it++) {
+        if (it + 1 == nozzle->ThrusterOffRamp.end() && std::abs(LocalOffRamp - it->TimeDelta) <= tolerance) {
+            // When both factors fall linearly to zero, their ratio is constant on the last segment.
+            // Integrate that flow through the final stage, then publish zero flow at the accepted tick.
+            if (it->ThrustFactor == 0.0 && it->IspFactor == 0.0 && this->parentFrame &&
+                this->parentFrame->scheduledEndNanos &&
+                std::abs(epochSeconds(*this->parentFrame->scheduledEndNanos) - currentTime) <= tolerance) {
+                auto limit = ops;
+                limit.ThrustFactor = prevValidThrFactor;
+                limit.IspFactor = prevValidIspFactor;
+                endFlow = nozzleMassFlow(*nozzle, limit);
+            }
+            break;
+        }
         // Once we find the location in the off-ramp, set that thrust factor to current
         if (LocalOffRamp < it->TimeDelta) {
             ops.ThrustFactor = (it->ThrustFactor - prevValidThrFactor) / (it->TimeDelta - prevValidDelta) *
@@ -651,7 +681,7 @@ void ThrusterDynamicEffector::advanceOffRamp(const std::shared_ptr<THRSimConfig>
                             prevValidIspFactor;
             ops.ThrustOffRampTime = LocalOffRamp;
             ops.PreviousIterTime = currentTime;
-            return;
+            return nozzleMassFlow(*nozzle, ops);
         }
         prevValidThrFactor = it->ThrustFactor;
         prevValidIspFactor = it->IspFactor;
@@ -660,6 +690,7 @@ void ThrusterDynamicEffector::advanceOffRamp(const std::shared_ptr<THRSimConfig>
     // If we did not find the location in the off-ramp, we've reached the end state and zero thrust
     ops.ThrustFactor = ops.IspFactor = 0.0;
     ops.ThrustOnRampTime = 0.0;
+    return endFlow;
 }
 
 /*! This method finds the location in the time in the specified ramp that

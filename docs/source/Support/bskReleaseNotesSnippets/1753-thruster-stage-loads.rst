@@ -5,6 +5,7 @@
 - After a spacecraft reset, both thruster models wait for a matching external mount pose. The first match updates instantaneous loads and tank flow without changing impulse or propellant use for the completed step.
 - With a matching pose at reset, both thruster models include initial propellant flow when converting center-of-mass velocity to hub velocity for an offset tank.
 - :ref:`thrusterDynamicEffector` uses consistent ramp and blowdown factors for stage loads and tank depletion. Step-aligned starts and cutoffs take effect in the correct interval for either task priority.
+- When thrust and specific impulse reach zero together, :ref:`thrusterDynamicEffector` now reports zero flow at shutdown and preserves the propellant consumed through the final ramp segment.
 - Both thruster effectors clear stale external nozzle messages on spacecraft reset without disconnecting subscribers.
 - Pulse boundaries leave the integration schedule and stochastic noise sequence unchanged. Reduce the spacecraft task period to check :ref:`pointing, displacement and flexible-mode accuracy <thrusterAveragingLimits>`.
 - With ``updateOnly = False``, :ref:`thrusterDynamicEffector` and :ref:`thrusterStateEffector` now account for :ref:`momentum carried by the exhaust <thrusterExpelledMomentum>` using the correct reaction signs, nozzle offset and circular exit geometry.

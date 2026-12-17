@@ -112,9 +112,9 @@ class ThrusterDynamicEffector final
     void prepareInitialFlow(const DynParamManager::InertialFrame& frame);
     std::optional<uint64_t> initialFlowEpoch; //!< [ns] Reset time before the parent pose is available.
     std::vector<std::weak_ptr<std::function<void(double)>>> tankFlowCallbacks;
-    void evaluateOperatingPoint(const std::shared_ptr<THRSimConfig>& nozzle, THROperation& ops, double time);
+    double evaluateOperatingPoint(const std::shared_ptr<THRSimConfig>& nozzle, THROperation& ops, double time);
     void advanceOnRamp(const std::shared_ptr<THRSimConfig>& nozzle, THROperation& ops, double time);
-    void advanceOffRamp(const std::shared_ptr<THRSimConfig>& nozzle, THROperation& ops, double time);
+    double advanceOffRamp(const std::shared_ptr<THRSimConfig>& nozzle, THROperation& ops, double time);
     void applyBlowdown(const std::shared_ptr<THRSimConfig>& nozzle, THROperation& ops) const;
     void linkMounts(DynParamManager& states);
     std::shared_ptr<DynParamManager::ExternalPoseReader> externalPoseReader;
