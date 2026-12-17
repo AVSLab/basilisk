@@ -27,8 +27,10 @@ Saved Heading
 -------------
 The first valid image can arrive at time zero. Each subsequent valid image
 must have a strictly later write time. A future image is deferred until its
-write time. A new valid image takes precedence even when the previous
-heading expires on the same update.
+write time. A positive ``timeOut`` applies from the write time, even on
+the first read. If the first read occurs at or after that limit, the
+image cannot start tracking. A new valid image within the limit takes
+precedence even when the previous heading expires on the same update.
 
 The module saves the target heading in inertial frame components. Between
 images, it maps the saved heading into the camera frame using the current

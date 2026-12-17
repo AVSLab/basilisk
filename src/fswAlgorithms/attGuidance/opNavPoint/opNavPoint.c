@@ -117,8 +117,10 @@ void Update_opNavPoint(OpNavPointConfig* configData, uint64_t callTime, int64_t 
     /*! - Read the current target vector estimate*/
     if (OpNavMsg_C_isWritten(&configData->opnavDataInMsg)) {
         writeTime = OpNavMsg_C_timeWritten(&configData->opnavDataInMsg);
+        // A positive timeout applies on the first read too. Zero allows one update per valid write.
         if (writeTime <= callTime &&
-            isMessageNew(writeTime, configData->lastTime, configData->hasReceivedMeasurement)) {
+            isMessageNew(writeTime, configData->lastTime, configData->hasReceivedMeasurement) &&
+            (configData->timeOut <= 0.0 || !isMessageExpired(callTime, writeTime, configData->timeOut))) {
             opNavMsg = OpNavMsg_C_read(&configData->opnavDataInMsg);
             newValidMeasurement = opNavMsg.valid == 1;
         }

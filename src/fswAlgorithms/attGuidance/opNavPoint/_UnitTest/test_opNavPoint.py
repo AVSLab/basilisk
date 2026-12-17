@@ -550,8 +550,9 @@ def test_defaultTimeOut():
 
 @pytest.mark.parametrize("timeout", [0.3, 300_000_000 * mc.NANO2SEC, 1_001_000_000 * mc.NANO2SEC, 2.0])  # [s]
 @pytest.mark.parametrize("offset", [-1, 0, 1, 2**53 + 1])  # [ns]
-def test_heading_expiration_at_large_epoch(timeout, offset):
-    """Wait for the first valid write and expire its retained heading exactly at timeout."""
+@pytest.mark.parametrize("delayed_read", [False, True])
+def test_heading_expiration_at_large_epoch(timeout, offset, delayed_read):
+    """Apply the same positive timeout to the first read and to a previously saved heading."""
     module = opNavPoint.opNavPoint()
     module.alignAxis_C = [0.0, 0.0, 1.0]
     module.smallAngle = 1e-6  # [rad]
@@ -575,12 +576,23 @@ def test_heading_expiration_at_large_epoch(timeout, offset):
     source.write(data, epoch)
     module.UpdateState(epoch - 1)
     assert not module.hasReceivedMeasurement
-    module.UpdateState(epoch)
-    assert module.lastTime == epoch
+    if not delayed_read:
+        module.UpdateState(epoch)
+        assert module.lastTime == epoch
     elapsed = mc.sec2nano(timeout) + offset  # [ns]
-    module.UpdateState(epoch + elapsed)
+    now = epoch + elapsed  # [ns]
+    module.UpdateState(now)
     expected = np.zeros(3) if offset < 0 else module.omega_RN_B
     np.testing.assert_allclose(module.attGuidanceOutMsg.read().omega_RN_B, expected, atol=1e-12)  # [rad/s]
+    if delayed_read and offset >= 0:
+        assert not module.hasReceivedMeasurement
+        np.testing.assert_array_equal(module.attGuidanceOutMsg.read().sigma_BR, np.zeros(3))
+
+    # A new, on-time image must restore tracking even after the delayed image expired.
+    source.write(data, now + 1)
+    module.UpdateState(now + 1)
+    assert module.lastTime == now + 1
+    np.testing.assert_array_equal(module.attGuidanceOutMsg.read().omega_RN_B, np.zeros(3))  # [rad/s]
 
 
 @pytest.mark.parametrize("timeOut", [0.0, 2.0])  # [s]
