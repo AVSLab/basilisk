@@ -26,12 +26,13 @@
 - In v2.12.2, :ref:`thrusterDynamicEffector` could use the preceding
   stage's thrust factor for tank depletion. A new command could also
   change the preceding interval, and a cutoff at a step boundary could
-  contribute thrust to the next step.
-  The fix evaluates thrust and flow at the same stage and assigns
-  step-aligned firings to the correct interval (GitHub issue 1753).
-  On affected releases, run the spacecraft before the thruster set,
-  shorten the dynamics step and check impulse and fuel use against the
-  commanded duration.
+  contribute thrust to the next step. When thrust and specific impulse
+  ramped down to zero together, roundoff could leave full flow at shutdown.
+  The fix evaluates thrust and flow at the same stage, assigns step-aligned
+  firings to the correct interval and clears flow when the ramp finishes
+  (GitHub issue 1753). On affected releases, run the spacecraft
+  before the thruster set, shorten the dynamics step and check impulse
+  and fuel use against the commanded duration.
 
 - In releases 2.1.5 through v2.12.2, :ref:`thrusterDynamicEffector` could
   apply an external nozzle's load at the hub before receiving its first

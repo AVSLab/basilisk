@@ -80,6 +80,14 @@ At a command boundary the nozzle and tank report the completed ramp
 before the new command takes effect, even if the first matching mount
 pose arrives at the same tick.
 
+If thrust and specific impulse both decrease linearly to zero, their
+ratio stays constant over the final ramp segment. When shutdown coincides
+with the end of a step, the last integration stage uses the flow just
+before shutdown for both tank depletion and the exhaust reaction. At the
+accepted endpoint, thrust and reported flow are zero. For example, a
+100 ms burn at full thrust followed by a 200 ms proportional shutdown
+ramp consumes 300 ms of nominal flow.
+
 Use a fixed step that resolves the ramps and command boundaries.
 A pulse entirely between stage evaluations can be missed. For a
 first-order response with arbitrary pulse timing, see the

@@ -733,12 +733,12 @@ def unitThrusters(testFixture, show_plots, ramp, thrustNumber, duration, long_an
                 if (i > int(round((thrStartTime + (RDstart+RDrestart + RDlength+ ramplength) * 1.0 / macros.NANO2SEC) / testRate)) + 1):
                     RampFunction[i] = 0.
 
-            # Create expected Force to test against thrForce
+            # With proportional ramps, flow is nominal while the ramp is positive and zero at shutdown.
             expMDot = np.zeros([np.shape(np.array(mDotData))[0], 1])
-            for i in range(1,np.shape(RampFunction)[0] - (int(round(thrStartTime / testRate))+1)):
-                if (RampFunction[i + int(round(thrStartTime / testRate))+1] != 0.):
+            offset = int(round(thrStartTime / testRate)) + 1
+            for i in range(1, len(RampFunction) - offset):
+                if RampFunction[i + offset] > 0.0:
                     expMDot[i, 0] = thrustNumber / (g * Isp)
-                    expMDot[i+1, 0] = thrustNumber / (g * Isp) # The way the last ramp is set up, we need another mdot value
 
             PlotName = "Ramp_function"
             PlotTitle = "Example of ramp function"
