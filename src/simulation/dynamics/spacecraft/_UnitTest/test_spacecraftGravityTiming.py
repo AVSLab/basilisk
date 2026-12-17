@@ -588,32 +588,61 @@ def test_multi_year_stage_origin():
     check_stage(0.125)
 
 
+def _check_stage_position(result, offset):
+    """Check the gravity source position at a signed offset from its ephemeris [s]."""
+    expected = result.payload.PositionVector + offset * np.array(result.payload.VelocityVector)
+    position = np.ravel(result.sc.dynManager.getPropertyReference("energy_body.r_PN_N"))
+    np.testing.assert_array_equal(position, expected)
+
+
 @pytest.mark.parametrize("integrator_name", ["svIntegratorRK4", "svIntegratorEuler"])
-def test_fixed_stage_system_clock(integrator_name):
-    """Use the integer tick at reset and during fixed steps even when conversion through seconds loses 16 ns."""
-    tick = 140_000_000_123_456_016  # [ns]
-    sc = spacecraft.Spacecraft()
-    sc.hub.mHub = 1.0  # [kg]
-    sc.hub.IHubPntBc_B = np.eye(3).tolist()  # [kg*m^2]
-    sc.setIntegrator(getattr(svIntegrators, integrator_name)(sc))
+@pytest.mark.parametrize("tick", [0, 140_000_000_123_456_016, MISSION_EPOCH_NS])  # [ns]
+def test_fixed_stage_system_clock(integrator_name, tick):
+    """Check the stage clock and moving planet position against integer timestamps.
+
+    :param integrator_name: Fixed-step integration method.
+    :param tick: Ephemeris and reset epoch [ns]. Only the first two fit exactly in a double.
+    """
+    result = _make_spacecraft(integrator_name, moving=True)
+    result.payload.VelocityVector = [30_000.0, 0.0, 0.0]  # [m/s]
+    result.message.write(result.payload, tick)
+    sc = result.sc
     for update in (sc.Reset, sc.UpdateState):
         update(tick)
         nanos, seconds = np.ravel(sc.dynManager.getPropertyReference("systemTime"))
-        assert int(nanos) == tick
+        assert nanos == float(tick)
         assert seconds == tick / 1_000_000_000
     step = 1_000_000_000  # [ns]
     sc.UpdateState(tick + step)
     nanos, seconds = np.ravel(sc.dynManager.getPropertyReference("systemTime"))
     # Euler evaluates at the start, while RK4's last stage is at the end.
     stage_tick = tick if integrator_name == "svIntegratorEuler" else tick + step
-    assert int(nanos) == stage_tick
+    assert nanos == float(stage_tick)
     assert seconds == stage_tick / 1_000_000_000
+    _check_stage_position(result, (stage_tick - tick) * macros.NANO2SEC)
+
+
+def test_signed_gravity_time_after_fixed_step():
+    """A direct evaluation before launch must not reuse the preceding RK4 stage tick."""
+    result = _make_spacecraft("svIntegratorRK4", moving=True)
+    result.sc.Reset(0)
+    result.sc.UpdateState(1_000_000_000)  # [ns]
+    stage_time = -0.25  # [s]
+    result.sc.equationsOfMotion(stage_time, 1.0)  # [s]
+    _check_stage_position(result, stage_time)
 
 
 @pytest.mark.parametrize("fraction, expected_tick", [(0.5, 2), (0.75, 3)])  # [-], [ns]
 def test_synchronized_fractional_stage_system_clock(fraction, expected_tick):
-    """Both spacecraft report the earlier tick and retain fractional stage seconds for a 5 ns step."""
-    primary, secondary = spacecraft.Spacecraft(), spacecraft.Spacecraft()
+    """Check that a secondary uses the primary's whole stage tick for gravity.
+
+    :param fraction: Final stage location within a 5 ns step.
+    :param expected_tick: Whole nanosecond at or before the stage [ns].
+    """
+    result = _make_spacecraft("svIntegratorRK4", moving=True)
+    primary, secondary = spacecraft.Spacecraft(), result.sc
+    step_ns = 5  # [ns]
+    result.message.write(result.payload, step_ns)
     # A two-stage method leaves the fractional stage visible after the step.
     primary.setIntegrator(svIntegrators.svIntegratorRungeKutta(
         primary, a_coefficients=[[0, 0], [fraction, 0]], b_coefficients=[0, 1], c_coefficients=[0, fraction]
@@ -623,11 +652,12 @@ def test_synchronized_fractional_stage_system_clock(fraction, expected_tick):
         sc.hub.mHub = 1.0  # [kg]
         sc.hub.IHubPntBc_B = np.eye(3).tolist()  # [kg*m^2]
         sc.Reset(0)
-    primary.UpdateState(5)  # [ns]
+    primary.UpdateState(step_ns)
     for sc in (primary, secondary):
         nanos, seconds = np.ravel(sc.dynManager.getPropertyReference("systemTime"))
         assert nanos == expected_tick
-        assert seconds == fraction * 5e-9  # [s]
+        assert seconds == fraction * (step_ns * macros.NANO2SEC)
+    _check_stage_position(result, (expected_tick - step_ns) * macros.NANO2SEC)
 
 
 @pytest.mark.parametrize("offset", [0.0, 0.03125])  # [s]
