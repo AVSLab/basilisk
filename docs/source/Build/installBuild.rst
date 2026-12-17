@@ -437,19 +437,33 @@ To inspect cache statistics after a build::
     variables set by the GitHub Actions build workflow.
 
 
+.. _runningProjectTests:
+
 Running Project Tests
 ---------------------
 
-The project employs two testing frameworks, specifically `Pytest <https://pytest.org>`__ for python
-executed tests and `Google Test <https://github.com/google/googletest>`__ for C/C++ executed tests.
-
-To run all tests execute the following from the project root directory
+Run the full test suite from the project root directory.
 
 .. code-block:: console
 
     python run_all_test.py
 
-To run only the python test use the following commands.
+The runner executes the C/C++ tests, available Rust tests and parallel
+Python tests first. Once they pass and the workers exit, a separate pytest
+process runs the live Vizard optical navigation (OpNav) scenarios serially.
+This reduces competition for CPU time during Vizard startup. The runner
+allows 300 seconds for the entire live phase. A timeout stops that pytest
+process and fails the suite. You may need to quit Vizard manually.
+If Vizard or the required build features are missing, pytest reports a skip.
+
+To run the live test directly without the runner's time limit, use the
+following command from the project root.
+
+.. code-block:: console
+
+    pytest -n 0 -rs src/tests/test_bskTestOpNav.py::test_opnavBskScenarios
+
+To run the Python suite directly, use the following commands.
 
 .. code-block:: console
 

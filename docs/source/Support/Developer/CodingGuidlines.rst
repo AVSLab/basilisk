@@ -329,6 +329,10 @@ should pass. If not all Basilisk modules are built (i.e. the build process
 turned off the ``opNav`` option), then some Python tests will show up as
 skipped.
 
+``run_all_test.py`` runs the live Vizard OpNav test separately after the
+parallel tests pass. Routine CI still excludes it via ``ciSkip``.
+See :ref:`runningProjectTests` for the standalone command.
+
 Native build regression tests use ``buildIntegration`` and ``ciSkip`` markers.
 They run in a separate PR CI step on each platform; routine
 ``pytest -n auto -m "not ciSkip"`` runs retain the import and recorder checks.

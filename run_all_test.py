@@ -12,6 +12,8 @@ from runpy import run_path
 from colorama import Fore, Style, just_fix_windows_console
 
 
+_LIVE_VIZARD_TEST = "tests/test_bskTestOpNav.py::test_opnavBskScenarios"
+_LIVE_VIZARD_TIMEOUT = 300  # [s] Entire live pytest process, including all scenarios.
 _RUST_TEST_SEPARATOR = "-" * 79
 _RUST_TEST_RESULT_PATTERN = re.compile(
     r"^test result: (?:ok|FAILED)\. "
@@ -185,7 +187,7 @@ def run_rust_tests(repository_root: Path) -> None:
 
 
 def main() -> None:
-    """Run all test suites from the repository root."""
+    """Run the live Vizard scenarios only after the other suites succeed."""
     repository_root = Path(__file__).resolve().parent
     subprocess.run(
         ["ctest", "-C", "Release"],
@@ -193,10 +195,20 @@ def main() -> None:
         check=True,
     )
     run_rust_tests(repository_root)
+    source_directory = repository_root / "src"
     subprocess.run(
-        ["pytest", "-n", "auto"],
-        cwd=repository_root / "src",
+        ["pytest", "-n", "auto", "--deselect", _LIVE_VIZARD_TEST],
+        cwd=source_directory,
         check=True,
+    )
+
+    # Vizard has a short startup deadline. Let the parallel workers exit first.
+    print("\nRunning live Vizard OpNav scenarios.", flush=True)
+    subprocess.run(
+        ["pytest", "-n", "0", "-rs", _LIVE_VIZARD_TEST],
+        cwd=source_directory,
+        check=True,
+        timeout=_LIVE_VIZARD_TIMEOUT,
     )
 
 
