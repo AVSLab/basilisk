@@ -40,6 +40,42 @@ from Basilisk.utilities import fswSetupThrusters
 from Basilisk.utilities import simHelpers
 from Basilisk.architecture import messaging
 
+
+def test_first_zero_time_request():
+    """Wait for a complete request, process it once and ignore preexisting requests on reset."""
+    module = thrMomentumDumping.thrMomentumDumping()
+    module.maxCounterValue = 2
+    thruster = messaging.THRConfigMsgPayload()
+    thruster.maxThrust = 2.0  # [N]
+    array = messaging.THRArrayConfigMsgPayload()
+    array.numThrusters = 1
+    messaging.ThrustConfigArray_setitem(array.thrusters, 0, thruster)
+    config = messaging.THRArrayConfigMsg().write(array)
+    request = messaging.CmdTorqueBodyMsg()
+    impulse = messaging.THRArrayCmdForceMsg()
+    module.thrusterConfInMsg.subscribeTo(config)
+    module.deltaHInMsg.subscribeTo(request)
+    module.thrusterImpulseInMsg.subscribeTo(impulse)
+    module.SelfInit()
+    module.Reset(0)
+    step = 1_000_000_000  # [ns]
+    module.UpdateState(step)
+    request.write(messaging.CmdTorqueBodyMsgPayload(), 0)
+    module.UpdateState(2 * step)
+    assert module.thrusterOnTimeOutMsg.read().OnTimeRequest[0] == 0.0  # [s]
+    data = messaging.THRArrayCmdForceMsgPayload()
+    data.thrForce = [1.0]  # [N s]
+    impulse.write(data, 0)
+    module.UpdateState(3 * step)
+    assert module.thrusterOnTimeOutMsg.read().OnTimeRequest[0] == 0.5  # [s]
+    module.UpdateState(4 * step)
+    assert module.thrusterOnTimeOutMsg.read().OnTimeRequest[0] == 0.0  # [s]
+    module.Reset(4 * step)
+    module.UpdateState(5 * step)
+    module.UpdateState(6 * step)
+    assert module.thrusterOnTimeOutMsg.read().OnTimeRequest[0] == 0.0  # [s]
+
+
 # Uncomment this line is this test is to be skipped in the global unit test run, adjust message as needed.
 # @pytest.mark.skipif(conditionstring)
 # Uncomment this line if this test has an expected failure, adjust message as needed.

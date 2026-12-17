@@ -18,6 +18,7 @@
  */
 
 #include "horizonOpNav.h"
+#include "architecture/utilities/messageAge.h"
 #include <math.h>
 #include <stdlib.h>
 #include <string.h>
@@ -80,9 +81,11 @@ void Update_horizonOpNav(HorizonOpNavData* configData, uint64_t callTime, int64_
     opNavMsgOut = OpNavMsg_C_zeroMsgPayload();
 
     /* Consume each input write once, including invalid measurements. */
-    uint64_t writeTime = OpNavLimbMsg_C_timeWritten(&configData->limbInMsg);
-    if (!OpNavLimbMsg_C_isWritten(&configData->limbInMsg) ||
-        (configData->hasReadMessage && writeTime <= configData->lastWriteTime)) {
+    if (!OpNavLimbMsg_C_isWritten(&configData->limbInMsg)) {
+        return;
+    }
+    const uint64_t writeTime = OpNavLimbMsg_C_timeWritten(&configData->limbInMsg); // [ns]
+    if (!isMessageNew(writeTime, configData->lastWriteTime, configData->hasReadMessage)) {
         return;
     }
     configData->lastWriteTime = writeTime;
