@@ -210,21 +210,20 @@ void Update_inertialUKF(InertialUKFConfig* configData, uint64_t callTime, int64_
         configData->rwSpeedPrev = configData->rwSpeeds; /* [rad/s] */
         configData->timeWheelPrev = timeOfRWSpeeds;     /* [ns] */
 
-        /*! - Loop through ordered time-tags and select largest valid one*/
-        newTimeTag = 0.0; /* [s] */
-        for (i = 0; i < configData->STDatasStruct.numST; i++) {
-            if (configData->isFreshST[configData->stSensorOrder[i]] &&
-                (double)configData->stSensorIn[configData->stSensorOrder[i]].timeTag * NANO2SEC > newTimeTag) {
-                newTimeTag = (double)configData->stSensorIn[configData->stSensorOrder[i]].timeTag * NANO2SEC; /* [s] */
-                /*! - If any ST message is valid mark initialization complete*/
+        // Read_STMessages sorts the integer measurement times in ascending order.
+        // The newest fresh sample can have a measurement time of zero.
+        for (i = configData->STDatasStruct.numST; i > 0; --i) {
+            const int index = configData->stSensorOrder[i - 1];
+            if (configData->isFreshST[index]) {
+                configData->timeTag = (double)configData->stSensorIn[index].timeTag * NANO2SEC; // [s]
                 configData->firstPassComplete = 1;
+                break;
             }
         }
         /*! - If no ST messages were valid, return from filter and try again next frame*/
         if (configData->firstPassComplete == 0) {
             return;
         }
-        configData->timeTag = newTimeTag; /* [s] */
     }
 
     configData->speedDt = diffNanoToSec(timeOfRWSpeeds, configData->timeWheelPrev); /* [s] */
