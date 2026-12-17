@@ -25,6 +25,7 @@
 
 /* modify the path to reflect the new module names */
 #include "centerRadiusCNN.h"
+#include "architecture/utilities/cameraImage.h"
 #include "architecture/utilities/macroDefinitions.h"
 #include <fstream>
 #include <opencv2/dnn/dnn.hpp>
@@ -78,7 +79,6 @@ void CenterRadiusCNN::Reset(uint64_t CurrentSimNanos [[maybe_unused]])
 void CenterRadiusCNN::UpdateState(uint64_t CurrentSimNanos)
 {
     std::string filenamePre;
-    CameraImageMsgPayload imageBuffer;
     OpNavCirclesMsgPayload circleBuffer;
     cv::Mat imageCV, blurred;
     filenamePre = "PreprocessedImage_" + std::to_string(static_cast<double>(CurrentSimNanos) * NANO2SEC) + ".jpg";
@@ -86,16 +86,17 @@ void CenterRadiusCNN::UpdateState(uint64_t CurrentSimNanos)
     /*! - Load in the trained CNN model*/
 
     /*! - Read in the bitmap*/
-    imageBuffer = this->imageInMsg.zeroMsgPayload;
     circleBuffer = this->opnavCirclesOutMsg.zeroMsgPayload;
-    if (this->imageInMsg.isLinked()) {
-        imageBuffer = this->imageInMsg();
-        this->sensorTimeTag = this->imageInMsg.timeWritten();
+    const auto sample = readCameraImage(this->imageInMsg, CurrentSimNanos);
+    if (sample.pending && this->filename.empty()) {
+        return;
     }
+    const auto& imageBuffer = sample.payload;
+    this->sensorTimeTag = sample.written;
     /* Added for debugging purposes*/
     if (!this->filename.empty()) {
         imageCV = imread(this->filename, cv::IMREAD_COLOR);
-    } else if (imageBuffer.valid == 1 && imageBuffer.timeTag >= CurrentSimNanos) {
+    } else if (sample.isCurrent(CurrentSimNanos)) {
         /*! - Recast image pointer to CV type*/
         std::vector<unsigned char> vectorBuffer((char*)imageBuffer.imagePointer,
                                                 (char*)imageBuffer.imagePointer + imageBuffer.imageBufferLength);

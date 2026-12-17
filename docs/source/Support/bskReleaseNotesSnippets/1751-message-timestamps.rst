@@ -4,5 +4,6 @@
 - :ref:`smallBodyNavEKF` now propagates covariance one interval at a time, retains predicted uncertainty between measurement corrections and ignores repeated calls at the last completed epoch.
 - :ref:`smallBodyNavEKF` defers future inputs, retains usable samples for prediction and passes through the asteroid position, velocity and spacecraft accumulated delta-v.
 - :ref:`opNavPoint` defers future images and expires saved headings at the timeout, including limits converted with ``NANO2SEC`` and updates after long gaps.
+- :ref:`camera`, :ref:`houghCircles`, :ref:`limbFinding` and :ref:`centerRadiusCNN` wait for both the image write time and the capture time before decoding an image.
 - :ref:`pixelLineConverter`, :ref:`horizonOpNav` and :ref:`faultDetection` now defer future measurements before updating their input histories or publishing results.
 - :ref:`inertialUKF` and :ref:`thrMomentumDumping` distinguish a first write at time zero from an unwritten input.
