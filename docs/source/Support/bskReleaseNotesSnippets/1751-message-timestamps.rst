@@ -8,6 +8,7 @@
 - :ref:`opNavPoint` defers future images and expires saved headings at the timeout, including limits converted with ``NANO2SEC`` and updates after long gaps.
 - :ref:`camera`, :ref:`houghCircles`, :ref:`limbFinding` and :ref:`centerRadiusCNN` wait for both the image write time and the capture time before decoding an image.
 - :ref:`pixelLineConverter`, :ref:`horizonOpNav` and :ref:`faultDetection` now defer future measurements before updating their input histories or publishing results.
+- :ref:`stepperMotor`, :ref:`thrusterDynamicEffector`, :ref:`thrusterStateEffector`, :ref:`thrOnTimeToForce` and :ref:`thrMomentumDumping` now defer future commands until their write times.
 - :ref:`thrMomentumDumping` can fire on the first control interval after an update at time zero and counts each interval only once.
 - :ref:`inertialUKF` and :ref:`thrMomentumDumping` distinguish a first write at time zero from an unwritten input.
 - :ref:`inertialUKF` accepts the first star tracker measurement at payload time zero, including when published later.

@@ -5,6 +5,11 @@
   write times and subtract integer update times before converting elapsed
   time to seconds (GitHub issue 1751). On affected releases, space commands
   and updates far enough apart to remain distinguishable in seconds.
+- In Basilisk 2.12.2, :ref:`stepperMotor`, :ref:`thrusterDynamicEffector`,
+  :ref:`thrusterStateEffector`, :ref:`thrOnTimeToForce` and
+  :ref:`thrMomentumDumping` could act on future commands early. Scheduled
+  updates now wait for the command write time (GitHub issue 1751). On
+  affected releases, publish each command at its intended execution time.
 - In Basilisk 2.12.2, :ref:`stepperMotor` could extrapolate past the target
   after a nonzero reset or a missed step boundary. The motor now measures
   elapsed time from the reset or step start and stops at the target

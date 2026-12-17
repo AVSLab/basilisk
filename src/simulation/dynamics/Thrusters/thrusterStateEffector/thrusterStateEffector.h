@@ -55,7 +55,7 @@ class ThrusterStateEffector final
     ThrusterStateEffector();
     ~ThrusterStateEffector();
     void Reset(uint64_t CurrentSimNanos);
-    bool ReadInputs();
+    bool ReadInputs(uint64_t currentSimNanos = UINT64_MAX);
     void writeOutputStateMessages(uint64_t CurrentClock);
     void registerStates(DynParamManager& states); //!< Method for the effector to register its states
     void linkInStates(DynParamManager& states);   //!< Method for the effector to get access of other states

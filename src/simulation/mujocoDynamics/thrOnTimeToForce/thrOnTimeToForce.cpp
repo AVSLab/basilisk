@@ -57,6 +57,7 @@ void ThrOnTimeToForce::UpdateState(uint64_t CurrentSimNanos)
 {
     // if a new on-time command message has been written since the last update, latch the new command and reset timers
     if (this->onTimeInMsg.isLinked() && this->onTimeInMsg.isWritten() &&
+        this->onTimeInMsg.timeWritten() <= CurrentSimNanos &&
         hasMessageTimeChanged(this->onTimeInMsg.timeWritten(), this->prevCommandWriteNanos, this->hasReadCommand)) {
         this->hasReadCommand = true;
         THRArrayOnTimeCmdMsgPayload onTime = this->onTimeInMsg();

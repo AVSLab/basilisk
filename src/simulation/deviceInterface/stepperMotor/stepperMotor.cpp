@@ -19,6 +19,7 @@
 #include "stepperMotor.h"
 #include "architecture/utilities/macroDefinitions.h"
 #include "architecture/utilities/messageAge.h"
+#include <algorithm>
 #include <cassert>
 #include <cmath>
 
@@ -54,7 +55,7 @@ void StepperMotor::UpdateState(uint64_t callTime)
 {
     if (this->motorStepCommandInMsg.isWritten()) {
         const uint64_t writtenTime = this->motorStepCommandInMsg.timeWritten(); // [ns]
-        if (isMessageNew(writtenTime, this->previousWrittenTime, this->hasReadCommand)) {
+        if (writtenTime <= callTime && isMessageNew(writtenTime, this->previousWrittenTime, this->hasReadCommand)) {
             this->stepsCommanded = this->motorStepCommandInMsg().stepsCommanded;
             this->hasReadCommand = true;
             this->previousWrittenTime = writtenTime;
@@ -63,6 +64,8 @@ void StepperMotor::UpdateState(uint64_t callTime)
             this->newMsg = true;
             if (this->actuationComplete) {
                 this->interruptMsg = false;
+                // An idle motor cannot accrue motion before the new command is due.
+                this->stepStartTime = std::max(this->stepStartTime, writtenTime);
             } else {
                 this->interruptMsg = true;
             }

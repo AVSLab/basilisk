@@ -151,12 +151,13 @@ void ThrusterStateEffector::validateRegisteredCount()
 }
 
 /*! @brief Read the incoming command message and populate the thruster command vector.
+ * @param currentSimNanos [ns] Latest eligible write time. Omit for an untimed manual read.
  * @return Whether a new command is available, or zero commands were supplied for an unlinked input.
  */
-bool ThrusterStateEffector::ReadInputs()
+bool ThrusterStateEffector::ReadInputs(uint64_t currentSimNanos)
 {
     this->validateConfiguration();
-    return this->commandInput.read(this->cmdsInMsg, this->thrusterData.size(), this->NewThrustCmds);
+    return this->commandInput.read(this->cmdsInMsg, this->thrusterData.size(), this->NewThrustCmds, currentSimNanos);
 }
 
 /*! @brief Publish nozzle telemetry at the accepted spacecraft tick.
@@ -687,7 +688,7 @@ void ThrusterStateEffector::updateEffectorMassProps(double integTime [[maybe_unu
 void ThrusterStateEffector::UpdateState(uint64_t CurrentSimNanos)
 {
     //! - Read the inputs and then call ConfigureThrustRequests to set up dynamics
-    if (this->ReadInputs()) {
+    if (this->ReadInputs(CurrentSimNanos)) {
         // An unlinked input supplies a zero request at the sampling tick, with no message timestamp.
         if (!this->commandInput.lastWrite) {
             // This is a synthetic shutdown. A publisher can still write at this exact tick.

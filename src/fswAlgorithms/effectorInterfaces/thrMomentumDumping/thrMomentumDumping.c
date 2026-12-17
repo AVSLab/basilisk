@@ -51,7 +51,6 @@ void SelfInit_thrMomentumDumping(thrMomentumDumpingConfig* configData, int64_t m
  */
 void Reset_thrMomentumDumping(thrMomentumDumpingConfig* configData, uint64_t callTime, int64_t moduleID)
 {
-    (void)callTime;
     (void)moduleID;
     THRArrayConfigMsgPayload localThrusterData; /* local copy of the thruster data message */
     int i;
@@ -82,8 +81,9 @@ void Reset_thrMomentumDumping(thrMomentumDumpingConfig* configData, uint64_t cal
     /*! - zero out thruster on time array */
     mSetZero(configData->thrOnTimeRemaining, 1, MAX_EFF_CNT);
 
-    // Treat a request already present at reset as processed.
-    configData->hasReadDeltaH = CmdTorqueBodyMsg_C_isWritten(&configData->deltaHInMsg);
+    // Ignore requests already due at reset. A later request must remain pending.
+    configData->hasReadDeltaH = CmdTorqueBodyMsg_C_isWritten(&configData->deltaHInMsg) &&
+                                CmdTorqueBodyMsg_C_timeWritten(&configData->deltaHInMsg) <= callTime;
     if (configData->hasReadDeltaH) {
         configData->lastDeltaHInMsgTime = CmdTorqueBodyMsg_C_timeWritten(&configData->deltaHInMsg);
     } else {
@@ -128,9 +128,10 @@ void Update_thrMomentumDumping(thrMomentumDumpingConfig* configData, uint64_t ca
         // Only a new momentum request starts a dump. Keep an existing dump running between requests.
         const int written = CmdTorqueBodyMsg_C_isWritten(&configData->deltaHInMsg);
         const uint64_t timeOfDeltaHMsg = written ? CmdTorqueBodyMsg_C_timeWritten(&configData->deltaHInMsg) : 0; // [ns]
-        if (!written ||
+        if (!written || timeOfDeltaHMsg > callTime ||
             !hasMessageTimeChanged(timeOfDeltaHMsg, configData->lastDeltaHInMsgTime, configData->hasReadDeltaH) ||
-            !THRArrayCmdForceMsg_C_isWritten(&configData->thrusterImpulseInMsg)) {
+            !THRArrayCmdForceMsg_C_isWritten(&configData->thrusterImpulseInMsg) ||
+            THRArrayCmdForceMsg_C_timeWritten(&configData->thrusterImpulseInMsg) > callTime) {
             if (configData->thrDumpingCounter <= 0) {
                 /* time to fire thrusters again */
                 mCopy(configData->thrOnTimeRemaining, 1, (size_t)configData->numThrusters, tOnOut);

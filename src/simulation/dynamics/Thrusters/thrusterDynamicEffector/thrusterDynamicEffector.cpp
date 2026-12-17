@@ -149,12 +149,13 @@ void ThrusterDynamicEffector::validateConfiguration()
 }
 
 /*! @brief Read the incoming command message and populate the thruster command vector.
+ * @param currentSimNanos [ns] Latest eligible write time. Omit for an untimed manual read.
  * @return Whether a new command is available, or zero commands were supplied for an unlinked input.
  */
-bool ThrusterDynamicEffector::ReadInputs()
+bool ThrusterDynamicEffector::ReadInputs(uint64_t currentSimNanos)
 {
     this->validateConfiguration();
-    return this->commandInput.read(this->cmdsInMsg, this->thrusterData.size(), this->NewThrustCmds);
+    return this->commandInput.read(this->cmdsInMsg, this->thrusterData.size(), this->NewThrustCmds, currentSimNanos);
 }
 
 /*! This method is used to read the new commands vector and set the thruster
@@ -748,7 +749,7 @@ double ThrusterDynamicEffector::thrFactorToTime(const std::shared_ptr<THRSimConf
 void ThrusterDynamicEffector::UpdateState(uint64_t CurrentSimNanos)
 {
     // Read the inputs and then call ConfigureThrustRequests to set up dynamics
-    if (this->ReadInputs()) {
+    if (this->ReadInputs(CurrentSimNanos)) {
         const uint64_t epoch = this->commandInput.lastWrite.value_or(CurrentSimNanos);
         if (!this->commandInput.lastWrite) {
             this->commandInput.reset(CurrentSimNanos);
