@@ -46,7 +46,6 @@ SmallBodyNavEKF::SmallBodyNavEKF()
     this->P_k1_.setZero();
     this->P_k1.setZero();
     this->A_k.setIdentity();
-    this->Phi_k.setIdentity();
     this->Phi_dot_k.setZero();
     this->L.setIdentity();
     this->M.setIdentity();
@@ -79,7 +78,6 @@ void SmallBodyNavEKF::SelfInit()
 void SmallBodyNavEKF::Reset(uint64_t CurrentSimNanos [[maybe_unused]])
 {
     this->prevTime.reset();
-    this->Phi_k.setIdentity();
     this->validateStateDimensions();
 
     /* check that required input messages are connected */
@@ -212,6 +210,8 @@ void SmallBodyNavEKF::aprioriState(uint64_t CurrentSimNanos)
     const StateVector currentState = x_hat_k;
     // The initial state belongs to the first update with all required inputs.
     const double timeStep = diffNanoToSec(CurrentSimNanos, prevTime.value_or(CurrentSimNanos)); // [s]
+    // P_k already includes earlier propagation. Integrate only this interval's transition.
+    Phi_k.setIdentity();
 
     /* First RK4 step */
     computeEquationsOfMotion(currentState, Phi_k);
@@ -437,6 +437,7 @@ void SmallBodyNavEKF::UpdateState(uint64_t CurrentSimNanos)
     } else {
         /* Assign the apriori state estimate and covariance to k for the next iteration */
         x_hat_k = x_hat_k1_;
+        P_k = P_k1_;
     }
     this->writeMessages(CurrentSimNanos);
     prevTime = CurrentSimNanos;
@@ -478,11 +479,7 @@ void SmallBodyNavEKF::writeMessages(uint64_t CurrentSimNanos)
 
     /* Assign values to the small body navigation output message */
     eigenMatrixXd2CArray(x_hat_k, smallBodyNavOutMsgBuffer.state);
-    if (this->newMeasurements) {
-        eigenMatrixXd2CArray(P_k, *smallBodyNavOutMsgBuffer.covar);
-    } else {
-        eigenMatrixXd2CArray(P_k1_, *smallBodyNavOutMsgBuffer.covar);
-    }
+    eigenMatrixXd2CArray(P_k, *smallBodyNavOutMsgBuffer.covar);
 
     /* Write to the C++-wrapped output messages */
     this->navTransOutMsg.write(&navTransOutMsgBuffer, this->moduleID, CurrentSimNanos);

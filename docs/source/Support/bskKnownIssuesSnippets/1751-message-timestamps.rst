@@ -11,6 +11,12 @@
   the first write on all required inputs and checks each measurement epoch
   separately (GitHub issue 1751). On affected releases, initialize all inputs
   and schedule the three measurement producers together before the filter.
+- In Basilisk 2.12.2, :ref:`smallBodyNavEKF` reused earlier state transitions
+  and discarded predicted covariance when a correction was skipped. This
+  could distort the uncertainty and the weight of subsequent measurements.
+  The filter now retains each prediction and computes a new transition for
+  each interval (GitHub issue 1751). Use the corrected filter for simulations
+  with intermittent measurements.
 - In Basilisk 2.12.2, :ref:`thrMomentumDumping` and the star tracker readers
   in :ref:`inertialUKF` could miss a first write at time zero after reset.
   They now track whether an input has been written separately from its time

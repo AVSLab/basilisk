@@ -157,6 +157,39 @@ def test_measurement_epochs(offsets):
         assert np.asarray(output.read().covar)[0, 0] == pytest.approx(expected)
 
 
+def test_prediction_covariance_between_corrections():
+    """Propagate uncertainty across two missed corrections and use it at the next measurement."""
+    module, inputs = make_timed_filter(0)
+    initial = np.array(module.x_hat_k)
+    initial[6:9] = 0.0  # Identity attitude
+    module.x_hat_k = initial.tolist()
+    for source, payload in inputs.values():
+        source.write(payload, 0)
+    module.UpdateState(0)
+
+    # At zero attitude and angular rate, each MRP component obeys sigma_dot = omega / 4.
+    # Its two-state transition is exact and independent of translational dynamics.
+    block = np.ix_([6, 9], [6, 9])
+    step = 1.0  # [s]
+    transition = np.array([[1.0, step / 4], [0.0, 1.0]])
+    process = np.asarray(module.Q)[block]
+    noise = np.asarray(module.R)[block]
+    expected = np.asarray(module.P_k)[block]
+    for tick in (1, 2, 3):
+        now = macros.sec2nano(tick * step)  # [ns]
+        expected = transition @ expected @ transition.T + process
+        if tick == 3:
+            for source, payload in inputs.values():
+                source.write(payload, now)
+            # H is the identity, so the correction adds measurement information.
+            expected = np.linalg.inv(np.linalg.inv(expected) + np.linalg.inv(noise))
+        module.UpdateState(now)
+        for output in (module.smallBodyNavOutMsg, module.smallBodyNavOutMsgC):
+            published = np.asarray(output.read().covar)
+            np.testing.assert_allclose(published[block], expected)
+            np.testing.assert_allclose(module.P_k, published)
+
+
 def test_smallBodyNavEKF(show_plots):
     r"""
     **Validation Test Description**
