@@ -13,7 +13,10 @@ finish actuating through the current step before it can begin following a new re
 After reset, the first written command is accepted even at time zero.
 Subsequent commands must have strictly increasing write times. The module
 compares integer nanoseconds so adjacent writes remain distinct during
-long simulations.
+long simulations. The step clock starts at the reset time and measures
+elapsed nanoseconds from the start of each step. The acceleration changes
+sign at the midpoint. If an update falls past the end of a step, the motor
+reports the target angle at rest and counts the completed step once.
 
 Message Connection Description
 ------------------------------
@@ -99,8 +102,9 @@ profile. The equations used to profile each motor step are
     t > t_f
     \end{cases}
 
-Note that the parameters :math:`t_0, t_s` and :math:`t_f` must be continually updated after each step is complete to
-reflect the advancement of time. Doing so enables use of the above equations for each motor step.
+The update that completes a step sets :math:`t_0` for the next step.
+The module evaluates the equations using offsets from the start and end
+of the step so that the profile is independent of the simulation epoch.
 
 .. important::
     If the motor actuation is interrupted by a new reference message while actuating through a step,

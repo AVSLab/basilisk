@@ -22,10 +22,10 @@
 #include <cassert>
 #include <cmath>
 
-/*! Module reset method.
+/*! @brief Initialize the motor state and step clock at the reset epoch.
  @param callTime [ns] Time the method is called
 */
-void StepperMotor::Reset(uint64_t callTime [[maybe_unused]])
+void StepperMotor::Reset(uint64_t callTime)
 {
     assert(this->motorStepCommandInMsg.isLinked());
 
@@ -33,7 +33,7 @@ void StepperMotor::Reset(uint64_t callTime [[maybe_unused]])
     this->theta = this->thetaInit;
     this->thetaDot = 0.0;
     this->thetaDDot = 0.0;
-    this->tInit = 0.0;
+    this->stepStartTime = callTime;
     this->stepCount = 0;
     this->hasReadCommand = false;
     this->stepsCommanded = 0; // [steps]
@@ -76,15 +76,14 @@ void StepperMotor::UpdateState(uint64_t callTime)
     }
 
     // Actuate the motor only if a current actuation segment is not complete
-    double t = static_cast<double>(callTime) * NANO2SEC;
     if (!(this->actuationComplete)) {
         // Reset the motor immediately after a new non-interrupting request is received
         if ((this->newMsg && !this->interruptMsg) || (this->interruptMsg && this->stepComplete)) {
             this->resetMotor();
         }
-        this->actuateMotor(t);
+        this->actuateMotor(callTime);
     } else {
-        this->tInit = t;
+        this->stepStartTime = callTime;
         this->thetaDDot = 0.0;
     }
 
@@ -98,24 +97,34 @@ void StepperMotor::UpdateState(uint64_t callTime)
     this->stepperMotorOutMsg.write(&stepperMotorOut, moduleID, callTime);
 }
 
-/*! This method is used to simulate the stepper motor actuation in time.
- @param t [s] Time the method is called
+/*! @brief Evaluate the two constant-acceleration phases relative to the start of a step.
+ @param callTime [ns] Current simulation time.
 */
-void StepperMotor::actuateMotor(double t)
+void StepperMotor::actuateMotor(uint64_t callTime)
 {
-    // Update the motor step parameters when a step is completed
     if (this->stepComplete) {
         this->updateStepParameters();
     }
 
-    // Update the motor states during each step
-    if (this->isInStepFirstHalf(t)) {
-        this->computeStepFirstHalf(t);
-    } else if (this->isInStepSecondHalf(t)) {
-        this->computeStepSecondHalf(t);
-    } else {
-        this->computeStepComplete(t);
+    const uint64_t elapsed = callTime >= this->stepStartTime ? callTime - this->stepStartTime : 0; // [ns]
+    const double fromEnd = messageAgeMinusLimit(elapsed, this->stepTime);                          // [s]
+    const double acceleration = this->intermediateThetaRef > this->intermediateThetaInit
+                                    ? this->thetaDDotMax
+                                    : -this->thetaDDotMax; // [rad/s^2]
+    if (fromEnd >= 0.0) {
+        // The deceleration phase includes the final tick. A later sample is at rest.
+        this->thetaDDot = fromEnd == 0.0 ? -acceleration : 0.0; // [rad/s^2]
+        this->computeStepComplete(callTime);
+        return;
     }
+
+    // Integrate forward from rest at the start or backward from rest at the target.
+    const bool firstHalf = messageAgeMinusLimit(elapsed, this->stepTime / 2.0) < 0.0;
+    const double offset = firstHalf ? static_cast<double>(elapsed) * NANO2SEC : fromEnd;        // [s]
+    const double origin = firstHalf ? this->intermediateThetaInit : this->intermediateThetaRef; // [rad]
+    this->thetaDDot = firstHalf ? acceleration : -acceleration;
+    this->thetaDot = this->thetaDDot * offset;
+    this->theta = origin + 0.5 * this->thetaDot * offset;
 }
 
 /*! This method resets the motor states when the current request is complete and a new request is received.
@@ -133,76 +142,20 @@ void StepperMotor::resetMotor()
 void StepperMotor::updateStepParameters()
 {
     this->stepComplete = false;
-    this->tf = this->tInit + this->stepTime;
-    this->ts = this->tInit + this->stepTime / 2;
     this->intermediateThetaInit = this->thetaInit + (this->stepCount * this->stepAngle);
-
-    if (this->stepsCommanded > 0) {
-        this->intermediateThetaRef = this->thetaInit + ((this->stepCount + 1) * this->stepAngle);
-        this->a = 0.5 * (this->stepAngle) / ((this->ts - this->tInit) * (this->ts - this->tInit));
-        this->b = -0.5 * (this->stepAngle) / ((this->ts - this->tf) * (this->ts - this->tf));
-    } else {
-        this->intermediateThetaRef = this->thetaInit + ((this->stepCount - 1) * this->stepAngle);
-        this->a = 0.5 * (-this->stepAngle) / ((this->ts - this->tInit) * (this->ts - this->tInit));
-        this->b = -0.5 * (-this->stepAngle) / ((this->ts - this->tf) * (this->ts - this->tf));
-    }
+    const int direction = this->stepsCommanded > 0 ? 1 : -1;
+    this->intermediateThetaRef = this->thetaInit + ((this->stepCount + direction) * this->stepAngle);
 }
 
-/*! This method determines if the motor is in the first half of a step.
- @return bool
- @param t [s] Time the method is called
+/*! @brief Finish the current step and set the epoch for the next step.
+ @param callTime [ns] Current simulation time.
 */
-bool StepperMotor::isInStepFirstHalf(double t)
-{
-    return (t < this->ts && std::abs(this->ts - t) > 1e-5);
-}
-
-/*! This method computes the motor states during the first half of each step.
- @param t [s] Time the method is called
-*/
-void StepperMotor::computeStepFirstHalf(double t)
-{
-    if (this->intermediateThetaRef > this->intermediateThetaInit) {
-        this->thetaDDot = this->thetaDDotMax;
-    } else {
-        this->thetaDDot = -this->thetaDDotMax;
-    }
-    this->thetaDot = this->thetaDDot * (t - this->tInit);
-    this->theta = this->a * (t - this->tInit) * (t - this->tInit) + this->intermediateThetaInit;
-}
-
-/*! This method determines if the motor is in the second half of a step.
- @return bool
- @param t [s] Time the method is called
-*/
-bool StepperMotor::isInStepSecondHalf(double t)
-{
-    return ((t >= this->ts || std::abs(this->ts - t) < 1e-5) && std::abs(this->tf - t) > 1e-5);
-}
-
-/*! This method computes the motor states during the second half of each step.
- @param t [s] Time the method is called
-*/
-void StepperMotor::computeStepSecondHalf(double t)
-{
-    if (this->intermediateThetaRef > this->intermediateThetaInit) {
-        this->thetaDDot = -this->thetaDDotMax;
-    } else {
-        this->thetaDDot = this->thetaDDotMax;
-    }
-    this->thetaDot = this->thetaDDot * (t - this->tInit) - this->thetaDDot * (this->tf - this->tInit);
-    this->theta = this->b * (t - this->tf) * (t - this->tf) + this->intermediateThetaRef;
-}
-
-/*! This method computes the motor states when a step is complete.
- @param t [s] Time the method is called
-*/
-void StepperMotor::computeStepComplete(double t)
+void StepperMotor::computeStepComplete(uint64_t callTime)
 {
     this->stepComplete = true;
-    this->thetaDot = 0.0;
+    this->thetaDot = 0.0; // [rad/s]
     this->theta = this->intermediateThetaRef;
-    this->tInit = t;
+    this->stepStartTime = callTime;
 
     // Update the motor step count
     if (this->intermediateThetaRef > this->intermediateThetaInit) {

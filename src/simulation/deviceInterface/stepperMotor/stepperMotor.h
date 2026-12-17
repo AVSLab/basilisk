@@ -32,8 +32,8 @@ class StepperMotor : public SysModel
     StepperMotor() = default;  //!< Constructor
     ~StepperMotor() = default; //!< Destructor
 
-    void Reset(uint64_t currentSimNanos) override;
-    void UpdateState(uint64_t currentSimNanos) override;
+    void Reset(uint64_t callTime) override;
+    void UpdateState(uint64_t callTime) override;
     double getThetaInit() const;
     double getStepAngle() const;
     double getStepTime() const;
@@ -47,14 +47,10 @@ class StepperMotor : public SysModel
     Message<StepperMotorMsgPayload> stepperMotorOutMsg; //!< Output msg for the stepper motor state information
 
   private:
-    void actuateMotor(double t);
+    void actuateMotor(uint64_t callTime);
     void resetMotor();
     void updateStepParameters();
-    bool isInStepFirstHalf(double t);
-    void computeStepFirstHalf(double t);
-    bool isInStepSecondHalf(double t);
-    void computeStepSecondHalf(double t);
-    void computeStepComplete(double t);
+    void computeStepComplete(uint64_t callTime);
 
     /* Step parameters */
     double stepAngle{};   //!< [rad] Angle the stepper motor moves through for a single step (constant)
@@ -72,10 +68,8 @@ class StepperMotor : public SysModel
     double thetaDDotMax{};          //!< [rad/s^2] Maximum angular acceleration of the stepper motor
 
     /* Temporal parameters */
-    double tInit{};                 //!< [s] Simulation time at the beginning of each step
+    uint64_t stepStartTime{};       //!< [ns] Simulation time at the beginning of the current step
     uint64_t previousWrittenTime{}; //!< [ns] Time the last input message was written
-    double ts{};                    //!< [s] The simulation time halfway through each step (switch time for ang accel)
-    double tf{};                    //!< [s] Simulation time when the current step will be completed
 
     /* Boolean parameters */
     bool hasReadCommand{};          //!< Whether a command has been consumed since reset.
@@ -83,10 +77,6 @@ class StepperMotor : public SysModel
     bool stepComplete{ true };      //!< Boolean designating the completion of a step
     bool newMsg{};                  //!< Boolean designating a new command message is written
     bool interruptMsg{};            //!< Boolean designating the new command message is interrupting motor actuation
-
-    /* Constant parameters */
-    double a{}; //!< Parabolic constant for the first half of a step
-    double b{}; //!< Parabolic constant for the second half of a step
 };
 
 #endif

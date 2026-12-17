@@ -26,6 +26,57 @@ from Basilisk.utilities import SimulationBaseClass
 from Basilisk.utilities import macros
 
 
+@pytest.mark.parametrize("epoch", [0, 2**53, 2**64 - 1 - 1_000_000_001])  # [ns]
+@pytest.mark.parametrize("direction", [-1, 1])
+def test_step_profile_after_reset(epoch, direction):
+    """Check a complete step and the ticks adjacent to each phase boundary after reset."""
+    motor = stepperMotor.StepperMotor()
+    motor.setStepTime(1.0)  # [s]
+    motor.setStepAngle(0.1)  # [rad]
+    data = messaging.MotorStepCommandMsgPayload()
+    data.stepsCommanded = direction
+    source = messaging.MotorStepCommandMsg().write(data, epoch)
+    motor.motorStepCommandInMsg.subscribeTo(source)
+    motor.Reset(epoch)
+
+    # Elapsed time [ns], angle [rad], rate [rad/s], acceleration [rad/s^2], completed steps.
+    for elapsed, angle, rate, acceleration, count in [
+        (0, 0.0, 0.0, 0.4, 0),
+        (1, 2e-19, 4e-10, 0.4, 0),
+        (250_000_000, 0.0125, 0.1, 0.4, 0),
+        (499_999_999, 0.0499999998, 0.1999999996, 0.4, 0),
+        (500_000_000, 0.05, 0.2, -0.4, 0),
+        (750_000_000, 0.0875, 0.1, -0.4, 0),
+        (999_999_999, 0.1, 4e-10, -0.4, 0),
+        (1_000_000_000, 0.1, 0.0, -0.4, 1),
+        (1_000_000_001, 0.1, 0.0, 0.0, 1),
+    ]:
+        motor.UpdateState(epoch + elapsed)
+        state = motor.stepperMotorOutMsg.read()
+        np.testing.assert_allclose([state.theta, state.thetaDot, state.thetaDDot],
+                                   direction * np.array([angle, rate, acceleration]), atol=1e-15, rtol=1e-12)
+        assert state.stepCount == direction * count
+
+
+def test_overdue_step():
+    """A missed end tick must finish the step without extrapolating past its target."""
+    motor = stepperMotor.StepperMotor()
+    motor.setStepTime(1.0)  # [s]
+    motor.setStepAngle(0.1)  # [rad]
+    data = messaging.MotorStepCommandMsgPayload()
+    data.stepsCommanded = 1
+    source = messaging.MotorStepCommandMsg().write(data, 0)
+    motor.motorStepCommandInMsg.subscribeTo(source)
+    motor.Reset(0)
+    motor.UpdateState(0)
+    motor.UpdateState(2**53)  # [ns]
+    state = motor.stepperMotorOutMsg.read()
+    assert state.theta == pytest.approx(0.1)  # [rad]
+    assert state.thetaDot == 0.0  # [rad/s]
+    assert state.thetaDDot == 0.0  # [rad/s^2]
+    assert state.stepCount == 1
+
+
 def test_stepper_command_timestamps():
     """Accept zero and adjacent ticks at a large epoch, ignoring retained and older commands."""
     motor = stepperMotor.StepperMotor()
