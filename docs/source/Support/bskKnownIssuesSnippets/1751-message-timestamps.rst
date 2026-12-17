@@ -47,6 +47,10 @@
   They now track whether an input has been written separately from its time
   (GitHub issue 1751). On affected releases, publish the first new request or
   tracker sample at a positive simulation time.
+- In Basilisk 2.12.2, :ref:`thrMomentumDumping` could delay a dump by one
+  control period after an initial update at time zero. The first update
+  now starts the control clock at any epoch (GitHub issue 1751). On
+  affected releases, allow an extra startup period before requesting a dump.
 - In Basilisk 2.12.2, :ref:`thrusterDynamicEffector`, :ref:`thrOnTimeToForce`
   and :ref:`vizInterface` could ignore a first write at ``UINT64_MAX``
   nanoseconds. They now track the first read explicitly (GitHub issue 1751).

@@ -41,8 +41,8 @@ from Basilisk.utilities import simHelpers
 from Basilisk.architecture import messaging
 
 
-def test_first_zero_time_request():
-    """Wait for a complete request, process it once and ignore preexisting requests on reset."""
+def make_dump_controller():
+    """Connect a single thruster and two initially unwritten request inputs."""
     module = thrMomentumDumping.thrMomentumDumping()
     module.maxCounterValue = 2
     thruster = messaging.THRConfigMsgPayload()
@@ -57,6 +57,28 @@ def test_first_zero_time_request():
     module.deltaHInMsg.subscribeTo(request)
     module.thrusterImpulseInMsg.subscribeTo(impulse)
     module.SelfInit()
+    return module, request, impulse
+
+
+@pytest.mark.parametrize("epoch", [0, 2**53 + 1])  # [ns]
+def test_first_control_interval(epoch):
+    """Fire on the first positive interval even when the initial update was at zero."""
+    module, request, impulse = make_dump_controller()
+    module.Reset(epoch)
+    data = messaging.THRArrayCmdForceMsgPayload()
+    data.thrForce = [1.0]  # [N s]
+    request.write(messaging.CmdTorqueBodyMsgPayload(), epoch)
+    impulse.write(data, epoch)
+    step = 250_000_000  # [ns]
+    # Repeated calls at the same time must not consume the request or count down the wait.
+    for tick, expected in [(0, 0.0), (0, 0.0), (1, 0.25), (1, 0.25), (2, 0.0), (3, 0.0), (4, 0.25)]:  # [s]
+        module.UpdateState(epoch + tick * step)
+        assert module.thrusterOnTimeOutMsg.read().OnTimeRequest[0] == pytest.approx(expected)
+
+
+def test_first_zero_time_request():
+    """Wait for a complete request, process it once and ignore preexisting requests on reset."""
+    module, request, impulse = make_dump_controller()
     module.Reset(0)
     step = 1_000_000_000  # [ns]
     module.UpdateState(step)

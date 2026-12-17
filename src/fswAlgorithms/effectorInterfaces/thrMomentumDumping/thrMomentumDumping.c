@@ -56,9 +56,7 @@ void Reset_thrMomentumDumping(thrMomentumDumpingConfig* configData, uint64_t cal
     THRArrayConfigMsgPayload localThrusterData; /* local copy of the thruster data message */
     int i;
 
-    /*! - reset the prior time flag state.  If set to zero, the control time step is not evaluated on the
-     first function call */
-    configData->priorTime = 0;
+    configData->hasPriorTime = 0;
 
     // check if the required input messages are included
     if (!THRArrayConfigMsg_C_isLinked(&configData->thrusterConfInMsg)) {
@@ -109,25 +107,23 @@ void Reset_thrMomentumDumping(thrMomentumDumpingConfig* configData, uint64_t cal
  */
 void Update_thrMomentumDumping(thrMomentumDumpingConfig* configData, uint64_t callTime, int64_t moduleID)
 {
-    double dt;             /* [s]    control update period */
     double* Delta_P_input; /* []     pointer to vector of requested net thruster impulses */
     double* tOnOut;        /*        pointer to vector of requested thruster on times per dumping cycle */
     THRArrayOnTimeCmdMsgPayload thrOnTimeOut;        /* []     output message container */
     THRArrayCmdForceMsgPayload thrusterImpulseInMsg; /* []     thruster inpulse input message */
     int i;
 
+    if (configData->hasPriorTime && configData->priorTime == callTime) {
+        return;
+    }
+
     /*! - zero the output array of on-time values */
     tOnOut = thrOnTimeOut.OnTimeRequest;
     thrOnTimeOut = THRArrayOnTimeCmdMsg_C_zeroMsgPayload();
 
-    /*! - check if this is the first call after reset.  If yes, write zero output message and exit */
-    if (configData->priorTime != 0) { /* don't compute dt if this is the first call after a reset */
-
-        /* - compute control update time */
-        dt = diffNanoToSec(callTime, configData->priorTime);
-        if (dt < 0.0) {
-            dt = 0.0;
-        } /* ensure no negative numbers are used */
+    // The first update establishes the control clock, including at time zero.
+    if (configData->hasPriorTime && callTime > configData->priorTime) {
+        const double dt = (double)(callTime - configData->priorTime) * NANO2SEC; // [s]
 
         // Only a new momentum request starts a dump. Keep an existing dump running between requests.
         const int written = CmdTorqueBodyMsg_C_isWritten(&configData->deltaHInMsg);
@@ -190,6 +186,7 @@ void Update_thrMomentumDumping(thrMomentumDumpingConfig* configData, uint64_t ca
     }
 
     configData->priorTime = callTime;
+    configData->hasPriorTime = 1;
 
     /*! - write out the output message */
     THRArrayOnTimeCmdMsg_C_write(&thrOnTimeOut, &configData->thrusterOnTimeOutMsg, moduleID, callTime);
