@@ -242,6 +242,47 @@ Variables holding data from a read message are to be composed in the following m
 -  ``Buffer``: explicitly identifies the variable as having a data
    buffer functionality.
 
+.. _bskMessageTimeChecks:
+
+Choosing a message timestamp check
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Disabling a producer task leaves the subscription and last payload in place.
+Validate required connections in ``Reset``. For optional inputs, check
+``isLinked()`` before asking the reader for metadata. Check ``isWritten()``
+before reading the payload or using its timestamp. An unwritten input and a
+first write at time zero can both report a write time of zero.
+
+Include ``architecture/utilities/messageAge.h`` in C or C++. Keep the current
+simulation time, the message write time and previous write times in
+``uint64_t`` nanoseconds. A payload's measurement time can differ from its
+header's write time. Use the measurement time for filter propagation when
+the algorithm calls for it.
+
+* Use ``isMessageFresh(now, written, maxAge)`` for a sample that can be reused
+  up to and including ``maxAge`` seconds after publication. A slower producer
+  may supply the same usable sample for several updates.
+* Use ``isMessageExpired(now, written, timeout)`` when a saved value expires
+  exactly at ``timeout`` seconds. Both age checks return false for future
+  timestamps and true at their respective limits.
+* Use ``isMessageNew(written, previous, hasRead)`` for the first write and
+  strictly increasing timestamps. Use ``hasMessageTimeChanged`` with the
+  same arguments when a change in either direction counts. These checks
+  compare write history only. Add ``written <= now`` to defer future commands.
+* Use ``isMessageTimeMatched(expected, written)`` for each input required at
+  a specific epoch. Combine the results with logical AND. Adding timestamps
+  can hide an early write paired with a late one.
+
+Keep a separate history for each input of each consumer. Initialize the
+previous time to zero and the read flag to false to accept a first write
+at time zero. A module that must ignore commands present at reset can
+initialize its history from those written inputs instead. Two writes with
+the same timestamp are indistinguishable to these checks. Retained
+configuration can be read without any age or history check.
+
+See the :ref:`C command example <bskCMessageTime>` and the
+:ref:`C++ measurement example <bskCppMessageTime>`.
+
 .. _bsk2MessageDefinition:
 
 Message Definitions

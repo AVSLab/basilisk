@@ -10,6 +10,11 @@ acceleration profile. This module also includes logic for handling incoming refe
 unfinished motor actuation sequence. Because the stepper motor is unable to stop actuating during a step, it must
 finish actuating through the current step before it can begin following a new reference command.
 
+After reset, the first written command is accepted even at time zero.
+Subsequent commands must have strictly increasing write times. The module
+compares integer nanoseconds so adjacent writes remain distinct during
+long simulations.
+
 Message Connection Description
 ------------------------------
 The following table lists the module input and output messages.

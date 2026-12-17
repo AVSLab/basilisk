@@ -51,6 +51,41 @@ These methods are called using standard C++ class syntax, such as
 
 
 
+.. _bskCppMessageTime:
+
+Checking measurement times
+~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+A consumer can reuse a slower sensor's sample until its age exceeds the
+configured limit in seconds. Include ``architecture/utilities/messageAge.h``
+and check the reader before accessing the timestamp or payload.
+
+.. code-block:: cpp
+
+    auto& input = this->navTransInMsg;
+    if (input.isLinked() && input.isWritten() &&
+        isMessageFresh(currentSimNanos, input.timeWritten(), this->maxAge)) {
+        this->navTransInMsgBuffer = input();
+    }
+
+For a correction that requires simultaneous translation and attitude inputs,
+check each timestamp independently. The following example assumes both
+connections were validated at reset. Prediction can continue between
+corrections once its own required data are available.
+
+.. code-block:: cpp
+
+    const bool synchronized =
+        this->navTransInMsg.isWritten() && this->navAttInMsg.isWritten() &&
+        isMessageTimeMatched(currentSimNanos, this->navTransInMsg.timeWritten()) &&
+        isMessageTimeMatched(currentSimNanos, this->navAttInMsg.timeWritten());
+    if (synchronized) {
+        this->measurementUpdate();
+    }
+
+See :ref:`bskMessageTimeChecks` for the inclusive age limit, expiration
+at the timeout and per-input write history.
+
 Message Object
 --------------
 The ``Message`` template class create a smart message objects with contains the payload payload (i.e. data) structure.  To create an output message of type ``SomeMsg``, in the module ``*.h`` header file declare this public message variable using:

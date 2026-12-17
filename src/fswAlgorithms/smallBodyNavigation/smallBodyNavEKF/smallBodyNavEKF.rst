@@ -133,8 +133,14 @@ The apriori estimation error covariance :math:`P_{k+1}^-` is then computed by pr
 
     P_{k+1}^- = \Phi(k+1, k) P_k^+ \Phi(k+1, k)^T + L_kQ_kL_k^T
 
-The measurements are read into the module and the state and covariance are updated using the equation below. If no
-new measurements are present, the filter skips this step and writes out the apriori state estimate and covariance.
+The filter starts its propagation clock at reset. It waits for the first
+write on all four required inputs before predicting or publishing estimates.
+A write at time zero counts. The Sun ephemeris can be retained across updates.
+
+The filter applies the measurement correction below only when the write
+times of ``navTransInMsg``, ``navAttInMsg`` and ``asteroidEphemerisInMsg``
+each match the current simulation time. Otherwise it publishes the predicted
+state and covariance without a measurement correction.
 
 .. math::
     :label: eq:kalman_gain

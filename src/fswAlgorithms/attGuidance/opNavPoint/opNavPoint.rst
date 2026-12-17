@@ -25,16 +25,19 @@ is nearly opposite ``alignAxis_C``.
 
 Saved Heading
 -------------
-Each new valid image saves the target heading in inertial frame components.  While no new valid image is available,
-the saved heading is mapped back into the camera frame with the current attitude and used for guidance until
-``timeOut`` seconds have passed since the write time of the last accepted valid message; the module then switches
-to the search rate ``omega_RN_B``.  A new valid image is always used immediately.
+The first valid image can arrive at time zero. Each subsequent valid image
+must have a strictly later write time. A future image is deferred until its
+write time. A new valid image takes precedence even when the previous
+heading expires on the same update.
 
-Freshness is determined by the message write timestamp: after the first valid message, only a strictly newer
-valid message replaces the saved heading.  A retained ``valid=1`` payload neither restarts the timeout nor
-changes the saved inertial heading.  With ``timeOut=0``, each new valid message is used for one update only.
-Producers must supply increasing write timestamps for new measurements; republishing an old image with a
-new write timestamp is treated as a new measurement.
+The module saves the target heading in inertial frame components. Between
+images, it maps the saved heading into the camera frame using the current
+attitude. At exactly ``timeOut`` seconds after the accepted write, it switches
+to the search rate ``omega_RN_B``. With ``timeOut=0``, each new valid image is
+used for one update. Retaining a payload leaves the timeout unchanged.
+Republishing the same image with a later write time starts a new timeout.
+For example, both ``0.3`` seconds and ``300000000 * NANO2SEC`` expire the
+heading 300 million nanoseconds after the write.
 
 Message Connection Descriptions
 -------------------------------
