@@ -93,6 +93,7 @@ class ThrusterDynamicEffector final
     BSKLogger bskLogger; //!< BSK Logging
 
   private:
+    const Eigen::MatrixXd* inertialVelocityProperty = nullptr; //!< [m/s] Inertial velocity of the parent origin.
     void validateConfiguration(); //!< Validate dimensions before accessing thruster data or commands
     std::vector<THROutputMsgPayload> thrusterOutBuffer; //!< Message buffer for thruster data
     THRArrayOnTimeCmdMsgPayload incomingCmdBuffer;      //!< One-time allocation for savings

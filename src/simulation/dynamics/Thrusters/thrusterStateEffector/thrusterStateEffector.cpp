@@ -17,35 +17,27 @@
 
  */
 
-#include <iostream>
-
+#include "thrusterStateEffector.h"
 #include "architecture/messaging/ownedMessage.h"
 #include "architecture/utilities/astroConstants.h"
 #include "architecture/utilities/avsEigenSupport.h"
 #include "architecture/utilities/linearAlgebra.h"
 #include "architecture/utilities/macroDefinitions.h"
-#include "thrusterStateEffector.h"
+#include "simulation/dynamics/Thrusters/thrusterMomentum.h"
+#include "simulation/dynamics/Thrusters/thrusterOutput.h"
+#include <algorithm>
 #include <cmath>
+#include <limits>
 #include <utility>
 
 namespace {
-// The nozzle load reported in telemetry excludes the separate expelled-momentum terms applied to the hub.
-struct NozzleLoad
+// Both tank depletion and expelled momentum use nominal thrust, before magnitude dispersion.
+double nozzleMassFlow(const THRSimConfig& nozzle, double factor)
 {
-    Eigen::Vector3d direction_B;
-    Eigen::Vector3d location_B;
-    Eigen::Vector3d force_B;
-    Eigen::Vector3d torquePntB_B;
-};
-
-NozzleLoad nozzleLoad(const THRSimConfig& nozzle, const BodyToHubInfo& mount, double factor)
-{
-    NozzleLoad load;
-    load.direction_B = mount.dcm_BF * nozzle.thrDir_B;
-    load.location_B = mount.r_FB_B + mount.dcm_BF * nozzle.thrLoc_B;
-    load.force_B = nozzle.MaxThrust * factor * (1.0 + nozzle.thrusterMagDisp) * load.direction_B;
-    load.torquePntB_B = load.location_B.cross(load.force_B) + factor * nozzle.MaxSwirlTorque * load.direction_B;
-    return load;
+    if (nozzle.steadyIsp > 0.0) {
+        return nozzle.MaxThrust * factor / (EARTH_GRAV * nozzle.steadyIsp);
+    }
+    return 0.0; // [kg/s]
 }
 }
 
@@ -192,7 +184,7 @@ void ThrusterStateEffector::writeOutputStateMessages(uint64_t CurrentClock)
         if (this->kappaState) {
             // The integrator may have accepted a state different from its last derivative sample.
             tmpThruster.thrustFactor = this->kappaState->stateView()(static_cast<Eigen::Index>(idx), 0);
-            const auto load = nozzleLoad(*it, *mount, tmpThruster.thrustFactor);
+            const auto load = thrusterOutput::nozzleLoad(*it, *mount, tmpThruster.thrustFactor);
             eigenVector3d2CArray(load.force_B, tmpThruster.thrustForce_B);
             eigenVector3d2CArray(load.torquePntB_B, tmpThruster.thrustTorquePntB_B);
         } else {
@@ -282,6 +274,8 @@ void ThrusterStateEffector::UpdateThrusterProperties()
         mount.dcm_BF = dcm_BN * sigma_FN.toRotationMatrix();
         mount.r_FB_B = dcm_BN * (cArray2EigenVector3d(pose.r_BN_N) - r_BN_N);
         mount.omega_FB_B = mount.dcm_BF * cArray2EigenVector3d(pose.omega_BN_B) - omega_BN_B;
+        const Eigen::Vector3d v_FN_N = cArray2EigenVector3d(pose.v_BN_N);
+        mount.rPrime_FB_B = dcm_BN * (v_FN_N - *this->inertialVelocityProperty) - omega_BN_B.cross(mount.r_FB_B);
         updated = true;
     }
     if (updated) {
@@ -354,6 +348,9 @@ void ThrusterStateEffector::linkInStates(DynParamManager& states)
         this->bskLogger.bskError("ThrusterStateEffector: could not link hub state '%s'.", missingState.c_str());
     }
     this->inertialPositionProperty = states.getPropertyReference(this->propName_inertialPosition);
+    if (this->hasExternalMounts) {
+        this->inertialVelocityProperty = states.getPropertyReference(this->propName_inertialVelocity);
+    }
 
     // Gravity can defer the initial derivative evaluation. Hub nozzles already have a known mount.
     this->updateThrusterLoads(this->hubOmega->stateView());
@@ -447,19 +444,11 @@ void ThrusterStateEffector::updateThrusterLoads(const Eigen::Vector3d& omega_BN_
 {
     this->validateRegisteredCount();
 
-    // Expelled momentum variables
-    Eigen::Matrix3d BMj;
-    Eigen::Matrix3d axesWeightMatrix;
-    Eigen::Vector3d BM1, BM2, BM3;
-    double mDotNozzle;
-
     //! - Zero out the structure force/torque for the thruster set
     // MassProps are missing, so setting CoM to zero momentarily
     this->forceOnBody_B.setZero();
     this->torqueOnBodyPntB_B.setZero();
     this->torqueOnBodyPntC_B.setZero();
-
-    axesWeightMatrix << 2, 0, 0, 0, 1, 0, 0, 0, 1;
 
     // Loop variables
     std::shared_ptr<THRSimConfig> it;
@@ -476,33 +465,21 @@ void ThrusterStateEffector::updateThrusterLoads(const Eigen::Vector3d& omega_BN_
         if (!mount) {
             continue;
         }
-        const auto load = nozzleLoad(*it, *mount, ops->ThrustFactor);
+        const auto load = thrusterOutput::nozzleLoad(*it, *mount, ops->ThrustFactor);
         this->forceOnBody_B += load.force_B;
         this->torqueOnBodyPntB_B += load.torquePntB_B;
         eigenVector3d2CArray(load.force_B, ops->opThrustForce_B);
         eigenVector3d2CArray(load.torquePntB_B, ops->opThrustTorquePntB_B);
 
         if (!it->updateOnly) {
-            const auto& thrustDirection_B = load.direction_B;
-            const auto& thrustLocation_B = load.location_B;
-            //! - Add the mass depletion force contribution
-            mDotNozzle = 0.0;
-            if (it->steadyIsp * ops->ThrustFactor > 0.0) {
-                mDotNozzle = it->MaxThrust * ops->ThrustFactor / (EARTH_GRAV * it->steadyIsp);
-            }
-            this->forceOnBody_B += 2 * mDotNozzle * (mount->omega_FB_B + omega_BN_B).cross(thrustLocation_B);
-
-            //! - Add the mass depletion torque contribution
-            BM1 = thrustDirection_B;
-            BM2 << -BM1(1), BM1(0), BM1(2);
-            BM3 = BM1.cross(BM2);
-            BMj.col(0) = BM1;
-            BMj.col(1) = BM2;
-            BMj.col(2) = BM3;
-            this->torqueOnBodyPntB_B += mDotNozzle *
-                                        (eigenTilde(thrustDirection_B) * eigenTilde(thrustDirection_B).transpose() +
-                                         it->areaNozzle / (4 * M_PI) * BMj * axesWeightMatrix * BMj.transpose()) *
-                                        (mount->omega_FB_B + omega_BN_B);
+            thruster::addExpelledMomentum(nozzleMassFlow(*it, ops->ThrustFactor),
+                                          it->areaNozzle,
+                                          load.location_B,
+                                          load.direction_B,
+                                          *mount,
+                                          omega_BN_B,
+                                          this->forceOnBody_B,
+                                          this->torqueOnBodyPntB_B);
         }
     }
 
@@ -544,10 +521,7 @@ void ThrusterStateEffector::updateEffectorMassProps(double integTime [[maybe_unu
             continue;
         }
         const auto& nozzle = *this->thrusterData[i];
-        const double factor = nozzle.ThrustOps.ThrustFactor;
-        if (nozzle.steadyIsp * factor > 0.0) {
-            this->mDotTotal += nozzle.MaxThrust * factor / (EARTH_GRAV * nozzle.steadyIsp);
-        }
+        this->mDotTotal += nozzleMassFlow(nozzle, nozzle.ThrustOps.ThrustFactor);
     }
     this->stateDerivContribution(0) = this->mDotTotal;
 

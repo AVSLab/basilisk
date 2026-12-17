@@ -213,6 +213,57 @@ accepted spacecraft time and recomputes the instantaneous load from the
 accepted factor and available mount pose. With ``updateOnly = False``, the
 dynamics also include expelled-momentum terms that the nozzle message omits.
 
+.. _thrusterExpelledMomentum:
+
+Momentum Carried by the Exhaust
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Setting ``updateOnly = False`` on a nozzle enables the following additional
+loads in both :ref:`thrusterStateEffector` and :ref:`thrusterDynamicEffector`.
+For a body-fixed, circular nozzle with uniform flow, let :math:`q` be the
+propellant consumption rate (positive outward), :math:`\mathbf r` the
+position of the exit center relative to point :math:`B`, :math:`\hat{\mathbf d}`
+the unit thrust direction, :math:`A` the exit area and :math:`\boldsymbol\omega`
+the inertial angular velocity of the nozzle frame. All vectors are expressed
+in body components. The additional force and torque about :math:`B` are
+
+.. math::
+
+    \mathbf F_{\mathrm{flux}} &=
+      -2q\,\boldsymbol\omega\times\mathbf r, \\
+    \mathbf L_{B,\mathrm{flux}} &=
+      -q\left[\mathbf r\times(\boldsymbol\omega\times\mathbf r)
+      +\frac{A}{4\pi}\left(\boldsymbol\omega
+      +\hat{\mathbf d}(\hat{\mathbf d}\cdot\boldsymbol\omega)\right)\right].
+
+The first torque term comes from the nozzle offset. The second comes from
+the circular exit disk and is independent of the choice of transverse axes.
+These expressions use :math:`q=-\dot m_{\mathrm{noz}}` in Eqs. (29) and
+(48)–(50) of `Panicucci, Allard and Schaub (2018)
+<https://doi.org/10.1007/s40295-018-0133-0>`__.
+
+The tank's ``setUpdateOnly(False)`` separately enables contributions from
+the changing tank mass properties. The nozzle model omits terms involving
+the time derivative of the flow rate.
+
+For an external mount, supply the inertial velocity ``v_BN_N`` of the point
+reported in ``r_BN_N`` as well as the attitude and angular rate. The
+effector samples the mount origin's position :math:`\mathbf r_{F/B}` and
+its derivative :math:`\mathbf r'_{F/B}` in the rotating hub frame. It uses
+the current hub rate and these sampled quantities to compute the exit
+center velocity relative to point :math:`B`,
+
+.. math::
+
+    \mathbf v_{\mathrm{exit}/B} =
+        \boldsymbol\omega_{B/N}\times\mathbf r + \mathbf r'_{F/B}
+        + \boldsymbol\omega_{F/B}\times(\mathbf r-\mathbf r_{F/B}).
+
+This velocity replaces :math:`\boldsymbol\omega\times\mathbf r` in the
+force and offset torque above. The disk term uses the full inertial nozzle
+rate. A nozzle spinning about its own stationary center therefore contributes
+only the disk term to the exhaust reaction.
+
 Moving and Nested Mounts
 ~~~~~~~~~~~~~~~~~~~~~~~~
 

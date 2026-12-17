@@ -140,7 +140,8 @@ class ThrusterStateEffector final
     double mDotTotal = 0.0; //!< [kg/s] Current mass flow rate of thrusters
 
   private:
-    std::vector<std::shared_ptr<THRSimConfig>> thrusterData; //!< Thruster information
+    const Eigen::MatrixXd* inertialVelocityProperty = nullptr; //!< [m/s] Inertial velocity of the hub origin.
+    std::vector<std::shared_ptr<THRSimConfig>> thrusterData;   //!< Thruster information
     void validateConfiguration();   //!< Validate dimensions before accessing thruster data or commands
     void validateRegisteredCount(); //!< Reject changes to the number of registered thrust-factor states
     void applyPrescribedCommands(uint64_t epoch);
