@@ -546,8 +546,19 @@ def test_massDepletionTest(show_plots, thrusterConstructor):
         truePos = [[-6.7815933935338277e+06, 4.9468685979815889e+06, 5.4867416696776701e+06]]
         trueSigma = [[1.4401781243854264e-01, -6.4168702021364002e-02, 3.0166086824900967e-01]]
     elif thrustersEffector.__class__.__name__ == "ThrusterStateEffector":
-        truePos = [[-6781593.400948599, 4946868.619447934, 5486741.690842073]]
-        trueSigma = [[0.14366625871003397, -0.06488330854626220, 0.3032637107362375]]
+        # Independent rigid-body RK4 integration with a spherical tank and an analytical mean
+        # thrust factor on each 0.1 s step. The command lasts 99 steps, followed by decay.
+        truePos = [[-6781593.410989843, 4946868.603752743, 5486741.682411057]]  # [m]
+        trueSigma = [[0.14449260587831467, -0.06236676373143761, 0.29775801036475097]]  # [-]
+        # Independent continuous reference at 600 s. DOP853 (rtol 4e-14) integrated the two-body
+        # orbit, Euler and MRP equations and tank mass, with I = I_hub + 2 m_fuel R^2 / 5.
+        # Evaluate the exponential response at every stage and restart at the 9.9 s cutoff.
+        continuous_position = [-6781593.410976425, 4946868.603745209, 5486741.682401986]  # [m]
+        continuous_sigma = [0.1444926092113733, -0.06236673813195796, 0.2977580169166005]  # [-]
+        position_error = np.linalg.norm(np.asarray(dataPos[0]) - continuous_position)
+        attitude_error = np.linalg.norm(rbk.MRP2PRV(rbk.subMRP(dataSigma[0], continuous_sigma)))
+        assert position_error < 3e-5  # [m] for the 0.1 s spacecraft period
+        assert attitude_error < 1.5e-7  # [rad]
 
     for i in range(0, len(truePos)):
         np.testing.assert_allclose(dataPos[i], truePos[i], rtol=1e-6, err_msg="Thruster position not equal")
