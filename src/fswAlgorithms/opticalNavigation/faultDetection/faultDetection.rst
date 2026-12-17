@@ -6,9 +6,12 @@ are implemented, and then can be compared in different ways.
 Module Assumptions and Limitations
 ----------------------------------
 Each input is consumed once per strictly increasing message-header write time,
-including invalid measurements. Unwritten, retained, and older inputs are treated
-as unavailable. The module checks each source independently for new writes
-without enforcing an age limit. Mode 0 accepts either valid source, mode 1
+including invalid measurements. The module defers a future write until its
+timestamp is reached, leaving that source's history unchanged. The other
+source remains eligible independently. Unwritten, retained, and older inputs
+are unavailable. The module imposes no age limit.
+
+Mode 0 accepts either valid source, mode 1
 accepts a valid primary alone, and mode 2 requires both sources to supply
 new valid measurements in the same update. Inputs are not buffered for
 pairing on a later update.

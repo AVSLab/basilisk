@@ -95,7 +95,8 @@ void Update_faultDetection(FaultDetectionData* configData, uint64_t callTime, in
             continue;
         }
         const uint64_t writeTime = OpNavMsg_C_timeWritten(inputs[i]); // [ns]
-        if (isMessageNew(writeTime, configData->lastWriteTime[i], configData->hasReadMessage[i])) {
+        if (writeTime <= callTime &&
+            isMessageNew(writeTime, configData->lastWriteTime[i], configData->hasReadMessage[i])) {
             *inputBuffers[i] = OpNavMsg_C_read(inputs[i]);
             configData->lastWriteTime[i] = writeTime;
             configData->hasReadMessage[i] = 1;

@@ -177,6 +177,64 @@ def test_retained_measurement_timeout(module_name, fault_mode):
 
 
 @pytest.mark.parametrize("module_name", ["pixelLineConverter", "horizonOpNav", "faultDetection"])
+def test_future_measurement_delivery(module_name):
+    """Defer future inputs without refreshing guidance or advancing the write history."""
+    module, inputs, payloads, camera, attitude = setup_module_inputs(module_name)
+    point = setup_guidance(module, camera, attitude, 2.0)  # [s]
+    epoch = 2**53 + 1  # [ns]
+    for source, payload in zip(inputs, payloads):
+        source.write(payload, epoch)
+    module.UpdateState(epoch - 1)
+    point.UpdateState(epoch - 1)
+    assert not messaging.OpNavMsg_C_isWritten(module.opNavOutMsg)
+    assert not point.hasReceivedMeasurement
+
+    module.UpdateState(epoch)
+    point.UpdateState(epoch)
+    assert module.opNavOutMsg.read().valid == 1
+    assert point.lastTime == epoch
+
+    # A future invalid image must leave the last valid result in place.
+    for source, payload in zip(inputs, payloads):
+        payload.valid = 0
+        source.write(payload, epoch + 3)
+    module.UpdateState(epoch + 1)
+    assert messaging.OpNavMsg_C_timeWritten(module.opNavOutMsg) == epoch
+    assert module.opNavOutMsg.read().valid == 1
+
+    # A replacement arriving before the future timestamp is still eligible.
+    for source, payload in zip(inputs, payloads):
+        payload.valid = 1
+        source.write(payload, epoch + 2)
+    module.UpdateState(epoch + 2)
+    point.UpdateState(epoch + 2)
+    assert point.lastTime == epoch + 2
+    module.UpdateState(epoch + 3)
+    assert messaging.OpNavMsg_C_timeWritten(module.opNavOutMsg) == epoch + 2
+
+
+@pytest.mark.parametrize("fault_mode", [0, 1, 2])
+@pytest.mark.parametrize("first", [0, 1])
+def test_fault_detection_staggered_delivery(fault_mode, first):
+    """Apply the fault mode to each due source without pairing it with a future or retained write."""
+    module, inputs, payloads, camera, attitude = setup_module_inputs("faultDetection", fault_mode)
+    reader = messaging.OpNavMsg_C()
+    reader.subscribeTo(module.opNavOutMsg)
+    order = (first, 1 - first)
+    for now, index in enumerate(order):  # [ns]
+        inputs[index].write(payloads[index], now)
+    for now, index in enumerate(order):  # [ns]
+        module.UpdateState(now)
+        assert messaging.OpNavMsg_C_isWritten(reader)
+        assert messaging.OpNavMsg_C_timeWritten(reader) == now
+        output = reader.read()
+        valid = fault_mode == 0 or (fault_mode == 1 and index == 0)
+        assert output.valid == int(valid)
+        if valid:
+            np.testing.assert_array_equal(output.r_BN_C, payloads[index].r_BN_C)
+
+
+@pytest.mark.parametrize("module_name", ["pixelLineConverter", "horizonOpNav", "faultDetection"])
 @pytest.mark.parametrize("producer_period, consumer_period", [(1, 2), (2, 1)])  # [s]
 def test_different_update_rates(module_name, producer_period, consumer_period):
     """Deliver observations across unequal update rates without refreshing their age.

@@ -85,7 +85,7 @@ void Update_horizonOpNav(HorizonOpNavData* configData, uint64_t callTime, int64_
         return;
     }
     const uint64_t writeTime = OpNavLimbMsg_C_timeWritten(&configData->limbInMsg); // [ns]
-    if (!isMessageNew(writeTime, configData->lastWriteTime, configData->hasReadMessage)) {
+    if (writeTime > callTime || !isMessageNew(writeTime, configData->lastWriteTime, configData->hasReadMessage)) {
         return;
     }
     configData->lastWriteTime = writeTime;

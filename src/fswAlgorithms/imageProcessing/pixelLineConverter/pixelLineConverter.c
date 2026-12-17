@@ -83,7 +83,7 @@ void Update_pixelLineConverter(PixelLineConvertData* configData, uint64_t callTi
         return;
     }
     const uint64_t writeTime = OpNavCirclesMsg_C_timeWritten(&configData->circlesInMsg); // [ns]
-    if (!isMessageNew(writeTime, configData->lastWriteTime, configData->hasReadMessage)) {
+    if (writeTime > callTime || !isMessageNew(writeTime, configData->lastWriteTime, configData->hasReadMessage)) {
         return;
     }
     configData->lastWriteTime = writeTime;
