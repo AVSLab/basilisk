@@ -38,7 +38,9 @@
 #include "simulation/dynamics/_GeneralModuleFiles/dynParamManager.h"
 #include <Eigen/Dense>
 #include <cstdint>
+#include <functional>
 #include <memory>
+#include <optional>
 #include <string>
 #include <vector>
 
@@ -93,17 +95,30 @@ class ThrusterDynamicEffector final
     BSKLogger bskLogger; //!< BSK Logging
 
   private:
-    const Eigen::MatrixXd* inertialVelocityProperty = nullptr; //!< [m/s] Inertial velocity of the parent origin.
     void validateConfiguration(); //!< Validate dimensions before accessing thruster data or commands
     std::vector<THROutputMsgPayload> thrusterOutBuffer; //!< Message buffer for thruster data
-    THRArrayOnTimeCmdMsgPayload incomingCmdBuffer;      //!< One-time allocation for savings
 
-    std::vector<ReadFunctor<SCStatesMsgPayload>>
-        attachedBodyInMsgs; //!< vector of body states message where the thrusters attach to
-    SCStatesMsgPayload attachedBodyBuffer;
-    std::vector<BodyToHubInfo> bodyToHubInfo;
+    THRArrayOnTimeCmdMsgPayload incomingCmdBuffer;
+    struct NozzleMount
+    {
+        ReadFunctor<SCStatesMsgPayload> pose;
+        BodyToHubInfo geometry;
+        std::optional<uint64_t> sampleTime; //!< [ns] Most recent pose matched to the parent.
+        bool warned = false;
+        bool ready() { return !this->pose.isLinked() || this->sampleTime.has_value(); }
+    };
+    std::vector<NozzleMount> mounts;
+    friend class FuelTank;
+    void prepareInitialFlow(const DynParamManager::InertialFrame& frame);
+    std::optional<uint64_t> initialFlowEpoch; //!< [ns] Reset time before the parent pose is available.
+    std::vector<std::weak_ptr<std::function<void(double)>>> tankFlowCallbacks;
+    void linkMounts(DynParamManager& states);
+    std::shared_ptr<DynParamManager::ExternalPoseReader> externalPoseReader;
+    bool hasExternalMounts = false;
+    const Eigen::MatrixXd* inertialVelocityProperty = nullptr;   //!< [m/s] Inertial velocity of the parent origin.
+    const DynParamManager::InertialFrame* parentFrame = nullptr; //!< Parent epoch for sampling external mounts.
 
-    uint64_t prevCommandTime; //!< Time for previous valid thruster firing
+    uint64_t prevCommandTime; //!< [ns] Time of previous valid command.
 
     // Public output-message vectors are borrowed views; only these smart pointers own the messages.
     std::vector<std::unique_ptr<Message<THROutputMsgPayload>>> ownedThrusterOutMsgs; //!< Storage for thrusterOutMsgs.

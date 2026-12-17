@@ -1,7 +1,12 @@
 - :ref:`thrusterStateEffector` now solves its first-order response analytically. The average thrust factor over each spacecraft task interval drives force, torque and propellant use, including for short pulses. Telemetry reports instantaneous endpoint values (issue 1753).
 - Schedule :ref:`thrusterStateEffector` to read each command. Disabling the task stops new reads while accepted pulses continue. Commands read at their write tick take effect from that tick, independent of spacecraft task priority.
 - Resetting a faster :ref:`thrusterStateEffector` task preserves the impulse delivered before reset, including pulses the spacecraft has yet to integrate.
+- After a spacecraft reset, both thruster models wait for a matching external mount pose. The first match updates instantaneous loads and tank flow without changing impulse or propellant use for the completed step.
+- With a matching pose at reset, both thruster models include initial propellant flow when converting center-of-mass velocity to hub velocity for an offset tank.
+- Both thruster effectors clear stale external nozzle messages on spacecraft reset without disconnecting subscribers.
 - Pulse boundaries leave the integration schedule and stochastic noise sequence unchanged. Reduce the spacecraft task period to check :ref:`pointing, displacement and flexible-mode accuracy <thrusterAveragingLimits>`.
 - With ``updateOnly = False``, :ref:`thrusterDynamicEffector` and :ref:`thrusterStateEffector` now account for :ref:`momentum carried by the exhaust <thrusterExpelledMomentum>` using the correct reaction signs, nozzle offset and circular exit geometry.
 - External thruster mounts now use the supplied mount velocity and local nozzle offset to compute the exhaust reaction. Provide ``v_BN_N`` for the same point as ``r_BN_N`` in the mount state message.
+- :ref:`thrusterDynamicEffector` matches external mount poses at spacecraft step boundaries. Until the first matching pose, the external nozzle produces no load, flow or output message.
+- :ref:`thrusterDynamicEffector` reports nozzle force and torque using the latest matched mount pose, including the first valid pose.
 - :ref:`thrusterStateEffector` counts separate firings once the thrust factor decays to the idle threshold, preserving the residual thrust.

@@ -104,6 +104,15 @@ void ThrusterDynamicEffector::writeOutputMessages(uint64_t CurrentClock)
 
     THROutputMsgPayload tmpThruster;
     for (const auto& it : this->thrusterData) {
+        auto& mount = this->mounts.at(idx);
+        if (!mount.ready()) {
+            ++idx;
+            continue;
+        }
+        // A pose, ramp or blowdown factor can change after the last force stage.
+        if (this->parentFrame && this->parentFrame->acceptedTimeNanos) {
+            updateNozzleLoad(*it, mount.geometry);
+        }
         tmpThruster = this->thrusterOutMsgs[idx]->zeroMsgPayload;
         eigenVector3d2CArray(it->thrLoc_B, tmpThruster.thrusterLocation);
         eigenVector3d2CArray(it->thrDir_B, tmpThruster.thrusterDirection);
@@ -204,67 +213,96 @@ void ThrusterDynamicEffector::ConfigureThrustRequests(double currentTime)
     }
 }
 
-/*! This method is used to update the location and orientation of the thrusters
-* at every UpdateState call when the thrusters are attached to a body other than
-* the hub.
-
+/*! @brief Discard previous mount availability before converting initial center-of-mass velocity to hub velocity.
+ * @param frame Parent frame at tank registration.
  */
+void ThrusterDynamicEffector::prepareInitialFlow(const DynParamManager::InertialFrame& frame)
+{
+    this->initialFlowEpoch = frame.originReady ? frame.exactStageTimeNanos : std::nullopt;
+    for (auto& mount : this->mounts) {
+        mount.sampleTime.reset();
+    }
+}
+
+/*! @brief Register external mounts for sampling at accepted parent poses, including articulated parents.
+ * @param states Parameter manager shared with the parent.
+ */
+void ThrusterDynamicEffector::linkMounts(DynParamManager& states)
+{
+    // A dynamic set can receive its first external nozzle after the parent has linked.
+    this->parentFrame = &states.inertialFrame;
+    this->initialFlowEpoch.reset();
+    for (size_t i = 0; i < this->mounts.size(); ++i) {
+        auto& mount = this->mounts[i];
+        mount.sampleTime.reset();
+        mount.warned = false;
+        if (mount.pose.isLinked()) {
+            thrusterOutput::invalidate(*this->thrusterOutMsgs.at(i), this->moduleID);
+        }
+    }
+    this->externalPoseReader =
+        std::make_shared<DynParamManager::ExternalPoseReader>([this]() { this->UpdateThrusterProperties(); });
+    states.externalPoseReaders.emplace_back(this->externalPoseReader);
+}
+
+/*! @brief Match each external nozzle pose with the parent at the same accepted time. */
 void ThrusterDynamicEffector::UpdateThrusterProperties()
 {
-    // Save hub variables
-    Eigen::MRPd sigma_BN;
-    Eigen::Vector3d omega_BN_B;
-    if (!this->stateNameOfSigma.empty()) {
-        omega_BN_B = this->hubOmega->stateView();
-        sigma_BN = Eigen::MRPd(this->hubSigma->stateView().data());
-    } else {
-        omega_BN_B = *this->inertialAngVelocityProperty;
-        sigma_BN = Eigen::MRPd(this->inertialAttitudeProperty->data());
+    if (!this->hasExternalMounts || !this->parentFrame || !this->parentFrame->originReady ||
+        !this->parentFrame->acceptedTimeNanos) {
+        return;
     }
-
-    Eigen::Matrix3d dcm_BN = (sigma_BN.toRotationMatrix()).transpose();
-    Eigen::Vector3d r_BN_N = (Eigen::Vector3d) * this->inertialPositionProperty;
-
-    // Define the variables related to which body the thruster is attached to. The F frame represents the platform body
-    // where the thruster attaches to
-    Eigen::MRPd sigma_FN;
-    Eigen::Matrix3d dcm_FN;
-    Eigen::Vector3d omega_FN_F;
-    Eigen::Vector3d r_FN_N;
-
-    // Define the relative variables between the attached body and the hub
-    Eigen::Matrix3d dcm_BF;
-
-    // Loop through all thrusters
-    std::vector<ReadFunctor<SCStatesMsgPayload>>::iterator it;
-    size_t index;
-    for (it = this->attachedBodyInMsgs.begin(), index = 0; it != this->attachedBodyInMsgs.end(); it++, index++) {
-        // Check if the message is linked, and if so do the conversion
-        if (it->isLinked() && it->isWritten()) {
-            // Save to buffer
-            this->attachedBodyBuffer = this->attachedBodyInMsgs.at(index)();
-
-            // Grab attached body variables
-            sigma_FN = cArray2EigenMRPd(attachedBodyBuffer.sigma_BN);
-            omega_FN_F = cArray2EigenVector3d(attachedBodyBuffer.omega_BN_B);
-            r_FN_N = cArray2EigenVector3d(attachedBodyBuffer.r_BN_N);
-
-            // Compute the DCM between the attached body and the hub
-            dcm_FN = (sigma_FN.toRotationMatrix()).transpose();
-            dcm_BF = dcm_BN * dcm_FN.transpose();
-
-            // Populate the relative state structure
-            this->bodyToHubInfo.at(index).r_FB_B = dcm_BN * (r_FN_N - r_BN_N);
-            this->bodyToHubInfo.at(index).dcm_BF = dcm_BF;
-            auto& geometry = this->bodyToHubInfo.at(index);
-            geometry.omega_FB_B = dcm_BF * omega_FN_F - omega_BN_B;
-            if (this->inertialVelocityProperty) {
-                const Eigen::Vector3d v_FN_N = cArray2EigenVector3d(this->attachedBodyBuffer.v_BN_N);
-                geometry.rPrime_FB_B =
-                    dcm_BN * (v_FN_N - *this->inertialVelocityProperty) - omega_BN_B.cross(geometry.r_FB_B);
-            } else if (!this->thrusterData.at(index)->updateOnly) {
-                this->bskLogger.bskError(
-                    "ThrusterDynamicEffector: external nozzle momentum requires the parent velocity.");
+    const uint64_t epoch = *this->parentFrame->acceptedTimeNanos;
+    const Eigen::MRPd sigma_BN(this->stateNameOfSigma.empty() ? this->inertialAttitudeProperty->data()
+                                                              : this->hubSigma->stateView().data());
+    const Eigen::Vector3d omega_BN_B = this->stateNameOfSigma.empty()
+                                           ? Eigen::Vector3d(*this->inertialAngVelocityProperty)
+                                           : Eigen::Vector3d(this->hubOmega->stateView());
+    const Eigen::Matrix3d dcm_BN = sigma_BN.toRotationMatrix().transpose();
+    const Eigen::Vector3d r_BN_N = *this->inertialPositionProperty;
+    bool firstMatch = false;
+    for (size_t i = 0; i < this->mounts.size(); ++i) {
+        auto& mount = this->mounts[i];
+        if (!mount.pose.isLinked()) {
+            continue;
+        }
+        if (!mount.pose.isWritten() || mount.pose.timeWritten() != epoch) {
+            // A publisher may already be one tick ahead. A pose matched at the last endpoint is still current.
+            if (this->parentFrame->scheduledEndNanos && !mount.warned && mount.sampleTime != epoch &&
+                (!mount.sampleTime || mount.pose.timeWritten() != *mount.sampleTime)) {
+                this->bskLogger.bskLog(BSK_WARNING,
+                                       "ThrusterDynamicEffector: nozzle %zu has no pose matching the parent time. %s",
+                                       i,
+                                       mount.sampleTime ? "Holding the last relative pose."
+                                                        : "Loads and flow are disabled.");
+                mount.warned = true;
+            }
+            continue;
+        }
+        auto pose = mount.pose();
+        const Eigen::MRPd sigma_FN = cArray2EigenMRPd(pose.sigma_BN);
+        auto& geometry = mount.geometry;
+        geometry.dcm_BF = dcm_BN * sigma_FN.toRotationMatrix();
+        geometry.r_FB_B = dcm_BN * (cArray2EigenVector3d(pose.r_BN_N) - r_BN_N);
+        geometry.omega_FB_B = geometry.dcm_BF * cArray2EigenVector3d(pose.omega_BN_B) - omega_BN_B;
+        if (this->inertialVelocityProperty) {
+            const Eigen::Vector3d v_FN_N = cArray2EigenVector3d(pose.v_BN_N);
+            geometry.rPrime_FB_B =
+                dcm_BN * (v_FN_N - *this->inertialVelocityProperty) - omega_BN_B.cross(geometry.r_FB_B);
+        } else if (!this->thrusterData.at(i)->updateOnly) {
+            this->bskLogger.bskError("ThrusterDynamicEffector: external nozzle momentum requires the parent velocity.");
+        }
+        firstMatch = firstMatch || !mount.sampleTime;
+        mount.sampleTime = epoch;
+        mount.warned = false;
+    }
+    if (firstMatch) {
+        // The completed interval is unchanged. Only the instantaneous nozzle and tank rates become available.
+        const double time = epochSeconds(epoch); // [s]
+        this->computeStateContribution(time);
+        for (const auto& callback : this->tankFlowCallbacks) {
+            if (const auto refresh = callback.lock()) {
+                (*refresh)(time);
             }
         }
     }
@@ -282,6 +320,7 @@ void ThrusterDynamicEffector::linkInStates(DynParamManager& states)
     this->hubOmega = states.getStateObject(this->stateNameOfOmega);
 
     this->inertialPositionProperty = states.getPropertyReference(this->propName_inertialPosition);
+    this->linkMounts(states);
     // Standalone users can link just the attitude and position for body-fixed nozzles.
     this->inertialVelocityProperty = this->propName_inertialVelocity.empty()
                                          ? nullptr
@@ -308,6 +347,7 @@ void ThrusterDynamicEffector::linkInProperties(DynParamManager& properties)
     this->inertialAngVelocityProperty = properties.getPropertyReference(this->propName_inertialAngVelocity);
     this->inertialPositionProperty = properties.getPropertyReference(this->propName_inertialPosition);
     this->inertialVelocityProperty = properties.getPropertyReference(this->propName_inertialVelocity);
+    this->linkMounts(properties);
 }
 
 /*! This method computes the Forces on Torque on the Spacecraft Body.
@@ -341,8 +381,15 @@ void ThrusterDynamicEffector::computeForceTorque(double integTime, double timeSt
         } else if (ops.ThrustFactor > 0.0) {
             this->ComputeThrusterShut(it, integTime);
         }
-        const auto& mount = this->bodyToHubInfo.at(index);
-        const auto load = updateNozzleLoad(*it, mount);
+
+        // Firing and ramp clocks advance while waiting for the first valid external pose.
+        auto& mount = this->mounts.at(index);
+        if (!mount.ready()) {
+            v3SetZero(ops.opThrustForce_B);
+            v3SetZero(ops.opThrustTorquePntB_B);
+            continue;
+        }
+        const auto load = updateNozzleLoad(*it, mount.geometry);
         this->forceExternal_B += load.force_B;
         this->torqueExternalPntB_B += load.torquePntB_B;
 
@@ -351,7 +398,7 @@ void ThrusterDynamicEffector::computeForceTorque(double integTime, double timeSt
                                           it->areaNozzle,
                                           load.location_B,
                                           load.direction_B,
-                                          mount,
+                                          mount.geometry,
                                           omegaLocal_BN_B,
                                           this->forceExternal_B,
                                           this->torqueExternalPntB_B);
@@ -372,16 +419,10 @@ void ThrusterDynamicEffector::addThruster(std::shared_ptr<THRSimConfig> newThrus
     // Create corresponding output message
     addOwnedMessage(this->ownedThrusterOutMsgs, this->thrusterOutMsgs);
 
-    // Push back an empty message
-    ReadFunctor<SCStatesMsgPayload> emptyReadFunctor;
-    this->attachedBodyInMsgs.push_back(emptyReadFunctor);
-
-    // Add space for the conversion from body to hub and populate it with default values
-    BodyToHubInfo attachedBodyToHub;
-    attachedBodyToHub.dcm_BF.setIdentity();
-    attachedBodyToHub.r_FB_B.setZero();
-    attachedBodyToHub.omega_FB_B.setZero();
-    this->bodyToHubInfo.push_back(attachedBodyToHub);
+    auto& mount = this->mounts.emplace_back();
+    mount.geometry.dcm_BF.setIdentity();
+    mount.geometry.r_FB_B.setZero();
+    mount.geometry.omega_FB_B.setZero();
 }
 
 /*! This method adds new thruster(s) to the thruster set connected to a different body than the hub.
@@ -398,22 +439,12 @@ void ThrusterDynamicEffector::addThruster(std::shared_ptr<THRSimConfig> newThrus
 void ThrusterDynamicEffector::addThruster(std::shared_ptr<THRSimConfig> newThruster,
                                           ReadFunctor<SCStatesMsgPayload> bodyStateReader)
 {
-    this->thrusterData.push_back(newThruster);
-
-    // Create corresponding output message
-    addOwnedMessage(this->ownedThrusterOutMsgs, this->thrusterOutMsgs);
-
-    // Save the incoming body message
-    this->attachedBodyInMsgs.push_back(bodyStateReader);
-
-    // Add space for the conversion from body to hub and populate it with default values
-    BodyToHubInfo attachedBodyToHub;
-    attachedBodyToHub.dcm_BF.setIdentity();
-    attachedBodyToHub.r_FB_B.setZero();
-    attachedBodyToHub.omega_FB_B.setZero();
-    this->bodyToHubInfo.push_back(attachedBodyToHub);
-
-    return;
+    if (!bodyStateReader.isLinked()) {
+        this->bskLogger.bskError("ThrusterDynamicEffector: an external mount requires a linked pose reader.");
+    }
+    this->addThruster(std::move(newThruster));
+    this->mounts.back().pose = std::move(bodyStateReader);
+    this->hasExternalMounts = true;
 }
 
 /*! This method is used to update the blow down effects to the thrust and/or Isp
@@ -455,13 +486,17 @@ void ThrusterDynamicEffector::computeBlowDownDecay(const std::shared_ptr<THRSimC
  *
  * @param[in] integTime [s] Current integration time.
  */
-void ThrusterDynamicEffector::computeStateContribution(double integTime [[maybe_unused]])
+void ThrusterDynamicEffector::computeStateContribution(double integTime)
 {
-
-    THROperation* ops;
     this->mDotTotal = 0.0; // [kg/s]
     this->stateDerivContribution.setZero();
-    for (const auto& nozzle : this->thrusterData) {
+    for (size_t i = 0; i < this->thrusterData.size(); ++i) {
+        auto& mount = this->mounts.at(i);
+        if (!mount.ready() && !(this->initialFlowEpoch && mount.pose.isWritten() &&
+                                mount.pose.timeWritten() == *this->initialFlowEpoch)) {
+            continue;
+        }
+        const auto& nozzle = this->thrusterData[i];
         this->mDotTotal += nozzleMassFlow(*nozzle, nozzle->ThrustOps);
     }
     this->stateDerivContribution(0) = this->mDotTotal;

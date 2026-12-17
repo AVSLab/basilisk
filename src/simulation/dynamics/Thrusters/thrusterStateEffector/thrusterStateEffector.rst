@@ -418,6 +418,11 @@ arm to the nozzle.
   waiting for the first matching pose. If the central ephemeris arrives
   after the initial update, the spacecraft publishes the deferred poses
   before sampling the first interval.
+  When the first pose matches at the end of a step, the reported load,
+  ``mDotTotal`` and connected tank flow reflect the instantaneous thrust
+  factor at that time. The completed step gains no impulse or fuel
+  consumption from this nozzle. Schedule the tank after the thruster set
+  to include a pose supplied later in the same tick in ``fuelTankOutMsg``.
 - **Skipped or mismatched sample.** The thruster holds the last relative
   transform. A fixed mount 2 m from the hub retains that lever arm as the
   spacecraft travels.
@@ -436,6 +441,17 @@ or values raise ``BasiliskError``.
 - **State registration** validates ``kappaInit``, allocates command storage
   and initializes the thrust factors from the vector. It fixes
   the nozzle count. Subsequent calls to ``addThruster()`` raise ``BasiliskError``.
+  Each spacecraft reset discards cached external mount geometry and
+  invalidates the previous output from each external nozzle. Existing
+  subscribers remain connected and report ``isWritten() == False`` until
+  the first matching pose. Hub-mounted nozzles remain available immediately.
+- **Initial flow.** Supply the external pose at the exact reset time
+  before initialization if the initial thrust factor is nonzero.
+  When the inertial origin is available, the spacecraft includes this
+  nozzle's flow in the initial tank mass rate before converting the
+  specified center-of-mass velocity to the hub velocity. This matters
+  when the tank is offset from the center of mass. A future-dated pose
+  cannot enable flow at reset.
 - **Actuator reset.** Resetting just the thruster task cancels remaining
   on-time at the reset tick and clears the firing counters. The registered
   factors continue to decay. When the spacecraft runs more slowly than

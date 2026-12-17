@@ -25,13 +25,21 @@
 #include "architecture/msgPayloadDefC/MassFlowRateMsgPayload.h"
 #include "simulation/dynamics/Thrusters/thrusterDynamicEffector/thrusterDynamicEffector.h"
 #include "simulation/dynamics/Thrusters/thrusterStateEffector/thrusterStateEffector.h"
+#include "simulation/dynamics/_GeneralModuleFiles/dynParamManager.h"
 #include "simulation/dynamics/_GeneralModuleFiles/fuelSlosh.h"
+#include "simulation/dynamics/_GeneralModuleFiles/stateData.h"
 #include "simulation/dynamics/_GeneralModuleFiles/stateEffector.h"
 
 #include "architecture/utilities/avsEigenMRP.h"
 #include "architecture/utilities/avsEigenSupport.h"
+#include <Eigen/Dense>
+#include <algorithm>
+#include <cmath>
+#include <cstdint>
+#include <functional>
 #include <math.h>
 #include <memory>
+#include <string>
 #include <vector>
 
 /*! Tank model class */
@@ -303,6 +311,9 @@ class FuelTank final
     double fuelConsumption{};                     //!< [kg/s] rate of fuel being consumed
     double tankFuelConsumption{};                 //!< [kg/s] rate of fuel being consumed from tank
     std::shared_ptr<FuelTankModel> fuelTankModel; //!< style of tank to simulate
+    std::shared_ptr<std::function<void(double)>>
+        refreshMountedFlow; //!< Refresh flow when a nozzle first locates its mount.
+    std::weak_ptr<std::function<void(double)>> mountedFlowCallback();
     Eigen::Matrix3d ITankPntT_B;
     Eigen::Vector3d r_TcB_B;
     void updateRetainedMassPropertyDerivatives(double mass, double massRate);

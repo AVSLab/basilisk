@@ -6,10 +6,14 @@
 #ifndef BSK_THRUSTER_OUTPUT_H
 #define BSK_THRUSTER_OUTPUT_H
 
+#include "architecture/messaging/messaging.h"
+#include "architecture/messaging/msgHeader.h"
+#include "architecture/msgPayloadDefCpp/THROutputMsgPayload.h"
 #include "simulation/dynamics/_GeneralModuleFiles/BodyToHubInfo.h"
 #include "simulation/dynamics/_GeneralModuleFiles/THRSimConfig.h"
 #include <Eigen/Core>
 #include <Eigen/Geometry>
+#include <cstdint>
 
 namespace thrusterOutput {
 /** @brief Nozzle geometry and loads in parent axes, excluding expelled momentum. */
@@ -40,6 +44,22 @@ inline NozzleLoad nozzleLoad(const THRSimConfig& nozzle,
     load.torquePntB_B =
         load.location_B.cross(load.force_B) + factor * blowDownFactor * nozzle.MaxSwirlTorque * load.direction_B;
     return load;
+}
+
+/** @brief Invalidate a previous external nozzle sample without disconnecting readers.
+ * @param output Existing nozzle message, possibly redirected to a shared gateway.
+ * @param moduleID Identifier of the effector starting a new run.
+ */
+inline void invalidate(Message<THROutputMsgPayload>& output, int64_t moduleID)
+{
+    MsgHeader* header = nullptr;
+    auto* payload = output.getMsgPointers(&header);
+    if (header->isWritten && header->moduleID == moduleID) {
+        *payload = {};
+        header->isWritten = 0;
+        header->timeWritten = 0; // [ns]
+        header->moduleID = 0;
+    }
 }
 }
 
