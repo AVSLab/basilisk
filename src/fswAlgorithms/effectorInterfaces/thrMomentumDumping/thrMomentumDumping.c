@@ -24,6 +24,7 @@
 #include "fswAlgorithms/effectorInterfaces/thrMomentumDumping/thrMomentumDumping.h"
 #include "architecture/utilities/linearAlgebra.h"
 #include "architecture/utilities/macroDefinitions.h"
+#include "architecture/utilities/messageAge.h"
 #include <string.h>
 
 /*!
@@ -83,12 +84,12 @@ void Reset_thrMomentumDumping(thrMomentumDumpingConfig* configData, uint64_t cal
     /*! - zero out thruster on time array */
     mSetZero(configData->thrOnTimeRemaining, 1, MAX_EFF_CNT);
 
-    /*! - set the time tag of the last Delta_p message */
-    if (CmdTorqueBodyMsg_C_isWritten(&configData->deltaHInMsg)) {
-        /* prior message has been written, copy its time tag as the last prior message */
+    // Treat a request already present at reset as processed.
+    configData->hasReadDeltaH = CmdTorqueBodyMsg_C_isWritten(&configData->deltaHInMsg);
+    if (configData->hasReadDeltaH) {
         configData->lastDeltaHInMsgTime = CmdTorqueBodyMsg_C_timeWritten(&configData->deltaHInMsg);
     } else {
-        configData->lastDeltaHInMsgTime = 0;
+        configData->lastDeltaHInMsgTime = 0; // [ns]
     }
     mSetZero(configData->Delta_p, 1, MAX_EFF_CNT);
 
@@ -113,7 +114,6 @@ void Update_thrMomentumDumping(thrMomentumDumpingConfig* configData, uint64_t ca
     double* tOnOut;        /*        pointer to vector of requested thruster on times per dumping cycle */
     THRArrayOnTimeCmdMsgPayload thrOnTimeOut;        /* []     output message container */
     THRArrayCmdForceMsgPayload thrusterImpulseInMsg; /* []     thruster inpulse input message */
-    uint64_t timeOfDeltaHMsg;
     int i;
 
     /*! - zero the output array of on-time values */
@@ -129,15 +129,12 @@ void Update_thrMomentumDumping(thrMomentumDumpingConfig* configData, uint64_t ca
             dt = 0.0;
         } /* ensure no negative numbers are used */
 
-        /*! - Read the requester thruster impulse input message */
-        thrusterImpulseInMsg = THRArrayCmdForceMsg_C_read(&configData->thrusterImpulseInMsg);
-        Delta_P_input = thrusterImpulseInMsg.thrForce;
-
-        /*! - check if the thruster impulse input message time tag is identical to current values (continue
-         with current momentum dumping) */
-        timeOfDeltaHMsg = CmdTorqueBodyMsg_C_timeWritten(&configData->deltaHInMsg);
-        if (configData->lastDeltaHInMsgTime == timeOfDeltaHMsg) {
-            /* identical net thruster impulse request case, continue with existing RW momentum dumping */
+        // Only a new momentum request starts a dump. Keep an existing dump running between requests.
+        const int written = CmdTorqueBodyMsg_C_isWritten(&configData->deltaHInMsg);
+        const uint64_t timeOfDeltaHMsg = written ? CmdTorqueBodyMsg_C_timeWritten(&configData->deltaHInMsg) : 0; // [ns]
+        if (!written ||
+            !hasMessageTimeChanged(timeOfDeltaHMsg, configData->lastDeltaHInMsgTime, configData->hasReadDeltaH) ||
+            !THRArrayCmdForceMsg_C_isWritten(&configData->thrusterImpulseInMsg)) {
             if (configData->thrDumpingCounter <= 0) {
                 /* time to fire thrusters again */
                 mCopy(configData->thrOnTimeRemaining, 1, (size_t)configData->numThrusters, tOnOut);
@@ -156,7 +153,10 @@ void Update_thrMomentumDumping(thrMomentumDumpingConfig* configData, uint64_t ca
 
         } else {
             /* new net thruster impulse request case */
+            thrusterImpulseInMsg = THRArrayCmdForceMsg_C_read(&configData->thrusterImpulseInMsg);
+            Delta_P_input = thrusterImpulseInMsg.thrForce;
             configData->lastDeltaHInMsgTime = timeOfDeltaHMsg;
+            configData->hasReadDeltaH = 1;
             mCopy(Delta_P_input, 1, (size_t)configData->numThrusters, configData->Delta_p); /* store current Delta_p */
             for (i = 0; i < configData->numThrusters; i++) {
                 /* compute net time required to implement requested thruster impulse */

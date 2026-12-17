@@ -32,6 +32,24 @@ path = os.path.dirname(os.path.abspath(filename))
 textSnippetPassed = r'\textcolor{ForestGreen}{' + "PASSED" + '}'
 textSnippetFailed = r'\textcolor{Red}{' + "Failed" + '}'
 
+def test_star_tracker_write_history():
+    """Track first writes and timestamp changes independently of the payload measurement times."""
+    config = inertialUKF.InertialUKFConfig()
+    config.STDatasStruct.STMessages = [inertialUKF.STMessage(), inertialUKF.STMessage()]
+    config.STDatasStruct.numST = 2
+    sources = [messaging.STAttMsg(), messaging.STAttMsg()]
+    for index, source in enumerate(sources):
+        config.STDatasStruct.STMessages[index].stInMsg.subscribeTo(source)
+    inertialUKF.Read_STMessages(config)
+    assert config.isFreshST[:2] == [0, 0]
+    for index, written in [(0, 0), (1, 0), (1, 2**53), (1, 2**53 + 1), (1, 0)]:  # index, [ns]
+        sources[index].write(messaging.STAttMsgPayload(), written)
+        inertialUKF.Read_STMessages(config)
+        assert config.isFreshST[:2] == [int(index == 0), int(index == 1)]
+        inertialUKF.Read_STMessages(config)
+        assert config.isFreshST[:2] == [0, 0]
+
+
 def setupFilterData(filterObject):
 
     filterObject.alpha = 0.02

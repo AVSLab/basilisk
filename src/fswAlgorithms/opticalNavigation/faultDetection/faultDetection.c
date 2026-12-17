@@ -18,6 +18,7 @@
  */
 
 #include "faultDetection.h"
+#include "architecture/utilities/messageAge.h"
 #include <math.h>
 #include <string.h>
 
@@ -90,9 +91,11 @@ void Update_faultDetection(FaultDetectionData* configData, uint64_t callTime, in
     int hasNewInput = 0;
     for (size_t i = 0; i < 2; i++) {
         *inputBuffers[i] = OpNavMsg_C_zeroMsgPayload();
-        uint64_t writeTime = OpNavMsg_C_timeWritten(inputs[i]);
-        if (OpNavMsg_C_isWritten(inputs[i]) &&
-            (!configData->hasReadMessage[i] || writeTime > configData->lastWriteTime[i])) {
+        if (!OpNavMsg_C_isWritten(inputs[i])) {
+            continue;
+        }
+        const uint64_t writeTime = OpNavMsg_C_timeWritten(inputs[i]); // [ns]
+        if (isMessageNew(writeTime, configData->lastWriteTime[i], configData->hasReadMessage[i])) {
             *inputBuffers[i] = OpNavMsg_C_read(inputs[i]);
             configData->lastWriteTime[i] = writeTime;
             configData->hasReadMessage[i] = 1;

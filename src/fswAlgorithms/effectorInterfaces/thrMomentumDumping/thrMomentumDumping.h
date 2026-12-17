@@ -28,6 +28,7 @@
 #include "cMsgCInterface/THRArrayOnTimeCmdMsg_C.h"
 
 #include "architecture/utilities/bskLogging.h"
+#include "architecture/utilities/macroDefinitions.h"
 
 /*! @brief thruster force momentum dumping module configuration message
  */
@@ -37,7 +38,8 @@ typedef struct
     int32_t
         thrDumpingCounter; //!<        counter to specify after how many contro period a thruster firing should occur.
     double Delta_p[MAX_EFF_CNT];            //!<        vector of desired total thruster impulses
-    uint64_t lastDeltaHInMsgTime;           //!<        time tag of the last momentum change input message
+    uint64_t lastDeltaHInMsgTime;           //!< [ns] Last momentum change request time.
+    int hasReadDeltaH;                      //!< Whether a momentum change request has been seen.
     double thrOnTimeRemaining[MAX_EFF_CNT]; //!<        vector of remaining thruster on times
     uint64_t priorTime;                     //!< [ns]   Last time the attitude control is called
     int numThrusters;                       //!<        number of thrusters installed

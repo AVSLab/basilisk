@@ -20,6 +20,7 @@
 #include "fswAlgorithms/attDetermination/InertialUKF/inertialUKF.h"
 #include "architecture/utilities/linearAlgebra.h"
 #include "architecture/utilities/macroDefinitions.h"
+#include "architecture/utilities/messageAge.h"
 #include "architecture/utilities/rigidBodyKinematics.h"
 #include "architecture/utilities/ukfUtilities.h"
 #include <math.h>
@@ -121,6 +122,8 @@ void Reset_inertialUKF(InertialUKFConfig* configData, uint64_t callTime, int64_t
     v3Copy(configData->state, configData->sigma_BNOut);
     v3Copy(&(configData->state[3]), configData->omega_BN_BOut);
     configData->timeTagOut = configData->timeTag; /* [s] */
+    memset(configData->ClockTimeST, 0, sizeof(configData->ClockTimeST));
+    memset(configData->hasReadST, 0, sizeof(configData->hasReadST));
     Read_STMessages(configData);
 
     if (badUpdate < 0) {
@@ -136,24 +139,24 @@ void Reset_inertialUKF(InertialUKFConfig* configData, uint64_t callTime, int64_t
  */
 void Read_STMessages(InertialUKFConfig* configData)
 {
-    uint64_t timeOfMsgWritten; /* [ns] Read time when the message was written*/
-    int isWritten;             /* [-] has the message been written */
-    int bufferSTIndice;        /* [-] Local ST message to copy and organize */
+    int bufferSTIndice; /* [-] Local ST message to copy and organize */
     int i;
     int j;
 
     for (i = 0; i < configData->STDatasStruct.numST; i++) {
-        /*! - Read the input parsed star tracker sensor data message*/
-        configData->stSensorIn[i] = STAttMsg_C_read(&configData->STDatasStruct.STMessages[i].stInMsg);
-        timeOfMsgWritten = STAttMsg_C_timeWritten(&configData->STDatasStruct.STMessages[i].stInMsg); /* [ns] */
+        STAttMsg_C* input = &configData->STDatasStruct.STMessages[i].stInMsg;
+        configData->isFreshST[i] = 0;
+        if (STAttMsg_C_isLinked(input) && STAttMsg_C_isWritten(input)) {
+            const uint64_t written = STAttMsg_C_timeWritten(input); // [ns]
+            configData->stSensorIn[i] = STAttMsg_C_read(input);
+            configData->isFreshST[i] =
+                hasMessageTimeChanged(written, configData->ClockTimeST[i], configData->hasReadST[i]);
+            configData->ClockTimeST[i] = written;
+            configData->hasReadST[i] = 1;
+        } else {
+            configData->stSensorIn[i] = STAttMsg_C_zeroMsgPayload();
+        }
 
-        /*! - Only mark valid size if message isn't stale*/
-        isWritten = STAttMsg_C_isWritten(&configData->STDatasStruct.STMessages[i].stInMsg);
-        configData->isFreshST[i] = timeOfMsgWritten != configData->ClockTimeST[i] ? isWritten : 0; /* [-] */
-        configData->ClockTimeST[i] = timeOfMsgWritten;                                             /* [ns] */
-
-        /*! - If the time tag from the measured data is new compared to previous step,
-         propagate and update the filter*/
         configData->stSensorOrder[i] = i;
         /*! - Ensure that the time-tags we've received are put in time order*/
         for (j = i; j > 0; j--) {

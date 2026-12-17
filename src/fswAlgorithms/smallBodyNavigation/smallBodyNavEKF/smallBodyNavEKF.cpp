@@ -20,6 +20,7 @@
 #include "fswAlgorithms/smallBodyNavigation/smallBodyNavEKF/smallBodyNavEKF.h"
 #include "architecture/utilities/linearAlgebra.h"
 #include "architecture/utilities/macroDefinitions.h"
+#include "architecture/utilities/messageAge.h"
 #include "architecture/utilities/rigidBodyKinematics.h"
 #include <math.h>
 
@@ -76,8 +77,9 @@ void SmallBodyNavEKF::SelfInit()
 /*! @brief Validate filter dimensions and required input message connections.
     @param CurrentSimNanos Current simulation time [ns].
 */
-void SmallBodyNavEKF::Reset(uint64_t CurrentSimNanos [[maybe_unused]])
+void SmallBodyNavEKF::Reset(uint64_t CurrentSimNanos)
 {
+    this->prevTime = CurrentSimNanos;
     this->validateStateDimensions();
 
     /* check that required input messages are connected */
@@ -125,19 +127,14 @@ void SmallBodyNavEKF::addThrusterToFilter(ReadFunctor<THROutputMsgPayload> reade
     this->thrusterInMsgs.push_back(reader);
 }
 
-/*! This method is used to read the input messages.
-    @param CurrentSimNanos
-
-*/
+/*! @brief Read the filter inputs and check the three measurement epochs independently.
+ *  @param CurrentSimNanos [ns] Current simulation time.
+ */
 void SmallBodyNavEKF::readMessages(uint64_t CurrentSimNanos)
 {
-    /* Read in the input messages */
-    if ((this->navTransInMsg.timeWritten() + this->navAttInMsg.timeWritten() +
-         this->asteroidEphemerisInMsg.timeWritten() - 3 * CurrentSimNanos) == 0) {
-        this->newMeasurements = true;
-    } else {
-        this->newMeasurements = false;
-    }
+    this->newMeasurements = isMessageTimeMatched(CurrentSimNanos, this->navTransInMsg.timeWritten()) &&
+                            isMessageTimeMatched(CurrentSimNanos, this->navAttInMsg.timeWritten()) &&
+                            isMessageTimeMatched(CurrentSimNanos, this->asteroidEphemerisInMsg.timeWritten());
     this->navTransInMsgBuffer = this->navTransInMsg();
     this->navAttInMsgBuffer = this->navAttInMsg();
     this->asteroidEphemerisInMsgBuffer = this->asteroidEphemerisInMsg();
@@ -427,6 +424,11 @@ void SmallBodyNavEKF::computeDynamicsMatrix(const StateVector& x_hat)
 void SmallBodyNavEKF::UpdateState(uint64_t CurrentSimNanos)
 {
     this->validateStateDimensions();
+    // Wait for initial data before using the ephemerides and attitude in prediction.
+    if (!this->navTransInMsg.isWritten() || !this->navAttInMsg.isWritten() ||
+        !this->asteroidEphemerisInMsg.isWritten() || !this->sunEphemerisInMsg.isWritten()) {
+        return;
+    }
     this->readMessages(CurrentSimNanos);
     this->predict(CurrentSimNanos);
     this->checkMRPSwitching();

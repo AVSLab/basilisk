@@ -548,6 +548,41 @@ def test_defaultTimeOut():
                                    err_msg=f"omega_RN_B mismatch at t = {t} s")
 
 
+@pytest.mark.parametrize("timeout", [0.3, 300_000_000 * mc.NANO2SEC, 1_001_000_000 * mc.NANO2SEC, 2.0])  # [s]
+@pytest.mark.parametrize("offset", [-1, 0, 1, 2**53 + 1])  # [ns]
+def test_heading_expiration_at_large_epoch(timeout, offset):
+    """Wait for the first valid write and expire its retained heading exactly at timeout."""
+    module = opNavPoint.opNavPoint()
+    module.alignAxis_C = [0.0, 0.0, 1.0]
+    module.smallAngle = 1e-6  # [rad]
+    module.timeOut = timeout
+    module.omega_RN_B = [0.0, 0.0, 0.1]  # [rad/s]
+    source = messaging.OpNavMsg()
+    imu = messaging.NavAttMsg().write(messaging.NavAttMsgPayload())
+    camera = messaging.CameraConfigMsg().write(messaging.CameraConfigMsgPayload())
+    module.opnavDataInMsg.subscribeTo(source)
+    module.imuInMsg.subscribeTo(imu)
+    module.cameraConfigInMsg.subscribeTo(camera)
+    module.SelfInit()
+    module.Reset(0)
+    module.UpdateState(0)
+    assert not module.hasReceivedMeasurement
+
+    epoch = 2**53 + 1  # [ns]
+    data = messaging.OpNavMsgPayload()
+    data.valid = 1
+    data.r_BN_C = [1000., 0., 0.]  # [m]
+    source.write(data, epoch)
+    module.UpdateState(epoch - 1)
+    assert not module.hasReceivedMeasurement
+    module.UpdateState(epoch)
+    assert module.lastTime == epoch
+    elapsed = mc.sec2nano(timeout) + offset  # [ns]
+    module.UpdateState(epoch + elapsed)
+    expected = np.zeros(3) if offset < 0 else module.omega_RN_B
+    np.testing.assert_allclose(module.attGuidanceOutMsg.read().omega_RN_B, expected, atol=1e-12)  # [rad/s]
+
+
 @pytest.mark.parametrize("timeOut", [0.0, 2.0])  # [s]
 def test_retainedMeasurement(timeOut):
     """Consume each valid message once, retain its inertial heading, and expire it.

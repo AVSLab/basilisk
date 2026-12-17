@@ -19,8 +19,10 @@
 
 #include "fswAlgorithms/attGuidance/opNavPoint/opNavPoint.h"
 #include "architecture/utilities/linearAlgebra.h"
+#include "architecture/utilities/messageAge.h"
 #include "architecture/utilities/rigidBodyKinematics.h"
 #include <math.h>
+#include <stdbool.h>
 #include <stdio.h>
 #include <string.h>
 
@@ -98,9 +100,8 @@ void Reset_opNavPoint(OpNavPointConfig* configData, uint64_t callTime, int64_t m
  */
 void Update_opNavPoint(OpNavPointConfig* configData, uint64_t callTime, int64_t moduleID)
 {
-    OpNavMsgPayload opNavMsg;
+    OpNavMsgPayload opNavMsg = OpNavMsg_C_zeroMsgPayload();
     double cthNormalized;
-    double timeWithoutMeas;
     double currentHeading_C[3], alignAxis_B[3];
     double hNorm;         /* Norm of measured direction vector */
     double e_hat_C[3];    /* Principal rotation axis in camera frame components */
@@ -110,16 +111,20 @@ void Update_opNavPoint(OpNavPointConfig* configData, uint64_t callTime, int64_t 
     double dcm_BN[3][3], dcm_CB[3][3], dcm_CN[3][3];
     NavAttMsgPayload localImuDataInBuffer;
     CameraConfigMsgPayload cameraSpecs;
-    uint64_t writeTime;
-    int newValidMeasurement;
+    uint64_t writeTime = 0; // [ns]
+    bool newValidMeasurement = false;
 
     /*! - Read the current target vector estimate*/
-    opNavMsg = OpNavMsg_C_read(&configData->opnavDataInMsg);
+    if (OpNavMsg_C_isWritten(&configData->opnavDataInMsg)) {
+        writeTime = OpNavMsg_C_timeWritten(&configData->opnavDataInMsg);
+        if (writeTime <= callTime &&
+            isMessageNew(writeTime, configData->lastTime, configData->hasReceivedMeasurement)) {
+            opNavMsg = OpNavMsg_C_read(&configData->opnavDataInMsg);
+            newValidMeasurement = opNavMsg.valid == 1;
+        }
+    }
     localImuDataInBuffer = NavAttMsg_C_read(&configData->imuInMsg);
     cameraSpecs = CameraConfigMsg_C_read(&configData->cameraConfigInMsg);
-    writeTime = OpNavMsg_C_timeWritten(&configData->opnavDataInMsg);
-    newValidMeasurement = OpNavMsg_C_isWritten(&configData->opnavDataInMsg) && opNavMsg.valid == 1 &&
-                          (!configData->hasReceivedMeasurement || writeTime > configData->lastTime);
 
     v3Copy(localImuDataInBuffer.omega_BN_B, omega_BN_B);
     MRP2C(localImuDataInBuffer.sigma_BN, dcm_BN);
@@ -131,11 +136,9 @@ void Update_opNavPoint(OpNavPointConfig* configData, uint64_t callTime, int64_t 
         configData->lastTime = writeTime;
         configData->hasReceivedMeasurement = 1;
         m33tMultV3(dcm_CN, opNavMsg.r_BN_C, configData->savedR_BN_N);
-    } else if (v3IsZero(configData->savedR_BN_N, 1E-10) == 0) {
-        timeWithoutMeas = diffNanoToSec(callTime, configData->lastTime);
-        if (timeWithoutMeas >= configData->timeOut) {
-            v3SetZero(configData->savedR_BN_N);
-        }
+    } else if (configData->hasReceivedMeasurement &&
+               isMessageExpired(callTime, configData->lastTime, configData->timeOut)) {
+        v3SetZero(configData->savedR_BN_N);
     }
 
     /*! Compute the current error vector if it is valid. This checks for a new fresh measurement or a valid,

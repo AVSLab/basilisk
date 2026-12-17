@@ -60,6 +60,81 @@ def test_smallBodyNavEKF_rejects_invalid_dimensions(method, field, shape):
         getattr(module, method)(0)
 
 
+def make_timed_filter(epoch):
+    """Return a reset filter and independent writers with a circular asteroid orbit."""
+    module = smallBodyNavEKF.SmallBodyNavEKF()
+    module.A_sc = 1.0  # [m^2]
+    module.M_sc = 100.0  # [kg]
+    module.mu_ast = 5.2  # [m^3/s^2]
+    module.x_hat_k = [2010., 1510., 1010., 0., 2., 0., 0.14, 0., 0., 0., 0., 0.]  # [m, m/s, MRP, rad/s]
+    for matrix in ("P_k", "Q", "R"):
+        setattr(module, matrix, (0.1 * np.eye(12)).tolist())  # squared state units
+    radius = 2e11  # [m]
+    speed = np.sqrt(orbitalMotion.MU_SUN * 1e9 / radius)  # [m/s]
+    nav = messaging.NavTransMsgPayload()
+    nav.r_BN_N = [radius + 1000., 1000., 1000.]  # [m]
+    nav.v_BN_N = [0., speed + 1., 0.]  # [m/s]
+    asteroid = messaging.EphemerisMsgPayload()
+    asteroid.r_BdyZero_N = [radius, 0., 0.]  # [m]
+    asteroid.v_BdyZero_N = [0., speed, 0.]  # [m/s]
+    inputs = {
+        "navTransInMsg": (messaging.NavTransMsg(), nav),
+        "navAttInMsg": (messaging.NavAttMsg(), messaging.NavAttMsgPayload()),
+        "asteroidEphemerisInMsg": (messaging.EphemerisMsg(), asteroid),
+        "sunEphemerisInMsg": (messaging.EphemerisMsg(), messaging.EphemerisMsgPayload()),
+    }
+    for name, (source, _) in inputs.items():
+        getattr(module, name).subscribeTo(source)
+    module.addThrusterToFilter(messaging.THROutputMsg().write(messaging.THROutputMsgPayload()))
+    module.SelfInit()
+    module.Reset(epoch)
+    return module, inputs
+
+
+@pytest.mark.parametrize("missing", ["navTransInMsg", "navAttInMsg", "asteroidEphemerisInMsg", "sunEphemerisInMsg"])
+def test_wait_for_initial_filter_inputs(missing):
+    """An unwritten input at zero must not corrupt prediction or publish an estimate."""
+    module, inputs = make_timed_filter(0)
+    output = module.smallBodyNavOutMsg.addSubscriber()
+    c_output = messaging.SmallBodyNavMsg_C()
+    c_output.subscribeTo(module.smallBodyNavOutMsgC)
+    for name, (source, payload) in inputs.items():
+        if name != missing:
+            source.write(payload, 0)
+    initial = np.array(module.x_hat_k)
+    module.UpdateState(0)
+    assert not output.isWritten()
+    assert not messaging.SmallBodyNavMsg_C_isWritten(c_output)
+    np.testing.assert_array_equal(module.x_hat_k, initial)
+
+    source, payload = inputs[missing]
+    source.write(payload, 0)
+    module.UpdateState(0)
+    assert output.isWritten()
+    assert messaging.SmallBodyNavMsg_C_isWritten(c_output)
+    assert np.isfinite(output().state).all()
+    assert output().state[0] != initial[0]
+
+
+@pytest.mark.parametrize("offsets", [(0, 0, 0), (-1, 1, 0), (1, 0, -1), (0, -1, 1), (0, 0, -1)])  # [ns]
+def test_measurement_epochs(offsets):
+    """Only three individually synchronized measurements may reduce the predicted covariance."""
+    epoch = 2**63  # [ns]
+    module, inputs = make_timed_filter(epoch)
+    for name, offset in zip(("navTransInMsg", "navAttInMsg", "asteroidEphemerisInMsg"), offsets):
+        source, payload = inputs[name]
+        source.write(payload, epoch + offset)
+    sun, payload = inputs["sunEphemerisInMsg"]
+    sun.write(payload, 0)  # Retained solar ephemeris is valid for prediction.
+    module.UpdateState(epoch)
+    # At zero propagation interval the predicted variance is P + Q. H is the identity.
+    predicted = 0.2  # [m^2]
+    noise = 0.1  # [m^2]
+    expected = predicted if any(offsets) else predicted * noise / (predicted + noise)
+    for output in (module.smallBodyNavOutMsg, module.smallBodyNavOutMsgC):
+        assert np.asarray(output.read().covar)[0, 0] == pytest.approx(expected)
+
+
 def test_smallBodyNavEKF(show_plots):
     r"""
     **Validation Test Description**

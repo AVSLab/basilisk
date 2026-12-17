@@ -18,6 +18,7 @@
  */
 
 #include "pixelLineConverter.h"
+#include "architecture/utilities/messageAge.h"
 #include <math.h>
 #include <stdlib.h>
 #include <string.h>
@@ -78,9 +79,11 @@ void Update_pixelLineConverter(PixelLineConvertData* configData, uint64_t callTi
     opNavMsgOut = OpNavMsg_C_zeroMsgPayload();
 
     /* Consume each input write once, including invalid measurements. */
-    uint64_t writeTime = OpNavCirclesMsg_C_timeWritten(&configData->circlesInMsg);
-    if (!OpNavCirclesMsg_C_isWritten(&configData->circlesInMsg) ||
-        (configData->hasReadMessage && writeTime <= configData->lastWriteTime)) {
+    if (!OpNavCirclesMsg_C_isWritten(&configData->circlesInMsg)) {
+        return;
+    }
+    const uint64_t writeTime = OpNavCirclesMsg_C_timeWritten(&configData->circlesInMsg); // [ns]
+    if (!isMessageNew(writeTime, configData->lastWriteTime, configData->hasReadMessage)) {
         return;
     }
     configData->lastWriteTime = writeTime;
