@@ -406,6 +406,46 @@ INSTANTIATE_TEST_SUITE_P(VizInterfaceConnection,
                              return info.param.request + "_" + std::to_string(info.param.occurrence);
                          });
 
+/*! @brief A live viewer can disconnect during any request after the first scene acknowledgement. */
+TEST(VizInterfaceConnection, LiveDisconnectAfterFirstAcknowledgement)
+{
+    Message<CameraConfigMsgPayload> camera;
+    VizInterface viz;
+    viz.liveStream = true;
+    configureCamera(viz, camera, stepDuration);
+    for (const auto& fault : { ReplyFault{ "SIM_UPDATE", 2, {} },
+                               ReplyFault{ "REQUEST_INPUT", 1, {} },
+                               ReplyFault{ imageRequest, 1, {} } }) {
+        SCOPED_TRACE(fault.request);
+        MockVizard peer(fault);
+        configurePeer(viz, peer);
+        viz.Reset(0);
+        // Leave interactive waits unlimited. CTest bounds the process if a disconnect goes unnoticed.
+        try {
+            viz.UpdateState(stepDuration);
+            viz.UpdateState(2 * stepDuration);
+            FAIL() << "Expected a live viewer disconnect";
+        } catch (const BasiliskError& error) {
+            const std::string reason = error.what();
+            EXPECT_NE(reason.find("disconnected"), std::string::npos) << reason;
+            EXPECT_NE(reason.find(fault.request), std::string::npos) << reason;
+            EXPECT_NE(reason.find(peer.address), std::string::npos) << reason;
+        }
+        EXPECT_THROW(viz.waitForConnection(0), BasiliskError);
+        peer.stop();
+        ASSERT_TRUE(peer.error.empty()) << peer.error;
+        ASSERT_FALSE(peer.requests.empty());
+        EXPECT_EQ(peer.requests.back(), fault.request);
+        EXPECT_EQ(static_cast<size_t>(std::count(peer.requests.begin(), peer.requests.end(), fault.request)),
+                  fault.occurrence);
+    }
+
+    MockVizard replacement;
+    configurePeer(viz, replacement);
+    viz.Reset(0);
+    EXPECT_NO_THROW(viz.UpdateState(stepDuration));
+}
+
 /*! @brief The initial PONG does not end the startup deadline. Later interactive pauses are unrestricted. */
 TEST(VizInterfaceConnection, InteractiveDeadlineEndsAtFirstAcknowledgement)
 {
