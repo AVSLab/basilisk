@@ -35,7 +35,6 @@ The script can be run at full length by calling::
 import inspect
 import os
 import sys
-import time
 
 from Basilisk.utilities import simHelpers
 from Basilisk.utilities import RigidBodyKinematics as rbk
@@ -364,7 +363,7 @@ class scenario_OpNav(BSKScenario):
         return figureList
 
 
-def run(showPlots, simTime = None):
+def run(showPlots, simTime=None):
 
     # Instantiate base simulation
     TheBSKSim = BSKSim(fswRate=0.5, dynRate=0.5)
@@ -377,32 +376,10 @@ def run(showPlots, simTime = None):
     TheScenario.configure_initial_conditions()
 
     TheBSKSim.get_DynModel().cameraMod.saveImages = 0
-    # liveStream is used for viewing the spacecraft as it navigates, noDisplay is for headless camera simulation
-    TheBSKSim.get_DynModel().vizInterface.noDisplay = True
-    # TheBSKSim.get_DynModel().vizInterface.liveStream = True
+    stop_minutes = 200 if simTime is None else simTime  # [min]
+    phases = [("pointHead", stop_minutes)]
+    return TheScenario.run_simulation(phases)
 
-    # The following code spawns the Vizard application from python
-    # Modes: "None", "-directComm", "-noDisplay"
-    TheScenario.run_vizard("-noDisplay")
-
-    # Configure FSW mode
-    TheScenario.masterSim.modeRequest = 'pointHead'
-    # Initialize simulation
-    TheBSKSim.InitializeSimulation()
-    # Configure run time and execute simulation
-    if simTime != None:
-        simulationTime = macros.min2nano(simTime)
-    else:
-        simulationTime = macros.min2nano(200)
-    TheBSKSim.ConfigureStopTime(simulationTime)
-    print('Starting Execution')
-    t1 = time.time()
-    TheBSKSim.ExecuteSimulation()
-    t2 = time.time()
-    print('Finished Execution in ', t2-t1, ' seconds. Post-processing results')
-    # Terminate vizard and show plots
-    figureList = TheScenario.end_scenario()
-    return figureList
 
 if __name__ == "__main__":
     run(True)

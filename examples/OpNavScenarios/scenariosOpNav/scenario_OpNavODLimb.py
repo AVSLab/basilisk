@@ -29,7 +29,6 @@ The script can be run at full length by calling::
 import inspect
 import os
 import sys
-import time
 
 from Basilisk.utilities import simHelpers
 from Basilisk.utilities import RigidBodyKinematics as rbk
@@ -218,7 +217,7 @@ class scenario_OpNav(BSKScenario):
         return figureList
 
 
-def run(showPlots, simTime = None):
+def run(showPlots, simTime=None):
 
     # Instantiate base simulation
     TheBSKSim = BSKSim(fswRate=0.5, dynRate=0.5)
@@ -231,36 +230,10 @@ def run(showPlots, simTime = None):
     TheScenario.configure_initial_conditions()
 
     TheBSKSim.get_DynModel().cameraMod.saveImages = 0
-    # liveStream is used for viewing the spacecraft as it navigates, noDisplay is for headless camera simulation
-    TheBSKSim.get_DynModel().vizInterface.noDisplay = True
-    # TheBSKSim.get_DynModel().vizInterface.liveStream = True
-
-    # The following code spawns the Vizard application from python
-    # Modes: "None", "-directComm", "-noDisplay"
-    TheScenario.run_vizard("-noDisplay")
-
-    # Configure FSW mode
-    TheScenario.masterSim.modeRequest = 'prepOpNav'
-    # Initialize simulation
-    TheBSKSim.InitializeSimulation()
-    # Configure run time and execute simulation
-    simulationTime = macros.min2nano(3.)
-    TheBSKSim.ConfigureStopTime(simulationTime)
-    print('Starting Execution')
-    t1 = time.time()
-    TheBSKSim.ExecuteSimulation()
-    TheScenario.masterSim.modeRequest = 'OpNavODLimb'
-    if simTime != None:
-        simulationTime = macros.min2nano(simTime)
-    else:
-        simulationTime = macros.min2nano(600)
-    TheBSKSim.ConfigureStopTime(simulationTime)
-    TheBSKSim.ExecuteSimulation()
-    t2 = time.time()
-    print('Finished Execution in ', t2-t1, ' seconds. Post-processing results')
-    # Terminate vizard and show plots
-    figureList = TheScenario.end_scenario()
-    return figureList
+    stop_minutes = 600 if simTime is None else simTime  # [min]
+    prep_minutes = min(3, stop_minutes)  # [min]
+    phases = [("prepOpNav", prep_minutes), ("OpNavODLimb", stop_minutes)]
+    return TheScenario.run_simulation(phases)
 
 
 if __name__ == "__main__":
