@@ -8,7 +8,7 @@ multitude of spacecraft.
 
 Module Assumptions and Limitations
 ----------------------------------
-The module is only able to read Basilisk simulation state messages that are accessable from the task group that
+The module is only able to read Basilisk simulation state messages that are accessible from the task group that
 is calling ``vizInterface``.
 
 
@@ -69,24 +69,35 @@ reply raises a Basilisk error. A simulation update consists of
 ``SIM_UPDATE``, two empty frames, and the serialized simulation protobuf. The
 module then waits for a single ``OK`` frame from Vizard.
 
+Set the following positive wall-clock limits before initializing the simulation.
+Both default to 30 seconds.
+
+* ``startupTimeoutMs`` covers both pings and the first ``SIM_UPDATE`` acknowledgement.
+  The clock starts when Basilisk prepares the two-way connection in ``Reset``.
+  Advance the simulation to a positive time promptly so the viewer receives its first scene.
+* ``headlessTimeoutMs`` applies separately to each subsequent headless request
+  and its complete reply, including camera images and keep-alive pings.
+  Interactive ``liveStream`` sessions allow unlimited pauses after the first
+  acknowledgement unless the caller sets an additional deadline.
+
 To launch Vizard after Basilisk is ready, set ``viz.deferConnection = True``
-before initializing the simulation. In this mode, ``Reset`` sets up the
-two-way socket, queues the initial ``PING``, and returns. Start the renderer,
-then call ``viz.waitForConnection(timeoutMs)`` before advancing the simulation.
+before initializing the simulation. In this mode, ``Reset`` queues the initial
+``PING`` and returns. Start the viewer, then call ``viz.waitForConnection(timeoutMs)``.
 It returns ``True`` after validating the first reply and queuing the second
-``PING``. If the wait expires, it returns ``False`` and you can poll the same
-handshake again. Zero polls immediately.
-After initialization, ``viz.setCommunicationDeadline(timeoutMs)`` sets a shared
-wall-clock deadline in milliseconds for the handshake and subsequent two-way
-messages. A handshake poll ends at the earlier of its own timeout and the
-shared deadline. Passing -1 to ``waitForConnection`` uses only the shared
-deadline. If that deadline expires, renew it before retrying the handshake.
-Set the deadline before launching the renderer to cover startup through the
-first frame. Renew it before the next capture, or pass -1 to
-``setCommunicationDeadline`` to restore unlimited transfers.
-Call ``viz.closeConnection()`` to discard a pending request when cancelling
-startup, or to close the socket when the session ends.
-See :ref:`scenarioCameraDemo` for an example that also checks the renderer process.
+``PING``. Zero polls immediately. A short poll that returns ``False`` leaves
+the original request pending, so the caller can check the viewer process and
+poll again. Passing -1 waits up to the active deadlines.
+
+Use ``viz.setCommunicationDeadline(timeoutMs)`` to impose an additional shared
+deadline across requests. If this deadline expires during a handshake poll,
+the poll returns ``False``. Renew the deadline before polling again or pass -1
+to remove the additional limit. The startup and headless limits still apply.
+See :ref:`scenarioCameraDemo` for an example that also checks the viewer process.
+
+A startup timeout, failed transfer or invalid reply raises ``BasiliskError``
+with the operation and endpoint. The module closes the sockets without
+resending the request. Call ``viz.closeConnection()`` to cancel startup or
+release both sockets at the end of a session. A new session requires ``Reset``.
 
 In ``liveStream`` mode, ``REQUEST_INPUT`` requests user input from Vizard.
 A successful reply has two frames, ``VIZARD_INPUT`` followed by a serialized
@@ -95,13 +106,23 @@ The status ``ERROR`` indicates a failed request.
 
 Each ``REQUEST_IMAGE_<cameraID>`` reply has two frames. The first contains
 a four-byte unsigned length in network byte order. The second contains
-exactly that many image bytes. Headless mode sends a keep-alive ``PING``
-after each simulation exchange.
+exactly that many image bytes. Empty images are invalid. Headless mode sends
+a keep-alive ``PING`` after each simulation exchange and waits for its ``PONG``.
 
 Malformed replies raise a Basilisk error before the affected output is
 updated. If a camera request times out or its reply is malformed, the
 output retains the last published image and timestamp. The module owns
-those pixels until it publishes the next image for that camera or is destroyed.
+those pixels until it publishes the next image for that camera, resets
+or is destroyed. A reset clears the previous images and user input while
+keeping existing subscriptions.
+
+When recording a two-way session, the module opens the recording for writing
+only after the first successful exchange. A failed startup leaves an existing
+recording intact. Recording and broadcasting continue at the task rate even
+when no sensor exposure is due. Changes made between headless exposures
+appear in the recording at their original times. The next scene sent to
+Vizard includes the latest settings and epoch, along with any pending
+locations, map regions and dialogs.
 
 See :ref:`vizardCameraCadence` for image timing and startup behavior. For more
 specifics in message packaging and handling, see the source code for this module.
@@ -213,24 +234,22 @@ multiples of that interval.
 
 A registered input that has never been written also supplies a zero interval.
 It produces no image requests and does not prevent other configured cameras
-from requesting images, regardless of registration order. However, its default
-camera fields can still be sent to Vizard during simulation updates. Initializing
-the settings as shown above avoids sending an uninitialized camera configuration.
+from requesting images, regardless of registration order. The module omits
+the unwritten camera from scene updates until its first configuration arrives.
 
 Headless Startup Exchange
 ~~~~~~~~~~~~~~~~~~~~~~~~~
-Headless mode (``noDisplay = True``) still requires Vizard. A zero interval stops
-image requests, but startup communication still occurs. Simulation initialization
-waits for Vizard to respond, even when every camera has a zero interval.
-
-With at least one registered camera, each ``Reset`` starts a new session.
+Headless mode (``noDisplay = True``) requires Vizard and at least one linked
+camera configuration. Register cameras with ``addCamMsgToModule`` before
+initialization. Leave ``liveStream`` off. A zero interval pauses image requests
+and still allows startup communication. Each ``Reset`` starts a new session.
 The first 11 module updates at positive simulation times send scene data
 even when every camera is paused. These exchanges let Vizard initialize
 its scene. An enabled camera can still request images during startup when
 its positive interval is due.
 
 After startup, headless mode sends simulation data only when at least one camera
-is due for an image. With all cameras paused or off, the module keeps reading
+is due for an image or the simulation requests termination. The module keeps reading
 configuration messages at its task rate so that image requests can resume later.
 Updating a camera does not restart the startup sequence. In the example above,
 startup exchanges occur at 1 through 11 seconds, followed by exchanges and image
