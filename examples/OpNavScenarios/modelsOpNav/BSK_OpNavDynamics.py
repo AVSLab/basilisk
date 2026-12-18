@@ -205,11 +205,16 @@ class BSKDynamicModels:
         self.cameraMod2.skyBox = "black"
 
     def SetVizInterface(self, SimBase):
+        saveFile = SimBase.vizSaveFile
+        if saveFile is True:
+            saveFile = __file__
+        elif saveFile is False:
+            saveFile = None
         self.vizInterface = vizSupport.enableUnityVisualization(
             SimBase,
             self.taskName,
             [self.scObject],
-            # saveFile=__file__,
+            saveFile=os.fspath(saveFile) if saveFile is not None else None,
             rwEffectorList=[self.rwStateEffector],
         )
         self.vizInterface.epochInMsg.subscribeTo(self.gravFactory.epochMsg)

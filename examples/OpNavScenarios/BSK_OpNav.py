@@ -121,7 +121,7 @@ class BSKSim(SimulationBaseClass.SimBaseClass):
     """
     BSK Simulation base class for opNav scenarios
     """
-    def __init__(self, fswRate=0.1, dynRate=0.1):  # [s]
+    def __init__(self, fswRate=0.1, dynRate=0.1, *, saveFile=None, liveStream=False):  # [s]
         self.dynRate = dynRate
         self.fswRate = fswRate
         # Create a sim module as an empty container
@@ -129,6 +129,8 @@ class BSKSim(SimulationBaseClass.SimBaseClass):
         self.SetProgressBar(True)
 
         self.vizPath = appPath
+        self.vizSaveFile = saveFile
+        self.vizMode = "-directComm" if liveStream else "-noDisplay"
         self._dynModels = None
         self._fswModels = None
         self._dynamicsSetupAttempted = False
@@ -265,15 +267,17 @@ class BSKScenario(object):
                     viewer.kill()
                 viewer.wait(timeout=5)  # [s]
 
-    def run_simulation(self, phases, mode="-noDisplay"):
+    def run_simulation(self, phases, mode=None):
         """Run the flight software phases in one Vizard session.
 
         :param phases: Pairs of flight software mode and absolute stop time [min].
-        :param mode: Use ``-noDisplay`` for headless rendering or ``-directComm`` for interactive viewing.
+        :param mode: Override the simulation's preview setting with ``-noDisplay`` or ``-directComm``.
         :return: Scenario figures when plotting is enabled, otherwise an empty dictionary.
         """
         sim = self.masterSim
         viz = sim.DynModels.vizInterface
+        if mode is None:
+            mode = sim.vizMode
         viz.noDisplay = mode == "-noDisplay"
         viz.liveStream = mode == "-directComm"
         viz.deferConnection = True

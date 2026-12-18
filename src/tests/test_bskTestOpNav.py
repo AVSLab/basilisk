@@ -83,7 +83,7 @@ def test_opnav_vizard_session(failure):
     """Preserve the first failure and reap only the process launched by this session."""
     viz = Mock()
     viz.waitForConnection.return_value = True
-    simulation = Mock(vizPath="Vizard Test/Vizard")
+    simulation = Mock(vizPath="Vizard Test/Vizard", vizMode="-noDisplay")
     simulation.DynModels.vizInterface = viz
     scenario = BSK_OpNav.BSKScenario(simulation, showPlots=False)
     viewer = Mock(returncode=7 if failure == "exit" else None)
@@ -131,7 +131,7 @@ def test_opnav_vizard_session(failure):
 def test_opnav_monte_carlo_session(module, mode, tmp_path):
     """Exercise auxiliary launch modes and failure cleanup without starting Vizard."""
     scene = importlib.import_module(f"scenariosOpNav.{module}")
-    sim = Mock(vizPath="Vizard")
+    sim = Mock(vizPath="Vizard", vizMode="-noDisplay")
     sim.get_DynModel.return_value = sim.DynModels
     viz = sim.DynModels.vizInterface
     viz.waitForConnection.return_value = True
