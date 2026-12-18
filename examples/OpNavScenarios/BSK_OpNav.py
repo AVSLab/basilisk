@@ -58,10 +58,12 @@ If needed, adjust the following line illustrated below to reflect the path to th
     # TODO : Modify the path to the viz here
     appPath = '/Applications/Vizard.app/Contents/MacOS/Vizard' #If on Mac
 
-The Vizard app must therefore be downloaded, and this path must reflect it's position in the file structure, and its
-name. If the path is not properly set, the OpNav simulations will hang (printing that it is waiting for the
-Vizard connection). Another option is to manually open the Vizard application after having started the python scenario,
-check OpNav or Direct Comm, and provide the tcp/ip address printed by the scenario.
+The launcher reports an operating system error if the executable is missing.
+Basilisk initializes the simulation before launching Vizard. The startup limit
+covers the handshake and the first acknowledged scene. Subsequent headless
+requests have individual time limits. See :ref:`vizInterface` for configuration.
+Each scenario closes its connection and waits for its own viewer to exit,
+including when the simulation raises an exception.
 
 The scripts are tested if all modules are installed, but can be run at full length by calling::
 
@@ -71,19 +73,10 @@ See the Scene Rendering
 -----------------------
 By default, the OpNav launcher adds Unity's ``-batchmode`` flag to ``-noDisplay``
 runs. Vizard skips the splash screen and renders instrument camera images
-without opening a window. To see the scene, edit the following line within
-the scenario script::
+without opening a window. To see the scene, pass ``mode="-directComm"``
+to the scenario's ``run_simulation`` call. For example::
 
-    TheBSKSim.get_DynModel().vizInterface.noDisplay = False
-
-to set ``noDisplay`` flag to False instead of True.  Further, 2-way communication is
-enabled by adding the line::
-
-    TheBSKSim.get_DynModel().vizInterface.liveStream = True
-
-Finally, the Vizard binary is called with the ``-directComm`` argument using::
-
-    TheScenario.run_vizard("-directComm")
+    return TheScenario.run_simulation(phases, mode="-directComm")
 
 
 OpNav Dynamics, Flight Software, and Plotting

@@ -14,8 +14,8 @@ BSK can link with Vizard **live** in three ways:
   performs standard optical navigation if cameras are configured.
 * ``broadcastStream`` : The BSK sim broadcasts read-only messages in a publish/subscribe pattern,
   where many Vizards may subscribe simultaneously.
-* ``noDisplay`` : The BSK sim performs optical navigation headlessly through Vizard, only sending
-  messages to Vizard when an image is requested. This is a more efficient OpNav mode, but shows no
+* ``noDisplay`` : The BSK sim performs optical navigation headlessly through Vizard, sending
+  initial scene updates and subsequent frames when an image is requested. This is a more efficient OpNav mode, but shows no
   graphical display in Vizard.
 
 
@@ -50,6 +50,12 @@ at each timestep, as detailed in the accompanying section.
 
 Attaching a "DirectComm" Vizard Instance
 ----------------------------------------
+The two-way startup limit covers the handshake and the first acknowledged
+scene. Set ``viz.startupTimeoutMs`` before initialization to change the 30-second
+default. Interactive pauses are unrestricted after startup. In headless mode,
+``viz.headlessTimeoutMs`` limits each subsequent exchange to 30 seconds by
+default. See :ref:`vizInterface` for deferred startup and failure handling.
+
 Once BSK is configured to livestream, an instance of Vizard can be attached by copying the port address
 into the "*Socket Address*" field. Make sure that the "*DirectComm*" option is selected.
 
@@ -419,6 +425,10 @@ Vizard can operate headless with a high-performance optical navigation mode, in 
 updates and renders the scene when an image is requested from BSK. This mode does not show a display
 to the user, which means that it *cannot* be used in conjunction with ``liveStream`` or
 ``broadcastStream`` modes.
+
+Register at least one camera configuration before initialization. The first
+11 updates after time zero initialize the scene even if every camera is paused.
+See :ref:`vizardCameraCadence` for camera registration and exposure timing.
 
 To use the ``noDisplay`` flag:
 
