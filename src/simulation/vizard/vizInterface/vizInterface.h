@@ -123,8 +123,9 @@ class VizInterface : public SysModel
     std::string requestEndpoint;
     std::string broadcastEndpoint;
     std::string requestName;
-    bool connectionPending = false; //!< The initial PING is awaiting a reply.
-    int startupFramesSent = 0;      //!< Number of acknowledged startup scenes in this session.
+    bool connectionPending = false;                        //!< The initial PING is awaiting a reply.
+    int startupFramesSent = 0;                             //!< Number of acknowledged startup scenes in this session.
+    vizProtobufferMessage::VizMessage pendingSceneChanges; //!< Changes recorded between headless exposures.
     Clock::time_point requestDeadline = Clock::time_point::max();
     Clock::time_point communicationDeadline = Clock::time_point::max();
 

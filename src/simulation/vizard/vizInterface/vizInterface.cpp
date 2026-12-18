@@ -170,6 +170,7 @@ void VizInterface::closeConnection()
         this->context = nullptr;
     }
     this->connectionPending = false;
+    this->pendingSceneChanges.Clear();
     this->requestDeadline = Clock::time_point::max();
     this->communicationDeadline = Clock::time_point::max();
 }
@@ -680,6 +681,9 @@ try {
                                  this->cameraConfigBuffers.begin(),
                                  this->cameraConfigBuffers.end(),
                                  [CurrentSimNanos](const auto& camera) { return imageDue(camera, CurrentSimNanos); })));
+    if (!sendScene && !this->broadcastStream && !this->saveFile) {
+        return; // Keep pending epoch, settings and dialogs until a frame consumes them.
+    }
     auto message = std::make_unique<vizProtobufferMessage::VizMessage>();
 
     /*! Send the Vizard settings according to interval set by broadcastSettingsSendDelay field */
@@ -1401,7 +1405,35 @@ try {
     if (this->broadcastStream) {
         this->broadcast("SIM_UPDATE", serializedMessage);
     }
-    if (sendScene) {
+    auto& pending = this->pendingSceneChanges;
+    if (this->noDisplay && !sendScene) {
+        // A recording or broadcast consumed these changes before the next camera exposure.
+        if (message->has_settings()) {
+            pending.set_allocated_settings(message->release_settings());
+        }
+        if (message->has_epoch()) {
+            pending.set_allocated_epoch(message->release_epoch());
+        }
+        pending.mutable_locations()->MergeFrom(message->locations());
+        pending.mutable_quadmaps()->MergeFrom(message->quadmaps());
+        pending.mutable_vizeventdialogs()->MergeFrom(message->vizeventdialogs());
+    } else if (sendScene && pending.ByteSizeLong() > 0) {
+        // New settings replace older ones. Repeated events must reach the viewer in order.
+        if (message->has_settings()) {
+            pending.clear_settings();
+        }
+        if (message->has_epoch()) {
+            pending.clear_epoch();
+        }
+        std::string scene;
+        if (!pending.SerializeToString(&scene)) {
+            bskLogger.bskError("Could not serialize Vizard SIM_UPDATE changes for %s.", this->requestEndpoint.c_str());
+        }
+        // Protobuf merges concatenated field streams. Reuse the frame without replaying events in the file.
+        scene.append(serializedMessage);
+        this->exchangeFrame(scene, CurrentSimNanos);
+        pending.Clear();
+    } else if (sendScene) {
         this->exchangeFrame(serializedMessage, CurrentSimNanos);
     }
     if (this->saveFile && !this->liveSettings.terminateVizard) {
