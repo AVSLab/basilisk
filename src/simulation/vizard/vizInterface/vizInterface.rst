@@ -66,8 +66,16 @@ The two-way socket couples BSK and Vizard in lockstep. During ``Reset``,
 It checks the second reply before sending the first simulation update.
 Each reply must be a single frame containing exactly ``PONG``. An invalid
 reply raises a Basilisk error. A simulation update consists of
-``SIM_UPDATE``, two empty frames, and the serialized simulation protobuf. The
-module then waits for a single ``OK`` frame from Vizard.
+``SIM_UPDATE``, two empty frames, and the serialized simulation protobuf.
+Except when requesting viewer termination, the module waits for a reply.
+An accepted update receives a single ``OK`` frame.
+
+If the update is incompatible with the loaded scene, Vizard replies with two
+frames. The first contains ``SCENE_MISMATCH`` and the second contains a reason
+of 1 to 256 printable ASCII characters. The module closes the connection and
+raises ``BasiliskError`` without requesting input or images for that update.
+The handshake and keep-alive pings still receive ``PONG``. See
+:ref:`vizardLiveSceneCompatibility` for the rules on reusing a viewer.
 
 Set the following positive wall-clock limits before initializing the simulation.
 Both default to 30 seconds.

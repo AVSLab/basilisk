@@ -19,6 +19,40 @@ BSK can link with Vizard **live** in three ways:
   graphical display in Vizard.
 
 
+.. _vizardLiveSceneCompatibility:
+
+Reusing a Live Scene
+====================
+
+You can leave Vizard open between Basilisk runs that use the same scene.
+Vizard keeps the existing objects and playback history, even if simulation
+time starts over. Restart Vizard before switching to a different scene or
+when you want a fresh history.
+
+Keep the following parts of the scene consistent across runs and updates.
+
+* Keep spacecraft and celestial bodies in the same order, with the same names
+  and model keys. Preserve parent relationships for articulated spacecraft.
+* Keep the same number of each type of device and shape on each spacecraft.
+  Vizard uses their positions in the lists to display telemetry.
+* Keep the same camera IDs and parents. Camera order can change.
+
+Positions, attitudes, device readings and camera parameters can change.
+For example, a second run with the same ten spacecraft can use new initial
+conditions. A run with 100 spacecraft or a reordered list requires a fresh scene.
+
+Starting with Vizard 2.4.1, Vizard discards incompatible updates before they
+enter playback history and reports the reason in its console. Earlier viewers
+can accept incompatible data silently.
+
+* In ``liveStream`` and ``noDisplay`` modes, :ref:`vizInterface` raises
+  ``BasiliskError`` with the endpoint, the reason and instructions to restart
+  Vizard. A compatible run can still connect to the open viewer.
+* In ``broadcastStream`` mode, subscribers cannot send an error back to
+  Basilisk. Each affected viewer ignores further updates and synchronization
+  messages until it receives a compatible update with settings.
+
+
 ``liveStream`` Mode
 ===================
 
