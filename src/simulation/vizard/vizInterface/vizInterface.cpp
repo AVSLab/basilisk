@@ -29,6 +29,7 @@
 #include <string>
 #include <string_view>
 
+#include "architecture/messaging/msgHeader.h"
 #include "architecture/messaging/ownedMessage.h"
 #include "architecture/utilities/astroConstants.h"
 #include "architecture/utilities/linearAlgebra.h"
@@ -39,6 +40,21 @@
 #include <google/protobuf/io/zero_copy_stream_impl.h>
 
 namespace {
+
+// Preserve the message address, subscriptions and any redirected storage.
+template<typename Payload>
+void clearOutput(Message<Payload>& output, int64_t moduleID)
+{
+    MsgHeader* header = nullptr;
+    auto* payload = output.getMsgPointers(&header);
+    if (!header->isWritten || header->moduleID != moduleID) {
+        return; // Another author may have written to a shared gateway.
+    }
+    *payload = {};
+    header->isWritten = 0;
+    header->timeWritten = 0; // [ns]
+    header->moduleID = 0;
+}
 
 // Keep the publication flag set until the next Vizard frame consumes it.
 template<typename Payload>
@@ -277,6 +293,13 @@ void VizInterface::Reset(uint64_t CurrentSimNanos [[maybe_unused]])
         }
         text = "Broadcasting at " + this->pubComProtocol + "://" + this->pubComAddress + ":" + this->pubPortNumber;
         bskLogger.bskLog(BSK_INFORMATION, "%s", text.c_str());
+    }
+
+    clearOutput(this->userInputMsg, this->moduleID);
+    for (size_t index = 0; index < this->ownedOpnavImageOutMsgs.size(); ++index) {
+        clearOutput(*this->ownedOpnavImageOutMsgs[index], this->moduleID);
+        std::free(this->bskImagePtrs[index]);
+        this->bskImagePtrs[index] = nullptr;
     }
 
     this->closeConnection();
