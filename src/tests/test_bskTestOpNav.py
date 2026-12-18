@@ -30,7 +30,10 @@
 import importlib
 import inspect
 import os
+import subprocess
 import sys
+from types import SimpleNamespace
+from unittest.mock import patch
 
 import pytest
 from Basilisk import hasBuildFeature
@@ -43,39 +46,7 @@ path = os.path.dirname(os.path.abspath(filename))
 sys.path.append(path + '/../../examples/OpNavScenarios/scenariosOpNav')
 sys.path.append(path + '/../../examples/OpNavScenarios/')
 
-r"""
-Skip the following tests if all necessary modules do not exist
-Requirements:
-    - Vizard downloaded and app path set properly (in basilisk/examples/OpNavScenarios/BSK_OpNav.py)
-    - Basilisk built with ZMQ, protobuffers, and OpenCV
-"""
-
-opNavEnabled = hasBuildFeature("opNav")
-vizInterfaceEnabled = hasBuildFeature("vizInterface")
-vizardAppFound = False
-if opNavEnabled and vizInterfaceEnabled:
-    import BSK_OpNav
-
-    SimBase = BSK_OpNav.BSKSim(1, 1)
-    vizardAppFound = os.path.exists(SimBase.vizPath)
-
-pytestmark = [
-    pytest.mark.skipif(
-        not opNavEnabled,
-        reason="Requires Basilisk built with --opNav True",
-    ),
-    pytest.mark.skipif(
-        not vizInterfaceEnabled,
-        reason="Requires Basilisk built with --vizInterface True",
-    ),
-    pytest.mark.skipif(
-        opNavEnabled and vizInterfaceEnabled and not vizardAppFound,
-        reason=(
-            "Vizard App not found: modify app in "
-            "examples/OpNavScenarios/BSK_OpNav.py"
-        ),
-    ),
-]
+import BSK_OpNav
 
 testScripts = [
       'scenario_faultDetOpNav'
@@ -89,6 +60,26 @@ testScripts = [
     , 'scenario_CNNAttOD'
 ]
 
+
+@pytest.mark.parametrize("mode, flags", [("-noDisplay", ["-batchmode"]), ("-directComm", [])])
+def test_opnav_vizard_launch_mode(mode, flags):
+    """Use Unity batch mode only for OpNav runs without a display."""
+    simulation = SimpleNamespace(vizPath="Vizard Test/Vizard")
+    scenario = BSK_OpNav.BSKScenario(simulation, showPlots=False)
+    with patch.object(subprocess, "Popen") as launch:
+        scenario.run_vizard(mode)
+
+    launch.assert_called_once_with(
+        [simulation.vizPath, *flags, "--args", mode, "tcp://localhost:5556"], stdout=subprocess.DEVNULL
+    )
+
+
+@pytest.mark.skipif(
+    not os.path.exists(BSK_OpNav.appPath),
+    reason="Vizard app not found. Set appPath in examples/OpNavScenarios/BSK_OpNav.py.",
+)
+@pytest.mark.skipif(not hasBuildFeature("vizInterface"), reason="Requires Basilisk built with --vizInterface True")
+@pytest.mark.skipif(not hasBuildFeature("opNav"), reason="Requires Basilisk built with --opNav True")
 @pytest.mark.slowtest
 @pytest.mark.scenarioTest
 @pytest.mark.ciSkip
