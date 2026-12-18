@@ -26,7 +26,6 @@ This script is called by OpNavScenarios/OpNavMC/MonteCarlo.py in order to make M
 # Get current file path
 import inspect
 import os
-import subprocess
 import sys
 
 from Basilisk.utilities import simHelpers
@@ -41,7 +40,7 @@ path = os.path.dirname(os.path.abspath(filename))
 
 # Import master classes: simulation base class and scenario base class
 sys.path.append(path + "/../..")
-from BSK_OpNav import BSKSim
+from BSK_OpNav import BSKSim, BSKScenario
 import BSK_OpNavDynamics, BSK_OpNavFsw
 import numpy as np
 
@@ -279,29 +278,8 @@ def run(TheScenario):
     TheScenario.configure_initial_conditions()
 
     TheScenario.get_FswModel().imageProcessing.saveImages = 0
-    TheScenario.get_DynModel().vizInterface.liveStream = True
-
-    vizard = subprocess.Popen(
-        [TheScenario.vizPath, "--args", "-directComm", "tcp://localhost:5556"],
-        stdout=subprocess.DEVNULL,
-    )
-    print("Vizard spawned with PID = " + str(vizard.pid))
-
-    # Configure FSW mode
-    TheScenario.modeRequest = "prepOpNav"
-    # Initialize simulation
-    TheScenario.InitializeSimulation()
-    # Configure run time and execute simulation
-    simulationTime = macros.min2nano(3.0)
-    TheScenario.ConfigureStopTime(simulationTime)
-    TheScenario.ExecuteSimulation()
-    TheScenario.modeRequest = "OpNavAttODLimb"
-    # TheBSKSim.get_DynModel().SetLocalConfigData(TheBSKSim, 60, True)
-    simulationTime = macros.min2nano(100.0)
-    TheScenario.ConfigureStopTime(simulationTime)
-    TheScenario.ExecuteSimulation()
-
-    vizard.kill()
+    phases = [("prepOpNav", 3.0), ("OpNavAttODLimb", 100.0)]  # [min]
+    BSKScenario(TheScenario, showPlots=False).run_simulation(phases, mode="-directComm")
 
     spice = TheScenario.get_DynModel().gravFactory.spiceObject
     de430_path = get_path(DataFile.EphemerisData.de430)

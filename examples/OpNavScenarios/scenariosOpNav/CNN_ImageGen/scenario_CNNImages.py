@@ -26,7 +26,6 @@ This script is called by OpNavScenarios/CNN_ImageGen/OpNavMonteCarlo.py in order
 # Get current file path
 import inspect
 import os
-import subprocess
 import sys
 
 from Basilisk.utilities import simHelpers
@@ -192,7 +191,6 @@ class scenario_OpNav(BSKSim):
 
 
 def run(TheScenario, runLog):
-    TheBskScenario = BSKScenario
     TheScenario.log_outputs()
     TheScenario.configure_initial_conditions()
 
@@ -202,33 +200,11 @@ def run(TheScenario, runLog):
     TheScenario.get_DynModel().cameraMod.fieldOfView = np.deg2rad(55)  # in degrees
     TheScenario.get_DynModel().cameraMod.cameraIsOn = 1
     TheScenario.get_DynModel().cameraMod.saveImages = 1
-    TheScenario.get_DynModel().cameraMod.saveDir = (
-        runLog.split("/")[-2] + "/" + runLog.split("/")[-1] + "/"
-    )
-    TheScenario.get_DynModel().vizInterface.noDisplay = True
-    # TheScenario.get_DynModel().vizInterface.liveStream = True
+    TheScenario.get_DynModel().cameraMod.saveDir = os.path.join(runLog, "")
+    phases = [("imageGen", 100.0)]  # [min]
+    BSKScenario(TheScenario, showPlots=False).run_simulation(phases)
 
-    # Modes: "None", "-directComm", "-noDisplay"
-    # The following code spawns the Vizard application from python as a function of the mode selected above, and the platform.
-    TheScenario.vizard = subprocess.Popen(
-        [TheScenario.vizPath, "--args", "-noDisplay", "tcp://localhost:5556"],
-        stdout=subprocess.DEVNULL,
-    )
-    print("Vizard spawned with PID = " + str(TheScenario.vizard.pid))
-
-    # Configure FSW mode
-    TheScenario.modeRequest = "imageGen"
-    # Initialize simulation
-    TheScenario.InitializeSimulation()
-    # Configure run time and execute simulation
-    simulationTime = macros.min2nano(100.0)
-    TheScenario.ConfigureStopTime(simulationTime)
-    print("Starting Execution")
-    TheScenario.ExecuteSimulation()
-
-    TheScenario.vizard.kill()
-
-    spice = TheScenario.get_DynModel().spiceObject
+    spice = TheScenario.get_DynModel().gravFactory.spiceObject
     de430_path = get_path(DataFile.EphemerisData.de430)
     naif0012_path = get_path(DataFile.EphemerisData.naif0012)
     de403masses_path = get_path(DataFile.EphemerisData.de_403_masses)
