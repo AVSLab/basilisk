@@ -278,10 +278,18 @@ class scenario_OpNav(BSKScenario):
         return figureList
 
 
-def run(showPlots, simTime=None):
+def run(showPlots, simTime=None, *, saveFile=None, liveStream=False):
+    """Run the scenario with optional Vizard recording and live preview.
+
+    :param showPlots: Show the scenario plots after the simulation.
+    :param simTime: Stop time [min], or ``None`` for the scenario default.
+    :param saveFile: Use ``True`` for the shared recording, a path for a custom file, or ``None`` to skip recording.
+    :param liveStream: Show the Vizard window while generating camera images.
+    :return: The scenario figures when plotting is enabled, otherwise an empty dictionary.
+    """
 
     # Instantiate base simulation
-    TheBSKSim = BSKSim(fswRate=0.5, dynRate=0.5)
+    TheBSKSim = BSKSim(fswRate=0.5, dynRate=0.5, saveFile=saveFile, liveStream=liveStream)  # [s]
     TheBSKSim.set_DynModel(BSK_OpNavDynamics)
     TheBSKSim.set_FswModel(BSK_OpNavFsw)
 
