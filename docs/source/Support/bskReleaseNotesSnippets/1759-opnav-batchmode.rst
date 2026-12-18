@@ -1,0 +1,1 @@
+- The OpNav examples launch Vizard in Unity batch mode for ``-noDisplay`` runs to skip the splash screen and speed up startup. Interactive ``-directComm`` runs still open a window.

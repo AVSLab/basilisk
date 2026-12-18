@@ -69,9 +69,10 @@ The scripts are tested if all modules are installed, but can be run at full leng
 
 See the Scene Rendering
 -----------------------
-By default the Vizard will run in head-less mode where the full scene is not rendered
-for viewing as this slows down the simulation.  To see the scene, edit the following line
-within the scenario script::
+By default, the OpNav launcher adds Unity's ``-batchmode`` flag to ``-noDisplay``
+runs. Vizard skips the splash screen and renders instrument camera images
+without opening a window. To see the scene, edit the following line within
+the scenario script::
 
     TheBSKSim.get_DynModel().vizInterface.noDisplay = False
 
@@ -243,10 +244,15 @@ class BSKScenario(object):
             Developer must override this method in their BSK_Scenario derived subclass.
         """
         pass
+
     def run_vizard(self, mode):
+        command = [self.masterSim.vizPath]
+        if mode == "-noDisplay":
+            command.append("-batchmode")
+        command.extend(["--args", mode, "tcp://localhost:5556"])
+
         try:
-            self.vizard = subprocess.Popen(
-                [self.masterSim.vizPath, "--args", mode, "tcp://localhost:5556"], stdout=subprocess.DEVNULL)
+            self.vizard = subprocess.Popen(command, stdout=subprocess.DEVNULL)
 
             print("Vizard spawned with PID = " + str(self.vizard.pid))
         except FileNotFoundError:
