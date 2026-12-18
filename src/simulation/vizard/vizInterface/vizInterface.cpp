@@ -1504,8 +1504,23 @@ void VizInterface::exchangeFrame(const std::string& data, uint64_t currentSimNan
         this->requestError("Failed to initialize the Vizard status response");
     }
     this->receiveReply(status.get());
+    if (status.text() == "SCENE_MISMATCH" && status.hasMore()) {
+        ZmqMessage detail;
+        if (!detail.isInitialized()) {
+            this->requestError("Could not initialize the Vizard scene mismatch response");
+        }
+        this->receiveReply(detail.get());
+        const auto reason = detail.text();
+        // Only forward a short, single-line diagnostic from the remote viewer.
+        if (detail.hasMore() || reason.empty() || reason.size() > 256 ||
+            !std::all_of(reason.begin(), reason.end(), [](char c) { return c >= ' ' && c <= '~'; })) {
+            this->requestError("Invalid Vizard SCENE_MISMATCH diagnostic");
+        }
+        const std::string message = "SCENE_MISMATCH. " + std::string(reason) + " Restart Vizard to load this scene.";
+        this->requestError(message.c_str());
+    }
     if (status.text() != "OK" || status.hasMore()) {
-        this->requestError("Invalid Vizard SIM_UPDATE reply. Expected a single OK frame");
+        this->requestError("Invalid Vizard SIM_UPDATE reply. Expected OK or SCENE_MISMATCH with a diagnostic");
     }
     if (this->startupFramesSent == 0) {
         this->requestDeadline = Clock::time_point::max(); // Interactive users can pause after startup.

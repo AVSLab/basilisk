@@ -719,12 +719,53 @@ TEST(VizInterfaceConnection, RejectInvalidPong)
     }
 }
 
+/*! @brief Reject an incompatible scene before requesting input or images, including after a good frame. */
+TEST(VizInterfaceConnection, ReportSceneMismatch)
+{
+    const std::string reason = "Expected 10 spacecraft, received 100.";
+    for (std::size_t rejected : { 1u, 2u }) {
+        SCOPED_TRACE(rejected);
+        MockVizard peer({ "SIM_UPDATE", rejected, { "SCENE_MISMATCH", reason } });
+        Message<CameraConfigMsgPayload> camera;
+        VizInterface viz;
+        configurePeer(viz, peer);
+        configureCamera(viz, camera, stepDuration);
+        viz.liveStream = true;
+        viz.Reset(0);
+        viz.setCommunicationDeadline(2000); // [ms]
+        if (rejected == 2) {
+            viz.UpdateState(stepDuration);
+        }
+        try {
+            viz.UpdateState(rejected * stepDuration);
+            FAIL() << "Expected an incompatible live scene to stop the exchange";
+        } catch (const BasiliskError& error) {
+            const std::string message = error.what();
+            EXPECT_NE(message.find("SIM_UPDATE"), std::string::npos);
+            EXPECT_NE(message.find(peer.address), std::string::npos);
+            EXPECT_NE(message.find(reason), std::string::npos);
+            EXPECT_NE(message.find("Restart Vizard"), std::string::npos);
+        }
+        EXPECT_THROW(viz.waitForConnection(0), BasiliskError);
+        peer.stop();
+        EXPECT_TRUE(peer.error.empty()) << peer.error;
+        EXPECT_EQ(peer.updateTimes.size(), rejected);
+        EXPECT_EQ(peer.inputTimes.size(), rejected - 1);
+        EXPECT_EQ(peer.imageRequests.size(), rejected - 1);
+    }
+}
+
 /*! @brief A malformed second reply must not overwrite the previous message on the affected stream. */
 TEST(VizInterfaceConnection, RejectMalformedReplies)
 {
     const std::vector<ReplyFault> faults = {
         { "SIM_UPDATE", 2, { "OK", "extra" } },
         { "SIM_UPDATE", 2, { "OK!" } },
+        { "SIM_UPDATE", 2, { "SCENE_MISMATCH" } },
+        { "SIM_UPDATE", 2, { "SCENE_MISMATCH", "" } },
+        { "SIM_UPDATE", 2, { "SCENE_MISMATCH", std::string(257, 'x') } },
+        { "SIM_UPDATE", 2, { "SCENE_MISMATCH", "reason", "extra" } },
+        { "SIM_UPDATE", 2, { "SCENE_MISMATCH", "invalid\nreason" } },
         { imageRequest, 2, { imageLength, "short" } },
         { imageRequest, 2, { std::string(4, '\0'), "" } },
         { imageRequest, 2, { std::string(4, '\xff'), imageBytes } },
