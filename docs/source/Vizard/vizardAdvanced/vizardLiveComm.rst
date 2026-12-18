@@ -52,7 +52,8 @@ Attaching a "DirectComm" Vizard Instance
 ----------------------------------------
 The two-way startup limit covers the handshake and the first acknowledged
 scene. Set ``viz.startupTimeoutMs`` before initialization to change the 30-second
-default. Interactive pauses are unrestricted after startup. In headless mode,
+default. After startup, the viewer can stay paused while connected. If the
+viewer disconnects, the live exchange raises ``BasiliskError``. In headless mode,
 ``viz.headlessTimeoutMs`` limits each subsequent exchange to 30 seconds by
 default. See :ref:`vizInterface` for deferred startup and failure handling.
 

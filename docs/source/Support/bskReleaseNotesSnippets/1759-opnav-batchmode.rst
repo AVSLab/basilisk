@@ -1,5 +1,6 @@
 - The OpNav examples launch Vizard in Unity batch mode for ``-noDisplay`` runs to skip the splash screen and speed up startup. Interactive ``-directComm`` runs still open a window.
 - The nine OpNav scenarios accept ``saveFile`` and ``liveStream`` independently. Use ``saveFile=True`` to replace the shared Vizard recording in either mode. Vizard now uses the same start epoch as SPICE.
-- :ref:`vizInterface` now limits two-way startup through the first acknowledged scene and each subsequent headless request to 30 seconds by default. Set ``startupTimeoutMs`` and ``headlessTimeoutMs`` before initialization to adjust these limits. Interactive pauses remain unrestricted after startup.
+- :ref:`vizInterface` now limits two-way startup through the first acknowledged scene and each subsequent headless request to 30 seconds by default. Set ``startupTimeoutMs`` and ``headlessTimeoutMs`` before initialization to adjust these limits.
+- Fixed a hang when Vizard disconnects during live preview. A connected viewer can still pause indefinitely after startup.
 - Fixed duplicate OpNav camera requests and viewer cleanup on failure (#1759). Headless sessions require a registered camera and skip unused scene serialization between exposures.
 - Fixed incomplete headless recordings, preserved existing files on failed startup, and released Vizard sockets on reset or failure. A reset clears previous images and user input without disconnecting subscribers.

@@ -8,6 +8,12 @@
   their own viewer on success or failure. The module now bounds startup
   and headless exchanges even outside the test runner.
 
+  In v2.12.2, closing Vizard during a ``liveStream`` exchange can leave
+  Basilisk waiting indefinitely for a reply. Keep the viewer open until
+  the simulation finishes on that release. The updated module detects
+  disconnects after startup and raises ``BasiliskError`` without limiting
+  pauses while the viewer stays connected.
+
   In v2.12.2, a failed Vizard startup can overwrite an existing recording,
   and headless recordings can omit frame data. Use a new filename and
   record a separate offline run on that release. The corrected module

@@ -77,8 +77,11 @@ Both default to 30 seconds.
   Advance the simulation to a positive time promptly so the viewer receives its first scene.
 * ``headlessTimeoutMs`` applies separately to each subsequent headless request
   and its complete reply, including camera images and keep-alive pings.
-  Interactive ``liveStream`` sessions allow unlimited pauses after the first
-  acknowledgement unless the caller sets an additional deadline.
+
+After the first acknowledgement, a connected ``liveStream`` viewer can pause
+indefinitely unless the caller sets an additional deadline. If Vizard closes
+or crashes, ZeroMQ reports the disconnect and the pending or next exchange
+raises ``BasiliskError`` with the operation and endpoint.
 
 To launch Vizard after Basilisk is ready, set ``viz.deferConnection = True``
 before initializing the simulation. In this mode, ``Reset`` queues the initial
@@ -97,7 +100,7 @@ See :ref:`scenarioCameraDemo` for an example that also checks the viewer process
 A startup timeout, failed transfer or invalid reply raises ``BasiliskError``
 with the operation and endpoint. The module closes the sockets without
 resending the request. Call ``viz.closeConnection()`` to cancel startup or
-release both sockets at the end of a session. A new session requires ``Reset``.
+release all sockets at the end of a session. A new session requires ``Reset``.
 
 In ``liveStream`` mode, ``REQUEST_INPUT`` requests user input from Vizard.
 A successful reply has two frames, ``VIZARD_INPUT`` followed by a serialized
