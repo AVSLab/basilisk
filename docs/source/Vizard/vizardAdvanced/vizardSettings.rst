@@ -224,24 +224,24 @@ default setting for that behavior.
         to use viz default.
     * - ``spacecraftSizeMultiplier``
       - double
-      - Control the display size of spacecraft in the Planet View, values greater than 0,
-        use negative value to use viz default.
+      - Absolute display scale for spacecraft in Planet View only. The factory default is ``5.0``.
+        See :ref:`vizardSizeMultipliers`.
     * - ``scViewToPlanetViewBoundaryMultiplier``
       - int
       - Multiplier x 1000m to set the boundary at which the spacecraft local view transitions to planet view.
         Valid range from 1 to 10 or 0 to use viz default.
     * - ``spacecraftHelioViewSizeMultiplier``
       - double
-      - Control the display size of spacecraft in the Solar System View, values greater than 0, use negative
-        value to use viz default.
+      - Absolute display scale for spacecraft in Solar System View. The factory default is ``5.0``.
+        See :ref:`vizardSizeMultipliers`.
     * - ``planetViewToHelioViewBoundaryMultiplier``
       - int
       - Multiplier x (10000 * current planet local scale) at which the planet view transitions to the solar
         system view. Valid range from 1 to 10 or 0 to use viz default.
     * - ``celestialBodyHelioViewSizeMultiplier``
       - double
-      - Control the display size of celestial bodies in the Solar System View,
-        values greater than 0, use negative value to use viz default.
+      - Absolute display scale for celestial bodies in Solar System View. The factory default is ``10.0``.
+        See :ref:`vizardSizeMultipliers`.
     * - ``spacecraftOrbitLineWidth``
       - double
       - Values greater than 0 to scale spacecraft orbit line width, value of 0 (protobuffer default) to use viz default.
@@ -357,6 +357,29 @@ with every message being sent.  The following live settings can be set directly 
     * - ``playbackMultiplier``
       - int
       - Sets playback speed (either frame rate or real time) to 2^playbackMultiplier
+
+.. _vizardSizeMultipliers:
+
+Model Size Multipliers
+~~~~~~~~~~~~~~~~~~~~~~
+
+Each positive size multiplier sets the display scale directly, overriding any saved
+preference for that object type and view. For example, the factory scale for
+spacecraft in Planet View is ``5.0``. Setting ``viz.settings.spacecraftSizeMultiplier = 2.0``
+therefore displays the model at 40% of its factory size at the same zoom.
+
+To keep the user's saved Vizard scale, omit the setting or use zero or any negative
+value. Basilisk defaults to ``-1`` for all three settings. If the user has no saved
+preference, Vizard uses the factory default for that view.
+
+To double each model's size relative to its factory setting, use the following values.
+These settings leave Spacecraft View unchanged.
+
+.. code-block:: python
+
+    viz.settings.spacecraftSizeMultiplier = 10.0  # [-] Planet View
+    viz.settings.spacecraftHelioViewSizeMultiplier = 10.0  # [-] Solar System View
+    viz.settings.celestialBodyHelioViewSizeMultiplier = 20.0  # [-] Solar System View
 
 Setting Actuator GUI Options
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~
