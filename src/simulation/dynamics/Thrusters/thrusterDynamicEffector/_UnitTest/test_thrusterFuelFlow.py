@@ -22,7 +22,9 @@ import numpy as np
 import pytest
 
 from Basilisk.architecture import messaging
-from Basilisk.simulation import fuelTank, spacecraft, svIntegrators, thrusterDynamicEffector
+from Basilisk.simulation import (
+    fuelTank, gravityEffector, prescribedMotionStateEffector, spacecraft, svIntegrators, thrusterDynamicEffector,
+)
 from Basilisk.utilities import macros
 
 STEP = 100_000_000  # [ns]
@@ -67,10 +69,75 @@ def _dynamic_tank(mount=None):
     return sc, thrusters, tank, nozzle
 
 
-@pytest.mark.parametrize("repeat", [False, True])
-def test_dynamic_mount_reset_velocity(repeat):
-    """Initial flow must use the reset epoch even when the previous run had a valid pose."""
-    mount = messaging.SCStatesMsg().write(messaging.SCStatesMsgPayload(), 0)
+@pytest.mark.parametrize("method", [svIntegrators.svIntegratorRK4, svIntegrators.svIntegratorRKF45])
+@pytest.mark.parametrize("mount", ["prewritten", "platform", "delayed-origin"])
+def test_dynamic_command_at_reset(method, mount):
+    """Match a hub nozzle when the actuator reads a command before spacecraft reset."""
+    def run(location):
+        platform = prescribedMotionStateEffector.PrescribedMotionStateEffector()
+        platform.setMass(0.0)  # [kg]
+        platform.setIPntPc_P(np.zeros((3, 3)).tolist())  # [kg*m^2]
+        platform.setR_MB_B([0, 2, 0])  # [m]
+        pose = None
+        if location in ("platform", "delayed-origin"):
+            pose = platform.prescribedMotionConfigLogOutMsg
+        elif location == "prewritten":
+            state = messaging.SCStatesMsgPayload()
+            state.r_BN_N = [0, 1, 0]  # [m] the hub is 1 m below the center of mass
+            state.v_BN_N = [0, 1, 0]  # [m/s]
+            pose = messaging.SCStatesMsg().write(state, 0)
+        sc, thrusters, tank, nozzle = _dynamic_tank(pose)
+        sc.setIntegrator(method(sc))
+        sc.hub.v_CN_NInit = [0, 1, 0]  # [m/s]
+        tank.setR_TB_B([0, 1.5, 0])  # [m]
+        if mount == "delayed-origin":
+            sc.hub.r_CN_NInit = [7.0e6, 0, 0]  # [m]
+            earth = gravityEffector.GravBodyData()
+            earth.planetName = "earth"
+            earth.mu = 3.986e14  # [m^3/s^2]
+            earth.isCentralBody = True
+            ephemeris = messaging.SpicePlanetStateMsg()
+            earth.planetBodyInMsg.subscribeTo(ephemeris)
+            sc.gravField.addGravBody(earth)
+        if location == "hub":
+            nozzle.thrLoc_B = [0, 2, 0]  # [m]
+        elif location in ("platform", "delayed-origin"):
+            sc.addStateEffector(platform)
+        command = messaging.THRArrayOnTimeCmdMsg().write(_request(10.0), 0)  # [s]
+        thrusters.cmdsInMsg.subscribeTo(command)
+        thrusters.Reset(0)
+        thrusters.UpdateState(0)
+        sc.Reset(0)
+        velocities = []
+
+        def sample(tick):
+            state = sc.scStateOutMsg.read()
+            if tick == 0:
+                np.testing.assert_allclose(state.v_CN_N, [0, 1, 0], rtol=0, atol=1e-15)  # [m/s]
+            velocities.extend([state.v_CN_N, state.v_BN_N, state.TotalAccumDV_CN_N])
+
+        if mount == "delayed-origin":
+            assert not sc.scStateOutMsg.addSubscriber().isWritten()
+            ephemeris.write(messaging.SpicePlanetStateMsgPayload(), 0)
+        else:
+            sample(0)
+        for tick in (0, STEP):
+            sc.UpdateState(tick)
+            sample(tick)
+        tank.UpdateState(STEP)
+        expected_mass = FUEL_MASS - FLOW * STEP * macros.NANO2SEC  # [kg]
+        assert tank.fuelTankOutMsg.read().fuelMass == pytest.approx(expected_mass, rel=0, abs=1e-13)
+        return velocities
+
+    np.testing.assert_allclose(run(mount), run("hub"), rtol=0, atol=1e-14)
+
+
+@pytest.mark.parametrize("timing", ["before-reset", "after-reset", "stale"])
+def test_dynamic_mount_reset_velocity(timing):
+    """Include a pose matched at the reset epoch and discard a previous run's pose."""
+    mount = messaging.SCStatesMsg()
+    if timing != "after-reset":
+        mount.write(messaging.SCStatesMsgPayload(), 0)
     sc, thrusters, tank, nozzle = _dynamic_tank(mount)
     arm = 2.0  # [m]
     velocity = [1.0, 2.0, 3.0]  # [m/s]
@@ -81,15 +148,32 @@ def test_dynamic_mount_reset_velocity(repeat):
     thrusters.ConfigureThrustRequests(0.0)  # [s]
     thrusters.ComputeThrusterFire(nozzle, 0.0)  # [s] already firing before the tank is sampled
     sc.Reset(0)
-    if repeat:
+    if timing == "stale":
         sc.Reset(STEP // 10)
-    flow = 0.0 if repeat else FLOW  # [kg/s] the old mount pose is stale on the second reset
+    elif timing == "after-reset":
+        assert thrusters.mDotTotal == 0.0  # [kg/s]
+        mount.write(messaging.SCStatesMsgPayload(), 0)
+        sc.UpdateState(0)
+    flow = 0.0 if timing == "stale" else FLOW  # [kg/s]
     assert thrusters.mDotTotal == pytest.approx(flow)
     state = sc.scStateOutMsg.read()
     np.testing.assert_allclose(state.v_CN_N, velocity, rtol=0, atol=1e-14)  # [m/s]
     # The moving center of mass offsets the hub velocity by -d(m_fuel * arm / m_total)/dt.
     correction = flow * arm * HUB_MASS / (HUB_MASS + FUEL_MASS)**2
     assert state.v_BN_N[0] == pytest.approx(velocity[0] + correction, abs=1e-14)  # [m/s]
+
+
+def test_unavailable_mount_does_not_correct_leak_velocity():
+    """Refreshing an unrelated leak at the reset epoch must leave the hub velocity unchanged."""
+    sc, thrusters, tank, _ = _dynamic_tank(messaging.SCStatesMsg())
+    tank.setR_TB_B([0, 1.5, 0])  # [m]
+    sc.Reset(0)
+    tank.setFuelLeakRate(0.1)  # [kg/s]
+    sc.updateSCMassProps(0.0)  # [s]
+    sc.UpdateState(0)
+    assert thrusters.mDotTotal == 0.0  # [kg/s]
+    np.testing.assert_array_equal(sc.scStateOutMsg.read().v_BN_N, np.zeros(3))
+    assert sc.scStateOutMsg.read().v_CN_N[1] < 0.0  # [m/s]
 
 
 @pytest.mark.parametrize("publish_first", [False, True])

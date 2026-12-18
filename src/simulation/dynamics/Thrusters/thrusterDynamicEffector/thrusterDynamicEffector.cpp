@@ -26,6 +26,7 @@
 #include "architecture/utilities/macroDefinitions.h"
 #include "architecture/utilities/messageAge.h"
 #include "simulation/dynamics/Thrusters/thrusterMomentum.h"
+#include "simulation/dynamics/Thrusters/thrusterMountFlow.h"
 #include "simulation/dynamics/Thrusters/thrusterOutput.h"
 #include "thrusterDynamicEffector.h"
 #include <algorithm>
@@ -226,7 +227,7 @@ void ThrusterDynamicEffector::applyPendingCommands(double time)
  */
 void ThrusterDynamicEffector::prepareInitialFlow(const DynParamManager::InertialFrame& frame)
 {
-    this->initialFlowEpoch = frame.originReady ? frame.exactStageTimeNanos : std::nullopt;
+    this->previewInitialFlow = frame.exactStageTimeNanos.has_value();
     for (auto& mount : this->mounts) {
         mount.sampleTime.reset();
     }
@@ -239,7 +240,6 @@ void ThrusterDynamicEffector::linkMounts(DynParamManager& states)
 {
     // A dynamic set can receive its first external nozzle after the parent has linked.
     this->parentFrame = &states.inertialFrame;
-    this->initialFlowEpoch.reset();
     for (size_t i = 0; i < this->mounts.size(); ++i) {
         auto& mount = this->mounts[i];
         mount.sampleTime.reset();
@@ -254,12 +254,15 @@ void ThrusterDynamicEffector::linkMounts(DynParamManager& states)
             // Euler has no endpoint stage. Finish the ramp before accepting commands at this tick.
             // The aggregate load remains the one used by the integrator.
             for (const auto& nozzle : this->thrusterData) {
-                if (time > this->prevFireTime) {
+                // Establish the same operating point the tank previewed, even at time zero
+                // or while a missing ephemeris defers the first force evaluation.
+                if (this->previewInitialFlow || time > this->prevFireTime) {
                     this->evaluateOperatingPoint(nozzle, nozzle->ThrustOps, time);
                 } else if (this->fuelMass >= 0.0) {
                     this->applyBlowdown(nozzle, nozzle->ThrustOps);
                 }
             }
+            this->previewInitialFlow = false;
             this->prevFireTime = time;
             this->applyPendingCommands(time);
         }
@@ -283,7 +286,7 @@ void ThrusterDynamicEffector::UpdateThrusterProperties()
                                            : Eigen::Vector3d(this->hubOmega->stateView());
     const Eigen::Matrix3d dcm_BN = sigma_BN.toRotationMatrix().transpose();
     const Eigen::Vector3d r_BN_N = *this->inertialPositionProperty;
-    bool firstMatch = false;
+    thrusterMountFlow::Sample flow(*this->parentFrame, this->tankFlowCallbacks, epochSeconds(epoch));
     for (size_t i = 0; i < this->mounts.size(); ++i) {
         auto& mount = this->mounts[i];
         if (!mount.pose.isLinked()) {
@@ -315,20 +318,13 @@ void ThrusterDynamicEffector::UpdateThrusterProperties()
         } else if (!this->thrusterData.at(i)->updateOnly) {
             this->bskLogger.bskError("ThrusterDynamicEffector: external nozzle momentum requires the parent velocity.");
         }
-        firstMatch = firstMatch || !mount.sampleTime;
+        if (!mount.sampleTime) {
+            flow.beforeMatch();
+        }
         mount.sampleTime = epoch;
         mount.warned = false;
     }
-    if (firstMatch) {
-        // The completed interval is unchanged. Only the instantaneous nozzle and tank rates become available.
-        const double time = epochSeconds(epoch); // [s]
-        this->computeStateContribution(time);
-        for (const auto& callback : this->tankFlowCallbacks) {
-            if (const auto refresh = callback.lock()) {
-                (*refresh)(time);
-            }
-        }
-    }
+    flow.afterMatches([this](double time) { this->computeStateContribution(time); });
 }
 
 /*! This method is used to link the states to the thrusters
@@ -547,13 +543,12 @@ void ThrusterDynamicEffector::computeStateContribution(double integTime)
                                 epochSeconds(*this->parentFrame->acceptedTimeNanos) == integTime;
     for (size_t i = 0; i < this->thrusterData.size(); ++i) {
         auto& mount = this->mounts.at(i);
-        if (!mount.ready() && !(this->initialFlowEpoch && mount.pose.isWritten() &&
-                                isMessageTimeMatched(*this->initialFlowEpoch, mount.pose.timeWritten()))) {
+        if (!mount.ready()) {
             continue;
         }
         // The tank evaluates flow before force. Preview the stage without advancing the live ramp clocks.
         const auto& nozzle = this->thrusterData[i];
-        if (this->initialFlowEpoch || (this->parentFrame && this->parentFrame->originReady && !acceptedSample)) {
+        if (this->previewInitialFlow || (this->parentFrame && this->parentFrame->originReady && !acceptedSample)) {
             auto sample = nozzle->ThrustOps;
             this->mDotTotal += this->evaluateOperatingPoint(nozzle, sample, integTime);
         } else {

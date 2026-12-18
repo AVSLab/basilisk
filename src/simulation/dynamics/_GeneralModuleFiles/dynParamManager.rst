@@ -44,7 +44,7 @@ to average an input over the full task interval. The target stays fixed
 through trial stages and adaptive substeps. The spacecraft clears it before
 evaluating endpoint mass properties and publishing the accepted state.
 
-Dynamic effectors with external pose messages can register a reader in
+Effectors with external pose messages can register a reader in
 ``externalPoseReaders`` during linking. The spacecraft invokes the readers
 after refreshing the accepted hub and articulated poses and again before
 advancing from that epoch. This allows a message written on either side
@@ -53,6 +53,15 @@ of a spacecraft update to match its parent by timestamp.
 at the accepted time before applying commands for the next interval.
 Each effector owns its reader. The manager holds weak references and the
 spacecraft clears the list on reset.
+
+During initialization, the spacecraft samples the readers after publishing
+the hub and articulated poses. When ``inertialFrame.initialMountFlow`` is set,
+a thruster set connected to a tank calls ``sampleRate()`` before enabling
+newly matched nozzles and passes the result to ``applyChange()`` immediately
+afterward. Both samples use the same leak and command inputs. The spacecraft
+updates the hub velocity before diagnostics or a synchronized secondary
+can read the state. It clears these callbacks before publishing the first
+endpoint beyond the reset epoch.
 
 Native storage access
 ---------------------

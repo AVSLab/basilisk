@@ -213,13 +213,13 @@ def test_accepted_thrust_after_rkf45_step(mount):
     check(2 * step)
 
 
-def _firing_thruster():
+def _firing_thruster(method=svIntegrators.svIntegratorRKF45):
     """Keep thrust constant so the hub motion isolates the mount geometry."""
     sc = spacecraft.Spacecraft()
     sc.hub.mHub = 10.0  # [kg]
     sc.hub.IHubPntBc_B = (100.0 * np.eye(3)).tolist()  # [kg*m^2]
     sc.hub.v_CN_NInit = [0, 1, 0]  # [m/s]
-    sc.setIntegrator(svIntegrators.svIntegratorRKF45(sc))
+    sc.setIntegrator(method(sc))
     thrusters = thrusterStateEffector.ThrusterStateEffector()
     nozzle = thrusterStateEffector.THRSimConfig()
     nozzle.thrLoc_B = [0, 0, 0]  # [m]
@@ -231,6 +231,96 @@ def _firing_thruster():
     command.OnTimeRequest = [10.0]  # [s]
     thrusters.cmdsInMsg.subscribeTo(messaging.THRArrayOnTimeCmdMsg().write(command))
     return sc, thrusters, nozzle
+
+
+def _massless_platform(offset):
+    """Place the mount at the supplied hub offset without changing the spacecraft inertia."""
+    platform = prescribedMotionStateEffector.PrescribedMotionStateEffector()
+    platform.setMass(0.0)  # [kg]
+    platform.setIPntPc_P(np.zeros((3, 3)).tolist())  # [kg*m^2]
+    platform.setR_MB_B(offset)
+    return platform
+
+
+@pytest.mark.parametrize("method", [svIntegrators.svIntegratorRK4, svIntegrators.svIntegratorRKF45])
+@pytest.mark.parametrize("case", [
+    "offset", "centered", "idle", "prescribed", "platform-last", "delayed-origin", "rotated",
+])
+def test_initial_velocity_with_mounted_thruster(method, case):
+    """Compare a fixed platform with the equivalent hub nozzle at reset, time zero and the first step."""
+    step = macros.sec2nano(0.1)  # [ns]
+    hub_velocity = [0.0, 3.0, 0.0]  # [m/s] prescribed at B
+
+    def run(on_platform):
+        sim = SimulationBaseClass.SimBaseClass()
+        sim.CreateNewProcess("process").addTask(sim.CreateNewTask("task", step))
+        sc, thrusters, nozzle = _firing_thruster(method)
+        if case == "delayed-origin":
+            ephemeris, planet = _link_central_body(sc)
+        if case == "rotated":
+            sc.hub.sigma_BNInit = [0, 0, 0.25]  # [-] rotate the tank offset into two inertial axes
+            nozzle.updateOnly = False
+        if case == "prescribed":
+            reference = messaging.TransRefMsgPayload()
+            reference.v_RN_N = hub_velocity
+            sc.transRefInMsg.subscribeTo(messaging.TransRefMsg().write(reference))
+
+        arm = [0, 2, 0]  # [m]
+        if on_platform:
+            platform = _massless_platform(arm)
+            thrusters.addThruster(nozzle, platform.prescribedMotionConfigLogOutMsg)
+            sim.AddModelToTask("task", platform, 2)
+            effectors = (thrusters, platform) if case == "platform-last" else (platform, thrusters)
+        else:
+            nozzle.thrLoc_B = arm
+            thrusters.addThruster(nozzle)
+            effectors = (thrusters,)
+        thrusters.kappaInit = messaging.DoubleVector([0.0 if case == "idle" else 1.0])  # [-]
+        for effector in effectors:
+            sc.addStateEffector(effector)
+        tank = fuelTank.FuelTank()
+        model = fuelTank.FuelTankModelConstantVolume()
+        model.propMassInit = 20.0  # [kg]
+        model.radiusTankInit = 0.5  # [m]
+        tank.setTankModel(model)
+        if case != "centered":
+            tank.setR_TB_B([0, 1.5, 0])  # [m]
+        tank.addThrusterSet(thrusters)
+        sc.addStateEffector(tank)
+        sim.AddModelToTask("task", sc, 3)
+        sim.AddModelToTask("task", thrusters, 1)
+        sim.AddModelToTask("task", tank)
+
+        output = sc.scStateOutMsg.addSubscriber()
+
+        def sample(tick):
+            assert output.isWritten() and output.timeWritten() == tick
+            state = output()
+            if tick == 0:
+                if on_platform:
+                    pose = platform.prescribedMotionConfigLogOutMsg.read()
+                    np.testing.assert_array_equal(pose.v_BN_N, state.v_BN_N)
+                if case == "prescribed":
+                    np.testing.assert_array_equal(state.v_BN_N, hub_velocity)
+                else:
+                    np.testing.assert_allclose(state.v_CN_N, np.ravel(sc.hub.v_CN_NInit), rtol=0, atol=1e-15)
+                np.testing.assert_array_equal(state.TotalAccumDV_CN_N, np.zeros(3))
+            return [state.v_CN_N, state.v_BN_N, state.r_CN_N, state.TotalAccumDV_CN_N]
+
+        sim.InitializeSimulation()
+        states = []
+        if case == "delayed-origin":
+            assert not output.isWritten()
+            ephemeris.write(planet, 0)
+        else:
+            states.append(sample(0))
+        for tick in (0, step):
+            sim.TotalSim.SingleStepProcesses()
+            states.append(sample(tick))
+        assert tank.fuelTankOutMsg.read().fuelMass < model.propMassInit
+        return states
+
+    np.testing.assert_allclose(run(True), run(False), rtol=0, atol=1e-14)
 
 
 @pytest.mark.parametrize("state_name", ["nameOfHubSigma", "nameOfHubOmega"])
@@ -267,10 +357,7 @@ def test_mount_hub_motion(mount, torques, rates):
         nozzle.thrLoc_B = offset
         thrusters.addThruster(nozzle)
     elif mount in ("platform", "late-translation", "late-rotation"):
-        platform = prescribedMotionStateEffector.PrescribedMotionStateEffector()
-        platform.setMass(0.0)  # [kg]
-        platform.setIPntPc_P(np.zeros((3, 3)).tolist())  # [kg*m^2]
-        platform.setR_MB_B(offset)
+        platform = _massless_platform(offset)
         sc.addStateEffector(platform)
         thrusters.addThruster(nozzle, platform.prescribedMotionConfigLogOutMsg)
         if mount == "late-translation":

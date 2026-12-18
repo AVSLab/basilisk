@@ -110,7 +110,7 @@ class ThrusterDynamicEffector final
     std::vector<NozzleMount> mounts;
     friend class FuelTank;
     void prepareInitialFlow(const DynParamManager::InertialFrame& frame);
-    std::optional<uint64_t> initialFlowEpoch; //!< [ns] Reset time before the parent pose is available.
+    bool previewInitialFlow = false; //!< Preview the initial command until the first accepted parent sample.
     std::vector<std::weak_ptr<std::function<void(double)>>> tankFlowCallbacks;
     double evaluateOperatingPoint(const std::shared_ptr<THRSimConfig>& nozzle, THROperation& ops, double time);
     void advanceOnRamp(const std::shared_ptr<THRSimConfig>& nozzle, THROperation& ops, double time);

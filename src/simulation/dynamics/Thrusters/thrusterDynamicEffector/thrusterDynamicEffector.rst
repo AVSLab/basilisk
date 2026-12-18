@@ -137,9 +137,13 @@ propellant flow and its output remains unwritten. Its firing and ramp clocks
 continue to advance. A late initial pose cannot recover missed impulse.
 The first match refreshes instantaneous nozzle and tank flow without
 changing the propellant already consumed. If the nozzle is firing at
-reset, supply its pose at the exact reset time before spacecraft
-initialization. This lets the spacecraft account for the mass rate
-of an offset tank when initializing the center-of-mass velocity.
+reset, supply its pose with the reset timestamp before the first step
+advances time. This lets the spacecraft account for
+:ref:`flow from an offset tank <spacecraft-initial-mount-flow>`
+when initializing the hub velocity. A command accepted by the thruster
+before spacecraft reset contributes the same initial flow for a hub nozzle
+and a nozzle on a fixed platform. Sampling this flow leaves the ramp clocks
+unchanged.
 Hub-mounted nozzles in the same set operate independently.
 
 Resetting the spacecraft clears the previous external nozzle samples

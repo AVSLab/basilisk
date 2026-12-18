@@ -94,8 +94,9 @@ a matching external mount pose, the tank refreshes the rate without
 changing the mass consumed over the preceding interval. Schedule the
 tank after the pose publisher and thruster set for same-tick telemetry.
 For a nozzle already firing at reset, supply its matching mount pose
-before spacecraft initialization. The initial mass rate contributes to
-the velocity of the center of mass when the tank is offset.
+before the first step advances time. The spacecraft accounts for
+:ref:`flow from an offset tank <spacecraft-initial-mount-flow>`
+when converting the initial center-of-mass velocity to the hub velocity.
 
 When attaching fuel-slosh particles, add the tank to :ref:`spacecraft` before
 the particles. During each integration stage, the tank reads the current

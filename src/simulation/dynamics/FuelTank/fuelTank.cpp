@@ -184,6 +184,13 @@ std::weak_ptr<std::function<void(double)>> FuelTank::mountedFlowCallback()
         this->refreshMountedFlow = std::make_shared<std::function<void(double)>>([this](double time) {
             if (this->massState) {
                 this->updateEffectorMassProps(time);
+                // A mount can match between spacecraft updates. Refresh the particles that
+                // share this flow without applying pending commands on unrelated effectors.
+                for (auto* particle : this->fuelSloshParticles) {
+                    if (auto* effector = dynamic_cast<StateEffector*>(particle)) {
+                        effector->updateEffectorMassProps(time);
+                    }
+                }
             }
         });
     }

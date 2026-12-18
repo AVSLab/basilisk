@@ -1,0 +1,1 @@
+- :ref:`spacecraft` preserves the initial center-of-mass velocity when a thruster on an external mount starts drawing from an offset tank at the reset epoch. A written hub translation reference still takes precedence (issue 1752).

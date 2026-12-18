@@ -90,6 +90,27 @@ position and velocity when publishing ``scStateOutMsg``. For example, if the
 body moves at 100 m/s along +Y and the reference specifies 7,300 m/s along
 +Y, the published hub velocity is 7,400 m/s along +Y.
 
+.. _spacecraft-initial-mount-flow:
+
+Initial Flow from an Offset Tank
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+As an offset tank drains, the center of mass :math:`C` moves relative to
+the hub origin :math:`B`. If a nozzle is already firing at reset, supply
+its mount pose with the reset timestamp before the first step advances
+time. An attached :ref:`prescribedMotionStateEffector` can publish this
+pose during spacecraft initialization.
+
+When the first matching pose enables flow at the reset epoch, the spacecraft
+adjusts the hub velocity to preserve ``hub.v_CN_NInit`` without accumulating
+delta-v. The correction includes the share of the nozzle flow drawn from
+slosh particles. An independent change in the tank leak rate at the same
+tick still changes the motion of :math:`C` relative to :math:`B`.
+A written ``transRefInMsg`` still sets the velocity of :math:`B`
+directly. If the first match occurs after time advances, the new flow
+changes the velocity of :math:`C` relative to :math:`B` without changing the
+hub velocity or consuming propellant for the elapsed interval.
+
 Configuration Parameters
 ~~~~~~~~~~~~~~~~~~~~~~~~
 
