@@ -453,13 +453,11 @@ or values raise ``BasiliskError``.
   invalidates the previous output from each external nozzle. Existing
   subscribers remain connected and report ``isWritten() == False`` until
   the first matching pose. Hub-mounted nozzles remain available immediately.
-- **Initial flow.** Supply the external pose at the exact reset time
-  before initialization if the initial thrust factor is nonzero.
-  When the inertial origin is available, the spacecraft includes this
-  nozzle's flow in the initial tank mass rate before converting the
-  specified center-of-mass velocity to the hub velocity. This matters
-  when the tank is offset from the center of mass. A future-dated pose
-  cannot enable flow at reset.
+- **Initial flow.** For nonzero ``kappaInit``, supply the external pose
+  stamped at reset before the first step advances time. The spacecraft
+  includes :ref:`flow from an offset tank <spacecraft-initial-mount-flow>`
+  in the initial hub velocity even when the platform publishes during
+  reset. A future-dated pose cannot enable flow at reset.
 - **Actuator reset.** Resetting just the thruster task cancels remaining
   on-time at the reset tick and clears the firing counters. The registered
   factors continue to decay. When the spacecraft runs more slowly than

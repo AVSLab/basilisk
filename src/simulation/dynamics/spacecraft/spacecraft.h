@@ -25,6 +25,7 @@
 #include "simulation/dynamics/_GeneralModuleFiles/dynamicEffector.h"
 #include "simulation/dynamics/_GeneralModuleFiles/dynamicObject.h"
 #include "simulation/dynamics/_GeneralModuleFiles/gravityEffector.h"
+#include "simulation/dynamics/_GeneralModuleFiles/stateData.h"
 #include "simulation/dynamics/_GeneralModuleFiles/stateEffector.h"
 #include "simulation/dynamics/_GeneralModuleFiles/stateRegistry.h"
 #include "simulation/dynamics/_GeneralModuleFiles/stateVecIntegrator.h"
@@ -165,9 +166,15 @@ class Spacecraft : public DynamicObject
 
     bool stateEffectorDerivativesReady = false; //!< The last dynamics evaluation computed state-effector derivatives.
 
+    bool initialVelocityChanged = false; //!< Republish articulated poses after correcting the hub velocity.
+
   private:
     void registerDynamics(); //!< Register and link dynamics during Reset
     void sumMassProps();     //!< Sum stored contributions so diagnostics leave pending joint locks untouched.
+    /** @brief Include newly available nozzle flow in the initial hub velocity before measuring delta-v.
+     * @param publishPoses Publish the first inertial poses of the hub and its attached bodies.
+     */
+    void resolveInitialMountFlow(bool publishPoses);
     /** @brief Compute energy and momentum at the accepted spacecraft epoch. */
     void computeAcceptedStateEnergyMomentum();
     /** @brief Refresh the hub and articulated poses at the accepted epoch. */

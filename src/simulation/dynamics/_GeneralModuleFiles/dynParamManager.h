@@ -147,6 +147,12 @@ class DynParamManager
      */
     Eigen::MatrixXd* getPropertyReference(std::string propName);
 #ifndef SWIG
+    /** @brief Measure the change in center-of-mass rate across a nozzle's first mount match. */
+    struct InitialMountFlow
+    {
+        std::function<Eigen::Vector3d()> sampleRate;             //!< [m/s] Sample the rate before enabling the nozzle.
+        std::function<void(const Eigen::Vector3d&)> applyChange; //!< Apply the change from the sampled rate.
+    };
     /** @brief Epoch and integration origin shared by the spacecraft and its attached effectors. */
     struct InertialFrame
     {
@@ -156,6 +162,7 @@ class DynParamManager
         std::optional<uint64_t> exactStageTimeNanos; //!< [ns] Reset or stage tick, if available.
         Eigen::Vector3d originPosition = Eigen::Vector3d::Zero(); //!< [m] Integration origin in inertial coordinates.
         Eigen::Vector3d originVelocity = Eigen::Vector3d::Zero(); //!< [m/s] Integration origin in inertial coordinates.
+        std::optional<InitialMountFlow> initialMountFlow;         //!< Active until the first step advances time.
     };
     InertialFrame inertialFrame; //!< Integration origin and publication epoch for this spacecraft's effectors.
     //! Callback that samples an external pose at the accepted parent epoch.

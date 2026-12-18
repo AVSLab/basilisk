@@ -657,6 +657,77 @@ def test_leakyTank(sloshMass):
     assert np.isclose(shed, leakRate * stopTime, rtol=1e-6)
 
 
+@pytest.mark.parametrize("dynamic", [False, True], ids=["state", "dynamic"])
+@pytest.mark.parametrize("firing", [False, True], ids=["idle", "cancel-leak"])
+@pytest.mark.parametrize("with_slosh", [False, True])
+def test_initial_mount_with_leak_change(dynamic, firing, with_slosh):
+    """Only the newly available nozzle contributes to the initial hub velocity correction."""
+    sc = spacecraft.Spacecraft()
+    sc.hub.mHub = 10.0  # [kg]
+    sc.hub.IHubPntBc_B = (100.0 * np.eye(3)).tolist()  # [kg*m^2]
+    sc.hub.v_CN_NInit = [0, 1, 0]  # [m/s]
+    mount = messaging.SCStatesMsg()
+    if dynamic:
+        thrusters = thrusterDynamicEffector.ThrusterDynamicEffector()
+        nozzle = thrusterDynamicEffector.THRSimConfig()
+    else:
+        thrusters = thrusterStateEffector.ThrusterStateEffector()
+        nozzle = thrusterStateEffector.THRSimConfig()
+    nozzle.thrDir_B = [1, 0, 0]  # [-]
+    nozzle.thrLoc_B = [0, 0, 0]  # [m]
+    nozzle.MaxThrust = 2.0  # [N]
+    nozzle.steadyIsp = 220.0  # [s]
+    thrusters.addThruster(nozzle, mount)
+    if dynamic:
+        sc.addDynamicEffector(thrusters)
+    else:
+        thrusters.kappaInit = messaging.DoubleVector([float(firing)])  # [-]
+        sc.addStateEffector(thrusters)
+    tank = fuelTank.FuelTank()
+    model = fuelTank.FuelTankModelConstantVolume()
+    model.propMassInit = 20.0  # [kg]
+    model.radiusTankInit = 0.5  # [m]
+    tank.setTankModel(model)
+    tank.setR_TB_B([0, 1.5, 0])  # [m]
+    tank.addThrusterSet(thrusters)
+    sc.addStateEffector(tank)
+    particle_mass = 5.0 if with_slosh else 0.0  # [kg]
+    if with_slosh:
+        particle = linearSpringMassDamper.LinearSpringMassDamper()
+        particle.massInit = particle_mass
+        particle.r_PB_B = [0, 0.75, 0]  # [m]
+        particle.pHat_B = [1, 0, 0]  # [-]
+        particle.k = 1.0  # [N/m]
+        tank.pushFuelSloshParticle(particle)
+        sc.addStateEffector(particle)
+
+    flow = nozzle.MaxThrust / (9.80665 * nozzle.steadyIsp) if firing else 0.0  # [kg/s]
+    payload = messaging.MassFlowRateMsgPayload()
+    payload.massFlowRate = flow
+    leak = messaging.MassFlowRateMsg().write(payload, 0)
+    tank.fuelLeakRateInMsg.subscribeTo(leak)
+    thrusters.Reset(0)
+    if dynamic and firing:
+        cmd = messaging.THRArrayOnTimeCmdMsgPayload()
+        cmd.OnTimeRequest = [10.0]  # [s]
+        thrusters.cmdsInMsg.subscribeTo(messaging.THRArrayOnTimeCmdMsg().write(cmd, 0))
+        thrusters.UpdateState(0)
+    sc.Reset(0)
+    initial_hub_speed = sc.scStateOutMsg.read().v_BN_N[1]
+    payload.massFlowRate = 0.0 if firing else 0.1  # [kg/s]
+    leak.write(payload, 0)
+    mount.write(messaging.SCStatesMsgPayload(), 0)
+    sc.UpdateState(0)
+    fuel_mass = model.propMassInit + particle_mass
+    fuel_center = (model.propMassInit * 1.5 + particle_mass * 0.75) / fuel_mass  # [m]
+    scale = fuel_center * sc.hub.mHub / (sc.hub.mHub + fuel_mass)**2  # [m/kg]
+    state = sc.scStateOutMsg.read()
+    assert thrusters.mDotTotal == pytest.approx(flow)
+    assert state.v_BN_N[1] == pytest.approx(initial_hub_speed + flow * scale, rel=0, abs=1e-15)
+    assert state.v_CN_N[1] == pytest.approx(initial_hub_speed - payload.massFlowRate * scale, rel=0, abs=1e-15)
+    np.testing.assert_array_equal(state.TotalAccumDV_CN_N, np.zeros(3))
+
+
 def test_leakyTankInputMessageOverridesSetter():
     """Module Unit Test"""
     scObject = spacecraft.Spacecraft()
