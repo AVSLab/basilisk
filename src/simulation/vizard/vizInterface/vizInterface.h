@@ -63,7 +63,7 @@ class VizInterface : public SysModel
      *  @param timeoutMs Wall-clock milliseconds from this call. Use -1 to remove this additional limit.
      */
     void setCommunicationDeadline(int timeoutMs);
-    /** @brief Release both sockets and discard any pending handshake. Safe to call repeatedly. */
+    /** @brief Release all sockets and discard any pending handshake. Safe to call repeatedly. */
     void closeConnection();
     void ReadBSKMessages();
     void WriteProtobuffer(uint64_t CurrentSimNanos);
@@ -119,6 +119,7 @@ class VizInterface : public SysModel
     using Clock = std::chrono::steady_clock;
     void* context = nullptr;
     void* requesterSocket = nullptr;
+    void* disconnectMonitor = nullptr;
     void* publisherSocket = nullptr;
     std::string requestEndpoint;
     std::string broadcastEndpoint;
