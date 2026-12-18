@@ -155,6 +155,11 @@ void VizInterface::closeConnection()
     if (this->context && this->outputStream.is_open()) {
         this->outputStream.close();
     }
+    if (this->disconnectMonitor) {
+        zmq_socket_monitor(this->requesterSocket, nullptr, 0);
+        zmq_close(this->disconnectMonitor);
+        this->disconnectMonitor = nullptr;
+    }
     if (this->requesterSocket) {
         zmq_close(this->requesterSocket);
         this->requesterSocket = nullptr;
@@ -202,12 +207,18 @@ bool VizInterface::pollSocket(short events, int timeoutMs)
             timeoutMs = static_cast<int>(remaining.count());
         }
     }
-    zmq_pollitem_t item = { this->requesterSocket, 0, events, 0 };
-    const int ready = zmq_poll(&item, 1, timeoutMs);
+    // Startup has a deadline. Once acknowledged, a live viewer may pause indefinitely while connected.
+    const bool watchDisconnect = this->disconnectMonitor && this->startupFramesSent > 0;
+    zmq_pollitem_t items[] = { { this->requesterSocket, 0, events, 0 }, { this->disconnectMonitor, 0, ZMQ_POLLIN, 0 } };
+    const int ready = zmq_poll(items, watchDisconnect ? 2 : 1, timeoutMs);
     if (ready < 0) {
         this->requestError(zmq_strerror(zmq_errno()));
     }
-    return (item.revents & events) != 0;
+    if (items[1].revents & ZMQ_POLLIN) {
+        // Only disconnect events are subscribed. The error path closes the monitor and its queued event.
+        this->requestError("Vizard disconnected");
+    }
+    return (items[0].revents & events) != 0;
 }
 
 void VizInterface::sendRequest(const std::string& name, const std::string* data)
@@ -272,6 +283,17 @@ try {
         return false; // A short caller poll leaves the queued request intact.
     }
     this->receivePong();
+    if (this->liveStream) {
+        // Ignore early connection attempts, but arm the monitor before the first scene can be acknowledged.
+        constexpr const char* endpoint = "inproc://vizard-disconnect";
+        this->disconnectMonitor = zmq_socket(this->context, ZMQ_PAIR);
+        if (!this->disconnectMonitor ||
+            zmq_socket_monitor(this->requesterSocket, endpoint, ZMQ_EVENT_DISCONNECTED) != 0 ||
+            zmq_connect(this->disconnectMonitor, endpoint) != 0) {
+            bskLogger.bskError(
+                "Could not monitor Vizard at %s: %s", this->requestEndpoint.c_str(), zmq_strerror(zmq_errno()));
+        }
+    }
     this->sendRequest("PING");
     this->connectionPending = false;
     return true;
