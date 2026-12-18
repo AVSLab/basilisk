@@ -212,6 +212,7 @@ class BSKDynamicModels:
             # saveFile=__file__,
             rwEffectorList=[self.rwStateEffector],
         )
+        self.vizInterface.epochInMsg.subscribeTo(self.gravFactory.epochMsg)
         # setup OpNav behavior by connecting camera module config message
         self.vizInterface.addCamMsgToModule(self.cameraMod.cameraConfigOutMsg)
         self.vizInterface.addCamMsgToModule(self.cameraMod2.cameraConfigOutMsg)
