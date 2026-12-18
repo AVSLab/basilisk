@@ -12,3 +12,9 @@
   and headless recordings can omit frame data. Use a new filename and
   record a separate offline run on that release. The corrected module
   waits for a successful first exchange and writes complete frames.
+
+  In v2.12.2, the OpNav examples also display and record the default Vizard
+  epoch instead of the SPICE start time. In the ``SetVizInterface`` method
+  of ``BSK_OpNavDynamics.py``,
+  add ``self.vizInterface.epochInMsg.subscribeTo(self.gravFactory.epochMsg)``
+  after creating the interface. The updated examples include this subscription.

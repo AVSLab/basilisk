@@ -69,14 +69,25 @@ The scripts are tested if all modules are installed, but can be run at full leng
 
     python3 scenario_OpNavAttOD.py
 
-See the Scene Rendering
------------------------
-By default, the OpNav launcher adds Unity's ``-batchmode`` flag to ``-noDisplay``
-runs. Vizard skips the splash screen and renders instrument camera images
-without opening a window. To see the scene, pass ``mode="-directComm"``
-to the scenario's ``run_simulation`` call. For example::
+Recording and Live Preview
+--------------------------
+The nine OpNav scenarios render camera images without opening a window by
+default. Set ``liveStream=True`` to open Vizard in DirectComm mode. The
+``showPlots`` argument controls the Python plots separately.
 
-    return TheScenario.run_simulation(phases, mode="-directComm")
+Set ``saveFile=True`` to record the simulation in either mode. For example,
+from the ``scenariosOpNav`` directory::
+
+    import scenario_OpNavPoint
+
+    duration = 10  # [min]
+    scenario_OpNavPoint.run(False, duration, saveFile=True, liveStream=True)
+
+The scenarios share ``modelsOpNav/_VizFiles/BSK_OpNavDynamics_UnityViz.bin``
+under ``OpNavScenarios``. Each successful recording at this path replaces the
+previous one. To choose a different destination, pass a path such as
+``saveFile="orbit.bin"``. Omitting ``saveFile`` leaves recording off.
+The recording uses the same start epoch as the SPICE simulation.
 
 
 OpNav Dynamics, Flight Software, and Plotting
