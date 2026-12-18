@@ -41,7 +41,6 @@ from Basilisk.simulation import (
     eclipse,
     thrusterDynamicEffector,
     ephemerisConverter,
-    vizInterface,
     camera,
 )
 from Basilisk.topLevelModules import pyswice
@@ -96,7 +95,6 @@ class BSKDynamicModels:
         self.gravFactory = simIncludeGravBody.gravBodyFactory()
         self.extForceTorqueObject = extForceTorque.ExtForceTorque()
         self.SimpleNavObject = simpleNav.SimpleNav()
-        self.vizInterface = vizInterface.VizInterface()
         self.eclipseObject = eclipse.Eclipse()
         self.CSSConstellationObject = coarseSunSensor.CSSConstellation()
         self.rwStateEffector = reactionWheelStateEffector.ReactionWheelStateEffector()
@@ -119,7 +117,6 @@ class BSKDynamicModels:
         SimBase.AddModelToTask(self.taskName, self.eclipseObject, 204)
         SimBase.AddModelToTask(self.taskName, self.rwStateEffector, 301)
         SimBase.AddModelToTask(self.taskName, self.extForceTorqueObject, 300)
-        SimBase.AddModelToTask(self.taskName, self.vizInterface, 100)
         SimBase.AddModelToTask(self.taskCamera, self.cameraMod, 99)
         SimBase.AddModelToTask(self.taskCamera, self.cameraMod2, 99)
 
@@ -212,12 +209,13 @@ class BSKDynamicModels:
             SimBase,
             self.taskName,
             [self.scObject],
-            # , saveFile=__file__
+            # saveFile=__file__,
             rwEffectorList=[self.rwStateEffector],
         )
         # setup OpNav behavior by connecting camera module config message
         self.vizInterface.addCamMsgToModule(self.cameraMod.cameraConfigOutMsg)
         self.vizInterface.addCamMsgToModule(self.cameraMod2.cameraConfigOutMsg)
+        self.vizInterface.reqComAddress = "127.0.0.1"
         self.vizInterface.noDisplay = True
         self.vizInterface.settings.skyBox = "black"
         self.vizInterface.settings.ambient = 0.5
