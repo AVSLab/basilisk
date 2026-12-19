@@ -1,0 +1,62 @@
+{
+  "collection_status": "complete",
+  "generated_at": "2026-12-19T12:03:25+00:00",
+  "github": {
+    "current_clone_window": {
+      "clones": 15624,
+      "end": "2026-12-18",
+      "start": "2026-12-05",
+      "unique_cloners": 1673
+    },
+    "forks": 153,
+    "release_asset_downloads": 0,
+    "repository": "AVSLab/basilisk",
+    "tracked_clone_coverage": {
+      "end": "2026-12-18",
+      "start": "2026-08-22"
+    },
+    "tracked_clones": 109530
+  },
+  "pypi": {
+    "counting_policy": "distribution_files_or_unknown_filename",
+    "coverage": {
+      "end": "2026-12-18",
+      "start": "2025-08-27"
+    },
+    "downloads_excluding_known_mirrors": 114373,
+    "package": "bsk",
+    "pip_downloads": 48756,
+    "pip_uv_coverage": {
+      "end": "2026-12-18",
+      "observed_days": 478,
+      "start": "2025-08-27"
+    },
+    "pip_uv_downloads": 82419,
+    "uv_coverage": {
+      "end": "2026-12-18",
+      "start": "2025-08-27"
+    },
+    "uv_downloads": 33663,
+    "wheel_request_coverage": {
+      "end": "2026-12-18",
+      "observed_days": 478,
+      "start": "2025-08-27"
+    },
+    "wheel_requests": 94138
+  },
+  "schema_version": 4,
+  "sources": {
+    "github": {
+      "error": null,
+      "last_attempt_at": "2026-12-19T12:03:25+00:00",
+      "last_success_at": "2026-12-19T12:03:25+00:00",
+      "status": "ok"
+    },
+    "pypi": {
+      "error": null,
+      "last_attempt_at": "2026-12-19T12:03:25+00:00",
+      "last_success_at": "2026-12-19T12:03:25+00:00",
+      "status": "ok"
+    }
+  }
+}
