@@ -58,31 +58,36 @@ If needed, adjust the following line illustrated below to reflect the path to th
     # TODO : Modify the path to the viz here
     appPath = '/Applications/Vizard.app/Contents/MacOS/Vizard' #If on Mac
 
-The Vizard app must therefore be downloaded, and this path must reflect it's position in the file structure, and its
-name. If the path is not properly set, the OpNav simulations will hang (printing that it is waiting for the
-Vizard connection). Another option is to manually open the Vizard application after having started the python scenario,
-check OpNav or Direct Comm, and provide the tcp/ip address printed by the scenario.
+The launcher reports an operating system error if the executable is missing.
+Basilisk initializes the simulation before launching Vizard. The startup limit
+covers the handshake and the first acknowledged scene. Subsequent headless
+requests have individual time limits. See :ref:`vizInterface` for configuration.
+Each scenario closes its connection and waits for its own viewer to exit,
+including when the simulation raises an exception.
 
 The scripts are tested if all modules are installed, but can be run at full length by calling::
 
     python3 scenario_OpNavAttOD.py
 
-See the Scene Rendering
------------------------
-By default the Vizard will run in head-less mode where the full scene is not rendered
-for viewing as this slows down the simulation.  To see the scene, edit the following line
-within the scenario script::
+Recording and Live Preview
+--------------------------
+The nine OpNav scenarios render camera images without opening a window by
+default. Set ``liveStream=True`` to open Vizard in DirectComm mode. The
+``showPlots`` argument controls the Python plots separately.
 
-    TheBSKSim.get_DynModel().vizInterface.noDisplay = False
+Set ``saveFile=True`` to record the simulation in either mode. For example,
+from the ``scenariosOpNav`` directory::
 
-to set ``noDisplay`` flag to False instead of True.  Further, 2-way communication is
-enabled by adding the line::
+    import scenario_OpNavPoint
 
-    TheBSKSim.get_DynModel().vizInterface.liveStream = True
+    duration = 10  # [min]
+    scenario_OpNavPoint.run(False, duration, saveFile=True, liveStream=True)
 
-Finally, the Vizard binary is called with the ``-directComm`` argument using::
-
-    TheScenario.run_vizard("-directComm")
+The scenarios share ``modelsOpNav/_VizFiles/BSK_OpNavDynamics_UnityViz.bin``
+under ``OpNavScenarios``. Each successful recording at this path replaces the
+previous one. To choose a different destination, pass a path such as
+``saveFile="orbit.bin"``. Omitting ``saveFile`` leaves recording off.
+The recording uses the same start epoch as the SPICE simulation.
 
 
 OpNav Dynamics, Flight Software, and Plotting
@@ -110,7 +115,7 @@ import subprocess
 import sys
 
 # Import architectural modules
-from Basilisk.utilities import SimulationBaseClass
+from Basilisk.utilities import SimulationBaseClass, macros
 
 filename = inspect.getframeinfo(inspect.currentframe()).filename
 path = os.path.dirname(os.path.abspath(filename))
@@ -127,7 +132,7 @@ class BSKSim(SimulationBaseClass.SimBaseClass):
     """
     BSK Simulation base class for opNav scenarios
     """
-    def __init__(self, fswRate=0.1, dynRate=0.1):  # [s]
+    def __init__(self, fswRate=0.1, dynRate=0.1, *, saveFile=None, liveStream=False):  # [s]
         self.dynRate = dynRate
         self.fswRate = fswRate
         # Create a sim module as an empty container
@@ -135,6 +140,8 @@ class BSKSim(SimulationBaseClass.SimBaseClass):
         self.SetProgressBar(True)
 
         self.vizPath = appPath
+        self.vizSaveFile = saveFile
+        self.vizMode = "-directComm" if liveStream else "-noDisplay"
         self._dynModels = None
         self._fswModels = None
         self._dynamicsSetupAttempted = False
@@ -243,30 +250,77 @@ class BSKScenario(object):
             Developer must override this method in their BSK_Scenario derived subclass.
         """
         pass
+
     def run_vizard(self, mode):
+        """Launch the configured viewer and retain its process handle.
+
+        :param mode: Vizard command-line mode.
+        :raises OSError: If the operating system cannot start Vizard.
+        """
+        command = [self.masterSim.vizPath]
+        if mode == "-noDisplay":
+            command.append("-batchmode")
+        command.extend(["--args", mode, "tcp://localhost:5556"])
+        self.vizard = subprocess.Popen(command, stdout=subprocess.DEVNULL)
+
+    def _check_vizard(self):
+        status = self.vizard.poll()
+        if status is not None:
+            raise RuntimeError(f"Vizard exited unexpectedly with status {status}.")
+
+    def _close_vizard(self):
+        viewer, self.vizard = self.vizard, None
         try:
-            self.vizard = subprocess.Popen(
-                [self.masterSim.vizPath, "--args", mode, "tcp://localhost:5556"], stdout=subprocess.DEVNULL)
+            self.masterSim.DynModels.vizInterface.closeConnection()
+        finally:
+            if viewer is not None:
+                if viewer.poll() is None:
+                    viewer.kill()
+                viewer.wait(timeout=5)  # [s]
 
-            print("Vizard spawned with PID = " + str(self.vizard.pid))
-        except FileNotFoundError:
-            print("Vizard application not found")
-            if sys.platform != "darwin":
-                print(
-                    "Either download Vizard at this path %s or change appPath in BSK_OpNav.py file" % self.masterSim.vizPath)
-            else:
-                print("1. Download  Vizard interface \n2. Move it to Applications \n"
-                      "3. Change only application name while initializing appPath variable in BSK_OpNav")
-            exit(1)
+    def run_simulation(self, phases, mode=None):
+        """Run the flight software phases in one Vizard session.
+
+        :param phases: Pairs of flight software mode and absolute stop time [min].
+        :param mode: Override the simulation's preview setting with ``-noDisplay`` or ``-directComm``.
+        :return: Scenario figures when plotting is enabled, otherwise an empty dictionary.
+        """
+        sim = self.masterSim
+        viz = sim.DynModels.vizInterface
+        if mode is None:
+            mode = sim.vizMode
+        viz.noDisplay = mode == "-noDisplay"
+        viz.liveStream = mode == "-directComm"
+        viz.deferConnection = True
+        try:
+            # Finish initialization before the viewer starts its first-frame timer.
+            sim.modeRequest = phases[0][0]
+            sim.InitializeSimulation()
+            self.run_vizard(mode)
+            poll_ms = 100  # [ms] Poll the pending PING without resending it.
+            while not viz.waitForConnection(poll_ms):
+                self._check_vizard()
+            self._check_vizard()
+
+            for flight_mode, stop_minutes in phases:
+                sim.modeRequest = flight_mode
+                sim.ConfigureStopTime(macros.min2nano(stop_minutes))
+                sim.ExecuteSimulation()
+                self._check_vizard()
+        except BaseException as error:
+            # A dead viewer can explain a native timeout. Keep the original exception and traceback.
+            if self.vizard is not None and self.vizard.poll() is not None:
+                if hasattr(error, "add_note"):
+                    error.add_note(f"Vizard exited with status {self.vizard.returncode}.")
+            try:
+                self._close_vizard()
+            except Exception as cleanup_error:
+                if hasattr(error, "add_note"):
+                    error.add_note(f"Vizard cleanup failed: {cleanup_error}")
+            raise
+        return self.end_scenario()
+
     def end_scenario(self):
-
-        if self.vizard is None:
-            print("vizard application is not launched")
-            exit(1)
-        self.vizard.kill()
-
-        # Pull the results of the base simulation running the chosen scenario
-        figureList = {}
-        if self.showPlots:
-            figureList = self.pull_outputs(self.showPlots)
-        return figureList
+        """Close the session before plotting and return the requested figures."""
+        self._close_vizard()
+        return self.pull_outputs(self.showPlots) if self.showPlots else {}

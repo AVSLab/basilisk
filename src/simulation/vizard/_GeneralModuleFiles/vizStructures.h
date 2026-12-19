@@ -488,10 +488,10 @@ typedef struct
     int relativeOrbitFrame = 0; //!< Value of 0 (protobuffer default) or 1 to use Hill Frame, 2 to use Velocity Frame
     double spacecraftShadowBrightness = -1.0; //!< Control the ambient light specific to spacecraft objects, value
                                               //!< between 0 and 1, use negative value to use viz default
-    double spacecraftSizeMultiplier = -1;     //!< Control the display size of spacecraft in the Planet and Solar System
-                                              //!< Views, values greater than 0, use negative value to use viz default
-    double spacecraftHelioViewSizeMultiplier = -1; //!< Control the display size of spacecraft in the Solar System View,
-                                                   //!< values greater than 0, use negative value to use viz default
+    double spacecraftSizeMultiplier = -1;     //!< Absolute spacecraft scale in Planet View only (factory default 5.0).
+                                              //!< Nonpositive values keep the user's saved scale.
+    double spacecraftHelioViewSizeMultiplier = -1; //!< Absolute spacecraft scale in Solar System View (factory
+                                                   //!< default 5.0). Nonpositive values keep the user's saved scale.
     int forceStartAtSpacecraftLocalView = -1;      //!< Require Vizard to start up in spacecraft-view on start up
     int useSimpleLocationMarkers =
         0; //!< Value of 0 (protobuffer default) to use simplified Location markers when number of locations is greater
@@ -518,8 +518,8 @@ typedef struct
     int showLightLabels = 0; //!< Toggle to label spacecraft light elements, Value of 0 (protobuffer default) to use viz
                              //!< default, -1 for false, 1 for true
     double celestialBodyHelioViewSizeMultiplier =
-        -1; //!< Control the display size of celestial bodies in the Solar System View, values greater than 0, use
-            //!< negative value to use viz default
+        -1; //!< Absolute display scale for celestial bodies in Solar System View (factory default 10.0).
+            //!< Nonpositive values keep the user's saved scale.
     int showMissionTime = 0; //!< flag to show the mission time instead of the simulation time. Value of 0 (protobuffer
                              //!< default) to use viz default, -1 for false, 1 for true
     std::string keyboardLiveInput = ""; //!< string of alphanumeric key inputs to listen for during 2-way communication

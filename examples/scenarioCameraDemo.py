@@ -173,8 +173,8 @@ and exits with an error. Blank depth images during scene loading count as
 received frames. If the entire capture contains no usable depth, the demo
 reports an error after saving the received frames.
 
-When you start Vizard manually, Basilisk waits indefinitely for the initial
-connection. Once connected, each capture has a 30 s wall-clock limit.
+When you start Vizard manually, Basilisk allows 30 s for the connection
+and the first scene acknowledgement. Each capture also has a 30 s wall-clock limit.
 With ``--vizard``, Basilisk prepares the comparison window and DirectComm
 socket before launching Vizard. Startup and the first camera frame share
 the first 30 s. Each subsequent capture gets a fresh 30 s.
@@ -802,6 +802,7 @@ def run(
     viz.settings.customModelList = vizInterface.CustomModelConfig([aura])
     viz.reqComAddress = "127.0.0.1"
     viz.reqPortNumber = str(port)
+    viz.startupTimeoutMs = timeout_ms
     viz.deferConnection = vizard_path is not None
     viz.saveCameraImagesInVizard = False
     viz.settings.skyBox = "black"

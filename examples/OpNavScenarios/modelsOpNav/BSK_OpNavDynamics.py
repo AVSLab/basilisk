@@ -41,7 +41,6 @@ from Basilisk.simulation import (
     eclipse,
     thrusterDynamicEffector,
     ephemerisConverter,
-    vizInterface,
     camera,
 )
 from Basilisk.topLevelModules import pyswice
@@ -96,7 +95,6 @@ class BSKDynamicModels:
         self.gravFactory = simIncludeGravBody.gravBodyFactory()
         self.extForceTorqueObject = extForceTorque.ExtForceTorque()
         self.SimpleNavObject = simpleNav.SimpleNav()
-        self.vizInterface = vizInterface.VizInterface()
         self.eclipseObject = eclipse.Eclipse()
         self.CSSConstellationObject = coarseSunSensor.CSSConstellation()
         self.rwStateEffector = reactionWheelStateEffector.ReactionWheelStateEffector()
@@ -119,7 +117,6 @@ class BSKDynamicModels:
         SimBase.AddModelToTask(self.taskName, self.eclipseObject, 204)
         SimBase.AddModelToTask(self.taskName, self.rwStateEffector, 301)
         SimBase.AddModelToTask(self.taskName, self.extForceTorqueObject, 300)
-        SimBase.AddModelToTask(self.taskName, self.vizInterface, 100)
         SimBase.AddModelToTask(self.taskCamera, self.cameraMod, 99)
         SimBase.AddModelToTask(self.taskCamera, self.cameraMod2, 99)
 
@@ -208,16 +205,23 @@ class BSKDynamicModels:
         self.cameraMod2.skyBox = "black"
 
     def SetVizInterface(self, SimBase):
+        saveFile = SimBase.vizSaveFile
+        if saveFile is True:
+            saveFile = __file__
+        elif saveFile is False:
+            saveFile = None
         self.vizInterface = vizSupport.enableUnityVisualization(
             SimBase,
             self.taskName,
             [self.scObject],
-            # , saveFile=__file__
+            saveFile=os.fspath(saveFile) if saveFile is not None else None,
             rwEffectorList=[self.rwStateEffector],
         )
+        self.vizInterface.epochInMsg.subscribeTo(self.gravFactory.epochMsg)
         # setup OpNav behavior by connecting camera module config message
         self.vizInterface.addCamMsgToModule(self.cameraMod.cameraConfigOutMsg)
         self.vizInterface.addCamMsgToModule(self.cameraMod2.cameraConfigOutMsg)
+        self.vizInterface.reqComAddress = "127.0.0.1"
         self.vizInterface.noDisplay = True
         self.vizInterface.settings.skyBox = "black"
         self.vizInterface.settings.ambient = 0.5

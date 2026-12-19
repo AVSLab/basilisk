@@ -14,9 +14,43 @@ BSK can link with Vizard **live** in three ways:
   performs standard optical navigation if cameras are configured.
 * ``broadcastStream`` : The BSK sim broadcasts read-only messages in a publish/subscribe pattern,
   where many Vizards may subscribe simultaneously.
-* ``noDisplay`` : The BSK sim performs optical navigation headlessly through Vizard, only sending
-  messages to Vizard when an image is requested. This is a more efficient OpNav mode, but shows no
+* ``noDisplay`` : The BSK sim performs optical navigation headlessly through Vizard, sending
+  initial scene updates and subsequent frames when an image is requested. This is a more efficient OpNav mode, but shows no
   graphical display in Vizard.
+
+
+.. _vizardLiveSceneCompatibility:
+
+Reusing a Live Scene
+====================
+
+You can leave Vizard open between Basilisk runs that use the same scene.
+Vizard keeps the existing objects and playback history, even if simulation
+time starts over. Restart Vizard before switching to a different scene or
+when you want a fresh history.
+
+Keep the following parts of the scene consistent across runs and updates.
+
+* Keep spacecraft and celestial bodies in the same order, with the same names
+  and model keys. Preserve parent relationships for articulated spacecraft.
+* Keep the same number of each type of device and shape on each spacecraft.
+  Vizard uses their positions in the lists to display telemetry.
+* Keep the same camera IDs and parents. Camera order can change.
+
+Positions, attitudes, device readings and camera parameters can change.
+For example, a second run with the same ten spacecraft can use new initial
+conditions. A run with 100 spacecraft or a reordered list requires a fresh scene.
+
+Starting with Vizard 2.4.1, Vizard discards incompatible updates before they
+enter playback history and reports the reason in its console. Earlier viewers
+can accept incompatible data silently.
+
+* In ``liveStream`` and ``noDisplay`` modes, :ref:`vizInterface` raises
+  ``BasiliskError`` with the endpoint, the reason and instructions to restart
+  Vizard. A compatible run can still connect to the open viewer.
+* In ``broadcastStream`` mode, subscribers cannot send an error back to
+  Basilisk. Each affected viewer ignores further updates and synchronization
+  messages until it receives a compatible update with settings.
 
 
 ``liveStream`` Mode
@@ -50,6 +84,13 @@ at each timestep, as detailed in the accompanying section.
 
 Attaching a "DirectComm" Vizard Instance
 ----------------------------------------
+The two-way startup limit covers the handshake and the first acknowledged
+scene. Set ``viz.startupTimeoutMs`` before initialization to change the 30-second
+default. After startup, the viewer can stay paused while connected. If the
+viewer disconnects, the live exchange raises ``BasiliskError``. In headless mode,
+``viz.headlessTimeoutMs`` limits each subsequent exchange to 30 seconds by
+default. See :ref:`vizInterface` for deferred startup and failure handling.
+
 Once BSK is configured to livestream, an instance of Vizard can be attached by copying the port address
 into the "*Socket Address*" field. Make sure that the "*DirectComm*" option is selected.
 
@@ -419,6 +460,10 @@ Vizard can operate headless with a high-performance optical navigation mode, in 
 updates and renders the scene when an image is requested from BSK. This mode does not show a display
 to the user, which means that it *cannot* be used in conjunction with ``liveStream`` or
 ``broadcastStream`` modes.
+
+Register at least one camera configuration before initialization. The first
+11 updates after time zero initialize the scene even if every camera is paused.
+See :ref:`vizardCameraCadence` for camera registration and exposure timing.
 
 To use the ``noDisplay`` flag:
 

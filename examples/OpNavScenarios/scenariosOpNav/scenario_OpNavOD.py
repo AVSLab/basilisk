@@ -29,7 +29,6 @@ The script can be run at full length by calling::
 import inspect
 import os
 import sys
-import time
 
 from Basilisk.utilities import simHelpers
 from Basilisk.utilities import RigidBodyKinematics as rbk
@@ -244,10 +243,18 @@ class scenario_OpNav(BSKScenario):
         return figureList
 
 
-def run(showPlots, simTime=None):
+def run(showPlots, simTime=None, *, saveFile=None, liveStream=False):
+    """Run the scenario with optional Vizard recording and live preview.
+
+    :param showPlots: Show the scenario plots after the simulation.
+    :param simTime: Stop time [min], or ``None`` for the scenario default.
+    :param saveFile: Use ``True`` for the shared recording, a path for a custom file, or ``None`` to skip recording.
+    :param liveStream: Show the Vizard window while generating camera images.
+    :return: The scenario figures when plotting is enabled, otherwise an empty dictionary.
+    """
 
     # Instantiate base simulation
-    TheBSKSim = BSKSim(fswRate=0.5, dynRate=0.5)
+    TheBSKSim = BSKSim(fswRate=0.5, dynRate=0.5, saveFile=saveFile, liveStream=liveStream)  # [s]
     TheBSKSim.set_DynModel(BSK_OpNavDynamics)
     TheBSKSim.set_FswModel(BSK_OpNavFsw)
 
@@ -259,39 +266,11 @@ def run(showPlots, simTime=None):
 
     # this overrides `saveImages` setup in BSK_OpNavDynamics
     TheBSKSim.get_DynModel().cameraMod.saveImages = 0
-    # liveStream is used for viewing the spacecraft as it navigates, noDisplay is for headless camera simulation
-    TheBSKSim.get_DynModel().vizInterface.noDisplay = True
-    # TheBSKSim.get_DynModel().vizInterface.liveStream = True
-
-    # The following code spawns the Vizard application from python
-    # Modes: "None", "-directComm", "-noDisplay"
-    TheScenario.run_vizard("-noDisplay")
-
-    # Configure FSW mode
-    TheScenario.masterSim.modeRequest = 'prepOpNav'
-    # Initialize simulation
-    TheBSKSim.InitializeSimulation()
-    # Configure run time and execute simulation
-    simulationTime = macros.min2nano(10.)
-    TheBSKSim.ConfigureStopTime(simulationTime)
-    print('Starting Execution')
-    t1 = time.time()
-    TheBSKSim.ExecuteSimulation()
-    if TheScenario.filterUse == "relOD":
-        TheScenario.masterSim.modeRequest = 'OpNavOD'
-    else:
-        TheScenario.masterSim.modeRequest = 'OpNavODB'
-    if simTime != None:
-        simulationTime = macros.min2nano(simTime)
-    else:
-        simulationTime = macros.min2nano(600)
-    TheBSKSim.ConfigureStopTime(simulationTime)
-    TheBSKSim.ExecuteSimulation()
-    t2 = time.time()
-    print('Finished Execution in ', t2-t1, ' seconds. Post-processing results')
-    # Terminate vizard and show plots
-    figureList = TheScenario.end_scenario()
-    return figureList
+    stop_minutes = 600 if simTime is None else simTime  # [min]
+    flight_mode = "OpNavOD" if TheScenario.filterUse == "relOD" else "OpNavODB"
+    prep_minutes = min(10, stop_minutes)  # [min]
+    phases = [("prepOpNav", prep_minutes), (flight_mode, stop_minutes)]
+    return TheScenario.run_simulation(phases)
 
 
 if __name__ == "__main__":
