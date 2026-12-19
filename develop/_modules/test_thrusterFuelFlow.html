@@ -1,0 +1,580 @@
+
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>test_thrusterFuelFlow &mdash; Basilisk 2.13.0b0
+ documentation</title>
+      <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../_static/graphviz.css?v=4ae1632d" />
+      <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" type="text/css" href="../_static/css/custom.css?v=76b26ab1" />
+
+  
+      <script src="../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../_static/documentation_options.js?v=b7a2d835"></script>
+      <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
+      <script src="../_static/copybutton.js?v=3cd7d658"></script>
+      <script src="../_static/js/sidebar.js?v=d885a88b"></script>
+      <script src="../_static/js/image-viewer.js?v=2f0cd447"></script>
+      <script src="../_static/js/sticky-tables.js?v=230b6c4d"></script>
+    <script src="../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search"  style="background: #CFB87C" >
+  
+
+          
+          
+          <a href="../index.html">
+            
+              <img src="../_static/Basilisk-Logo.png" class="logo" alt="Logo"/>
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+  
+  <span class="beta-label bsk-logo-beta" role="img"
+        aria-label="Beta documentation for the upcoming Basilisk release"
+        title="Documentation for the upcoming Basilisk release">BETA</span>
+  
+  <nav class="bsk-version-switcher" aria-label="Documentation version">
+    <a href="https://avslab.github.io/basilisk/"
+       >Latest stable</a>
+    <a href="https://avslab.github.io/basilisk/develop/"
+       aria-current="true">Beta</a>
+  </nav>
+
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Basilisk:</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../Install.html">Install</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../Build.html">Building from Source</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../Learn.html">Learning Basilisk</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../Support.html">Support</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../Documentation/index.html">Documentation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../supportData.html">Support Data Files</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../ExternalSites.html">External Sites</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">BSK_SDK:</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../Extensions/overview.html">About Extensions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../Extensions/installing.html">Installing Basilisk Extensions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../Extensions/writing.html">Quick Start: Writing a Basilisk Extension</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">BSK_RL:</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference external" href="https://avslab.github.io/bsk_rl/">Documentation</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Vizard:</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../Vizard/Vizard.html">About Vizard</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../Vizard/VizardDownload.html">Download</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../Vizard/buildFromSource/index.html">Building from Source</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../Vizard/VizardReleaseNotes.html">Release Notes</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../Vizard/VizardGUI.html">User Guide</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../Vizard/vizardAdvanced/index.html">Advanced Features</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../Vizard/vizardGallery.html">Video Gallery</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu"  style="background: #CFB87C" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../index.html">Basilisk</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content style-external-links">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="index.html">Module code</a></li>
+      <li class="breadcrumb-item active">test_thrusterFuelFlow</li>
+      <li class="wy-breadcrumbs-aside">
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <h1>Source code for test_thrusterFuelFlow</h1><div class="highlight"><pre>
+<span></span><span class="c1"># ISC License</span>
+<span class="c1">#</span>
+<span class="c1"># Copyright (c) 2026, Autonomous Vehicle Systems Lab, University of Colorado at Boulder</span>
+<span class="c1">#</span>
+<span class="c1"># Permission to use, copy, modify, and/or distribute this software for any</span>
+<span class="c1"># purpose with or without fee is hereby granted, provided that the above</span>
+<span class="c1"># copyright notice and this permission notice appear in all copies.</span>
+<span class="c1">#</span>
+<span class="c1"># THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES</span>
+<span class="c1"># WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF</span>
+<span class="c1"># MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR</span>
+<span class="c1"># ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES</span>
+<span class="c1"># WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN</span>
+<span class="c1"># ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF</span>
+<span class="c1"># OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.</span>
+
+<span class="sd">"""Check dynamic nozzle flow against stage loads, mount availability and integrated impulse."""</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">math</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">pytest</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">Basilisk.architecture</span><span class="w"> </span><span class="kn">import</span> <span class="n">messaging</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">Basilisk.simulation</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
+    <span class="n">fuelTank</span><span class="p">,</span> <span class="n">gravityEffector</span><span class="p">,</span> <span class="n">prescribedMotionStateEffector</span><span class="p">,</span> <span class="n">spacecraft</span><span class="p">,</span> <span class="n">svIntegrators</span><span class="p">,</span> <span class="n">thrusterDynamicEffector</span><span class="p">,</span>
+<span class="p">)</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">Basilisk.utilities</span><span class="w"> </span><span class="kn">import</span> <span class="n">macros</span>
+
+<span class="n">STEP</span> <span class="o">=</span> <span class="mi">100_000_000</span>  <span class="c1"># [ns]</span>
+<span class="n">HUB_MASS</span> <span class="o">=</span> <span class="mf">10.0</span>  <span class="c1"># [kg]</span>
+<span class="n">FUEL_MASS</span> <span class="o">=</span> <span class="mf">20.0</span>  <span class="c1"># [kg]</span>
+<span class="n">THRUST</span> <span class="o">=</span> <span class="mf">2.0</span>  <span class="c1"># [N]</span>
+<span class="n">ISP</span> <span class="o">=</span> <span class="mf">220.0</span>  <span class="c1"># [s]</span>
+<span class="n">GRAVITY</span> <span class="o">=</span> <span class="mf">9.80665</span>  <span class="c1"># [m/s^2]</span>
+<span class="n">FLOW</span> <span class="o">=</span> <span class="n">THRUST</span> <span class="o">/</span> <span class="p">(</span><span class="n">ISP</span> <span class="o">*</span> <span class="n">GRAVITY</span><span class="p">)</span>  <span class="c1"># [kg/s]</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_request</span><span class="p">(</span><span class="n">seconds</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Request a single burn of the given duration."""</span>
+    <span class="n">cmd</span> <span class="o">=</span> <span class="n">messaging</span><span class="o">.</span><span class="n">THRArrayOnTimeCmdMsgPayload</span><span class="p">()</span>
+    <span class="n">cmd</span><span class="o">.</span><span class="n">OnTimeRequest</span> <span class="o">=</span> <span class="p">[</span><span class="n">seconds</span><span class="p">]</span>
+    <span class="k">return</span> <span class="n">cmd</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_dynamic_tank</span><span class="p">(</span><span class="n">mount</span><span class="o">=</span><span class="kc">None</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Attach one centered nozzle and a spherical tank."""</span>
+    <span class="n">sc</span> <span class="o">=</span> <span class="n">spacecraft</span><span class="o">.</span><span class="n">Spacecraft</span><span class="p">()</span>
+    <span class="n">sc</span><span class="o">.</span><span class="n">hub</span><span class="o">.</span><span class="n">mHub</span> <span class="o">=</span> <span class="n">HUB_MASS</span>
+    <span class="n">sc</span><span class="o">.</span><span class="n">hub</span><span class="o">.</span><span class="n">IHubPntBc_B</span> <span class="o">=</span> <span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">eye</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span> <span class="o">*</span> <span class="mf">100.0</span><span class="p">)</span><span class="o">.</span><span class="n">tolist</span><span class="p">()</span>  <span class="c1"># [kg*m^2]</span>
+    <span class="n">thrusters</span> <span class="o">=</span> <span class="n">thrusterDynamicEffector</span><span class="o">.</span><span class="n">ThrusterDynamicEffector</span><span class="p">()</span>
+    <span class="n">nozzle</span> <span class="o">=</span> <span class="n">thrusterDynamicEffector</span><span class="o">.</span><span class="n">THRSimConfig</span><span class="p">()</span>
+    <span class="n">nozzle</span><span class="o">.</span><span class="n">thrDir_B</span> <span class="o">=</span> <span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">]</span>  <span class="c1"># [-]</span>
+    <span class="n">nozzle</span><span class="o">.</span><span class="n">thrLoc_B</span> <span class="o">=</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">]</span>  <span class="c1"># [m]</span>
+    <span class="n">nozzle</span><span class="o">.</span><span class="n">MaxThrust</span> <span class="o">=</span> <span class="n">THRUST</span>
+    <span class="n">nozzle</span><span class="o">.</span><span class="n">steadyIsp</span> <span class="o">=</span> <span class="n">ISP</span>
+    <span class="k">if</span> <span class="n">mount</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="n">thrusters</span><span class="o">.</span><span class="n">addThruster</span><span class="p">(</span><span class="n">nozzle</span><span class="p">)</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="n">thrusters</span><span class="o">.</span><span class="n">addThruster</span><span class="p">(</span><span class="n">nozzle</span><span class="p">,</span> <span class="n">mount</span><span class="p">)</span>
+    <span class="n">sc</span><span class="o">.</span><span class="n">addDynamicEffector</span><span class="p">(</span><span class="n">thrusters</span><span class="p">)</span>
+    <span class="n">tank</span> <span class="o">=</span> <span class="n">fuelTank</span><span class="o">.</span><span class="n">FuelTank</span><span class="p">()</span>
+    <span class="n">model</span> <span class="o">=</span> <span class="n">fuelTank</span><span class="o">.</span><span class="n">FuelTankModelConstantVolume</span><span class="p">()</span>
+    <span class="n">model</span><span class="o">.</span><span class="n">propMassInit</span> <span class="o">=</span> <span class="n">FUEL_MASS</span>
+    <span class="n">model</span><span class="o">.</span><span class="n">radiusTankInit</span> <span class="o">=</span> <span class="mf">0.5</span>  <span class="c1"># [m]</span>
+    <span class="n">tank</span><span class="o">.</span><span class="n">setTankModel</span><span class="p">(</span><span class="n">model</span><span class="p">)</span>
+    <span class="n">tank</span><span class="o">.</span><span class="n">addThrusterSet</span><span class="p">(</span><span class="n">thrusters</span><span class="p">)</span>
+    <span class="n">sc</span><span class="o">.</span><span class="n">addStateEffector</span><span class="p">(</span><span class="n">tank</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">sc</span><span class="p">,</span> <span class="n">thrusters</span><span class="p">,</span> <span class="n">tank</span><span class="p">,</span> <span class="n">nozzle</span>
+
+
+<div class="viewcode-block" id="test_dynamic_command_at_reset">
+<a class="viewcode-back" href="../Documentation/simulation/dynamics/Thrusters/thrusterDynamicEffector/_UnitTest/test_thrusterFuelFlow.html#test_thrusterFuelFlow.test_dynamic_command_at_reset">[docs]</a>
+<span class="nd">@pytest</span><span class="o">.</span><span class="n">mark</span><span class="o">.</span><span class="n">parametrize</span><span class="p">(</span><span class="s2">"method"</span><span class="p">,</span> <span class="p">[</span><span class="n">svIntegrators</span><span class="o">.</span><span class="n">svIntegratorRK4</span><span class="p">,</span> <span class="n">svIntegrators</span><span class="o">.</span><span class="n">svIntegratorRKF45</span><span class="p">])</span>
+<span class="nd">@pytest</span><span class="o">.</span><span class="n">mark</span><span class="o">.</span><span class="n">parametrize</span><span class="p">(</span><span class="s2">"mount"</span><span class="p">,</span> <span class="p">[</span><span class="s2">"prewritten"</span><span class="p">,</span> <span class="s2">"platform"</span><span class="p">,</span> <span class="s2">"delayed-origin"</span><span class="p">])</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">test_dynamic_command_at_reset</span><span class="p">(</span><span class="n">method</span><span class="p">,</span> <span class="n">mount</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Match a hub nozzle when the actuator reads a command before spacecraft reset."""</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">run</span><span class="p">(</span><span class="n">location</span><span class="p">):</span>
+        <span class="n">platform</span> <span class="o">=</span> <span class="n">prescribedMotionStateEffector</span><span class="o">.</span><span class="n">PrescribedMotionStateEffector</span><span class="p">()</span>
+        <span class="n">platform</span><span class="o">.</span><span class="n">setMass</span><span class="p">(</span><span class="mf">0.0</span><span class="p">)</span>  <span class="c1"># [kg]</span>
+        <span class="n">platform</span><span class="o">.</span><span class="n">setIPntPc_P</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">((</span><span class="mi">3</span><span class="p">,</span> <span class="mi">3</span><span class="p">))</span><span class="o">.</span><span class="n">tolist</span><span class="p">())</span>  <span class="c1"># [kg*m^2]</span>
+        <span class="n">platform</span><span class="o">.</span><span class="n">setR_MB_B</span><span class="p">([</span><span class="mi">0</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">0</span><span class="p">])</span>  <span class="c1"># [m]</span>
+        <span class="n">pose</span> <span class="o">=</span> <span class="kc">None</span>
+        <span class="k">if</span> <span class="n">location</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"platform"</span><span class="p">,</span> <span class="s2">"delayed-origin"</span><span class="p">):</span>
+            <span class="n">pose</span> <span class="o">=</span> <span class="n">platform</span><span class="o">.</span><span class="n">prescribedMotionConfigLogOutMsg</span>
+        <span class="k">elif</span> <span class="n">location</span> <span class="o">==</span> <span class="s2">"prewritten"</span><span class="p">:</span>
+            <span class="n">state</span> <span class="o">=</span> <span class="n">messaging</span><span class="o">.</span><span class="n">SCStatesMsgPayload</span><span class="p">()</span>
+            <span class="n">state</span><span class="o">.</span><span class="n">r_BN_N</span> <span class="o">=</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">]</span>  <span class="c1"># [m] the hub is 1 m below the center of mass</span>
+            <span class="n">state</span><span class="o">.</span><span class="n">v_BN_N</span> <span class="o">=</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">]</span>  <span class="c1"># [m/s]</span>
+            <span class="n">pose</span> <span class="o">=</span> <span class="n">messaging</span><span class="o">.</span><span class="n">SCStatesMsg</span><span class="p">()</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="n">state</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span>
+        <span class="n">sc</span><span class="p">,</span> <span class="n">thrusters</span><span class="p">,</span> <span class="n">tank</span><span class="p">,</span> <span class="n">nozzle</span> <span class="o">=</span> <span class="n">_dynamic_tank</span><span class="p">(</span><span class="n">pose</span><span class="p">)</span>
+        <span class="n">sc</span><span class="o">.</span><span class="n">setIntegrator</span><span class="p">(</span><span class="n">method</span><span class="p">(</span><span class="n">sc</span><span class="p">))</span>
+        <span class="n">sc</span><span class="o">.</span><span class="n">hub</span><span class="o">.</span><span class="n">v_CN_NInit</span> <span class="o">=</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">]</span>  <span class="c1"># [m/s]</span>
+        <span class="n">tank</span><span class="o">.</span><span class="n">setR_TB_B</span><span class="p">([</span><span class="mi">0</span><span class="p">,</span> <span class="mf">1.5</span><span class="p">,</span> <span class="mi">0</span><span class="p">])</span>  <span class="c1"># [m]</span>
+        <span class="k">if</span> <span class="n">mount</span> <span class="o">==</span> <span class="s2">"delayed-origin"</span><span class="p">:</span>
+            <span class="n">sc</span><span class="o">.</span><span class="n">hub</span><span class="o">.</span><span class="n">r_CN_NInit</span> <span class="o">=</span> <span class="p">[</span><span class="mf">7.0e6</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">]</span>  <span class="c1"># [m]</span>
+            <span class="n">earth</span> <span class="o">=</span> <span class="n">gravityEffector</span><span class="o">.</span><span class="n">GravBodyData</span><span class="p">()</span>
+            <span class="n">earth</span><span class="o">.</span><span class="n">planetName</span> <span class="o">=</span> <span class="s2">"earth"</span>
+            <span class="n">earth</span><span class="o">.</span><span class="n">mu</span> <span class="o">=</span> <span class="mf">3.986e14</span>  <span class="c1"># [m^3/s^2]</span>
+            <span class="n">earth</span><span class="o">.</span><span class="n">isCentralBody</span> <span class="o">=</span> <span class="kc">True</span>
+            <span class="n">ephemeris</span> <span class="o">=</span> <span class="n">messaging</span><span class="o">.</span><span class="n">SpicePlanetStateMsg</span><span class="p">()</span>
+            <span class="n">earth</span><span class="o">.</span><span class="n">planetBodyInMsg</span><span class="o">.</span><span class="n">subscribeTo</span><span class="p">(</span><span class="n">ephemeris</span><span class="p">)</span>
+            <span class="n">sc</span><span class="o">.</span><span class="n">gravField</span><span class="o">.</span><span class="n">addGravBody</span><span class="p">(</span><span class="n">earth</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">location</span> <span class="o">==</span> <span class="s2">"hub"</span><span class="p">:</span>
+            <span class="n">nozzle</span><span class="o">.</span><span class="n">thrLoc_B</span> <span class="o">=</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">0</span><span class="p">]</span>  <span class="c1"># [m]</span>
+        <span class="k">elif</span> <span class="n">location</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"platform"</span><span class="p">,</span> <span class="s2">"delayed-origin"</span><span class="p">):</span>
+            <span class="n">sc</span><span class="o">.</span><span class="n">addStateEffector</span><span class="p">(</span><span class="n">platform</span><span class="p">)</span>
+        <span class="n">command</span> <span class="o">=</span> <span class="n">messaging</span><span class="o">.</span><span class="n">THRArrayOnTimeCmdMsg</span><span class="p">()</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="n">_request</span><span class="p">(</span><span class="mf">10.0</span><span class="p">),</span> <span class="mi">0</span><span class="p">)</span>  <span class="c1"># [s]</span>
+        <span class="n">thrusters</span><span class="o">.</span><span class="n">cmdsInMsg</span><span class="o">.</span><span class="n">subscribeTo</span><span class="p">(</span><span class="n">command</span><span class="p">)</span>
+        <span class="n">thrusters</span><span class="o">.</span><span class="n">Reset</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
+        <span class="n">thrusters</span><span class="o">.</span><span class="n">UpdateState</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
+        <span class="n">sc</span><span class="o">.</span><span class="n">Reset</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
+        <span class="n">velocities</span> <span class="o">=</span> <span class="p">[]</span>
+
+        <span class="k">def</span><span class="w"> </span><span class="nf">sample</span><span class="p">(</span><span class="n">tick</span><span class="p">):</span>
+            <span class="n">state</span> <span class="o">=</span> <span class="n">sc</span><span class="o">.</span><span class="n">scStateOutMsg</span><span class="o">.</span><span class="n">read</span><span class="p">()</span>
+            <span class="k">if</span> <span class="n">tick</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
+                <span class="n">np</span><span class="o">.</span><span class="n">testing</span><span class="o">.</span><span class="n">assert_allclose</span><span class="p">(</span><span class="n">state</span><span class="o">.</span><span class="n">v_CN_N</span><span class="p">,</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">],</span> <span class="n">rtol</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">atol</span><span class="o">=</span><span class="mf">1e-15</span><span class="p">)</span>  <span class="c1"># [m/s]</span>
+            <span class="n">velocities</span><span class="o">.</span><span class="n">extend</span><span class="p">([</span><span class="n">state</span><span class="o">.</span><span class="n">v_CN_N</span><span class="p">,</span> <span class="n">state</span><span class="o">.</span><span class="n">v_BN_N</span><span class="p">,</span> <span class="n">state</span><span class="o">.</span><span class="n">TotalAccumDV_CN_N</span><span class="p">])</span>
+
+        <span class="k">if</span> <span class="n">mount</span> <span class="o">==</span> <span class="s2">"delayed-origin"</span><span class="p">:</span>
+            <span class="k">assert</span> <span class="ow">not</span> <span class="n">sc</span><span class="o">.</span><span class="n">scStateOutMsg</span><span class="o">.</span><span class="n">addSubscriber</span><span class="p">()</span><span class="o">.</span><span class="n">isWritten</span><span class="p">()</span>
+            <span class="n">ephemeris</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="n">messaging</span><span class="o">.</span><span class="n">SpicePlanetStateMsgPayload</span><span class="p">(),</span> <span class="mi">0</span><span class="p">)</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="n">sample</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
+        <span class="k">for</span> <span class="n">tick</span> <span class="ow">in</span> <span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="n">STEP</span><span class="p">):</span>
+            <span class="n">sc</span><span class="o">.</span><span class="n">UpdateState</span><span class="p">(</span><span class="n">tick</span><span class="p">)</span>
+            <span class="n">sample</span><span class="p">(</span><span class="n">tick</span><span class="p">)</span>
+        <span class="n">tank</span><span class="o">.</span><span class="n">UpdateState</span><span class="p">(</span><span class="n">STEP</span><span class="p">)</span>
+        <span class="n">expected_mass</span> <span class="o">=</span> <span class="n">FUEL_MASS</span> <span class="o">-</span> <span class="n">FLOW</span> <span class="o">*</span> <span class="n">STEP</span> <span class="o">*</span> <span class="n">macros</span><span class="o">.</span><span class="n">NANO2SEC</span>  <span class="c1"># [kg]</span>
+        <span class="k">assert</span> <span class="n">tank</span><span class="o">.</span><span class="n">fuelTankOutMsg</span><span class="o">.</span><span class="n">read</span><span class="p">()</span><span class="o">.</span><span class="n">fuelMass</span> <span class="o">==</span> <span class="n">pytest</span><span class="o">.</span><span class="n">approx</span><span class="p">(</span><span class="n">expected_mass</span><span class="p">,</span> <span class="n">rel</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="nb">abs</span><span class="o">=</span><span class="mf">1e-13</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">velocities</span>
+
+    <span class="n">np</span><span class="o">.</span><span class="n">testing</span><span class="o">.</span><span class="n">assert_allclose</span><span class="p">(</span><span class="n">run</span><span class="p">(</span><span class="n">mount</span><span class="p">),</span> <span class="n">run</span><span class="p">(</span><span class="s2">"hub"</span><span class="p">),</span> <span class="n">rtol</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">atol</span><span class="o">=</span><span class="mf">1e-14</span><span class="p">)</span></div>
+
+
+
+<div class="viewcode-block" id="test_dynamic_mount_reset_velocity">
+<a class="viewcode-back" href="../Documentation/simulation/dynamics/Thrusters/thrusterDynamicEffector/_UnitTest/test_thrusterFuelFlow.html#test_thrusterFuelFlow.test_dynamic_mount_reset_velocity">[docs]</a>
+<span class="nd">@pytest</span><span class="o">.</span><span class="n">mark</span><span class="o">.</span><span class="n">parametrize</span><span class="p">(</span><span class="s2">"timing"</span><span class="p">,</span> <span class="p">[</span><span class="s2">"before-reset"</span><span class="p">,</span> <span class="s2">"after-reset"</span><span class="p">,</span> <span class="s2">"stale"</span><span class="p">])</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">test_dynamic_mount_reset_velocity</span><span class="p">(</span><span class="n">timing</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Include a pose matched at the reset epoch and discard a previous run's pose."""</span>
+    <span class="n">mount</span> <span class="o">=</span> <span class="n">messaging</span><span class="o">.</span><span class="n">SCStatesMsg</span><span class="p">()</span>
+    <span class="k">if</span> <span class="n">timing</span> <span class="o">!=</span> <span class="s2">"after-reset"</span><span class="p">:</span>
+        <span class="n">mount</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="n">messaging</span><span class="o">.</span><span class="n">SCStatesMsgPayload</span><span class="p">(),</span> <span class="mi">0</span><span class="p">)</span>
+    <span class="n">sc</span><span class="p">,</span> <span class="n">thrusters</span><span class="p">,</span> <span class="n">tank</span><span class="p">,</span> <span class="n">nozzle</span> <span class="o">=</span> <span class="n">_dynamic_tank</span><span class="p">(</span><span class="n">mount</span><span class="p">)</span>
+    <span class="n">arm</span> <span class="o">=</span> <span class="mf">2.0</span>  <span class="c1"># [m]</span>
+    <span class="n">velocity</span> <span class="o">=</span> <span class="p">[</span><span class="mf">1.0</span><span class="p">,</span> <span class="mf">2.0</span><span class="p">,</span> <span class="mf">3.0</span><span class="p">]</span>  <span class="c1"># [m/s]</span>
+    <span class="n">tank</span><span class="o">.</span><span class="n">setR_TB_B</span><span class="p">([</span><span class="n">arm</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">])</span>  <span class="c1"># [m]</span>
+    <span class="n">sc</span><span class="o">.</span><span class="n">hub</span><span class="o">.</span><span class="n">v_CN_NInit</span> <span class="o">=</span> <span class="n">velocity</span>
+    <span class="n">thrusters</span><span class="o">.</span><span class="n">Reset</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
+    <span class="n">thrusters</span><span class="o">.</span><span class="n">NewThrustCmds</span> <span class="o">=</span> <span class="n">messaging</span><span class="o">.</span><span class="n">DoubleVector</span><span class="p">([</span><span class="mf">1.0</span><span class="p">])</span>  <span class="c1"># [s]</span>
+    <span class="n">thrusters</span><span class="o">.</span><span class="n">ConfigureThrustRequests</span><span class="p">(</span><span class="mf">0.0</span><span class="p">)</span>  <span class="c1"># [s]</span>
+    <span class="n">thrusters</span><span class="o">.</span><span class="n">ComputeThrusterFire</span><span class="p">(</span><span class="n">nozzle</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">)</span>  <span class="c1"># [s] already firing before the tank is sampled</span>
+    <span class="n">sc</span><span class="o">.</span><span class="n">Reset</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">timing</span> <span class="o">==</span> <span class="s2">"stale"</span><span class="p">:</span>
+        <span class="n">sc</span><span class="o">.</span><span class="n">Reset</span><span class="p">(</span><span class="n">STEP</span> <span class="o">//</span> <span class="mi">10</span><span class="p">)</span>
+    <span class="k">elif</span> <span class="n">timing</span> <span class="o">==</span> <span class="s2">"after-reset"</span><span class="p">:</span>
+        <span class="k">assert</span> <span class="n">thrusters</span><span class="o">.</span><span class="n">mDotTotal</span> <span class="o">==</span> <span class="mf">0.0</span>  <span class="c1"># [kg/s]</span>
+        <span class="n">mount</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="n">messaging</span><span class="o">.</span><span class="n">SCStatesMsgPayload</span><span class="p">(),</span> <span class="mi">0</span><span class="p">)</span>
+        <span class="n">sc</span><span class="o">.</span><span class="n">UpdateState</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
+    <span class="n">flow</span> <span class="o">=</span> <span class="mf">0.0</span> <span class="k">if</span> <span class="n">timing</span> <span class="o">==</span> <span class="s2">"stale"</span> <span class="k">else</span> <span class="n">FLOW</span>  <span class="c1"># [kg/s]</span>
+    <span class="k">assert</span> <span class="n">thrusters</span><span class="o">.</span><span class="n">mDotTotal</span> <span class="o">==</span> <span class="n">pytest</span><span class="o">.</span><span class="n">approx</span><span class="p">(</span><span class="n">flow</span><span class="p">)</span>
+    <span class="n">state</span> <span class="o">=</span> <span class="n">sc</span><span class="o">.</span><span class="n">scStateOutMsg</span><span class="o">.</span><span class="n">read</span><span class="p">()</span>
+    <span class="n">np</span><span class="o">.</span><span class="n">testing</span><span class="o">.</span><span class="n">assert_allclose</span><span class="p">(</span><span class="n">state</span><span class="o">.</span><span class="n">v_CN_N</span><span class="p">,</span> <span class="n">velocity</span><span class="p">,</span> <span class="n">rtol</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">atol</span><span class="o">=</span><span class="mf">1e-14</span><span class="p">)</span>  <span class="c1"># [m/s]</span>
+    <span class="c1"># The moving center of mass offsets the hub velocity by -d(m_fuel * arm / m_total)/dt.</span>
+    <span class="n">correction</span> <span class="o">=</span> <span class="n">flow</span> <span class="o">*</span> <span class="n">arm</span> <span class="o">*</span> <span class="n">HUB_MASS</span> <span class="o">/</span> <span class="p">(</span><span class="n">HUB_MASS</span> <span class="o">+</span> <span class="n">FUEL_MASS</span><span class="p">)</span><span class="o">**</span><span class="mi">2</span>
+    <span class="k">assert</span> <span class="n">state</span><span class="o">.</span><span class="n">v_BN_N</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">==</span> <span class="n">pytest</span><span class="o">.</span><span class="n">approx</span><span class="p">(</span><span class="n">velocity</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">+</span> <span class="n">correction</span><span class="p">,</span> <span class="nb">abs</span><span class="o">=</span><span class="mf">1e-14</span><span class="p">)</span>  <span class="c1"># [m/s]</span></div>
+
+
+
+<div class="viewcode-block" id="test_unavailable_mount_does_not_correct_leak_velocity">
+<a class="viewcode-back" href="../Documentation/simulation/dynamics/Thrusters/thrusterDynamicEffector/_UnitTest/test_thrusterFuelFlow.html#test_thrusterFuelFlow.test_unavailable_mount_does_not_correct_leak_velocity">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">test_unavailable_mount_does_not_correct_leak_velocity</span><span class="p">():</span>
+<span class="w">    </span><span class="sd">"""Refreshing an unrelated leak at the reset epoch must leave the hub velocity unchanged."""</span>
+    <span class="n">sc</span><span class="p">,</span> <span class="n">thrusters</span><span class="p">,</span> <span class="n">tank</span><span class="p">,</span> <span class="n">_</span> <span class="o">=</span> <span class="n">_dynamic_tank</span><span class="p">(</span><span class="n">messaging</span><span class="o">.</span><span class="n">SCStatesMsg</span><span class="p">())</span>
+    <span class="n">tank</span><span class="o">.</span><span class="n">setR_TB_B</span><span class="p">([</span><span class="mi">0</span><span class="p">,</span> <span class="mf">1.5</span><span class="p">,</span> <span class="mi">0</span><span class="p">])</span>  <span class="c1"># [m]</span>
+    <span class="n">sc</span><span class="o">.</span><span class="n">Reset</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
+    <span class="n">tank</span><span class="o">.</span><span class="n">setFuelLeakRate</span><span class="p">(</span><span class="mf">0.1</span><span class="p">)</span>  <span class="c1"># [kg/s]</span>
+    <span class="n">sc</span><span class="o">.</span><span class="n">updateSCMassProps</span><span class="p">(</span><span class="mf">0.0</span><span class="p">)</span>  <span class="c1"># [s]</span>
+    <span class="n">sc</span><span class="o">.</span><span class="n">UpdateState</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
+    <span class="k">assert</span> <span class="n">thrusters</span><span class="o">.</span><span class="n">mDotTotal</span> <span class="o">==</span> <span class="mf">0.0</span>  <span class="c1"># [kg/s]</span>
+    <span class="n">np</span><span class="o">.</span><span class="n">testing</span><span class="o">.</span><span class="n">assert_array_equal</span><span class="p">(</span><span class="n">sc</span><span class="o">.</span><span class="n">scStateOutMsg</span><span class="o">.</span><span class="n">read</span><span class="p">()</span><span class="o">.</span><span class="n">v_BN_N</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">(</span><span class="mi">3</span><span class="p">))</span>
+    <span class="k">assert</span> <span class="n">sc</span><span class="o">.</span><span class="n">scStateOutMsg</span><span class="o">.</span><span class="n">read</span><span class="p">()</span><span class="o">.</span><span class="n">v_CN_N</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">&lt;</span> <span class="mf">0.0</span>  <span class="c1"># [m/s]</span></div>
+
+
+
+<div class="viewcode-block" id="test_first_dynamic_mount_flow">
+<a class="viewcode-back" href="../Documentation/simulation/dynamics/Thrusters/thrusterDynamicEffector/_UnitTest/test_thrusterFuelFlow.html#test_thrusterFuelFlow.test_first_dynamic_mount_flow">[docs]</a>
+<span class="nd">@pytest</span><span class="o">.</span><span class="n">mark</span><span class="o">.</span><span class="n">parametrize</span><span class="p">(</span><span class="s2">"publish_first"</span><span class="p">,</span> <span class="p">[</span><span class="kc">False</span><span class="p">,</span> <span class="kc">True</span><span class="p">])</span>
+<span class="nd">@pytest</span><span class="o">.</span><span class="n">mark</span><span class="o">.</span><span class="n">parametrize</span><span class="p">(</span><span class="s2">"command"</span><span class="p">,</span> <span class="p">[</span><span class="s2">"continue"</span><span class="p">,</span> <span class="s2">"start"</span><span class="p">,</span> <span class="s2">"stop"</span><span class="p">])</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">test_first_dynamic_mount_flow</span><span class="p">(</span><span class="n">publish_first</span><span class="p">,</span> <span class="n">command</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""The first pose enables instantaneous flow but cannot change the mass used before it arrived."""</span>
+    <span class="n">mount</span> <span class="o">=</span> <span class="n">messaging</span><span class="o">.</span><span class="n">SCStatesMsg</span><span class="p">()</span>
+    <span class="n">sc</span><span class="p">,</span> <span class="n">thrusters</span><span class="p">,</span> <span class="n">tank</span><span class="p">,</span> <span class="n">_</span> <span class="o">=</span> <span class="n">_dynamic_tank</span><span class="p">(</span><span class="n">mount</span><span class="p">)</span>
+    <span class="n">message</span> <span class="o">=</span> <span class="n">messaging</span><span class="o">.</span><span class="n">THRArrayOnTimeCmdMsg</span><span class="p">()</span>
+    <span class="k">if</span> <span class="n">command</span> <span class="o">!=</span> <span class="s2">"start"</span><span class="p">:</span>
+        <span class="n">message</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="n">_request</span><span class="p">(</span><span class="mf">1.0</span><span class="p">),</span> <span class="mi">0</span><span class="p">)</span>  <span class="c1"># [s]</span>
+    <span class="n">thrusters</span><span class="o">.</span><span class="n">cmdsInMsg</span><span class="o">.</span><span class="n">subscribeTo</span><span class="p">(</span><span class="n">message</span><span class="p">)</span>
+    <span class="n">thrusters</span><span class="o">.</span><span class="n">Reset</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
+    <span class="n">sc</span><span class="o">.</span><span class="n">Reset</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
+    <span class="n">thrusters</span><span class="o">.</span><span class="n">UpdateState</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">publish_first</span><span class="p">:</span>
+        <span class="n">mount</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="n">messaging</span><span class="o">.</span><span class="n">SCStatesMsgPayload</span><span class="p">(),</span> <span class="n">STEP</span><span class="p">)</span>
+    <span class="n">sc</span><span class="o">.</span><span class="n">UpdateState</span><span class="p">(</span><span class="n">STEP</span><span class="p">)</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">publish_first</span><span class="p">:</span>
+        <span class="n">mount</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="n">messaging</span><span class="o">.</span><span class="n">SCStatesMsgPayload</span><span class="p">(),</span> <span class="n">STEP</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">command</span> <span class="o">!=</span> <span class="s2">"continue"</span><span class="p">:</span>
+        <span class="n">message</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="n">_request</span><span class="p">(</span><span class="mf">1.0</span> <span class="k">if</span> <span class="n">command</span> <span class="o">==</span> <span class="s2">"start"</span> <span class="k">else</span> <span class="mf">0.0</span><span class="p">),</span> <span class="n">STEP</span><span class="p">)</span>  <span class="c1"># [s]</span>
+    <span class="n">thrusters</span><span class="o">.</span><span class="n">UpdateState</span><span class="p">(</span><span class="n">STEP</span><span class="p">)</span>
+    <span class="n">tank</span><span class="o">.</span><span class="n">UpdateState</span><span class="p">(</span><span class="n">STEP</span><span class="p">)</span>
+    <span class="c1"># Telemetry describes the completed ramp before a command at this tick takes effect.</span>
+    <span class="n">firing</span> <span class="o">=</span> <span class="n">command</span> <span class="o">!=</span> <span class="s2">"start"</span>
+    <span class="k">assert</span> <span class="n">thrusters</span><span class="o">.</span><span class="n">thrusterOutMsgs</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">read</span><span class="p">()</span><span class="o">.</span><span class="n">thrustForce</span> <span class="o">==</span> <span class="n">pytest</span><span class="o">.</span><span class="n">approx</span><span class="p">(</span><span class="n">THRUST</span> <span class="o">*</span> <span class="n">firing</span><span class="p">)</span>
+    <span class="k">assert</span> <span class="n">tank</span><span class="o">.</span><span class="n">fuelTankOutMsg</span><span class="o">.</span><span class="n">read</span><span class="p">()</span><span class="o">.</span><span class="n">fuelMass</span> <span class="o">==</span> <span class="n">FUEL_MASS</span>
+    <span class="k">assert</span> <span class="n">tank</span><span class="o">.</span><span class="n">fuelTankOutMsg</span><span class="o">.</span><span class="n">read</span><span class="p">()</span><span class="o">.</span><span class="n">fuelMassDot</span> <span class="o">==</span> <span class="n">pytest</span><span class="o">.</span><span class="n">approx</span><span class="p">(</span><span class="o">-</span><span class="n">FLOW</span> <span class="o">*</span> <span class="n">firing</span><span class="p">)</span>
+    <span class="k">assert</span> <span class="n">thrusters</span><span class="o">.</span><span class="n">mDotTotal</span> <span class="o">==</span> <span class="n">pytest</span><span class="o">.</span><span class="n">approx</span><span class="p">(</span><span class="n">FLOW</span> <span class="o">*</span> <span class="n">firing</span><span class="p">)</span>
+    <span class="n">sc</span><span class="o">.</span><span class="n">UpdateState</span><span class="p">(</span><span class="mi">2</span> <span class="o">*</span> <span class="n">STEP</span><span class="p">)</span>
+    <span class="n">tank</span><span class="o">.</span><span class="n">UpdateState</span><span class="p">(</span><span class="mi">2</span> <span class="o">*</span> <span class="n">STEP</span><span class="p">)</span>
+    <span class="n">expected</span> <span class="o">=</span> <span class="n">FUEL_MASS</span> <span class="k">if</span> <span class="n">command</span> <span class="o">==</span> <span class="s2">"stop"</span> <span class="k">else</span> <span class="n">FUEL_MASS</span> <span class="o">-</span> <span class="n">FLOW</span> <span class="o">*</span> <span class="n">STEP</span> <span class="o">*</span> <span class="n">macros</span><span class="o">.</span><span class="n">NANO2SEC</span>
+    <span class="k">assert</span> <span class="n">tank</span><span class="o">.</span><span class="n">fuelTankOutMsg</span><span class="o">.</span><span class="n">read</span><span class="p">()</span><span class="o">.</span><span class="n">fuelMass</span> <span class="o">==</span> <span class="n">pytest</span><span class="o">.</span><span class="n">approx</span><span class="p">(</span><span class="n">expected</span><span class="p">,</span> <span class="n">rel</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="nb">abs</span><span class="o">=</span><span class="mf">1e-13</span><span class="p">)</span>  <span class="c1"># [kg]</span></div>
+
+
+
+<div class="viewcode-block" id="test_dynamic_pulse_timing">
+<a class="viewcode-back" href="../Documentation/simulation/dynamics/Thrusters/thrusterDynamicEffector/_UnitTest/test_thrusterFuelFlow.html#test_thrusterFuelFlow.test_dynamic_pulse_timing">[docs]</a>
+<span class="nd">@pytest</span><span class="o">.</span><span class="n">mark</span><span class="o">.</span><span class="n">parametrize</span><span class="p">(</span><span class="s2">"method"</span><span class="p">,</span> <span class="p">[</span><span class="n">svIntegrators</span><span class="o">.</span><span class="n">svIntegratorEuler</span><span class="p">,</span> <span class="n">svIntegrators</span><span class="o">.</span><span class="n">svIntegratorRK4</span><span class="p">])</span>
+<span class="nd">@pytest</span><span class="o">.</span><span class="n">mark</span><span class="o">.</span><span class="n">parametrize</span><span class="p">(</span><span class="s2">"thrusters_first"</span><span class="p">,</span> <span class="p">[</span><span class="kc">False</span><span class="p">,</span> <span class="kc">True</span><span class="p">])</span>
+<span class="nd">@pytest</span><span class="o">.</span><span class="n">mark</span><span class="o">.</span><span class="n">parametrize</span><span class="p">(</span><span class="s2">"start, stop"</span><span class="p">,</span> <span class="p">[(</span><span class="mi">0</span><span class="p">,</span> <span class="s2">"cutoff"</span><span class="p">),</span> <span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="s2">"cutoff"</span><span class="p">),</span> <span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="s2">"cutoff"</span><span class="p">),</span> <span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="s2">"zero"</span><span class="p">),</span> <span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="s2">"unlink"</span><span class="p">)])</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">test_dynamic_pulse_timing</span><span class="p">(</span><span class="n">method</span><span class="p">,</span> <span class="n">thrusters_first</span><span class="p">,</span> <span class="n">start</span><span class="p">,</span> <span class="n">stop</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Check startup, a step-aligned cutoff and an explicit shutdown in both task orders."""</span>
+    <span class="n">sc</span><span class="p">,</span> <span class="n">thrusters</span><span class="p">,</span> <span class="n">tank</span><span class="p">,</span> <span class="n">_</span> <span class="o">=</span> <span class="n">_dynamic_tank</span><span class="p">()</span>
+    <span class="n">sc</span><span class="o">.</span><span class="n">setIntegrator</span><span class="p">(</span><span class="n">method</span><span class="p">(</span><span class="n">sc</span><span class="p">))</span>
+    <span class="n">message</span> <span class="o">=</span> <span class="n">messaging</span><span class="o">.</span><span class="n">THRArrayOnTimeCmdMsg</span><span class="p">()</span>
+    <span class="n">thrusters</span><span class="o">.</span><span class="n">cmdsInMsg</span><span class="o">.</span><span class="n">subscribeTo</span><span class="p">(</span><span class="n">message</span><span class="p">)</span>
+    <span class="n">thrusters</span><span class="o">.</span><span class="n">Reset</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
+    <span class="n">sc</span><span class="o">.</span><span class="n">Reset</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
+    <span class="n">period</span> <span class="o">=</span> <span class="n">STEP</span> <span class="o">*</span> <span class="n">macros</span><span class="o">.</span><span class="n">NANO2SEC</span>
+    <span class="k">for</span> <span class="n">tick</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">start</span> <span class="o">+</span> <span class="mi">4</span><span class="p">):</span>
+        <span class="n">now</span> <span class="o">=</span> <span class="n">tick</span> <span class="o">*</span> <span class="n">STEP</span>
+        <span class="k">if</span> <span class="n">tick</span> <span class="o">==</span> <span class="n">start</span><span class="p">:</span>
+            <span class="n">message</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="n">_request</span><span class="p">(</span><span class="n">period</span> <span class="k">if</span> <span class="n">stop</span> <span class="o">==</span> <span class="s2">"cutoff"</span> <span class="k">else</span> <span class="mf">1.0</span><span class="p">),</span> <span class="n">now</span><span class="p">)</span>  <span class="c1"># [s]</span>
+        <span class="k">elif</span> <span class="n">stop</span> <span class="o">==</span> <span class="s2">"zero"</span> <span class="ow">and</span> <span class="n">tick</span> <span class="o">==</span> <span class="n">start</span> <span class="o">+</span> <span class="mi">1</span><span class="p">:</span>
+            <span class="n">message</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="n">_request</span><span class="p">(</span><span class="mf">0.0</span><span class="p">),</span> <span class="n">now</span><span class="p">)</span>  <span class="c1"># [s]</span>
+        <span class="k">elif</span> <span class="n">stop</span> <span class="o">==</span> <span class="s2">"unlink"</span> <span class="ow">and</span> <span class="n">tick</span> <span class="o">==</span> <span class="n">start</span> <span class="o">+</span> <span class="mi">1</span><span class="p">:</span>
+            <span class="n">thrusters</span><span class="o">.</span><span class="n">cmdsInMsg</span><span class="o">.</span><span class="n">unsubscribe</span><span class="p">()</span>
+        <span class="k">elif</span> <span class="n">stop</span> <span class="o">==</span> <span class="s2">"unlink"</span> <span class="ow">and</span> <span class="n">tick</span> <span class="o">==</span> <span class="n">start</span> <span class="o">+</span> <span class="mi">2</span><span class="p">:</span>
+            <span class="c1"># Reconnecting to the stale publisher must not replay the canceled burn.</span>
+            <span class="n">thrusters</span><span class="o">.</span><span class="n">cmdsInMsg</span><span class="o">.</span><span class="n">subscribeTo</span><span class="p">(</span><span class="n">message</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">thrusters_first</span><span class="p">:</span>
+            <span class="n">thrusters</span><span class="o">.</span><span class="n">UpdateState</span><span class="p">(</span><span class="n">now</span><span class="p">)</span>
+        <span class="n">sc</span><span class="o">.</span><span class="n">UpdateState</span><span class="p">(</span><span class="n">now</span><span class="p">)</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="n">thrusters_first</span><span class="p">:</span>
+            <span class="n">thrusters</span><span class="o">.</span><span class="n">UpdateState</span><span class="p">(</span><span class="n">now</span><span class="p">)</span>
+        <span class="n">tank</span><span class="o">.</span><span class="n">UpdateState</span><span class="p">(</span><span class="n">now</span><span class="p">)</span>
+        <span class="n">elapsed</span> <span class="o">=</span> <span class="n">period</span> <span class="k">if</span> <span class="n">tick</span> <span class="o">&gt;</span> <span class="n">start</span> <span class="k">else</span> <span class="mf">0.0</span>  <span class="c1"># [s]</span>
+        <span class="n">expected_mass</span> <span class="o">=</span> <span class="n">FUEL_MASS</span> <span class="o">-</span> <span class="n">FLOW</span> <span class="o">*</span> <span class="n">elapsed</span>
+        <span class="k">assert</span> <span class="n">tank</span><span class="o">.</span><span class="n">fuelTankOutMsg</span><span class="o">.</span><span class="n">read</span><span class="p">()</span><span class="o">.</span><span class="n">fuelMass</span> <span class="o">==</span> <span class="n">pytest</span><span class="o">.</span><span class="n">approx</span><span class="p">(</span><span class="n">expected_mass</span><span class="p">,</span> <span class="nb">abs</span><span class="o">=</span><span class="mf">1e-13</span><span class="p">,</span> <span class="n">rel</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>
+        <span class="n">initial_mass</span> <span class="o">=</span> <span class="n">HUB_MASS</span> <span class="o">+</span> <span class="n">FUEL_MASS</span>
+        <span class="k">if</span> <span class="n">method</span> <span class="ow">is</span> <span class="n">svIntegrators</span><span class="o">.</span><span class="n">svIntegratorEuler</span><span class="p">:</span>
+            <span class="n">speed</span> <span class="o">=</span> <span class="n">THRUST</span> <span class="o">*</span> <span class="n">elapsed</span> <span class="o">/</span> <span class="n">initial_mass</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="n">speed</span> <span class="o">=</span> <span class="o">-</span><span class="n">GRAVITY</span> <span class="o">*</span> <span class="n">ISP</span> <span class="o">*</span> <span class="n">math</span><span class="o">.</span><span class="n">log1p</span><span class="p">(</span><span class="o">-</span><span class="n">FLOW</span> <span class="o">*</span> <span class="n">elapsed</span> <span class="o">/</span> <span class="n">initial_mass</span><span class="p">)</span>
+        <span class="k">assert</span> <span class="n">sc</span><span class="o">.</span><span class="n">scStateOutMsg</span><span class="o">.</span><span class="n">read</span><span class="p">()</span><span class="o">.</span><span class="n">v_CN_N</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">==</span> <span class="n">pytest</span><span class="o">.</span><span class="n">approx</span><span class="p">(</span><span class="n">speed</span><span class="p">,</span> <span class="nb">abs</span><span class="o">=</span><span class="mf">1e-14</span><span class="p">,</span> <span class="n">rel</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span></div>
+
+
+
+<div class="viewcode-block" id="test_dynamic_blowdown">
+<a class="viewcode-back" href="../Documentation/simulation/dynamics/Thrusters/thrusterDynamicEffector/_UnitTest/test_thrusterFuelFlow.html#test_thrusterFuelFlow.test_dynamic_blowdown">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">test_dynamic_blowdown</span><span class="p">():</span>
+<span class="w">    </span><span class="sd">"""For thrust proportional to remaining propellant, RK4 gives a known polynomial in the step size."""</span>
+    <span class="n">sc</span><span class="p">,</span> <span class="n">thrusters</span><span class="p">,</span> <span class="n">tank</span><span class="p">,</span> <span class="n">nozzle</span> <span class="o">=</span> <span class="n">_dynamic_tank</span><span class="p">()</span>
+    <span class="n">nozzle</span><span class="o">.</span><span class="n">steadyIsp</span> <span class="o">=</span> <span class="mf">0.1</span>  <span class="c1"># [s] amplify changes in mass between stages</span>
+    <span class="n">slope</span> <span class="o">=</span> <span class="n">THRUST</span> <span class="o">/</span> <span class="n">FUEL_MASS</span>  <span class="c1"># [N/kg]</span>
+    <span class="n">nozzle</span><span class="o">.</span><span class="n">thrBlowDownCoeff</span><span class="o">.</span><span class="n">push_back</span><span class="p">(</span><span class="n">slope</span><span class="p">)</span>
+    <span class="n">nozzle</span><span class="o">.</span><span class="n">thrBlowDownCoeff</span><span class="o">.</span><span class="n">push_back</span><span class="p">(</span><span class="mf">0.0</span><span class="p">)</span>  <span class="c1"># [N]</span>
+    <span class="n">message</span> <span class="o">=</span> <span class="n">messaging</span><span class="o">.</span><span class="n">THRArrayOnTimeCmdMsg</span><span class="p">()</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="n">_request</span><span class="p">(</span><span class="mf">1.0</span><span class="p">),</span> <span class="mi">0</span><span class="p">)</span>  <span class="c1"># [s]</span>
+    <span class="n">thrusters</span><span class="o">.</span><span class="n">cmdsInMsg</span><span class="o">.</span><span class="n">subscribeTo</span><span class="p">(</span><span class="n">message</span><span class="p">)</span>
+    <span class="n">thrusters</span><span class="o">.</span><span class="n">Reset</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
+    <span class="n">sc</span><span class="o">.</span><span class="n">Reset</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
+    <span class="n">thrusters</span><span class="o">.</span><span class="n">UpdateState</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
+    <span class="n">sc</span><span class="o">.</span><span class="n">UpdateState</span><span class="p">(</span><span class="n">STEP</span><span class="p">)</span>
+    <span class="n">thrusters</span><span class="o">.</span><span class="n">UpdateState</span><span class="p">(</span><span class="n">STEP</span><span class="p">)</span>
+    <span class="n">tank</span><span class="o">.</span><span class="n">UpdateState</span><span class="p">(</span><span class="n">STEP</span><span class="p">)</span>
+    <span class="n">z</span> <span class="o">=</span> <span class="o">-</span><span class="n">slope</span> <span class="o">*</span> <span class="n">STEP</span> <span class="o">*</span> <span class="n">macros</span><span class="o">.</span><span class="n">NANO2SEC</span> <span class="o">/</span> <span class="p">(</span><span class="n">nozzle</span><span class="o">.</span><span class="n">steadyIsp</span> <span class="o">*</span> <span class="n">GRAVITY</span><span class="p">)</span>
+    <span class="n">expected</span> <span class="o">=</span> <span class="n">FUEL_MASS</span> <span class="o">*</span> <span class="nb">sum</span><span class="p">(</span><span class="n">z</span><span class="o">**</span><span class="n">k</span> <span class="o">/</span> <span class="n">math</span><span class="o">.</span><span class="n">factorial</span><span class="p">(</span><span class="n">k</span><span class="p">)</span> <span class="k">for</span> <span class="n">k</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">5</span><span class="p">))</span>
+    <span class="k">assert</span> <span class="n">tank</span><span class="o">.</span><span class="n">fuelTankOutMsg</span><span class="o">.</span><span class="n">read</span><span class="p">()</span><span class="o">.</span><span class="n">fuelMass</span> <span class="o">==</span> <span class="n">pytest</span><span class="o">.</span><span class="n">approx</span><span class="p">(</span><span class="n">expected</span><span class="p">,</span> <span class="n">rel</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="nb">abs</span><span class="o">=</span><span class="mf">1e-13</span><span class="p">)</span>
+    <span class="k">assert</span> <span class="n">tank</span><span class="o">.</span><span class="n">fuelTankOutMsg</span><span class="o">.</span><span class="n">read</span><span class="p">()</span><span class="o">.</span><span class="n">fuelMassDot</span> <span class="o">==</span> <span class="n">pytest</span><span class="o">.</span><span class="n">approx</span><span class="p">(</span><span class="o">-</span><span class="n">slope</span> <span class="o">*</span> <span class="n">expected</span> <span class="o">/</span> <span class="p">(</span><span class="n">nozzle</span><span class="o">.</span><span class="n">steadyIsp</span> <span class="o">*</span> <span class="n">GRAVITY</span><span class="p">))</span>
+    <span class="n">force</span> <span class="o">=</span> <span class="n">thrusters</span><span class="o">.</span><span class="n">thrusterOutMsgs</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">read</span><span class="p">()</span><span class="o">.</span><span class="n">thrustForce</span>
+    <span class="k">assert</span> <span class="n">force</span> <span class="o">==</span> <span class="n">pytest</span><span class="o">.</span><span class="n">approx</span><span class="p">(</span><span class="n">slope</span> <span class="o">*</span> <span class="n">expected</span><span class="p">,</span> <span class="n">rel</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="nb">abs</span><span class="o">=</span><span class="mf">1e-13</span><span class="p">)</span>  <span class="c1"># [N]</span></div>
+
+
+
+<div class="viewcode-block" id="test_dynamic_ramp">
+<a class="viewcode-back" href="../Documentation/simulation/dynamics/Thrusters/thrusterDynamicEffector/_UnitTest/test_thrusterFuelFlow.html#test_thrusterFuelFlow.test_dynamic_ramp">[docs]</a>
+<span class="nd">@pytest</span><span class="o">.</span><span class="n">mark</span><span class="o">.</span><span class="n">parametrize</span><span class="p">(</span><span class="s2">"method"</span><span class="p">,</span> <span class="p">[</span><span class="n">svIntegrators</span><span class="o">.</span><span class="n">svIntegratorEuler</span><span class="p">,</span> <span class="n">svIntegrators</span><span class="o">.</span><span class="n">svIntegratorRK4</span><span class="p">])</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">test_dynamic_ramp</span><span class="p">(</span><span class="n">method</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""A proportional thrust and specific impulse ramp has constant mass flow after the first stage."""</span>
+    <span class="n">sc</span><span class="p">,</span> <span class="n">thrusters</span><span class="p">,</span> <span class="n">tank</span><span class="p">,</span> <span class="n">nozzle</span> <span class="o">=</span> <span class="n">_dynamic_tank</span><span class="p">()</span>
+    <span class="n">sc</span><span class="o">.</span><span class="n">setIntegrator</span><span class="p">(</span><span class="n">method</span><span class="p">(</span><span class="n">sc</span><span class="p">))</span>
+    <span class="n">point</span> <span class="o">=</span> <span class="n">thrusterDynamicEffector</span><span class="o">.</span><span class="n">THRTimePair</span><span class="p">()</span>
+    <span class="n">point</span><span class="o">.</span><span class="n">TimeDelta</span> <span class="o">=</span> <span class="mf">0.2</span>  <span class="c1"># [s]</span>
+    <span class="n">point</span><span class="o">.</span><span class="n">ThrustFactor</span> <span class="o">=</span> <span class="mf">1.0</span>  <span class="c1"># [-]</span>
+    <span class="n">point</span><span class="o">.</span><span class="n">IspFactor</span> <span class="o">=</span> <span class="mf">1.0</span>  <span class="c1"># [-]</span>
+    <span class="n">nozzle</span><span class="o">.</span><span class="n">ThrusterOnRamp</span> <span class="o">=</span> <span class="n">thrusterDynamicEffector</span><span class="o">.</span><span class="n">ThrusterTimeVector</span><span class="p">([</span><span class="n">point</span><span class="p">])</span>
+    <span class="n">message</span> <span class="o">=</span> <span class="n">messaging</span><span class="o">.</span><span class="n">THRArrayOnTimeCmdMsg</span><span class="p">()</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="n">_request</span><span class="p">(</span><span class="mf">1.0</span><span class="p">),</span> <span class="mi">0</span><span class="p">)</span>  <span class="c1"># [s]</span>
+    <span class="n">thrusters</span><span class="o">.</span><span class="n">cmdsInMsg</span><span class="o">.</span><span class="n">subscribeTo</span><span class="p">(</span><span class="n">message</span><span class="p">)</span>
+    <span class="n">thrusters</span><span class="o">.</span><span class="n">Reset</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
+    <span class="n">sc</span><span class="o">.</span><span class="n">Reset</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
+    <span class="n">thrusters</span><span class="o">.</span><span class="n">UpdateState</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
+    <span class="n">sc</span><span class="o">.</span><span class="n">UpdateState</span><span class="p">(</span><span class="n">STEP</span><span class="p">)</span>
+    <span class="n">thrusters</span><span class="o">.</span><span class="n">UpdateState</span><span class="p">(</span><span class="n">STEP</span><span class="p">)</span>
+    <span class="n">tank</span><span class="o">.</span><span class="n">UpdateState</span><span class="p">(</span><span class="n">STEP</span><span class="p">)</span>
+    <span class="n">weight</span> <span class="o">=</span> <span class="mf">0.0</span> <span class="k">if</span> <span class="n">method</span> <span class="ow">is</span> <span class="n">svIntegrators</span><span class="o">.</span><span class="n">svIntegratorEuler</span> <span class="k">else</span> <span class="mi">5</span> <span class="o">/</span> <span class="mi">6</span>  <span class="c1"># [-] ignore the stage at zero Isp</span>
+    <span class="n">expected</span> <span class="o">=</span> <span class="n">FUEL_MASS</span> <span class="o">-</span> <span class="n">weight</span> <span class="o">*</span> <span class="n">FLOW</span> <span class="o">*</span> <span class="n">STEP</span> <span class="o">*</span> <span class="n">macros</span><span class="o">.</span><span class="n">NANO2SEC</span>
+    <span class="k">assert</span> <span class="n">tank</span><span class="o">.</span><span class="n">fuelTankOutMsg</span><span class="o">.</span><span class="n">read</span><span class="p">()</span><span class="o">.</span><span class="n">fuelMass</span> <span class="o">==</span> <span class="n">pytest</span><span class="o">.</span><span class="n">approx</span><span class="p">(</span><span class="n">expected</span><span class="p">,</span> <span class="nb">abs</span><span class="o">=</span><span class="mf">1e-13</span><span class="p">,</span> <span class="n">rel</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>
+    <span class="k">assert</span> <span class="n">tank</span><span class="o">.</span><span class="n">fuelTankOutMsg</span><span class="o">.</span><span class="n">read</span><span class="p">()</span><span class="o">.</span><span class="n">fuelMassDot</span> <span class="o">==</span> <span class="n">pytest</span><span class="o">.</span><span class="n">approx</span><span class="p">(</span><span class="o">-</span><span class="n">FLOW</span><span class="p">)</span>
+    <span class="k">assert</span> <span class="n">thrusters</span><span class="o">.</span><span class="n">thrusterOutMsgs</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">read</span><span class="p">()</span><span class="o">.</span><span class="n">thrustForce</span> <span class="o">==</span> <span class="n">pytest</span><span class="o">.</span><span class="n">approx</span><span class="p">(</span><span class="n">THRUST</span> <span class="o">/</span> <span class="mi">2</span><span class="p">)</span></div>
+
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_shutdown_point</span><span class="p">(</span><span class="n">seconds</span><span class="p">,</span> <span class="n">thrust_factor</span><span class="p">,</span> <span class="n">isp_factor</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Construct a ramp point with time measured from the start of shutdown."""</span>
+    <span class="n">point</span> <span class="o">=</span> <span class="n">thrusterDynamicEffector</span><span class="o">.</span><span class="n">THRTimePair</span><span class="p">()</span>
+    <span class="n">point</span><span class="o">.</span><span class="n">TimeDelta</span> <span class="o">=</span> <span class="n">seconds</span>
+    <span class="n">point</span><span class="o">.</span><span class="n">ThrustFactor</span> <span class="o">=</span> <span class="n">thrust_factor</span>
+    <span class="n">point</span><span class="o">.</span><span class="n">IspFactor</span> <span class="o">=</span> <span class="n">isp_factor</span>
+    <span class="k">return</span> <span class="n">point</span>
+
+
+<div class="viewcode-block" id="test_shutdown_boundary">
+<a class="viewcode-back" href="../Documentation/simulation/dynamics/Thrusters/thrusterDynamicEffector/_UnitTest/test_thrusterFuelFlow.html#test_thrusterFuelFlow.test_shutdown_boundary">[docs]</a>
+<span class="nd">@pytest</span><span class="o">.</span><span class="n">mark</span><span class="o">.</span><span class="n">parametrize</span><span class="p">(</span><span class="s2">"method"</span><span class="p">,</span> <span class="p">[</span><span class="n">svIntegrators</span><span class="o">.</span><span class="n">svIntegratorEuler</span><span class="p">,</span> <span class="n">svIntegrators</span><span class="o">.</span><span class="n">svIntegratorRK4</span><span class="p">])</span>
+<span class="nd">@pytest</span><span class="o">.</span><span class="n">mark</span><span class="o">.</span><span class="n">parametrize</span><span class="p">(</span><span class="s2">"start"</span><span class="p">,</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">5</span><span class="p">])</span>
+<span class="nd">@pytest</span><span class="o">.</span><span class="n">mark</span><span class="o">.</span><span class="n">parametrize</span><span class="p">(</span><span class="s2">"profile"</span><span class="p">,</span> <span class="p">[</span><span class="s2">"proportional"</span><span class="p">,</span> <span class="s2">"two-segment"</span><span class="p">,</span> <span class="s2">"constant-isp"</span><span class="p">])</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">test_shutdown_boundary</span><span class="p">(</span><span class="n">method</span><span class="p">,</span> <span class="n">start</span><span class="p">,</span> <span class="n">profile</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Moving a step-aligned burn must preserve its fuel use and leave zero flow at shutdown."""</span>
+    <span class="n">sc</span><span class="p">,</span> <span class="n">thrusters</span><span class="p">,</span> <span class="n">tank</span><span class="p">,</span> <span class="n">nozzle</span> <span class="o">=</span> <span class="n">_dynamic_tank</span><span class="p">()</span>
+    <span class="n">sc</span><span class="o">.</span><span class="n">setIntegrator</span><span class="p">(</span><span class="n">method</span><span class="p">(</span><span class="n">sc</span><span class="p">))</span>
+    <span class="n">period</span> <span class="o">=</span> <span class="n">STEP</span> <span class="o">*</span> <span class="n">macros</span><span class="o">.</span><span class="n">NANO2SEC</span>
+    <span class="n">points</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="k">if</span> <span class="n">profile</span> <span class="o">==</span> <span class="s2">"two-segment"</span><span class="p">:</span>
+        <span class="n">points</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">_shutdown_point</span><span class="p">(</span><span class="n">period</span><span class="p">,</span> <span class="mf">0.25</span><span class="p">,</span> <span class="mf">0.5</span><span class="p">))</span>  <span class="c1"># [s], [-], [-]</span>
+    <span class="n">final_isp</span> <span class="o">=</span> <span class="mf">1.0</span> <span class="k">if</span> <span class="n">profile</span> <span class="o">==</span> <span class="s2">"constant-isp"</span> <span class="k">else</span> <span class="mf">0.0</span>  <span class="c1"># [-]</span>
+    <span class="n">points</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">_shutdown_point</span><span class="p">(</span><span class="mi">2</span> <span class="o">*</span> <span class="n">period</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="n">final_isp</span><span class="p">))</span>
+    <span class="n">nozzle</span><span class="o">.</span><span class="n">ThrusterOffRamp</span> <span class="o">=</span> <span class="n">thrusterDynamicEffector</span><span class="o">.</span><span class="n">ThrusterTimeVector</span><span class="p">(</span><span class="n">points</span><span class="p">)</span>
+    <span class="n">message</span> <span class="o">=</span> <span class="n">messaging</span><span class="o">.</span><span class="n">THRArrayOnTimeCmdMsg</span><span class="p">()</span>
+    <span class="n">thrusters</span><span class="o">.</span><span class="n">cmdsInMsg</span><span class="o">.</span><span class="n">subscribeTo</span><span class="p">(</span><span class="n">message</span><span class="p">)</span>
+    <span class="n">thrusters</span><span class="o">.</span><span class="n">Reset</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
+    <span class="n">sc</span><span class="o">.</span><span class="n">Reset</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
+
+    <span class="c1"># Flow in units of nominal flow, averaged over the two ramp steps by each integrator.</span>
+    <span class="k">if</span> <span class="n">profile</span> <span class="o">==</span> <span class="s2">"proportional"</span><span class="p">:</span>
+        <span class="n">ramp_weights</span> <span class="o">=</span> <span class="p">(</span><span class="mf">1.0</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">)</span>
+    <span class="k">elif</span> <span class="n">profile</span> <span class="o">==</span> <span class="s2">"constant-isp"</span><span class="p">:</span>
+        <span class="n">ramp_weights</span> <span class="o">=</span> <span class="p">(</span><span class="mf">1.0</span><span class="p">,</span> <span class="mf">0.5</span><span class="p">)</span> <span class="k">if</span> <span class="n">method</span> <span class="ow">is</span> <span class="n">svIntegrators</span><span class="o">.</span><span class="n">svIntegratorEuler</span> <span class="k">else</span> <span class="p">(</span><span class="mf">0.75</span><span class="p">,</span> <span class="mf">0.25</span><span class="p">)</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="c1"># The first segment's midpoint has thrust factor 5/8 and Isp factor 3/4.</span>
+        <span class="n">first</span> <span class="o">=</span> <span class="p">(</span><span class="mi">1</span> <span class="o">+</span> <span class="mi">4</span> <span class="o">*</span> <span class="p">(</span><span class="mi">5</span> <span class="o">/</span> <span class="mi">6</span><span class="p">)</span> <span class="o">+</span> <span class="mf">0.5</span><span class="p">)</span> <span class="o">/</span> <span class="mi">6</span>
+        <span class="n">ramp_weights</span> <span class="o">=</span> <span class="p">(</span><span class="mf">1.0</span> <span class="k">if</span> <span class="n">method</span> <span class="ow">is</span> <span class="n">svIntegrators</span><span class="o">.</span><span class="n">svIntegratorEuler</span> <span class="k">else</span> <span class="n">first</span><span class="p">,</span> <span class="mf">0.5</span><span class="p">)</span>
+    <span class="n">expected</span> <span class="o">=</span> <span class="n">FUEL_MASS</span> <span class="o">-</span> <span class="n">FLOW</span> <span class="o">*</span> <span class="n">period</span> <span class="o">*</span> <span class="p">(</span><span class="mi">1</span> <span class="o">+</span> <span class="nb">sum</span><span class="p">(</span><span class="n">ramp_weights</span><span class="p">))</span>
+
+    <span class="k">for</span> <span class="n">tick</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">start</span> <span class="o">+</span> <span class="mi">5</span><span class="p">):</span>
+        <span class="n">now</span> <span class="o">=</span> <span class="n">tick</span> <span class="o">*</span> <span class="n">STEP</span>
+        <span class="k">if</span> <span class="n">tick</span> <span class="o">==</span> <span class="n">start</span><span class="p">:</span>
+            <span class="n">message</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="n">_request</span><span class="p">(</span><span class="n">period</span><span class="p">),</span> <span class="n">now</span><span class="p">)</span>
+        <span class="n">sc</span><span class="o">.</span><span class="n">UpdateState</span><span class="p">(</span><span class="n">now</span><span class="p">)</span>
+        <span class="n">thrusters</span><span class="o">.</span><span class="n">UpdateState</span><span class="p">(</span><span class="n">now</span><span class="p">)</span>
+        <span class="n">tank</span><span class="o">.</span><span class="n">UpdateState</span><span class="p">(</span><span class="n">now</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">tick</span> <span class="o">&gt;=</span> <span class="n">start</span> <span class="o">+</span> <span class="mi">3</span><span class="p">:</span>
+            <span class="c1"># Check both the completion tick and the first fully idle step.</span>
+            <span class="n">sample</span> <span class="o">=</span> <span class="n">tank</span><span class="o">.</span><span class="n">fuelTankOutMsg</span><span class="o">.</span><span class="n">read</span><span class="p">()</span>
+            <span class="k">assert</span> <span class="n">sample</span><span class="o">.</span><span class="n">fuelMass</span> <span class="o">==</span> <span class="n">pytest</span><span class="o">.</span><span class="n">approx</span><span class="p">(</span><span class="n">expected</span><span class="p">,</span> <span class="nb">abs</span><span class="o">=</span><span class="mf">1e-13</span><span class="p">,</span> <span class="n">rel</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>  <span class="c1"># [kg]</span>
+            <span class="k">assert</span> <span class="n">sample</span><span class="o">.</span><span class="n">fuelMassDot</span> <span class="o">==</span> <span class="mf">0.0</span>  <span class="c1"># [kg/s]</span>
+            <span class="k">assert</span> <span class="n">thrusters</span><span class="o">.</span><span class="n">mDotTotal</span> <span class="o">==</span> <span class="mf">0.0</span>  <span class="c1"># [kg/s]</span>
+            <span class="k">assert</span> <span class="n">thrusters</span><span class="o">.</span><span class="n">thrusterOutMsgs</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">read</span><span class="p">()</span><span class="o">.</span><span class="n">thrustFactor</span> <span class="o">==</span> <span class="mf">0.0</span>  <span class="c1"># [-]</span></div>
+
+
+
+<div class="viewcode-block" id="test_shutdown_just_before_boundary">
+<a class="viewcode-back" href="../Documentation/simulation/dynamics/Thrusters/thrusterDynamicEffector/_UnitTest/test_thrusterFuelFlow.html#test_thrusterFuelFlow.test_shutdown_just_before_boundary">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">test_shutdown_just_before_boundary</span><span class="p">():</span>
+<span class="w">    </span><span class="sd">"""A real remaining nanosecond of a proportional ramp still has full mass flow."""</span>
+    <span class="n">sc</span><span class="p">,</span> <span class="n">thrusters</span><span class="p">,</span> <span class="n">tank</span><span class="p">,</span> <span class="n">nozzle</span> <span class="o">=</span> <span class="n">_dynamic_tank</span><span class="p">()</span>
+    <span class="n">period</span> <span class="o">=</span> <span class="n">STEP</span> <span class="o">*</span> <span class="n">macros</span><span class="o">.</span><span class="n">NANO2SEC</span>
+    <span class="n">duration</span> <span class="o">=</span> <span class="mi">2</span> <span class="o">*</span> <span class="n">period</span> <span class="o">+</span> <span class="mf">1e-9</span>  <span class="c1"># [s]</span>
+    <span class="n">point</span> <span class="o">=</span> <span class="n">_shutdown_point</span><span class="p">(</span><span class="n">duration</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">)</span>
+    <span class="n">nozzle</span><span class="o">.</span><span class="n">ThrusterOffRamp</span> <span class="o">=</span> <span class="n">thrusterDynamicEffector</span><span class="o">.</span><span class="n">ThrusterTimeVector</span><span class="p">([</span><span class="n">point</span><span class="p">])</span>
+    <span class="n">message</span> <span class="o">=</span> <span class="n">messaging</span><span class="o">.</span><span class="n">THRArrayOnTimeCmdMsg</span><span class="p">()</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="n">_request</span><span class="p">(</span><span class="n">period</span><span class="p">),</span> <span class="mi">0</span><span class="p">)</span>
+    <span class="n">thrusters</span><span class="o">.</span><span class="n">cmdsInMsg</span><span class="o">.</span><span class="n">subscribeTo</span><span class="p">(</span><span class="n">message</span><span class="p">)</span>
+    <span class="n">thrusters</span><span class="o">.</span><span class="n">Reset</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
+    <span class="n">sc</span><span class="o">.</span><span class="n">Reset</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
+    <span class="k">for</span> <span class="n">tick</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">4</span><span class="p">):</span>
+        <span class="n">sc</span><span class="o">.</span><span class="n">UpdateState</span><span class="p">(</span><span class="n">tick</span> <span class="o">*</span> <span class="n">STEP</span><span class="p">)</span>
+        <span class="n">thrusters</span><span class="o">.</span><span class="n">UpdateState</span><span class="p">(</span><span class="n">tick</span> <span class="o">*</span> <span class="n">STEP</span><span class="p">)</span>
+    <span class="n">tank</span><span class="o">.</span><span class="n">UpdateState</span><span class="p">(</span><span class="mi">3</span> <span class="o">*</span> <span class="n">STEP</span><span class="p">)</span>
+    <span class="k">assert</span> <span class="n">tank</span><span class="o">.</span><span class="n">fuelTankOutMsg</span><span class="o">.</span><span class="n">read</span><span class="p">()</span><span class="o">.</span><span class="n">fuelMassDot</span> <span class="o">==</span> <span class="n">pytest</span><span class="o">.</span><span class="n">approx</span><span class="p">(</span><span class="o">-</span><span class="n">FLOW</span><span class="p">)</span>
+    <span class="n">factor</span> <span class="o">=</span> <span class="n">thrusters</span><span class="o">.</span><span class="n">thrusterOutMsgs</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">read</span><span class="p">()</span><span class="o">.</span><span class="n">thrustFactor</span>
+    <span class="k">assert</span> <span class="n">factor</span> <span class="o">==</span> <span class="n">pytest</span><span class="o">.</span><span class="n">approx</span><span class="p">(</span><span class="mf">1e-9</span> <span class="o">/</span> <span class="n">duration</span><span class="p">,</span> <span class="n">rel</span><span class="o">=</span><span class="mf">1e-6</span><span class="p">,</span> <span class="nb">abs</span><span class="o">=</span><span class="mf">0.0</span><span class="p">)</span>  <span class="c1"># [-] 1 ns remaining</span></div>
+
+
+
+<div class="viewcode-block" id="test_shutdown_exhaust_reaction">
+<a class="viewcode-back" href="../Documentation/simulation/dynamics/Thrusters/thrusterDynamicEffector/_UnitTest/test_thrusterFuelFlow.html#test_thrusterFuelFlow.test_shutdown_exhaust_reaction">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">test_shutdown_exhaust_reaction</span><span class="p">():</span>
+<span class="w">    </span><span class="sd">"""RK4 uses the last segment's flow for exhaust momentum through the final stage only."""</span>
+    <span class="n">speed</span> <span class="o">=</span> <span class="mf">2.0</span>  <span class="c1"># [m/s] transverse mount velocity</span>
+    <span class="n">pose</span> <span class="o">=</span> <span class="n">messaging</span><span class="o">.</span><span class="n">SCStatesMsgPayload</span><span class="p">()</span>
+    <span class="n">pose</span><span class="o">.</span><span class="n">v_BN_N</span> <span class="o">=</span> <span class="p">[</span><span class="mf">0.0</span><span class="p">,</span> <span class="n">speed</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">]</span>  <span class="c1"># [m/s]</span>
+    <span class="n">mount</span> <span class="o">=</span> <span class="n">messaging</span><span class="o">.</span><span class="n">SCStatesMsg</span><span class="p">()</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="n">pose</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span>
+    <span class="n">sc</span><span class="p">,</span> <span class="n">thrusters</span><span class="p">,</span> <span class="n">tank</span><span class="p">,</span> <span class="n">nozzle</span> <span class="o">=</span> <span class="n">_dynamic_tank</span><span class="p">(</span><span class="n">mount</span><span class="p">)</span>
+    <span class="n">sc</span><span class="o">.</span><span class="n">setIntegrator</span><span class="p">(</span><span class="n">svIntegrators</span><span class="o">.</span><span class="n">svIntegratorRK4</span><span class="p">(</span><span class="n">sc</span><span class="p">))</span>
+    <span class="n">nozzle</span><span class="o">.</span><span class="n">updateOnly</span> <span class="o">=</span> <span class="kc">False</span>
+    <span class="n">period</span> <span class="o">=</span> <span class="n">STEP</span> <span class="o">*</span> <span class="n">macros</span><span class="o">.</span><span class="n">NANO2SEC</span>
+    <span class="n">point</span> <span class="o">=</span> <span class="n">_shutdown_point</span><span class="p">(</span><span class="mi">2</span> <span class="o">*</span> <span class="n">period</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">)</span>
+    <span class="n">nozzle</span><span class="o">.</span><span class="n">ThrusterOffRamp</span> <span class="o">=</span> <span class="n">thrusterDynamicEffector</span><span class="o">.</span><span class="n">ThrusterTimeVector</span><span class="p">([</span><span class="n">point</span><span class="p">])</span>
+    <span class="n">message</span> <span class="o">=</span> <span class="n">messaging</span><span class="o">.</span><span class="n">THRArrayOnTimeCmdMsg</span><span class="p">()</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="n">_request</span><span class="p">(</span><span class="n">period</span><span class="p">),</span> <span class="mi">0</span><span class="p">)</span>
+    <span class="n">thrusters</span><span class="o">.</span><span class="n">cmdsInMsg</span><span class="o">.</span><span class="n">subscribeTo</span><span class="p">(</span><span class="n">message</span><span class="p">)</span>
+    <span class="n">thrusters</span><span class="o">.</span><span class="n">Reset</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
+    <span class="n">sc</span><span class="o">.</span><span class="n">Reset</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
+    <span class="k">for</span> <span class="n">tick</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">5</span><span class="p">):</span>
+        <span class="n">sc</span><span class="o">.</span><span class="n">UpdateState</span><span class="p">(</span><span class="n">tick</span> <span class="o">*</span> <span class="n">STEP</span><span class="p">)</span>
+        <span class="n">thrusters</span><span class="o">.</span><span class="n">UpdateState</span><span class="p">(</span><span class="n">tick</span> <span class="o">*</span> <span class="n">STEP</span><span class="p">)</span>
+        <span class="n">tank</span><span class="o">.</span><span class="n">UpdateState</span><span class="p">(</span><span class="n">tick</span> <span class="o">*</span> <span class="n">STEP</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">tick</span> <span class="o">&gt;=</span> <span class="mi">3</span><span class="p">:</span>
+            <span class="n">reaction</span> <span class="o">=</span> <span class="o">-</span><span class="mi">2</span> <span class="o">*</span> <span class="n">FLOW</span> <span class="o">*</span> <span class="n">speed</span> <span class="k">if</span> <span class="n">tick</span> <span class="o">==</span> <span class="mi">3</span> <span class="k">else</span> <span class="mf">0.0</span>  <span class="c1"># [N]</span>
+            <span class="n">np</span><span class="o">.</span><span class="n">testing</span><span class="o">.</span><span class="n">assert_allclose</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">ravel</span><span class="p">(</span><span class="n">thrusters</span><span class="o">.</span><span class="n">forceExternal_B</span><span class="p">),</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="n">reaction</span><span class="p">,</span> <span class="mi">0</span><span class="p">],</span> <span class="n">atol</span><span class="o">=</span><span class="mf">1e-14</span><span class="p">)</span>
+            <span class="k">assert</span> <span class="n">tank</span><span class="o">.</span><span class="n">fuelTankOutMsg</span><span class="o">.</span><span class="n">read</span><span class="p">()</span><span class="o">.</span><span class="n">fuelMassDot</span> <span class="o">==</span> <span class="mf">0.0</span>  <span class="c1"># [kg/s]</span></div>
+
+</pre></div>
+
+           </div>
+          </div>
+          <footer>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2026, Autonomous Vehicle Systems (AVS) Laboratory.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(false);
+      });
+  </script> 
+
+</body>
+</html>

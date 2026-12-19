@@ -1,0 +1,924 @@
+
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../../../../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>C++ Module: groundTelescope &mdash; Basilisk 2.13.0b0
+ documentation</title>
+      <link rel="stylesheet" type="text/css" href="../../../../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../../../../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../../../../_static/graphviz.css?v=4ae1632d" />
+      <link rel="stylesheet" type="text/css" href="../../../../_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" type="text/css" href="../../../../_static/css/custom.css?v=76b26ab1" />
+
+  
+      <script src="../../../../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../../../../_static/documentation_options.js?v=b7a2d835"></script>
+      <script src="../../../../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script src="../../../../_static/clipboard.min.js?v=a7894cd8"></script>
+      <script src="../../../../_static/copybutton.js?v=3cd7d658"></script>
+      <script>window.MathJax = {"svg": {"fontCache": "global"}}</script>
+      <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
+      <script src="../../../../_static/js/sidebar.js?v=d885a88b"></script>
+      <script src="../../../../_static/js/image-viewer.js?v=2f0cd447"></script>
+      <script src="../../../../_static/js/sticky-tables.js?v=230b6c4d"></script>
+    <script src="../../../../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../../../../genindex.html" />
+    <link rel="search" title="Search" href="../../../../search.html" />
+    <link rel="next" title="_UnitTest" href="_UnitTest/index.html" />
+    <link rel="prev" title="test_facetedSpacecraftProjectedArea" href="../facetedSpacecraftProjectedArea/_UnitTest/test_facetedSpacecraftProjectedArea.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search"  style="background: #CFB87C" >
+  
+
+          
+          
+          <a href="../../../../index.html">
+            
+              <img src="../../../../_static/Basilisk-Logo.png" class="logo" alt="Logo"/>
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../../../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+  
+  <span class="beta-label bsk-logo-beta" role="img"
+        aria-label="Beta documentation for the upcoming Basilisk release"
+        title="Documentation for the upcoming Basilisk release">BETA</span>
+  
+  <nav class="bsk-version-switcher" aria-label="Documentation version">
+    <a href="https://avslab.github.io/basilisk/"
+       >Latest stable</a>
+    <a href="https://avslab.github.io/basilisk/develop/"
+       aria-current="true">Beta</a>
+  </nav>
+
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Basilisk:</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../../../../Install.html">Install</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../Build.html">Building from Source</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../Learn.html">Learning Basilisk</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../Support.html">Support</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="../../../index.html">Documentation</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="../../../architecture/index.html">architecture</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../fswAlgorithms/index.html">fswAlgorithms</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../moduleTemplates/index.html">moduleTemplates</a></li>
+<li class="toctree-l2 current"><a class="reference internal" href="../../index.html">simulation</a><ul class="current">
+<li class="toctree-l3"><a class="reference internal" href="../../communication/index.html">communication</a></li>
+<li class="toctree-l3 current"><a class="reference internal" href="../index.html">deviceInterface</a><ul class="current">
+<li class="toctree-l4"><a class="reference internal" href="../arrayMotorTorqueToSingleActuators/arrayMotorTorqueToSingleActuators.html">arrayMotorTorqueToSingleActuators</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../cmdTorqueBodyToTorqueAtSite/cmdTorqueBodyToTorqueAtSite.html">cmdTorqueBodyToTorqueAtSite</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../encoder/encoder.html">encoder</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../facetedSpacecraftModel/facetedSpacecraftModel.html">facetedSpacecraftModel</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../facetedSpacecraftProjectedArea/facetedSpacecraftProjectedArea.html">facetedSpacecraftProjectedArea</a></li>
+<li class="toctree-l4 current"><a class="current reference internal" href="#">groundTelescope</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../hingedBodyLinearProfiler/hingedBodyLinearProfiler.html">hingedBodyLinearProfiler</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../jointArrayRefProfiler/jointArrayRefProfiler.html">jointArrayRefProfiler</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../motorVoltageInterface/motorVoltageInterface.html">motorVoltageInterface</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../prescribedLinearTranslation/prescribedLinearTranslation.html">prescribedLinearTranslation</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../prescribedRotation1DOF/prescribedRotation1DOF.html">prescribedRotation1DOF</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../saturationSingleActuator/saturationSingleActuator.html">saturationSingleActuator</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../scalarJointStatesToRWSpeed/scalarJointStatesToRWSpeed.html">scalarJointStatesToRWSpeed</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../stepperMotor/stepperMotor.html">stepperMotor</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../tempMeasurement/tempMeasurement.html">tempMeasurement</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="../../dynamics/index.html">dynamics</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../environment/index.html">environment</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../forceTorque/index.html">forceTorque</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../mujocoDynamics/index.html">mujocoDynamics</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../navigation/index.html">navigation</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../onboardDataHandling/index.html">onboardDataHandling</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../power/index.html">power</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../sensors/index.html">sensors</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../simSynch/simSynch.html">simSynch</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../thermal/index.html">thermal</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../vizard/index.html">vizard</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../../utilities/index.html">utilities</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../supportData.html">Support Data Files</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../ExternalSites.html">External Sites</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">BSK_SDK:</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../../../Extensions/overview.html">About Extensions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../Extensions/installing.html">Installing Basilisk Extensions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../Extensions/writing.html">Quick Start: Writing a Basilisk Extension</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">BSK_RL:</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference external" href="https://avslab.github.io/bsk_rl/">Documentation</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Vizard:</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../../../Vizard/Vizard.html">About Vizard</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../Vizard/VizardDownload.html">Download</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../Vizard/buildFromSource/index.html">Building from Source</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../Vizard/VizardReleaseNotes.html">Release Notes</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../Vizard/VizardGUI.html">User Guide</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../Vizard/vizardAdvanced/index.html">Advanced Features</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../Vizard/vizardGallery.html">Video Gallery</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu"  style="background: #CFB87C" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../../../index.html">Basilisk</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content style-external-links">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../../../index.html">Documentation</a></li>
+          <li class="breadcrumb-item"><a href="../../index.html">simulation</a></li>
+          <li class="breadcrumb-item"><a href="../index.html">deviceInterface</a></li>
+      <li class="breadcrumb-item active"><span class="module-type-label module-type-cpp">C++</span> Module: groundTelescope</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../../../../_sources/Documentation/simulation/deviceInterface/groundTelescope/groundTelescope.rst.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="c-module-groundtelescope">
+<span id="groundtelescope"></span><h1><span class="module-type-label module-type-cpp">C++</span> Module: groundTelescope<a class="headerlink" href="#c-module-groundtelescope" title="Link to this heading"></a></h1>
+<aside class="bsk-module-auxiliary sidebar">
+<p class="sidebar-title">Auxiliary Files</p>
+<ul class="simple">
+<li><p><a class="reference internal" href="_UnitTest/index.html"><span class="doc">Unit tests</span></a></p></li>
+</ul>
+<p><strong>Example usage</strong></p>
+<ul class="bsk-module-examples simple">
+<li><p><a class="reference internal" href="../../../../examples/scenarioGroundTelescope.html">scenario<wbr>Ground<wbr>Telescope</a></p></li>
+</ul>
+</aside>
+<div class="toctree-wrapper compound">
+</div>
+<section id="executive-summary">
+<h2>Executive Summary<a class="headerlink" href="#executive-summary" title="Link to this heading"></a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">GroundTelescope</span></code> is a C++ <code class="docutils literal notranslate"><span class="pre">SysModel</span></code> that slews to and tracks a connected
+spacecraft. The mount holds position while access or visibility is lost and
+resumes automatically when both return.</p>
+</section>
+<section id="module-assumptions-and-limitations">
+<h2>Module Assumptions and Limitations<a class="headerlink" href="#module-assumptions-and-limitations" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p>This is a kinematic model. It updates the mount’s azimuth and elevation
+from angular rate commands without modeling motor torque.</p></li>
+<li><p>Physical travel limits constrain the motion of each axis. At either limit,
+the axis can move back into its allowed range but cannot move past the limit.</p></li>
+<li><p>Set axis speed limits with <code class="docutils literal notranslate"><span class="pre">setMaxRate()</span></code>. A saturated proportional controller
+reduces the rate correction near the target. Starts, stops, and command
+changes may still be instantaneous. There is no acceleration limit.</p></li>
+<li><p>For horizon-only access, set <code class="docutils literal notranslate"><span class="pre">groundLocation.minimumElevation</span></code> to zero and
+disable its range limit. Optical visibility comes from a separate input.</p></li>
+<li><p>Both inputs must be linked and written. The mount accepts messages up to
+the age specified by <code class="docutils literal notranslate"><span class="pre">setMaxInputAge()</span></code>, inclusive. A future timestamp or
+an age even one nanosecond beyond the limit causes the mount to wait.</p></li>
+<li><p>The mount extrapolates target angles from the geometry timestamp, assuming
+constant target rates over each update. The first usable sample after a
+connection change or interruption starts a new motion interval.</p></li>
+<li><p>Azimuth is measured from north toward east. The mount selects the nearest
+equivalent angle within its travel limits. A wrapped target at a stop is
+reachable, even when adding a whole turn introduces roundoff. The mount
+waits if no equivalent angle is reachable or a target rate is too high.</p></li>
+</ul>
+</section>
+<section id="message-connection-descriptions">
+<h2>Message Connection Descriptions<a class="headerlink" href="#message-connection-descriptions" title="Link to this heading"></a></h2>
+<div align="center" class="align-center"><div class="graphviz"><object data="../../../../_images/graphviz-7e0c1263dbd2d787386d27d42371e50b6c0ad8f5.svg" type="image/svg+xml" class="graphviz">
+<p class="warning">groundTelescope module input and output messages</p></object></div>
+</div>
+<table class="docutils align-default" id="id1">
+<caption><span class="caption-text">Ground telescope message interfaces</span><a class="headerlink" href="#id1" title="Link to this table"></a></caption>
+<colgroup>
+<col style="width: 25.0%" />
+<col style="width: 25.0%" />
+<col style="width: 50.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Msg Variable Name</p></th>
+<th class="head"><p>Msg Type</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>accessInMsg</p></td>
+<td><p><a class="reference internal" href="../../../architecture/msgPayloadDefC/AccessMsgPayload.html#accessmsgpayload"><span class="std std-ref">AccessMsgPayload</span></a></p></td>
+<td><p>Connected target geometry, rates, and geometric access from groundLocation.</p></td>
+</tr>
+<tr class="row-odd"><td><p>visibilityInMsg</p></td>
+<td><p><a class="reference internal" href="../../../architecture/msgPayloadDefC/DeviceStatusMsgPayload.html#devicestatusmsgpayload"><span class="std std-ref">DeviceStatusMsgPayload</span></a></p></td>
+<td><p>Connected target optical gate; deviceStatus equal to one means visible.</p></td>
+</tr>
+<tr class="row-even"><td><p>azimuthOutMsg</p></td>
+<td><p><a class="reference internal" href="../../../architecture/msgPayloadDefC/HingedRigidBodyMsgPayload.html#hingedrigidbodymsgpayload"><span class="std std-ref">HingedRigidBodyMsgPayload</span></a></p></td>
+<td><p>Actual unwrapped azimuth theta [rad] and angular rate thetaDot [rad/s].</p></td>
+</tr>
+<tr class="row-odd"><td><p>elevationOutMsg</p></td>
+<td><p><a class="reference internal" href="../../../architecture/msgPayloadDefC/HingedRigidBodyMsgPayload.html#hingedrigidbodymsgpayload"><span class="std std-ref">HingedRigidBodyMsgPayload</span></a></p></td>
+<td><p>Actual elevation theta [rad] and angular rate thetaDot [rad/s].</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="detailed-module-description">
+<h2>Detailed Module Description<a class="headerlink" href="#detailed-module-description" title="Link to this heading"></a></h2>
+<p>Azimuth and elevation are controlled independently. Each axis requests the target
+rate plus a correction proportional to the difference between target and mount angles:</p>
+<div class="math notranslate nohighlight">
+\[v_{\mathrm{cmd}} = v_t + k(\theta_t - \theta_m).\]</div>
+<p>Here <span class="math notranslate nohighlight">\(k\)</span> is the axis gain supplied to <code class="docutils literal notranslate"><span class="pre">setTrackingGain()</span></code>. The mount
+limits the command to the configured speed in either direction. As the
+pointing error closes, the mount rate approaches the target rate.</p>
+<p>The mount holds position in <code class="docutils literal notranslate"><span class="pre">IDLE</span></code> (both inputs disconnected) or <code class="docutils literal notranslate"><span class="pre">WAITING</span></code>
+(a connection is incomplete or the target cannot be tracked). With a usable
+target, it reports <code class="docutils literal notranslate"><span class="pre">TRACKING</span></code> when the angular separation on the sky and
+the rate error on each axis are within their respective tolerances.
+Otherwise it reports <code class="docutils literal notranslate"><span class="pre">SLEWING</span></code>.</p>
+<p><code class="docutils literal notranslate"><span class="pre">GroundTelescope.slewDuration(distance,</span> <span class="pre">maxRate)</span></code> divides the
+absolute angular displacement [rad] by the maximum rate [rad/s] to give a
+lower bound on slew time [s] for a stationary target. The proportional
+approach can take longer.</p>
+</section>
+<section id="user-guide">
+<h2>User Guide<a class="headerlink" href="#user-guide" title="Link to this heading"></a></h2>
+<p>Connect access and visibility messages for the same station and target:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">Basilisk.simulation</span><span class="w"> </span><span class="kn">import</span> <span class="n">groundTelescope</span>
+
+<span class="n">mount</span> <span class="o">=</span> <span class="n">groundTelescope</span><span class="o">.</span><span class="n">GroundTelescope</span><span class="p">()</span>
+<span class="n">mount</span><span class="o">.</span><span class="n">setMaxRate</span><span class="p">([</span><span class="mf">0.1</span><span class="p">,</span> <span class="mf">0.1</span><span class="p">])</span>  <span class="c1"># [rad/s]</span>
+<span class="n">mount</span><span class="o">.</span><span class="n">setTrackingGain</span><span class="p">([</span><span class="mf">0.5</span><span class="p">,</span> <span class="mf">0.5</span><span class="p">])</span>  <span class="c1"># [1/s]</span>
+<span class="n">mount</span><span class="o">.</span><span class="n">setInitialAngles</span><span class="p">([</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.2</span><span class="p">])</span>  <span class="c1"># [rad]</span>
+<span class="n">mount</span><span class="o">.</span><span class="n">accessInMsg</span><span class="o">.</span><span class="n">subscribeTo</span><span class="p">(</span><span class="n">station</span><span class="o">.</span><span class="n">accessOutMsgs</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span>
+<span class="n">mount</span><span class="o">.</span><span class="n">visibilityInMsg</span><span class="o">.</span><span class="n">subscribeTo</span><span class="p">(</span><span class="n">optical_visibility_msg</span><span class="p">)</span>
+<span class="n">simulation</span><span class="o">.</span><span class="n">AddModelToTask</span><span class="p">(</span><span class="n">task_name</span><span class="p">,</span> <span class="n">mount</span><span class="p">)</span>
+<span class="n">simulation</span><span class="o">.</span><span class="n">InitializeSimulation</span><span class="p">()</span>
+</pre></div>
+</div>
+<p>Between simulation execution calls, switch directly to another target’s writers:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">mount</span><span class="o">.</span><span class="n">accessInMsg</span><span class="o">.</span><span class="n">subscribeTo</span><span class="p">(</span><span class="n">other_access_msg</span><span class="p">)</span>
+<span class="n">mount</span><span class="o">.</span><span class="n">visibilityInMsg</span><span class="o">.</span><span class="n">subscribeTo</span><span class="p">(</span><span class="n">other_visibility_msg</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>To stop tracking and remove both links:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">mount</span><span class="o">.</span><span class="n">accessInMsg</span><span class="o">.</span><span class="n">unsubscribe</span><span class="p">()</span>
+<span class="n">mount</span><span class="o">.</span><span class="n">visibilityInMsg</span><span class="o">.</span><span class="n">unsubscribe</span><span class="p">()</span>
+</pre></div>
+</div>
+<p>Change subscriptions between simulation execution calls. Each reader follows
+one writer at a time. The mount keeps a copy of each sampled reader until the
+next update or reset. For Python subscriptions, the reader retains the message
+storage owner, including the producing module for a borrowed output. This
+prevents a replacement writer from reusing an address before the mount detects
+the switch. In C++, keep the writers alive through the update or reset that
+observes the change.</p>
+<p>Reset restores the initial angles and zero rates while preserving subscriptions.</p>
+<p>Configure the mount before initialization. In Python and C++, each setter
+has a matching getter, such as <code class="docutils literal notranslate"><span class="pre">setMaxRate()</span></code> and <code class="docutils literal notranslate"><span class="pre">getMaxRate()</span></code>.
+For <code class="docutils literal notranslate"><span class="pre">setMaxRate()</span></code> [rad/s], <code class="docutils literal notranslate"><span class="pre">setTrackingGain()</span></code> [1/s], and
+<code class="docutils literal notranslate"><span class="pre">setInitialAngles()</span></code> [rad], specify azimuth first and elevation second.
+<code class="docutils literal notranslate"><span class="pre">setAzimuthLimits()</span></code> and <code class="docutils literal notranslate"><span class="pre">setElevationLimits()</span></code> each take a pair of
+lower and upper bounds [rad]. Use <code class="docutils literal notranslate"><span class="pre">setPointingTolerance()</span></code> [rad] and
+<code class="docutils literal notranslate"><span class="pre">setRateTolerance()</span></code> [rad/s] to define tracking accuracy and
+<code class="docutils literal notranslate"><span class="pre">setMaxInputAge()</span></code> [s] to limit the age of either input.</p>
+<p>The mount subtracts integer nanosecond timestamps before checking each age.
+At and above <span class="math notranslate nohighlight">\(2^{23}\)</span> s, it compares whole seconds and the remaining
+nanoseconds separately. This preserves one-nanosecond differences between
+message ages even when the configured limit in double-precision seconds
+cannot represent every nanosecond.</p>
+<p>Each axis pair is a <code class="docutils literal notranslate"><span class="pre">std::array&lt;double,</span> <span class="pre">2&gt;</span></code> in C++. Python setters accept
+two-element sequences and raise <code class="docutils literal notranslate"><span class="pre">TypeError</span></code> for other lengths. Getters
+return tuples. To change just the initial elevation before reset, pass the
+updated pair back to the setter:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">azimuth</span><span class="p">,</span> <span class="n">_</span> <span class="o">=</span> <span class="n">mount</span><span class="o">.</span><span class="n">getInitialAngles</span><span class="p">()</span>  <span class="c1"># [rad]</span>
+<span class="n">mount</span><span class="o">.</span><span class="n">setInitialAngles</span><span class="p">([</span><span class="n">azimuth</span><span class="p">,</span> <span class="mf">0.3</span><span class="p">])</span>  <span class="c1"># [rad]</span>
+</pre></div>
+</div>
+<p>The mount checks configuration values at reset and on every update.
+Invalid values raise <code class="docutils literal notranslate"><span class="pre">BasiliskError</span></code>, as do decreasing simulation times
+and invalid arguments to <code class="docutils literal notranslate"><span class="pre">slewDuration()</span></code>.</p>
+<p>Travel limits must include the initial angles. If you change the limits
+during a run, they must also include the current unwrapped azimuth and
+elevation, even while the mount is holding position. An angle exactly at
+a stop is valid. If a new limit excludes the current position, the next
+<code class="docutils literal notranslate"><span class="pre">UpdateState()</span></code> raises <code class="docutils literal notranslate"><span class="pre">BasiliskError</span></code> before moving the mount or writing
+outputs. Correct the limits and retry the update, or call <code class="docutils literal notranslate"><span class="pre">Reset()</span></code> to
+return to the initial angles under the new limits.</p>
+<p><code class="docutils literal notranslate"><span class="pre">GroundTelescope.angularSeparation(firstAngles,</span> <span class="pre">secondAngles)</span></code> returns
+the sky separation [rad] between two azimuth/elevation pairs [rad]. Both the
+mount’s pointing-error diagnostic and the example use this calculation, which
+retains accuracy for small angular separations. Call <code class="docutils literal notranslate"><span class="pre">getAngles()</span></code> and
+<code class="docutils literal notranslate"><span class="pre">getRates()</span></code> for snapshots of the current axis angles [rad] and rates
+[rad/s]. <code class="docutils literal notranslate"><span class="pre">getPointingError()</span></code> returns the current sky separation [rad]
+or NaN when the target is unavailable.</p>
+<p>Schedule spacecraft and ephemeris updates first, then ground geometry and
+eclipse, optical visibility, the telescope, and finally any output recorders.
+Read <code class="docutils literal notranslate"><span class="pre">mount.getStatus()</span></code> to see the current state. When it is <code class="docutils literal notranslate"><span class="pre">WAITING</span></code>,
+<code class="docutils literal notranslate"><span class="pre">mount.getReason()</span></code> identifies the cause. The mount state and diagnostics
+are read-only.</p>
+<section id="example">
+<h3>Example<a class="headerlink" href="#example" title="Link to this heading"></a></h3>
+<p>Run <a class="reference internal" href="../../../../examples/scenarioGroundTelescope.html#scenariogroundtelescope"><span class="std std-ref">scenarioGroundTelescope</span></a> to see a 1200 s pass of a synthetic
+LEO target over a fixed station near Boulder, Colorado. The scenario uses
+SPICE for Earth orientation and Sun position. In the default run, the target
+rises at about 173 s. The telescope waits until the target is far enough from
+the Sun at 292 s, begins tracking at 316 s, and holds position when the target
+enters eclipse at about 622 s.</p>
+<p>The plots show mount motion alongside access, visibility, and illumination.
+Call <code class="docutils literal notranslate"><span class="pre">run(show_plots=False)</span></code> to obtain the figure dictionary without opening
+a plot window. Use <code class="docutils literal notranslate"><span class="pre">run_with_diagnostics(show_plots=False)</span></code> to obtain the
+telescope, log and figure for further analysis. To explore a different
+observing window, change the start epoch, station location, initial orbital
+phase or illumination threshold.</p>
+</section>
+</section>
+<section id="validation">
+<h2>Validation<a class="headerlink" href="#validation" title="Link to this heading"></a></h2>
+<p>Unit tests cover fixed-size axis settings, configuration errors, connecting
+and switching targets, holding and resuming, message freshness, and tracking
+tolerance boundaries. For each input, they verify uninterrupted motion at
+the age limit and a hold one nanosecond later, including for ages above
+<span class="math notranslate nohighlight">\(2^{53}\)</span> ns.</p>
+<p>The tests verify that standalone writers and native producers remain alive
+until a source switch is observed,
+that updates and resets release unlinked producers, and that pointing errors
+remain accurate near alignment and zenith. They compare mount motion with the
+analytical controller response and check independent axis settings, azimuth
+wrapping, and all four travel stops. Wrapped targets at either azimuth stop
+must leave an aligned mount stationary. Targets beyond a stop require another
+reachable direction or a hold. Tests also change each stop during a
+run and verify that a rejected update preserves the mount state and output
+timestamp, that a corrected update respects the rate limit, and that reset
+accepts limits containing the initial angles.</p>
+<p>The shared scenario test runs the default pass and saves the figure shown
+in <a class="reference internal" href="../../../../examples/scenarioGroundTelescope.html#scenariogroundtelescope"><span class="std std-ref">scenarioGroundTelescope</span></a>.</p>
+<hr class="docutils" />
+<dl class="cpp class">
+<dt class="sig sig-object cpp" id="_CPPv415GroundTelescope">
+<span id="_CPPv315GroundTelescope"></span><span id="_CPPv215GroundTelescope"></span><span id="GroundTelescope"></span><span class="target" id="class_ground_telescope"></span><span class="k"><span class="pre">class</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">GroundTelescope</span></span></span><span class="w"> </span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="k"><span class="pre">public</span></span><span class="w"> </span><a class="reference internal" href="../../../architecture/_GeneralModuleFiles/sys_model.html#_CPPv48SysModel" title="SysModel"><span class="n"><span class="pre">SysModel</span></span></a><a class="headerlink" href="#_CPPv415GroundTelescope" title="Link to this definition"></a><br /></dt>
+<dd><div class="docutils container">
+<em>#include &lt;groundTelescope.h&gt;</em></div>
+<p>Track a ground-based telescope’s connected target with a rate-limited alt-az mount. </p>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>Each pair of axis values is ordered azimuth, elevation. </p>
+</div>
+<div class="breathe-sectiondef docutils container">
+<p class="breathe-sectiondef-title rubric" id="breathe-section-title-public-functions">Public Functions</p>
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4N15GroundTelescope15GroundTelescopeEv">
+<span id="_CPPv3N15GroundTelescope15GroundTelescopeEv"></span><span id="_CPPv2N15GroundTelescope15GroundTelescopeEv"></span><span id="GroundTelescope::GroundTelescope"></span><span class="target" id="class_ground_telescope_1a24b424d896268b18f3dae922029c8b9c"></span><span class="sig-name descname"><span class="n"><span class="pre">GroundTelescope</span></span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv4N15GroundTelescope15GroundTelescopeEv" title="Link to this definition"></a><br /></dt>
+<dd></dd></dl>
+
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4N15GroundTelescope5ResetE8uint64_t">
+<span id="_CPPv3N15GroundTelescope5ResetE8uint64_t"></span><span id="_CPPv2N15GroundTelescope5ResetE8uint64_t"></span><span id="GroundTelescope::Reset__uint64_t"></span><span class="target" id="class_ground_telescope_1ace47c7717d92d0fe2136ec0fbdd21ea6"></span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">Reset</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">uint64_t</span></span><span class="w"> </span><span class="n sig-param"><span class="pre">CurrentSimNanos</span></span><span class="sig-paren">)</span><span class="w"> </span><span class="k"><span class="pre">override</span></span><a class="headerlink" href="#_CPPv4N15GroundTelescope5ResetE8uint64_t" title="Link to this definition"></a><br /></dt>
+<dd><p>Validate settings, restore the initial angles and publish a stationary mount. </p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>CurrentSimNanos</strong> – [ns] Simulation time at reset. </p>
+</dd>
+<dt class="field-even">Throws<span class="colon">:</span></dt>
+<dd class="field-even"><p><span><span class="cpp-expr sig sig-inline cpp"><span class="n">BasiliskError</span></span></span> – If a configuration value is invalid. </p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4N15GroundTelescope11UpdateStateE8uint64_t">
+<span id="_CPPv3N15GroundTelescope11UpdateStateE8uint64_t"></span><span id="_CPPv2N15GroundTelescope11UpdateStateE8uint64_t"></span><span id="GroundTelescope::UpdateState__uint64_t"></span><span class="target" id="class_ground_telescope_1a38a9b3e3e05ee1e5616e977026b2b407"></span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">UpdateState</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">uint64_t</span></span><span class="w"> </span><span class="n sig-param"><span class="pre">CurrentSimNanos</span></span><span class="sig-paren">)</span><span class="w"> </span><span class="k"><span class="pre">override</span></span><a class="headerlink" href="#_CPPv4N15GroundTelescope11UpdateStateE8uint64_t" title="Link to this definition"></a><br /></dt>
+<dd><p>Track the connected target or hold position when either gate is closed. </p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>CurrentSimNanos</strong> – [ns] Current simulation time. </p>
+</dd>
+<dt class="field-even">Throws<span class="colon">:</span></dt>
+<dd class="field-even"><p><span><span class="cpp-expr sig sig-inline cpp"><span class="n">BasiliskError</span></span></span> – If time goes backwards, the configuration is invalid or the current position lies outside the travel limits. </p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4N15GroundTelescope10setMaxRateENSt5arrayIdXL2EEEE">
+<span id="_CPPv3N15GroundTelescope10setMaxRateENSt5arrayIdXL2EEEE"></span><span id="_CPPv2N15GroundTelescope10setMaxRateENSt5arrayIdX2EEE"></span><span id="GroundTelescope::setMaxRate__std::array:double.2:"></span><span class="target" id="class_ground_telescope_1a25bd798081e151d63facc522f83f1f4c"></span><span class="k"><span class="pre">inline</span></span><span class="w"> </span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">setMaxRate</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">std</span></span><span class="p"><span class="pre">::</span></span><span class="n"><span class="pre">array</span></span><span class="p"><span class="pre">&lt;</span></span><span class="kt"><span class="pre">double</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="m"><span class="pre">2</span></span><span class="p"><span class="pre">&gt;</span></span><span class="w"> </span><span class="n sig-param"><span class="pre">value</span></span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv4N15GroundTelescope10setMaxRateENSt5arrayIdXL2EEEE" title="Link to this definition"></a><br /></dt>
+<dd><p>Set the speed limits for both axes. </p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>value</strong> – [rad/s] Positive azimuth and elevation speed limits. </p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4NK15GroundTelescope10getMaxRateEv">
+<span id="_CPPv3NK15GroundTelescope10getMaxRateEv"></span><span id="_CPPv2NK15GroundTelescope10getMaxRateEv"></span><span id="GroundTelescope::getMaxRateC"></span><span class="target" id="class_ground_telescope_1a57d145807b4104ce5c01e5f810e64a76"></span><span class="k"><span class="pre">inline</span></span><span class="w"> </span><span class="n"><span class="pre">std</span></span><span class="p"><span class="pre">::</span></span><span class="n"><span class="pre">array</span></span><span class="p"><span class="pre">&lt;</span></span><span class="kt"><span class="pre">double</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="m"><span class="pre">2</span></span><span class="p"><span class="pre">&gt;</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">getMaxRate</span></span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><span class="w"> </span><span class="k"><span class="pre">const</span></span><a class="headerlink" href="#_CPPv4NK15GroundTelescope10getMaxRateEv" title="Link to this definition"></a><br /></dt>
+<dd><p>Read the speed limits for both axes. </p>
+<dl class="field-list simple">
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p>[rad/s] Positive azimuth and elevation speed limits. </p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4N15GroundTelescope15setTrackingGainENSt5arrayIdXL2EEEE">
+<span id="_CPPv3N15GroundTelescope15setTrackingGainENSt5arrayIdXL2EEEE"></span><span id="_CPPv2N15GroundTelescope15setTrackingGainENSt5arrayIdX2EEE"></span><span id="GroundTelescope::setTrackingGain__std::array:double.2:"></span><span class="target" id="class_ground_telescope_1a531a5f3041cadfc07729bc79137f7b9c"></span><span class="k"><span class="pre">inline</span></span><span class="w"> </span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">setTrackingGain</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">std</span></span><span class="p"><span class="pre">::</span></span><span class="n"><span class="pre">array</span></span><span class="p"><span class="pre">&lt;</span></span><span class="kt"><span class="pre">double</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="m"><span class="pre">2</span></span><span class="p"><span class="pre">&gt;</span></span><span class="w"> </span><span class="n sig-param"><span class="pre">value</span></span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv4N15GroundTelescope15setTrackingGainENSt5arrayIdXL2EEEE" title="Link to this definition"></a><br /></dt>
+<dd><p>Set the proportional tracking gains. </p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>value</strong> – [1/s] Positive azimuth and elevation gains. </p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4NK15GroundTelescope15getTrackingGainEv">
+<span id="_CPPv3NK15GroundTelescope15getTrackingGainEv"></span><span id="_CPPv2NK15GroundTelescope15getTrackingGainEv"></span><span id="GroundTelescope::getTrackingGainC"></span><span class="target" id="class_ground_telescope_1a7bd2096c0b8f910b50d9df73bec7e395"></span><span class="k"><span class="pre">inline</span></span><span class="w"> </span><span class="n"><span class="pre">std</span></span><span class="p"><span class="pre">::</span></span><span class="n"><span class="pre">array</span></span><span class="p"><span class="pre">&lt;</span></span><span class="kt"><span class="pre">double</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="m"><span class="pre">2</span></span><span class="p"><span class="pre">&gt;</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">getTrackingGain</span></span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><span class="w"> </span><span class="k"><span class="pre">const</span></span><a class="headerlink" href="#_CPPv4NK15GroundTelescope15getTrackingGainEv" title="Link to this definition"></a><br /></dt>
+<dd><p>Read the proportional tracking gains. </p>
+<dl class="field-list simple">
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p>[1/s] Positive azimuth and elevation gains. </p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4N15GroundTelescope16setAzimuthLimitsENSt5arrayIdXL2EEEE">
+<span id="_CPPv3N15GroundTelescope16setAzimuthLimitsENSt5arrayIdXL2EEEE"></span><span id="_CPPv2N15GroundTelescope16setAzimuthLimitsENSt5arrayIdX2EEE"></span><span id="GroundTelescope::setAzimuthLimits__std::array:double.2:"></span><span class="target" id="class_ground_telescope_1ac767f60977f1c4284877bc9c9cba9e48"></span><span class="k"><span class="pre">inline</span></span><span class="w"> </span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">setAzimuthLimits</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">std</span></span><span class="p"><span class="pre">::</span></span><span class="n"><span class="pre">array</span></span><span class="p"><span class="pre">&lt;</span></span><span class="kt"><span class="pre">double</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="m"><span class="pre">2</span></span><span class="p"><span class="pre">&gt;</span></span><span class="w"> </span><span class="n sig-param"><span class="pre">value</span></span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv4N15GroundTelescope16setAzimuthLimitsENSt5arrayIdXL2EEEE" title="Link to this definition"></a><br /></dt>
+<dd><p>Set the azimuth travel limits. </p>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>Reset checks the initial azimuth. UpdateState also checks the current unwrapped azimuth. </p>
+</div>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>value</strong> – [rad] Lower and upper unwrapped azimuth bounds. </p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4NK15GroundTelescope16getAzimuthLimitsEv">
+<span id="_CPPv3NK15GroundTelescope16getAzimuthLimitsEv"></span><span id="_CPPv2NK15GroundTelescope16getAzimuthLimitsEv"></span><span id="GroundTelescope::getAzimuthLimitsC"></span><span class="target" id="class_ground_telescope_1a126e1e263d39ce4c8cabca49d992d3a0"></span><span class="k"><span class="pre">inline</span></span><span class="w"> </span><span class="n"><span class="pre">std</span></span><span class="p"><span class="pre">::</span></span><span class="n"><span class="pre">array</span></span><span class="p"><span class="pre">&lt;</span></span><span class="kt"><span class="pre">double</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="m"><span class="pre">2</span></span><span class="p"><span class="pre">&gt;</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">getAzimuthLimits</span></span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><span class="w"> </span><span class="k"><span class="pre">const</span></span><a class="headerlink" href="#_CPPv4NK15GroundTelescope16getAzimuthLimitsEv" title="Link to this definition"></a><br /></dt>
+<dd><p>Read the azimuth travel limits. </p>
+<dl class="field-list simple">
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p>[rad] Lower and upper unwrapped azimuth bounds. </p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4N15GroundTelescope18setElevationLimitsENSt5arrayIdXL2EEEE">
+<span id="_CPPv3N15GroundTelescope18setElevationLimitsENSt5arrayIdXL2EEEE"></span><span id="_CPPv2N15GroundTelescope18setElevationLimitsENSt5arrayIdX2EEE"></span><span id="GroundTelescope::setElevationLimits__std::array:double.2:"></span><span class="target" id="class_ground_telescope_1a78cf4ce69ece5460811bddd90b5ca842"></span><span class="k"><span class="pre">inline</span></span><span class="w"> </span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">setElevationLimits</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">std</span></span><span class="p"><span class="pre">::</span></span><span class="n"><span class="pre">array</span></span><span class="p"><span class="pre">&lt;</span></span><span class="kt"><span class="pre">double</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="m"><span class="pre">2</span></span><span class="p"><span class="pre">&gt;</span></span><span class="w"> </span><span class="n sig-param"><span class="pre">value</span></span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv4N15GroundTelescope18setElevationLimitsENSt5arrayIdXL2EEEE" title="Link to this definition"></a><br /></dt>
+<dd><p>Set the elevation travel limits. </p>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>Reset checks the initial elevation. UpdateState also checks the current elevation. </p>
+</div>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>value</strong> – [rad] Lower and upper elevation bounds. </p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4NK15GroundTelescope18getElevationLimitsEv">
+<span id="_CPPv3NK15GroundTelescope18getElevationLimitsEv"></span><span id="_CPPv2NK15GroundTelescope18getElevationLimitsEv"></span><span id="GroundTelescope::getElevationLimitsC"></span><span class="target" id="class_ground_telescope_1a50488d25f0c5234af239485eab0758dd"></span><span class="k"><span class="pre">inline</span></span><span class="w"> </span><span class="n"><span class="pre">std</span></span><span class="p"><span class="pre">::</span></span><span class="n"><span class="pre">array</span></span><span class="p"><span class="pre">&lt;</span></span><span class="kt"><span class="pre">double</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="m"><span class="pre">2</span></span><span class="p"><span class="pre">&gt;</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">getElevationLimits</span></span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><span class="w"> </span><span class="k"><span class="pre">const</span></span><a class="headerlink" href="#_CPPv4NK15GroundTelescope18getElevationLimitsEv" title="Link to this definition"></a><br /></dt>
+<dd><p>Read the elevation travel limits. </p>
+<dl class="field-list simple">
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p>[rad] Lower and upper elevation bounds. </p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4N15GroundTelescope16setInitialAnglesENSt5arrayIdXL2EEEE">
+<span id="_CPPv3N15GroundTelescope16setInitialAnglesENSt5arrayIdXL2EEEE"></span><span id="_CPPv2N15GroundTelescope16setInitialAnglesENSt5arrayIdX2EEE"></span><span id="GroundTelescope::setInitialAngles__std::array:double.2:"></span><span class="target" id="class_ground_telescope_1a0460116df912a7f2c38f599af73b4329"></span><span class="k"><span class="pre">inline</span></span><span class="w"> </span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">setInitialAngles</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">std</span></span><span class="p"><span class="pre">::</span></span><span class="n"><span class="pre">array</span></span><span class="p"><span class="pre">&lt;</span></span><span class="kt"><span class="pre">double</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="m"><span class="pre">2</span></span><span class="p"><span class="pre">&gt;</span></span><span class="w"> </span><span class="n sig-param"><span class="pre">value</span></span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv4N15GroundTelescope16setInitialAnglesENSt5arrayIdXL2EEEE" title="Link to this definition"></a><br /></dt>
+<dd><p>Set the initial mount angles. </p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>value</strong> – [rad] Azimuth and elevation to restore at reset. </p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4NK15GroundTelescope16getInitialAnglesEv">
+<span id="_CPPv3NK15GroundTelescope16getInitialAnglesEv"></span><span id="_CPPv2NK15GroundTelescope16getInitialAnglesEv"></span><span id="GroundTelescope::getInitialAnglesC"></span><span class="target" id="class_ground_telescope_1a96e78485fad8862c152eaddc6c4ebb1d"></span><span class="k"><span class="pre">inline</span></span><span class="w"> </span><span class="n"><span class="pre">std</span></span><span class="p"><span class="pre">::</span></span><span class="n"><span class="pre">array</span></span><span class="p"><span class="pre">&lt;</span></span><span class="kt"><span class="pre">double</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="m"><span class="pre">2</span></span><span class="p"><span class="pre">&gt;</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">getInitialAngles</span></span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><span class="w"> </span><span class="k"><span class="pre">const</span></span><a class="headerlink" href="#_CPPv4NK15GroundTelescope16getInitialAnglesEv" title="Link to this definition"></a><br /></dt>
+<dd><p>Read the initial mount angles. </p>
+<dl class="field-list simple">
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p>[rad] Azimuth and elevation to restore at reset. </p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4N15GroundTelescope20setPointingToleranceEd">
+<span id="_CPPv3N15GroundTelescope20setPointingToleranceEd"></span><span id="_CPPv2N15GroundTelescope20setPointingToleranceEd"></span><span id="GroundTelescope::setPointingTolerance__double"></span><span class="target" id="class_ground_telescope_1ade5e0f68f684a50793f46e9a4df5d9b7"></span><span class="k"><span class="pre">inline</span></span><span class="w"> </span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">setPointingTolerance</span></span></span><span class="sig-paren">(</span><span class="kt"><span class="pre">double</span></span><span class="w"> </span><span class="n sig-param"><span class="pre">value</span></span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv4N15GroundTelescope20setPointingToleranceEd" title="Link to this definition"></a><br /></dt>
+<dd><p>Set the pointing tolerance. </p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>value</strong> – [rad] Maximum sky separation for tracking. </p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4NK15GroundTelescope20getPointingToleranceEv">
+<span id="_CPPv3NK15GroundTelescope20getPointingToleranceEv"></span><span id="_CPPv2NK15GroundTelescope20getPointingToleranceEv"></span><span id="GroundTelescope::getPointingToleranceC"></span><span class="target" id="class_ground_telescope_1a5e36f1acf00697a3ef9244ea36fffff0"></span><span class="k"><span class="pre">inline</span></span><span class="w"> </span><span class="kt"><span class="pre">double</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">getPointingTolerance</span></span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><span class="w"> </span><span class="k"><span class="pre">const</span></span><a class="headerlink" href="#_CPPv4NK15GroundTelescope20getPointingToleranceEv" title="Link to this definition"></a><br /></dt>
+<dd><p>Read the pointing tolerance. </p>
+<dl class="field-list simple">
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p>[rad] Maximum sky separation for tracking. </p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4N15GroundTelescope16setRateToleranceEd">
+<span id="_CPPv3N15GroundTelescope16setRateToleranceEd"></span><span id="_CPPv2N15GroundTelescope16setRateToleranceEd"></span><span id="GroundTelescope::setRateTolerance__double"></span><span class="target" id="class_ground_telescope_1a7e6840a7fbf5bc211b31059783a79d79"></span><span class="k"><span class="pre">inline</span></span><span class="w"> </span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">setRateTolerance</span></span></span><span class="sig-paren">(</span><span class="kt"><span class="pre">double</span></span><span class="w"> </span><span class="n sig-param"><span class="pre">value</span></span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv4N15GroundTelescope16setRateToleranceEd" title="Link to this definition"></a><br /></dt>
+<dd><p>Set the tracking rate tolerance. </p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>value</strong> – [rad/s] Maximum rate error on each axis for tracking. </p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4NK15GroundTelescope16getRateToleranceEv">
+<span id="_CPPv3NK15GroundTelescope16getRateToleranceEv"></span><span id="_CPPv2NK15GroundTelescope16getRateToleranceEv"></span><span id="GroundTelescope::getRateToleranceC"></span><span class="target" id="class_ground_telescope_1aa1403eddbc9a3da19ff666e89b95d656"></span><span class="k"><span class="pre">inline</span></span><span class="w"> </span><span class="kt"><span class="pre">double</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">getRateTolerance</span></span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><span class="w"> </span><span class="k"><span class="pre">const</span></span><a class="headerlink" href="#_CPPv4NK15GroundTelescope16getRateToleranceEv" title="Link to this definition"></a><br /></dt>
+<dd><p>Read the tracking rate tolerance. </p>
+<dl class="field-list simple">
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p>[rad/s] Maximum rate error on each axis for tracking. </p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4N15GroundTelescope14setMaxInputAgeEd">
+<span id="_CPPv3N15GroundTelescope14setMaxInputAgeEd"></span><span id="_CPPv2N15GroundTelescope14setMaxInputAgeEd"></span><span id="GroundTelescope::setMaxInputAge__double"></span><span class="target" id="class_ground_telescope_1a4ceb7153bb7d365755cef0ad25a5f70e"></span><span class="k"><span class="pre">inline</span></span><span class="w"> </span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">setMaxInputAge</span></span></span><span class="sig-paren">(</span><span class="kt"><span class="pre">double</span></span><span class="w"> </span><span class="n sig-param"><span class="pre">value</span></span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv4N15GroundTelescope14setMaxInputAgeEd" title="Link to this definition"></a><br /></dt>
+<dd><p>Set the input freshness limit. </p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>value</strong> – [s] Maximum age of either input, inclusive. </p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4NK15GroundTelescope14getMaxInputAgeEv">
+<span id="_CPPv3NK15GroundTelescope14getMaxInputAgeEv"></span><span id="_CPPv2NK15GroundTelescope14getMaxInputAgeEv"></span><span id="GroundTelescope::getMaxInputAgeC"></span><span class="target" id="class_ground_telescope_1aa933f393878f3454207bbcf4a33ae4a2"></span><span class="k"><span class="pre">inline</span></span><span class="w"> </span><span class="kt"><span class="pre">double</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">getMaxInputAge</span></span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><span class="w"> </span><span class="k"><span class="pre">const</span></span><a class="headerlink" href="#_CPPv4NK15GroundTelescope14getMaxInputAgeEv" title="Link to this definition"></a><br /></dt>
+<dd><p>Read the input freshness limit. </p>
+<dl class="field-list simple">
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p>[s] Maximum age of either input, inclusive. </p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4NK15GroundTelescope16getPointingErrorEv">
+<span id="_CPPv3NK15GroundTelescope16getPointingErrorEv"></span><span id="_CPPv2NK15GroundTelescope16getPointingErrorEv"></span><span id="GroundTelescope::getPointingErrorC"></span><span class="target" id="class_ground_telescope_1a300910e1ac11be61590252c591d97d32"></span><span class="k"><span class="pre">inline</span></span><span class="w"> </span><span class="kt"><span class="pre">double</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">getPointingError</span></span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><span class="w"> </span><span class="k"><span class="pre">const</span></span><a class="headerlink" href="#_CPPv4NK15GroundTelescope16getPointingErrorEv" title="Link to this definition"></a><br /></dt>
+<dd><p>Read the current pointing error. </p>
+<dl class="field-list simple">
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p>[rad] Sky separation from the target, or NaN without a usable target. </p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4NK15GroundTelescope9getStatusEv">
+<span id="_CPPv3NK15GroundTelescope9getStatusEv"></span><span id="_CPPv2NK15GroundTelescope9getStatusEv"></span><span id="GroundTelescope::getStatusC"></span><span class="target" id="class_ground_telescope_1a5f8c6f5afa99d3bafc05c1f7fd461188"></span><span class="k"><span class="pre">inline</span></span><span class="w"> </span><span class="n"><span class="pre">std</span></span><span class="p"><span class="pre">::</span></span><span class="n"><span class="pre">string</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">getStatus</span></span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><span class="w"> </span><span class="k"><span class="pre">const</span></span><a class="headerlink" href="#_CPPv4NK15GroundTelescope9getStatusEv" title="Link to this definition"></a><br /></dt>
+<dd><p>Read the current mount state. </p>
+<dl class="field-list simple">
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p>IDLE, WAITING, SLEWING or TRACKING. </p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4NK15GroundTelescope9getReasonEv">
+<span id="_CPPv3NK15GroundTelescope9getReasonEv"></span><span id="_CPPv2NK15GroundTelescope9getReasonEv"></span><span id="GroundTelescope::getReasonC"></span><span class="target" id="class_ground_telescope_1a660038b2ad7d190bfde026185505b51c"></span><span class="k"><span class="pre">inline</span></span><span class="w"> </span><span class="n"><span class="pre">std</span></span><span class="p"><span class="pre">::</span></span><span class="n"><span class="pre">string</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">getReason</span></span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><span class="w"> </span><span class="k"><span class="pre">const</span></span><a class="headerlink" href="#_CPPv4NK15GroundTelescope9getReasonEv" title="Link to this definition"></a><br /></dt>
+<dd><p>Read the cause of a tracking interruption. </p>
+<dl class="field-list simple">
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p>Reason for waiting, or an empty string in other states. </p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4NK15GroundTelescope9getAnglesEv">
+<span id="_CPPv3NK15GroundTelescope9getAnglesEv"></span><span id="_CPPv2NK15GroundTelescope9getAnglesEv"></span><span id="GroundTelescope::getAnglesC"></span><span class="target" id="class_ground_telescope_1a7295834489f4b1721b210de1bb6db9c2"></span><span class="k"><span class="pre">inline</span></span><span class="w"> </span><span class="n"><span class="pre">std</span></span><span class="p"><span class="pre">::</span></span><span class="n"><span class="pre">array</span></span><span class="p"><span class="pre">&lt;</span></span><span class="kt"><span class="pre">double</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="m"><span class="pre">2</span></span><span class="p"><span class="pre">&gt;</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">getAngles</span></span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><span class="w"> </span><span class="k"><span class="pre">const</span></span><a class="headerlink" href="#_CPPv4NK15GroundTelescope9getAnglesEv" title="Link to this definition"></a><br /></dt>
+<dd><p>Read the current mount angles. </p>
+<dl class="field-list simple">
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p>[rad] Actual unwrapped azimuth and elevation. </p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4NK15GroundTelescope8getRatesEv">
+<span id="_CPPv3NK15GroundTelescope8getRatesEv"></span><span id="_CPPv2NK15GroundTelescope8getRatesEv"></span><span id="GroundTelescope::getRatesC"></span><span class="target" id="class_ground_telescope_1af06ffa9046445b9f8e441c97c0a8252e"></span><span class="k"><span class="pre">inline</span></span><span class="w"> </span><span class="n"><span class="pre">std</span></span><span class="p"><span class="pre">::</span></span><span class="n"><span class="pre">array</span></span><span class="p"><span class="pre">&lt;</span></span><span class="kt"><span class="pre">double</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="m"><span class="pre">2</span></span><span class="p"><span class="pre">&gt;</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">getRates</span></span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><span class="w"> </span><span class="k"><span class="pre">const</span></span><a class="headerlink" href="#_CPPv4NK15GroundTelescope8getRatesEv" title="Link to this definition"></a><br /></dt>
+<dd><p>Read the current mount rates. </p>
+<dl class="field-list simple">
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p>[rad/s] Actual azimuth and elevation rates. </p>
+</dd>
+</dl>
+</dd></dl>
+
+</div>
+<div class="breathe-sectiondef docutils container">
+<p class="breathe-sectiondef-title rubric" id="breathe-section-title-public-members">Public Members</p>
+<dl class="cpp var">
+<dt class="sig sig-object cpp" id="_CPPv4N15GroundTelescope11accessInMsgE">
+<span id="_CPPv3N15GroundTelescope11accessInMsgE"></span><span id="_CPPv2N15GroundTelescope11accessInMsgE"></span><span id="GroundTelescope::accessInMsg__ReadFunctor:AccessMsgPayload:"></span><span class="target" id="class_ground_telescope_1a7d60262cc60e723329b5b09c0256e1e2"></span><a class="reference internal" href="../../../architecture/messaging/messaging.html#_CPPv4I0E11ReadFunctor" title="ReadFunctor"><span class="n"><span class="pre">ReadFunctor</span></span></a><span class="p"><span class="pre">&lt;</span></span><a class="reference internal" href="../../../architecture/msgPayloadDefC/AccessMsgPayload.html#_CPPv416AccessMsgPayload" title="AccessMsgPayload"><span class="n"><span class="pre">AccessMsgPayload</span></span></a><span class="p"><span class="pre">&gt;</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">accessInMsg</span></span></span><a class="headerlink" href="#_CPPv4N15GroundTelescope11accessInMsgE" title="Link to this definition"></a><br /></dt>
+<dd><p>Geometric access, target angles and angular rates. </p>
+</dd></dl>
+
+<dl class="cpp var">
+<dt class="sig sig-object cpp" id="_CPPv4N15GroundTelescope15visibilityInMsgE">
+<span id="_CPPv3N15GroundTelescope15visibilityInMsgE"></span><span id="_CPPv2N15GroundTelescope15visibilityInMsgE"></span><span id="GroundTelescope::visibilityInMsg__ReadFunctor:DeviceStatusMsgPayload:"></span><span class="target" id="class_ground_telescope_1aa5f02a29b6980b2766255896087b8212"></span><a class="reference internal" href="../../../architecture/messaging/messaging.html#_CPPv4I0E11ReadFunctor" title="ReadFunctor"><span class="n"><span class="pre">ReadFunctor</span></span></a><span class="p"><span class="pre">&lt;</span></span><a class="reference internal" href="../../../architecture/msgPayloadDefC/DeviceStatusMsgPayload.html#_CPPv422DeviceStatusMsgPayload" title="DeviceStatusMsgPayload"><span class="n"><span class="pre">DeviceStatusMsgPayload</span></span></a><span class="p"><span class="pre">&gt;</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">visibilityInMsg</span></span></span><a class="headerlink" href="#_CPPv4N15GroundTelescope15visibilityInMsgE" title="Link to this definition"></a><br /></dt>
+<dd><p>Optical gate for the same target. </p>
+</dd></dl>
+
+<dl class="cpp var">
+<dt class="sig sig-object cpp" id="_CPPv4N15GroundTelescope13azimuthOutMsgE">
+<span id="_CPPv3N15GroundTelescope13azimuthOutMsgE"></span><span id="_CPPv2N15GroundTelescope13azimuthOutMsgE"></span><span id="GroundTelescope::azimuthOutMsg__Message:HingedRigidBodyMsgPayload:"></span><span class="target" id="class_ground_telescope_1a26b7848ecef0b934ecec4a17bb8da4a9"></span><a class="reference internal" href="../../../architecture/messaging/messaging.html#_CPPv4I0E7Message" title="Message"><span class="n"><span class="pre">Message</span></span></a><span class="p"><span class="pre">&lt;</span></span><a class="reference internal" href="../../../architecture/msgPayloadDefC/HingedRigidBodyMsgPayload.html#_CPPv425HingedRigidBodyMsgPayload" title="HingedRigidBodyMsgPayload"><span class="n"><span class="pre">HingedRigidBodyMsgPayload</span></span></a><span class="p"><span class="pre">&gt;</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">azimuthOutMsg</span></span></span><a class="headerlink" href="#_CPPv4N15GroundTelescope13azimuthOutMsgE" title="Link to this definition"></a><br /></dt>
+<dd><p>Actual azimuth and rate. </p>
+</dd></dl>
+
+<dl class="cpp var">
+<dt class="sig sig-object cpp" id="_CPPv4N15GroundTelescope15elevationOutMsgE">
+<span id="_CPPv3N15GroundTelescope15elevationOutMsgE"></span><span id="_CPPv2N15GroundTelescope15elevationOutMsgE"></span><span id="GroundTelescope::elevationOutMsg__Message:HingedRigidBodyMsgPayload:"></span><span class="target" id="class_ground_telescope_1a5aba8946f21df10d040d9352d5b55472"></span><a class="reference internal" href="../../../architecture/messaging/messaging.html#_CPPv4I0E7Message" title="Message"><span class="n"><span class="pre">Message</span></span></a><span class="p"><span class="pre">&lt;</span></span><a class="reference internal" href="../../../architecture/msgPayloadDefC/HingedRigidBodyMsgPayload.html#_CPPv425HingedRigidBodyMsgPayload" title="HingedRigidBodyMsgPayload"><span class="n"><span class="pre">HingedRigidBodyMsgPayload</span></span></a><span class="p"><span class="pre">&gt;</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">elevationOutMsg</span></span></span><a class="headerlink" href="#_CPPv4N15GroundTelescope15elevationOutMsgE" title="Link to this definition"></a><br /></dt>
+<dd><p>Actual elevation and rate. </p>
+</dd></dl>
+
+<dl class="cpp var">
+<dt class="sig sig-object cpp" id="_CPPv4N15GroundTelescope9bskLoggerE">
+<span id="_CPPv3N15GroundTelescope9bskLoggerE"></span><span id="_CPPv2N15GroundTelescope9bskLoggerE"></span><span id="GroundTelescope::bskLogger__BSKLogger"></span><span class="target" id="class_ground_telescope_1a516cc78faf505bc0f5146faa79dcb160"></span><span class="n"><span class="pre">BSKLogger</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">bskLogger</span></span></span><a class="headerlink" href="#_CPPv4N15GroundTelescope9bskLoggerE" title="Link to this definition"></a><br /></dt>
+<dd><p>Basilisk logger. </p>
+</dd></dl>
+
+</div>
+<div class="breathe-sectiondef docutils container">
+<p class="breathe-sectiondef-title rubric" id="breathe-section-title-public-static-functions">Public Static Functions</p>
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4N15GroundTelescope12slewDurationEdd">
+<span id="_CPPv3N15GroundTelescope12slewDurationEdd"></span><span id="_CPPv2N15GroundTelescope12slewDurationEdd"></span><span id="GroundTelescope::slewDuration__double.double"></span><span class="target" id="class_ground_telescope_1a6750dd0680d7f4a2e4637541b22b8c2b"></span><span class="k"><span class="pre">static</span></span><span class="w"> </span><span class="kt"><span class="pre">double</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">slewDuration</span></span></span><span class="sig-paren">(</span><span class="kt"><span class="pre">double</span></span><span class="w"> </span><span class="n sig-param"><span class="pre">distance</span></span>, <span class="kt"><span class="pre">double</span></span><span class="w"> </span><span class="n sig-param"><span class="pre">maxRate</span></span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv4N15GroundTelescope12slewDurationEdd" title="Link to this definition"></a><br /></dt>
+<dd><p>Compute a lower bound on the time to slew one axis to a stationary target. </p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>distance</strong> – [rad] Signed angular displacement. </p></li>
+<li><p><strong>maxRate</strong> – [rad/s] Positive speed limit. </p></li>
+</ul>
+</dd>
+<dt class="field-even">Throws<span class="colon">:</span></dt>
+<dd class="field-even"><p><span><span class="cpp-expr sig sig-inline cpp"><span class="n">BasiliskError</span></span></span> – If either input is nonfinite or the speed limit is not positive. </p>
+</dd>
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p>[s] Minimum slew duration, excluding the proportional approach. </p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4N15GroundTelescope17angularSeparationENSt5arrayIdXL2EEEENSt5arrayIdXL2EEEE">
+<span id="_CPPv3N15GroundTelescope17angularSeparationENSt5arrayIdXL2EEEENSt5arrayIdXL2EEEE"></span><span id="_CPPv2N15GroundTelescope17angularSeparationENSt5arrayIdX2EEENSt5arrayIdX2EEE"></span><span id="GroundTelescope::angularSeparation__std::array:double.2:.std::array:double.2:"></span><span class="target" id="class_ground_telescope_1ae497e46997f396bef5440d5273e7f784"></span><span class="k"><span class="pre">static</span></span><span class="w"> </span><span class="kt"><span class="pre">double</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">angularSeparation</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">std</span></span><span class="p"><span class="pre">::</span></span><span class="n"><span class="pre">array</span></span><span class="p"><span class="pre">&lt;</span></span><span class="kt"><span class="pre">double</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="m"><span class="pre">2</span></span><span class="p"><span class="pre">&gt;</span></span><span class="w"> </span><span class="n sig-param"><span class="pre">firstAngles</span></span>, <span class="n"><span class="pre">std</span></span><span class="p"><span class="pre">::</span></span><span class="n"><span class="pre">array</span></span><span class="p"><span class="pre">&lt;</span></span><span class="kt"><span class="pre">double</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="m"><span class="pre">2</span></span><span class="p"><span class="pre">&gt;</span></span><span class="w"> </span><span class="n sig-param"><span class="pre">secondAngles</span></span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv4N15GroundTelescope17angularSeparationENSt5arrayIdXL2EEEENSt5arrayIdXL2EEEE" title="Link to this definition"></a><br /></dt>
+<dd><p>Compute angular separation on the sky, including near alignment and zenith. </p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>firstAngles</strong> – [rad] First azimuth and elevation. </p></li>
+<li><p><strong>secondAngles</strong> – [rad] Second azimuth and elevation. </p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>[rad] Separation in the range zero to pi. </p>
+</dd>
+</dl>
+</dd></dl>
+
+</div>
+<div class="breathe-sectiondef docutils container">
+<p class="breathe-sectiondef-title rubric" id="breathe-section-title-private-functions">Private Functions</p>
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4N15GroundTelescope21validateConfigurationEv">
+<span id="_CPPv3N15GroundTelescope21validateConfigurationEv"></span><span id="_CPPv2N15GroundTelescope21validateConfigurationEv"></span><span id="GroundTelescope::validateConfiguration"></span><span class="target" id="class_ground_telescope_1afa17855a189f215eb1d2e65cc6812860"></span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">validateConfiguration</span></span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv4N15GroundTelescope21validateConfigurationEv" title="Link to this definition"></a><br /></dt>
+<dd></dd></dl>
+
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4N15GroundTelescope13sampleSourcesEv">
+<span id="_CPPv3N15GroundTelescope13sampleSourcesEv"></span><span id="_CPPv2N15GroundTelescope13sampleSourcesEv"></span><span id="GroundTelescope::sampleSources"></span><span class="target" id="class_ground_telescope_1a03092bc66380fae4a0483c65db94879d"></span><span class="kt"><span class="pre">bool</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">sampleSources</span></span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv4N15GroundTelescope13sampleSourcesEv" title="Link to this definition"></a><br /></dt>
+<dd></dd></dl>
+
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4N15GroundTelescope10readTargetE8uint64_tR6Target">
+<span id="_CPPv3N15GroundTelescope10readTargetE8uint64_tR6Target"></span><span id="_CPPv2N15GroundTelescope10readTargetE8uint64_tR6Target"></span><span id="GroundTelescope::readTarget__uint64_t.TargetR"></span><span class="target" id="class_ground_telescope_1abbccab8dd71f37fd7abc90e6d4d7960d"></span><span class="kt"><span class="pre">bool</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">readTarget</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">uint64_t</span></span><span class="w"> </span><span class="n sig-param"><span class="pre">currentSimNanos</span></span>, <a class="reference internal" href="#_CPPv4N15GroundTelescope6TargetE" title="GroundTelescope::Target"><span class="n"><span class="pre">Target</span></span></a><span class="w"> </span><span class="p"><span class="pre">&amp;</span></span><span class="n sig-param"><span class="pre">target</span></span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv4N15GroundTelescope10readTargetE8uint64_tR6Target" title="Link to this definition"></a><br /></dt>
+<dd></dd></dl>
+
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4N15GroundTelescope4moveEdRK6Target">
+<span id="_CPPv3N15GroundTelescope4moveEdRK6Target"></span><span id="_CPPv2N15GroundTelescope4moveEdRK6Target"></span><span id="GroundTelescope::move__double.TargetCR"></span><span class="target" id="class_ground_telescope_1a8a1996374a7aa5b20ecbd455fd9621d0"></span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">move</span></span></span><span class="sig-paren">(</span><span class="kt"><span class="pre">double</span></span><span class="w"> </span><span class="n sig-param"><span class="pre">duration</span></span>, <span class="k"><span class="pre">const</span></span><span class="w"> </span><a class="reference internal" href="#_CPPv4N15GroundTelescope6TargetE" title="GroundTelescope::Target"><span class="n"><span class="pre">Target</span></span></a><span class="w"> </span><span class="p"><span class="pre">&amp;</span></span><span class="n sig-param"><span class="pre">target</span></span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv4N15GroundTelescope4moveEdRK6Target" title="Link to this definition"></a><br /></dt>
+<dd></dd></dl>
+
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4N15GroundTelescope12writeOutputsE8uint64_t">
+<span id="_CPPv3N15GroundTelescope12writeOutputsE8uint64_t"></span><span id="_CPPv2N15GroundTelescope12writeOutputsE8uint64_t"></span><span id="GroundTelescope::writeOutputs__uint64_t"></span><span class="target" id="class_ground_telescope_1af78f6a92bf08aaa0b88979b7bb7e8cdd"></span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">writeOutputs</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">uint64_t</span></span><span class="w"> </span><span class="n sig-param"><span class="pre">currentSimNanos</span></span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv4N15GroundTelescope12writeOutputsE8uint64_t" title="Link to this definition"></a><br /></dt>
+<dd></dd></dl>
+
+</div>
+<div class="breathe-sectiondef docutils container">
+<p class="breathe-sectiondef-title rubric" id="breathe-section-title-private-members">Private Members</p>
+<dl class="cpp var">
+<dt class="sig sig-object cpp" id="_CPPv4N15GroundTelescope7maxRateE">
+<span id="_CPPv3N15GroundTelescope7maxRateE"></span><span id="_CPPv2N15GroundTelescope7maxRateE"></span><span id="GroundTelescope::maxRate__std::array:double.2:"></span><span class="target" id="class_ground_telescope_1a2791462e4e213ceb0c927413dbcc99c6"></span><span class="n"><span class="pre">std</span></span><span class="p"><span class="pre">::</span></span><span class="n"><span class="pre">array</span></span><span class="p"><span class="pre">&lt;</span></span><span class="kt"><span class="pre">double</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="m"><span class="pre">2</span></span><span class="p"><span class="pre">&gt;</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">maxRate</span></span></span><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="p"><span class="pre">{</span></span><span class="m"><span class="pre">0.1</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="m"><span class="pre">0.1</span></span><span class="p"><span class="pre">}</span></span><a class="headerlink" href="#_CPPv4N15GroundTelescope7maxRateE" title="Link to this definition"></a><br /></dt>
+<dd><p>[rad/s] Positive speed limits for both axes. </p>
+</dd></dl>
+
+<dl class="cpp var">
+<dt class="sig sig-object cpp" id="_CPPv4N15GroundTelescope12trackingGainE">
+<span id="_CPPv3N15GroundTelescope12trackingGainE"></span><span id="_CPPv2N15GroundTelescope12trackingGainE"></span><span id="GroundTelescope::trackingGain__std::array:double.2:"></span><span class="target" id="class_ground_telescope_1a566da34d6e42d30f9077436cc57e0fbd"></span><span class="n"><span class="pre">std</span></span><span class="p"><span class="pre">::</span></span><span class="n"><span class="pre">array</span></span><span class="p"><span class="pre">&lt;</span></span><span class="kt"><span class="pre">double</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="m"><span class="pre">2</span></span><span class="p"><span class="pre">&gt;</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">trackingGain</span></span></span><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="p"><span class="pre">{</span></span><span class="m"><span class="pre">0.5</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="m"><span class="pre">0.5</span></span><span class="p"><span class="pre">}</span></span><a class="headerlink" href="#_CPPv4N15GroundTelescope12trackingGainE" title="Link to this definition"></a><br /></dt>
+<dd><p>[1/s] Proportional gains for both axes. </p>
+</dd></dl>
+
+<dl class="cpp var">
+<dt class="sig sig-object cpp" id="_CPPv4N15GroundTelescope13azimuthLimitsE">
+<span id="_CPPv3N15GroundTelescope13azimuthLimitsE"></span><span id="_CPPv2N15GroundTelescope13azimuthLimitsE"></span><span id="GroundTelescope::azimuthLimits__std::array:double.2:"></span><span class="target" id="class_ground_telescope_1a19e4598771b9baf5a980550fddfb3ab7"></span><span class="n"><span class="pre">std</span></span><span class="p"><span class="pre">::</span></span><span class="n"><span class="pre">array</span></span><span class="p"><span class="pre">&lt;</span></span><span class="kt"><span class="pre">double</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="m"><span class="pre">2</span></span><span class="p"><span class="pre">&gt;</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">azimuthLimits</span></span></span><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="p"><span class="pre">{</span></span><span class="o"><span class="pre">-</span></span><span class="n"><span class="pre">MPI</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="n"><span class="pre">MPI</span></span><span class="p"><span class="pre">}</span></span><a class="headerlink" href="#_CPPv4N15GroundTelescope13azimuthLimitsE" title="Link to this definition"></a><br /></dt>
+<dd><p>[rad] Lower and upper azimuth limits. </p>
+</dd></dl>
+
+<dl class="cpp var">
+<dt class="sig sig-object cpp" id="_CPPv4N15GroundTelescope15elevationLimitsE">
+<span id="_CPPv3N15GroundTelescope15elevationLimitsE"></span><span id="_CPPv2N15GroundTelescope15elevationLimitsE"></span><span id="GroundTelescope::elevationLimits__std::array:double.2:"></span><span class="target" id="class_ground_telescope_1a54140703dc2eddf080b67d1baff343b4"></span><span class="n"><span class="pre">std</span></span><span class="p"><span class="pre">::</span></span><span class="n"><span class="pre">array</span></span><span class="p"><span class="pre">&lt;</span></span><span class="kt"><span class="pre">double</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="m"><span class="pre">2</span></span><span class="p"><span class="pre">&gt;</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">elevationLimits</span></span></span><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="p"><span class="pre">{</span></span><span class="m"><span class="pre">0.0</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="n"><span class="pre">MPI_2</span></span><span class="p"><span class="pre">}</span></span><a class="headerlink" href="#_CPPv4N15GroundTelescope15elevationLimitsE" title="Link to this definition"></a><br /></dt>
+<dd><p>[rad] Lower and upper elevation limits. </p>
+</dd></dl>
+
+<dl class="cpp var">
+<dt class="sig sig-object cpp" id="_CPPv4N15GroundTelescope13initialAnglesE">
+<span id="_CPPv3N15GroundTelescope13initialAnglesE"></span><span id="_CPPv2N15GroundTelescope13initialAnglesE"></span><span id="GroundTelescope::initialAngles__std::array:double.2:"></span><span class="target" id="class_ground_telescope_1aebcfc47e57a6afe9b43c2c9d21ae36a9"></span><span class="n"><span class="pre">std</span></span><span class="p"><span class="pre">::</span></span><span class="n"><span class="pre">array</span></span><span class="p"><span class="pre">&lt;</span></span><span class="kt"><span class="pre">double</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="m"><span class="pre">2</span></span><span class="p"><span class="pre">&gt;</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">initialAngles</span></span></span><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="p"><span class="pre">{</span></span><span class="m"><span class="pre">0.0</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="m"><span class="pre">0.0</span></span><span class="p"><span class="pre">}</span></span><a class="headerlink" href="#_CPPv4N15GroundTelescope13initialAnglesE" title="Link to this definition"></a><br /></dt>
+<dd><p>[rad] Initial azimuth and elevation. </p>
+</dd></dl>
+
+<dl class="cpp var">
+<dt class="sig sig-object cpp" id="_CPPv4N15GroundTelescope17pointingToleranceE">
+<span id="_CPPv3N15GroundTelescope17pointingToleranceE"></span><span id="_CPPv2N15GroundTelescope17pointingToleranceE"></span><span id="GroundTelescope::pointingTolerance__double"></span><span class="target" id="class_ground_telescope_1a113133ba1215018e8ff4da88ba617fb9"></span><span class="kt"><span class="pre">double</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">pointingTolerance</span></span></span><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="m"><span class="pre">0.002</span></span><a class="headerlink" href="#_CPPv4N15GroundTelescope17pointingToleranceE" title="Link to this definition"></a><br /></dt>
+<dd><p>[rad] Maximum sky separation for tracking. </p>
+</dd></dl>
+
+<dl class="cpp var">
+<dt class="sig sig-object cpp" id="_CPPv4N15GroundTelescope13rateToleranceE">
+<span id="_CPPv3N15GroundTelescope13rateToleranceE"></span><span id="_CPPv2N15GroundTelescope13rateToleranceE"></span><span id="GroundTelescope::rateTolerance__double"></span><span class="target" id="class_ground_telescope_1a8227f32210448c18f88bfe80566ec05c"></span><span class="kt"><span class="pre">double</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">rateTolerance</span></span></span><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="m"><span class="pre">0.002</span></span><a class="headerlink" href="#_CPPv4N15GroundTelescope13rateToleranceE" title="Link to this definition"></a><br /></dt>
+<dd><p>[rad/s] Maximum rate error on each axis for tracking. </p>
+</dd></dl>
+
+<dl class="cpp var">
+<dt class="sig sig-object cpp" id="_CPPv4N15GroundTelescope11maxInputAgeE">
+<span id="_CPPv3N15GroundTelescope11maxInputAgeE"></span><span id="_CPPv2N15GroundTelescope11maxInputAgeE"></span><span id="GroundTelescope::maxInputAge__double"></span><span class="target" id="class_ground_telescope_1a4741655eda12e58f4860d812ec0e27d4"></span><span class="kt"><span class="pre">double</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">maxInputAge</span></span></span><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="m"><span class="pre">1.0</span></span><a class="headerlink" href="#_CPPv4N15GroundTelescope11maxInputAgeE" title="Link to this definition"></a><br /></dt>
+<dd><p>[s] Maximum age of either input, inclusive. </p>
+</dd></dl>
+
+<dl class="cpp var">
+<dt class="sig sig-object cpp" id="_CPPv4N15GroundTelescope13pointingErrorE">
+<span id="_CPPv3N15GroundTelescope13pointingErrorE"></span><span id="_CPPv2N15GroundTelescope13pointingErrorE"></span><span id="GroundTelescope::pointingError__double"></span><span class="target" id="class_ground_telescope_1acbb7113185c859a41d7d248161c3f6d1"></span><span class="kt"><span class="pre">double</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">pointingError</span></span></span><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="n"><span class="pre">std</span></span><span class="p"><span class="pre">::</span></span><span class="n"><span class="pre">numeric_limits</span></span><span class="p"><span class="pre">&lt;</span></span><span class="kt"><span class="pre">double</span></span><span class="p"><span class="pre">&gt;</span></span><span class="p"><span class="pre">::</span></span><span class="n"><span class="pre">quiet_NaN</span></span><span class="p"><span class="pre">(</span></span><span class="p"><span class="pre">)</span></span><a class="headerlink" href="#_CPPv4N15GroundTelescope13pointingErrorE" title="Link to this definition"></a><br /></dt>
+<dd><p>[rad] Sky separation or NaN when unavailable. </p>
+</dd></dl>
+
+<dl class="cpp var">
+<dt class="sig sig-object cpp" id="_CPPv4N15GroundTelescope6statusE">
+<span id="_CPPv3N15GroundTelescope6statusE"></span><span id="_CPPv2N15GroundTelescope6statusE"></span><span id="GroundTelescope::status__ss"></span><span class="target" id="class_ground_telescope_1aa175703bf3bc762e020cd76c3c80c559"></span><span class="n"><span class="pre">std</span></span><span class="p"><span class="pre">::</span></span><span class="n"><span class="pre">string</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">status</span></span></span><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="s"><span class="pre">&quot;IDLE&quot;</span></span><a class="headerlink" href="#_CPPv4N15GroundTelescope6statusE" title="Link to this definition"></a><br /></dt>
+<dd><p>IDLE, WAITING, SLEWING or TRACKING. </p>
+</dd></dl>
+
+<dl class="cpp var">
+<dt class="sig sig-object cpp" id="_CPPv4N15GroundTelescope6reasonE">
+<span id="_CPPv3N15GroundTelescope6reasonE"></span><span id="_CPPv2N15GroundTelescope6reasonE"></span><span id="GroundTelescope::reason__ss"></span><span class="target" id="class_ground_telescope_1a4a40783df4e6f2e6a39d447f0ef0d94f"></span><span class="n"><span class="pre">std</span></span><span class="p"><span class="pre">::</span></span><span class="n"><span class="pre">string</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">reason</span></span></span><a class="headerlink" href="#_CPPv4N15GroundTelescope6reasonE" title="Link to this definition"></a><br /></dt>
+<dd><p>Reason for waiting, empty when idle or following a target. </p>
+</dd></dl>
+
+<dl class="cpp var">
+<dt class="sig sig-object cpp" id="_CPPv4N15GroundTelescope6anglesE">
+<span id="_CPPv3N15GroundTelescope6anglesE"></span><span id="_CPPv2N15GroundTelescope6anglesE"></span><span id="GroundTelescope::angles__std::array:double.2:"></span><span class="target" id="class_ground_telescope_1a96394a26f1ba694a34e2ce600932b664"></span><span class="n"><span class="pre">std</span></span><span class="p"><span class="pre">::</span></span><span class="n"><span class="pre">array</span></span><span class="p"><span class="pre">&lt;</span></span><span class="kt"><span class="pre">double</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="m"><span class="pre">2</span></span><span class="p"><span class="pre">&gt;</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">angles</span></span></span><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="p"><span class="pre">{</span></span><span class="p"><span class="pre">}</span></span><a class="headerlink" href="#_CPPv4N15GroundTelescope6anglesE" title="Link to this definition"></a><br /></dt>
+<dd><p>[rad] Current mount angles. </p>
+</dd></dl>
+
+<dl class="cpp var">
+<dt class="sig sig-object cpp" id="_CPPv4N15GroundTelescope5ratesE">
+<span id="_CPPv3N15GroundTelescope5ratesE"></span><span id="_CPPv2N15GroundTelescope5ratesE"></span><span id="GroundTelescope::rates__std::array:double.2:"></span><span class="target" id="class_ground_telescope_1a7b1366591be86f2d377902c4b870e005"></span><span class="n"><span class="pre">std</span></span><span class="p"><span class="pre">::</span></span><span class="n"><span class="pre">array</span></span><span class="p"><span class="pre">&lt;</span></span><span class="kt"><span class="pre">double</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="m"><span class="pre">2</span></span><span class="p"><span class="pre">&gt;</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">rates</span></span></span><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="p"><span class="pre">{</span></span><span class="p"><span class="pre">}</span></span><a class="headerlink" href="#_CPPv4N15GroundTelescope5ratesE" title="Link to this definition"></a><br /></dt>
+<dd><p>[rad/s] Current mount rates. </p>
+</dd></dl>
+
+<dl class="cpp var">
+<dt class="sig sig-object cpp" id="_CPPv4N15GroundTelescope8lastTimeE">
+<span id="_CPPv3N15GroundTelescope8lastTimeE"></span><span id="_CPPv2N15GroundTelescope8lastTimeE"></span><span id="GroundTelescope::lastTime__uint64_t"></span><span class="target" id="class_ground_telescope_1ac0bc662bb9194ba7bc46aee29b29007d"></span><span class="n"><span class="pre">uint64_t</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">lastTime</span></span></span><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="m"><span class="pre">0</span></span><a class="headerlink" href="#_CPPv4N15GroundTelescope8lastTimeE" title="Link to this definition"></a><br /></dt>
+<dd><p>[ns] Previous sample time. </p>
+</dd></dl>
+
+<dl class="cpp var">
+<dt class="sig sig-object cpp" id="_CPPv4N15GroundTelescope12wasAvailableE">
+<span id="_CPPv3N15GroundTelescope12wasAvailableE"></span><span id="_CPPv2N15GroundTelescope12wasAvailableE"></span><span id="GroundTelescope::wasAvailable__b"></span><span class="target" id="class_ground_telescope_1a69bc6cb82481e9efbb2a3100b6e12190"></span><span class="kt"><span class="pre">bool</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">wasAvailable</span></span></span><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="k"><span class="pre">false</span></span><a class="headerlink" href="#_CPPv4N15GroundTelescope12wasAvailableE" title="Link to this definition"></a><br /></dt>
+<dd></dd></dl>
+
+<dl class="cpp var">
+<dt class="sig sig-object cpp" id="_CPPv4N15GroundTelescope14previousAccessE">
+<span id="_CPPv3N15GroundTelescope14previousAccessE"></span><span id="_CPPv2N15GroundTelescope14previousAccessE"></span><span id="GroundTelescope::previousAccess__ReadFunctor:AccessMsgPayload:"></span><span class="target" id="class_ground_telescope_1ac233c2b11e3be314392b50d30409a146"></span><a class="reference internal" href="../../../architecture/messaging/messaging.html#_CPPv4I0E11ReadFunctor" title="ReadFunctor"><span class="n"><span class="pre">ReadFunctor</span></span></a><span class="p"><span class="pre">&lt;</span></span><a class="reference internal" href="../../../architecture/msgPayloadDefC/AccessMsgPayload.html#_CPPv416AccessMsgPayload" title="AccessMsgPayload"><span class="n"><span class="pre">AccessMsgPayload</span></span></a><span class="p"><span class="pre">&gt;</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">previousAccess</span></span></span><a class="headerlink" href="#_CPPv4N15GroundTelescope14previousAccessE" title="Link to this definition"></a><br /></dt>
+<dd></dd></dl>
+
+<dl class="cpp var">
+<dt class="sig sig-object cpp" id="_CPPv4N15GroundTelescope18previousVisibilityE">
+<span id="_CPPv3N15GroundTelescope18previousVisibilityE"></span><span id="_CPPv2N15GroundTelescope18previousVisibilityE"></span><span id="GroundTelescope::previousVisibility__ReadFunctor:DeviceStatusMsgPayload:"></span><span class="target" id="class_ground_telescope_1ac53c19de1d1bece7cc62af5682b30ec1"></span><a class="reference internal" href="../../../architecture/messaging/messaging.html#_CPPv4I0E11ReadFunctor" title="ReadFunctor"><span class="n"><span class="pre">ReadFunctor</span></span></a><span class="p"><span class="pre">&lt;</span></span><a class="reference internal" href="../../../architecture/msgPayloadDefC/DeviceStatusMsgPayload.html#_CPPv422DeviceStatusMsgPayload" title="DeviceStatusMsgPayload"><span class="n"><span class="pre">DeviceStatusMsgPayload</span></span></a><span class="p"><span class="pre">&gt;</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">previousVisibility</span></span></span><a class="headerlink" href="#_CPPv4N15GroundTelescope18previousVisibilityE" title="Link to this definition"></a><br /></dt>
+<dd></dd></dl>
+
+</div>
+<dl class="cpp struct">
+<dt class="sig sig-object cpp" id="_CPPv4N15GroundTelescope6TargetE">
+<span id="_CPPv3N15GroundTelescope6TargetE"></span><span id="_CPPv2N15GroundTelescope6TargetE"></span><span id="GroundTelescope::Target"></span><span class="target" id="struct_ground_telescope_1_1_target"></span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">Target</span></span></span><a class="headerlink" href="#_CPPv4N15GroundTelescope6TargetE" title="Link to this definition"></a><br /></dt>
+<dd><div class="breathe-sectiondef docutils container">
+<p class="breathe-sectiondef-title rubric" id="breathe-section-title-public-members">Public Members</p>
+<dl class="cpp var">
+<dt class="sig sig-object cpp" id="_CPPv4N15GroundTelescope6Target6anglesE">
+<span id="_CPPv3N15GroundTelescope6Target6anglesE"></span><span id="_CPPv2N15GroundTelescope6Target6anglesE"></span><span id="GroundTelescope::Target::angles__std::array:double.2:"></span><span class="target" id="struct_ground_telescope_1_1_target_1a290fc8d12699858181d013e9ba279efa"></span><span class="n"><span class="pre">std</span></span><span class="p"><span class="pre">::</span></span><span class="n"><span class="pre">array</span></span><span class="p"><span class="pre">&lt;</span></span><span class="kt"><span class="pre">double</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="m"><span class="pre">2</span></span><span class="p"><span class="pre">&gt;</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">angles</span></span></span><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="p"><span class="pre">{</span></span><span class="p"><span class="pre">}</span></span><a class="headerlink" href="#_CPPv4N15GroundTelescope6Target6anglesE" title="Link to this definition"></a><br /></dt>
+<dd></dd></dl>
+
+<dl class="cpp var">
+<dt class="sig sig-object cpp" id="_CPPv4N15GroundTelescope6Target5ratesE">
+<span id="_CPPv3N15GroundTelescope6Target5ratesE"></span><span id="_CPPv2N15GroundTelescope6Target5ratesE"></span><span id="GroundTelescope::Target::rates__std::array:double.2:"></span><span class="target" id="struct_ground_telescope_1_1_target_1aa97a34b39caa1b7fb622f79da0d7b1c2"></span><span class="n"><span class="pre">std</span></span><span class="p"><span class="pre">::</span></span><span class="n"><span class="pre">array</span></span><span class="p"><span class="pre">&lt;</span></span><span class="kt"><span class="pre">double</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="m"><span class="pre">2</span></span><span class="p"><span class="pre">&gt;</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">rates</span></span></span><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="p"><span class="pre">{</span></span><span class="p"><span class="pre">}</span></span><a class="headerlink" href="#_CPPv4N15GroundTelescope6Target5ratesE" title="Link to this definition"></a><br /></dt>
+<dd></dd></dl>
+
+</div>
+</dd></dl>
+
+</dd></dl>
+
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="../facetedSpacecraftProjectedArea/_UnitTest/test_facetedSpacecraftProjectedArea.html" class="btn btn-neutral float-left" title="test_facetedSpacecraftProjectedArea" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="_UnitTest/index.html" class="btn btn-neutral float-right" title="_UnitTest" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2026, Autonomous Vehicle Systems (AVS) Laboratory.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(false);
+      });
+  </script> 
+
+</body>
+</html>

@@ -1,0 +1,455 @@
+
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../../../../../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>test_gravity &mdash; Basilisk 2.13.0b0
+ documentation</title>
+      <link rel="stylesheet" type="text/css" href="../../../../../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../../../../../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../../../../../_static/graphviz.css?v=4ae1632d" />
+      <link rel="stylesheet" type="text/css" href="../../../../../_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" type="text/css" href="../../../../../_static/css/custom.css?v=76b26ab1" />
+
+  
+      <script src="../../../../../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../../../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../../../../../_static/documentation_options.js?v=b7a2d835"></script>
+      <script src="../../../../../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../../../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script src="../../../../../_static/clipboard.min.js?v=a7894cd8"></script>
+      <script src="../../../../../_static/copybutton.js?v=3cd7d658"></script>
+      <script src="../../../../../_static/js/sidebar.js?v=d885a88b"></script>
+      <script src="../../../../../_static/js/image-viewer.js?v=2f0cd447"></script>
+      <script src="../../../../../_static/js/sticky-tables.js?v=230b6c4d"></script>
+    <script src="../../../../../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../../../../../genindex.html" />
+    <link rel="search" title="Search" href="../../../../../search.html" />
+    <link rel="next" title="C++ Module: stochasticAtmDensity" href="../../stochasticAtmDensity/stochasticAtmDensity.html" />
+    <link rel="prev" title="_UnitTest" href="index.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search"  style="background: #CFB87C" >
+  
+
+          
+          
+          <a href="../../../../../index.html">
+            
+              <img src="../../../../../_static/Basilisk-Logo.png" class="logo" alt="Logo"/>
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../../../../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+  
+  <span class="beta-label bsk-logo-beta" role="img"
+        aria-label="Beta documentation for the upcoming Basilisk release"
+        title="Documentation for the upcoming Basilisk release">BETA</span>
+  
+  <nav class="bsk-version-switcher" aria-label="Documentation version">
+    <a href="https://avslab.github.io/basilisk/"
+       >Latest stable</a>
+    <a href="https://avslab.github.io/basilisk/develop/"
+       aria-current="true">Beta</a>
+  </nav>
+
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Basilisk:</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../../../../../Install.html">Install</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../../Build.html">Building from Source</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../../Learn.html">Learning Basilisk</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../../Support.html">Support</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="../../../../index.html">Documentation</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="../../../../architecture/index.html">architecture</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../fswAlgorithms/index.html">fswAlgorithms</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../moduleTemplates/index.html">moduleTemplates</a></li>
+<li class="toctree-l2 current"><a class="reference internal" href="../../../index.html">simulation</a><ul class="current">
+<li class="toctree-l3"><a class="reference internal" href="../../../communication/index.html">communication</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../deviceInterface/index.html">deviceInterface</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../dynamics/index.html">dynamics</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../environment/index.html">environment</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../forceTorque/index.html">forceTorque</a></li>
+<li class="toctree-l3 current"><a class="reference internal" href="../../index.html">mujocoDynamics</a><ul class="current">
+<li class="toctree-l4"><a class="reference internal" href="../../_GeneralModuleFiles/index.html">_GeneralModuleFiles</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../cmdForceInertialToForceAtSite/cmdForceInertialToForceAtSite.html">cmdForceInertialToForceAtSite</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../igbmAtmDensity/igbmAtmDensity.html">igbmAtmDensity</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../JointPIDController/JointPIDController.html">JointPIDController</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../linearTimeInvariantSystem/index.html">linearTimeInvariantSystem</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../MJJointReactionForces/MJJointReactionForces.html">MJJointReactionForces</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../MJSystemCoM/MJSystemCoM.html">MJSystemCoM</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../MJSystemMassMatrix/MJSystemMassMatrix.html">MJSystemMassMatrix</a></li>
+<li class="toctree-l4 current"><a class="reference internal" href="../NBodyGravity.html">NBodyGravity</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../stochasticAtmDensity/stochasticAtmDensity.html">stochasticAtmDensity</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../stochasticDragCoeff/stochasticDragCoeff.html">stochasticDragCoeff</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../thrOnTimeToForce/thrOnTimeToForce.html">thrOnTimeToForce</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="../../../navigation/index.html">navigation</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../onboardDataHandling/index.html">onboardDataHandling</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../power/index.html">power</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../sensors/index.html">sensors</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../simSynch/simSynch.html">simSynch</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../thermal/index.html">thermal</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../vizard/index.html">vizard</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../utilities/index.html">utilities</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../../supportData.html">Support Data Files</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../../ExternalSites.html">External Sites</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">BSK_SDK:</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../../../../Extensions/overview.html">About Extensions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../../Extensions/installing.html">Installing Basilisk Extensions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../../Extensions/writing.html">Quick Start: Writing a Basilisk Extension</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">BSK_RL:</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference external" href="https://avslab.github.io/bsk_rl/">Documentation</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Vizard:</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../../../../Vizard/Vizard.html">About Vizard</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../../Vizard/VizardDownload.html">Download</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../../Vizard/buildFromSource/index.html">Building from Source</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../../Vizard/VizardReleaseNotes.html">Release Notes</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../../Vizard/VizardGUI.html">User Guide</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../../Vizard/vizardAdvanced/index.html">Advanced Features</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../../Vizard/vizardGallery.html">Video Gallery</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu"  style="background: #CFB87C" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../../../../index.html">Basilisk</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content style-external-links">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../../../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../../../../index.html">Documentation</a></li>
+          <li class="breadcrumb-item"><a href="../../../index.html">simulation</a></li>
+          <li class="breadcrumb-item"><a href="../../index.html">mujocoDynamics</a></li>
+          <li class="breadcrumb-item"><a href="../NBodyGravity.html"><span class="module-type-label module-type-cpp">C++</span> Module: NBodyGravity</a></li>
+          <li class="breadcrumb-item"><a href="index.html">_UnitTest</a></li>
+      <li class="breadcrumb-item active">test_gravity</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../../../../../_sources/Documentation/simulation/mujocoDynamics/NBodyGravity/_UnitTest/test_gravity.rst.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="test-gravity">
+<span id="id1"></span><h1>test_gravity<a class="headerlink" href="#test-gravity" title="Link to this heading"></a></h1>
+<div class="toctree-wrapper compound">
+</div>
+<dl class="py function" id="module-test_gravity">
+<dt class="sig sig-object py" id="test_gravity.loadSatelliteTrajectory">
+<span class="sig-prename descclassname"><span class="pre">test_gravity.</span></span><span class="sig-name descname"><span class="pre">loadSatelliteTrajectory</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">utcCalInit</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">stopTimeSeconds</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">float</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">dtSeconds</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">float</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../../../../_modules/test_gravity.html#loadSatelliteTrajectory"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#test_gravity.loadSatelliteTrajectory" title="Link to this definition"></a></dt>
+<dd><p>Loads the trajectory of a GPS satellite from SPICE kernels from the
+given date (<code class="docutils literal notranslate"><span class="pre">utcCalInit</span></code>), for <code class="docutils literal notranslate"><span class="pre">stopTimeSeconds</span></code> seconds, with the position
+reported every <code class="docutils literal notranslate"><span class="pre">dtSeconds</span></code> seconds.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="test_gravity.test_disabled_source_at_central_body">
+<span class="sig-prename descclassname"><span class="pre">test_gravity.</span></span><span class="sig-name descname"><span class="pre">test_disabled_source_at_central_body</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../../../../../_modules/test_gravity.html#test_disabled_source_at_central_body"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#test_gravity.test_disabled_source_at_central_body" title="Link to this definition"></a></dt>
+<dd><p>A disabled source at the central body must contribute zero indirect acceleration.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="test_gravity.test_dumbbell">
+<span class="sig-prename descclassname"><span class="pre">test_gravity.</span></span><span class="sig-name descname"><span class="pre">test_dumbbell</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">showPlots</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">initialAngularRate</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../../../../_modules/test_gravity.html#test_dumbbell"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#test_gravity.test_dumbbell" title="Link to this definition"></a></dt>
+<dd><p>Test gravity on a compound spacecraft made up of two point masses
+rigidly connected but separated by 200 m:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>  _____
+ /     \            &lt;----------- 200 m -----------&gt;
+| Earth |          O---------------@---------------O
+ \_____/        'left'          'center'         'right'
+</pre></div>
+</div>
+<p>The ‘left’ body starts closer to the Earth. The ‘right’ body has the same
+mass as the ‘left’ body and starts further from the Earth. The ‘left’, ‘right’,
+and center of the Earth are initially located in the same line. ‘center’ is
+a “fictitious” (zero-mass) body that we can use to represent the center of
+mass of the spacecraft.</p>
+<p>If <code class="docutils literal notranslate"><span class="pre">initialAngularRate</span></code> is True, then the total configuration is given
+an angular velocity equal to 2pi over the period of the orbit, which means
+that the body will tend to rotate about its center once every time the
+spacecraft rotates about the Earth. If <code class="docutils literal notranslate"><span class="pre">initialAngularRate</span></code> is False, then
+no initial rotation rate is given</p>
+<p>We can check two things:</p>
+<ul class="simple">
+<li><p>The center of mass of this spacecraft should maintain constant
+orbital parameters given that this is a point-mass problem and
+all bodies are rigidly connected.</p></li>
+<li><p>The two bodies are far apart enough for the gravity gradient to
+be noticeable over an orbit. The gradient will tend to
+keep the line connecting the two masses parallel to the line connecting
+the Earth to the spacecraft (keep the spacecraft pointing towards Earth).</p></li>
+</ul>
+<blockquote>
+<div><ul class="simple">
+<li><p>If <code class="docutils literal notranslate"><span class="pre">initialAngularRate</span></code> is True, then the initial angular rate
+is such that this pointing is also maintained. Since we have both
+the initial rate and gravity gradient favoring this alignment, we can
+expect the alignment to indeed be maintained exactly through the orbit.</p></li>
+<li><p>If <code class="docutils literal notranslate"><span class="pre">initialAngularRate</span></code> is False, then alignment will not be maintained
+exactly, but the gradient is strong enough that we can expect the “inner”
+body to always remain closer to Earth than the “outer” body, since it feels
+a stronger gravity pull.</p></li>
+</ul>
+</div></blockquote>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="test_gravity.test_factory_source_without_attitude">
+<span class="sig-prename descclassname"><span class="pre">test_gravity.</span></span><span class="sig-name descname"><span class="pre">test_factory_source_without_attitude</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../../../../../_modules/test_gravity.html#test_factory_source_without_attitude"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#test_gravity.test_factory_source_without_attitude" title="Link to this definition"></a></dt>
+<dd><p>Verify that a position-only factory ephemeris uses an inertial attitude.</p>
+<section id="validation-test-description">
+<h2>Validation Test Description<a class="headerlink" href="#validation-test-description" title="Link to this heading"></a></h2>
+<p>A factory-created central gravity body receives a linked planet-state
+message containing position but leaving <code class="docutils literal notranslate"><span class="pre">J20002Pfix</span></code> at its all-zero
+default.  The test applies this source to a unit-mass MuJoCo body and
+compares the resulting force with point-mass gravity.</p>
+</section>
+<section id="test-parameter-discussion">
+<h2>Test Parameter Discussion<a class="headerlink" href="#test-parameter-discussion" title="Link to this heading"></a></h2>
+<p>The source has a nonzero position in the ephemeris reference frame, while
+the MuJoCo body is initialized seven million meters from the central body.
+This exercises the central-body translation and the missing-attitude
+fallback through the shared <code class="docutils literal notranslate"><span class="pre">GravBodyData</span></code> path.</p>
+</section>
+<section id="description-of-variables-being-tested">
+<h2>Description of Variables Being Tested<a class="headerlink" href="#description-of-variables-being-tested" title="Link to this heading"></a></h2>
+<p>The test verifies that <code class="docutils literal notranslate"><span class="pre">massFixedForceOutMsg.force_S</span></code> is finite and
+equals the analytical point-mass force in the inertially aligned body frame.</p>
+</section>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="test_gravity.test_first_ephemeris_write">
+<span class="sig-prename descclassname"><span class="pre">test_gravity.</span></span><span class="sig-name descname"><span class="pre">test_first_ephemeris_write</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">connection</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../../../../_modules/test_gravity.html#test_first_ephemeris_write"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#test_gravity.test_first_ephemeris_write" title="Link to this definition"></a></dt>
+<dd><p>Reject an unwritten selected input, then accept its first sample at time zero.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="test_gravity.test_gps">
+<span class="sig-prename descclassname"><span class="pre">test_gravity.</span></span><span class="sig-name descname"><span class="pre">test_gps</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">showPlots</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">bool</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">useSphericalHarmonics</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">bool</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">useThirdBodies</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">bool</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../../../../_modules/test_gravity.html#test_gps"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#test_gravity.test_gps" title="Link to this definition"></a></dt>
+<dd><p>Compares the trajectory produced by Basilisk with the true trajectory
+of a GPS satellite, as obtained from SPICE kernels.</p>
+<p>The <code class="docutils literal notranslate"><span class="pre">useSphericalHarmonics</span></code> and <code class="docutils literal notranslate"><span class="pre">useThirdBodies</span></code> entries can be used to
+tune the accuracy of the gravity model, and thus how close should the
+Basilisk result be to the SPICE data.</p>
+<p>The satellite state is initialized from SPICE, then propagated with Basilisk
+for 1 hour. The final state is expected to match the SPICE state at the time
+by:</p>
+<ul class="simple">
+<li><p>&lt; 300 m if point mass gravity is used.</p></li>
+<li><p>&lt; 30 m if spherical harmonics is used by no third-body effects.</p></li>
+<li><p>&lt; 30 m if spherical harmonics and third-body effects are considered.</p></li>
+</ul>
+<p>Note that the inclusion of third body effects seems to have no effect on the
+accuracy. Something that should be investigated further.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="test_gravity.test_gravity_at_scene_stages">
+<span class="sig-prename descclassname"><span class="pre">test_gravity.</span></span><span class="sig-name descname"><span class="pre">test_gravity_at_scene_stages</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">solver</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">start</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">step</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../../../../_modules/test_gravity.html#test_gravity_at_scene_stages"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#test_gravity.test_gravity_at_scene_stages" title="Link to this definition"></a></dt>
+<dd><p>Check gravity and callback ticks for signed, fractional, and out-of-step stages.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="test_gravity.test_long_ephemeris_diagnostic">
+<span class="sig-prename descclassname"><span class="pre">test_gravity.</span></span><span class="sig-name descname"><span class="pre">test_long_ephemeris_diagnostic</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">identifier</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../../../../_modules/test_gravity.html#test_long_ephemeris_diagnostic"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#test_gravity.test_long_ephemeris_diagnostic" title="Link to this definition"></a></dt>
+<dd><p>Preserve the failure reason and complete model and source names in Python.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>identifier</strong> – Long ASCII or UTF-8 text used in both identifiers.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="test_gravity.test_missing_source_ephemeris">
+<span class="sig-prename descclassname"><span class="pre">test_gravity.</span></span><span class="sig-name descname"><span class="pre">test_missing_source_ephemeris</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">missing_central</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../../../../_modules/test_gravity.html#test_missing_source_ephemeris"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#test_gravity.test_missing_source_ephemeris" title="Link to this definition"></a></dt>
+<dd><p>A missing central or perturbing source must prevent every force write.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="test_gravity.test_moving_central_and_third_body">
+<span class="sig-prename descclassname"><span class="pre">test_gravity.</span></span><span class="sig-name descname"><span class="pre">test_moving_central_and_third_body</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../../../../../_modules/test_gravity.html#test_moving_central_and_third_body"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#test_gravity.test_moving_central_and_third_body" title="Link to this definition"></a></dt>
+<dd><p>Both terms of differential gravity use the source and origin at the evaluation epoch.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="test_gravity.test_mujocoVsSpacecraft">
+<span class="sig-prename descclassname"><span class="pre">test_gravity.</span></span><span class="sig-name descname"><span class="pre">test_mujocoVsSpacecraft</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">showPlots</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">bool</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">useSpice</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">bool</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">useSphericalHarmonics</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">bool</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">useThirdBodies</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">bool</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../../../../_modules/test_gravity.html#test_mujocoVsSpacecraft"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#test_gravity.test_mujocoVsSpacecraft" title="Link to this definition"></a></dt>
+<dd><p>Tests that the same scenario (simple LEO orbit with only gravity)
+produces the same results when running with a <code class="docutils literal notranslate"><span class="pre">spacecraft.Spacecraft</span></code>
+dynamical object and a <code class="docutils literal notranslate"><span class="pre">mujoco.MJScene</span></code>.</p>
+<p>If <code class="docutils literal notranslate"><span class="pre">showPlots</span></code> is <code class="docutils literal notranslate"><span class="pre">True</span></code>, the scenario is run for 24 hr and the
+differences are shown in plots. If it’s <code class="docutils literal notranslate"><span class="pre">False</span></code>, then the scenario
+is only run for 10 seconds and an assertion is raised if the results
+disagree on a very tight tolerances.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="test_gravity.test_pointMass">
+<span class="sig-prename descclassname"><span class="pre">test_gravity.</span></span><span class="sig-name descname"><span class="pre">test_pointMass</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">showPlots</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../../../../_modules/test_gravity.html#test_pointMass"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#test_gravity.test_pointMass" title="Link to this definition"></a></dt>
+<dd><p>Test that the gravity model with point-mass gravity conserves the
+initial orbital elements after two orbits.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="test_gravity.test_registered_model_change">
+<span class="sig-prename descclassname"><span class="pre">test_gravity.</span></span><span class="sig-name descname"><span class="pre">test_registered_model_change</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">change</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../../../../_modules/test_gravity.html#test_registered_model_change"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#test_gravity.test_registered_model_change" title="Link to this definition"></a></dt>
+<dd><p>Preserve the last force after a model error and resume publication after reset.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>change</strong> – Change to the registered body after its first successful evaluation.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="test_gravity.test_rotating_harmonic_source">
+<span class="sig-prename descclassname"><span class="pre">test_gravity.</span></span><span class="sig-name descname"><span class="pre">test_rotating_harmonic_source</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../../../../../_modules/test_gravity.html#test_rotating_harmonic_source"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#test_gravity.test_rotating_harmonic_source" title="Link to this definition"></a></dt>
+<dd><p>A held tesseral field rotates forward and backward from its non-identity sampled attitude.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="test_gravity.test_same_tick_source_rewrite">
+<span class="sig-prename descclassname"><span class="pre">test_gravity.</span></span><span class="sig-name descname"><span class="pre">test_same_tick_source_rewrite</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../../../../../_modules/test_gravity.html#test_same_tick_source_rewrite"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#test_gravity.test_same_tick_source_rewrite" title="Link to this definition"></a></dt>
+<dd><p>Retry a failed stage and refresh both target forces when the same sample tick is rewritten.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="test_gravity.test_shared_gravity_model">
+<span class="sig-prename descclassname"><span class="pre">test_gravity.</span></span><span class="sig-name descname"><span class="pre">test_shared_gravity_model</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">model_type</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../../../../_modules/test_gravity.html#test_shared_gravity_model"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#test_gravity.test_shared_gravity_model" title="Link to this definition"></a></dt>
+<dd><p>Reject conflicting model ownership before reset mutates the model.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>model_type</strong> – Built-in gravity model shared by two distinct bodies.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="test_gravity.test_shared_model_without_conflicting_bodies">
+<span class="sig-prename descclassname"><span class="pre">test_gravity.</span></span><span class="sig-name descname"><span class="pre">test_shared_model_without_conflicting_bodies</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">from_body</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../../../../_modules/test_gravity.html#test_shared_model_without_conflicting_bodies"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#test_gravity.test_shared_model_without_conflicting_bodies" title="Link to this definition"></a></dt>
+<dd><p>Allow reuse when no second body can overwrite the model’s parameters.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>from_body</strong> – Register one body twice or use one manually configured model.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="test_gravity.test_source_at_origin">
+<span class="sig-prename descclassname"><span class="pre">test_gravity.</span></span><span class="sig-name descname"><span class="pre">test_source_at_origin</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../../../../../_modules/test_gravity.html#test_source_at_origin"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#test_gravity.test_source_at_origin" title="Link to this definition"></a></dt>
+<dd><p>Accept a single unlinked source and a written all-zero ephemeris at the origin.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="test_gravity.test_standalone_factory_source_initialization">
+<span class="sig-prename descclassname"><span class="pre">test_gravity.</span></span><span class="sig-name descname"><span class="pre">test_standalone_factory_source_initialization</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../../../../../_modules/test_gravity.html#test_standalone_factory_source_initialization"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#test_gravity.test_standalone_factory_source_initialization" title="Link to this definition"></a></dt>
+<dd><p>Require explicit initialization of a standalone factory point mass with nonzero GM.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="test_gravity.test_standalone_polyhedral_source_initialization">
+<span class="sig-prename descclassname"><span class="pre">test_gravity.</span></span><span class="sig-name descname"><span class="pre">test_standalone_polyhedral_source_initialization</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../../../../../_modules/test_gravity.html#test_standalone_polyhedral_source_initialization"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#test_gravity.test_standalone_polyhedral_source_initialization" title="Link to this definition"></a></dt>
+<dd><p>Reject a loaded polyhedral mesh until body initialization prepares it for evaluation.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="test_gravity.test_standalone_source_query">
+<span class="sig-prename descclassname"><span class="pre">test_gravity.</span></span><span class="sig-name descname"><span class="pre">test_standalone_source_query</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">registered_count</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../../../../_modules/test_gravity.html#test_standalone_source_query"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#test_gravity.test_standalone_source_query" title="Link to this definition"></a></dt>
+<dd><p>Evaluate a standalone source independently of the registered gravity sources.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="test_gravity.test_standalone_source_without_model">
+<span class="sig-prename descclassname"><span class="pre">test_gravity.</span></span><span class="sig-name descname"><span class="pre">test_standalone_source_without_model</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">from_body</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../../../../_modules/test_gravity.html#test_standalone_source_without_model"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#test_gravity.test_standalone_source_without_model" title="Link to this definition"></a></dt>
+<dd><p>Reject a missing model on the selected source before evaluating its field.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="test_gravity.test_unwritten_ephemeris_stops_scene">
+<span class="sig-prename descclassname"><span class="pre">test_gravity.</span></span><span class="sig-name descname"><span class="pre">test_unwritten_ephemeris_stops_scene</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../../../../../_modules/test_gravity.html#test_unwritten_ephemeris_stops_scene"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#test_gravity.test_unwritten_ephemeris_stops_scene" title="Link to this definition"></a></dt>
+<dd><p>Verify that a missing ephemeris stops the first MuJoCo integration step.</p>
+<section id="id2">
+<h2>Validation Test Description<a class="headerlink" href="#id2" title="Link to this heading"></a></h2>
+<p>Register a free body and a point mass with a linked, unwritten ephemeris.
+Attempt to advance the scene by one second.</p>
+</section>
+<section id="id3">
+<h2>Test Parameter Discussion<a class="headerlink" href="#id3" title="Link to this heading"></a></h2>
+<p>The body starts at rest one kilometer from the origin with built-in gravity disabled.</p>
+</section>
+<section id="id4">
+<h2>Description of Variables Being Tested<a class="headerlink" href="#id4" title="Link to this heading"></a></h2>
+<p>The scene time, position and velocity must remain at their initial values,
+and the gravity module must leave the target force unwritten.</p>
+</section>
+</dd></dl>
+
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="index.html" class="btn btn-neutral float-left" title="_UnitTest" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="../../stochasticAtmDensity/stochasticAtmDensity.html" class="btn btn-neutral float-right" title="C++ Module: stochasticAtmDensity" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2026, Autonomous Vehicle Systems (AVS) Laboratory.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(false);
+      });
+  </script> 
+
+</body>
+</html>

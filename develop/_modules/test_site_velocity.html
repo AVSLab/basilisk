@@ -1,0 +1,817 @@
+
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>test_site_velocity &mdash; Basilisk 2.13.0b0
+ documentation</title>
+      <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../_static/graphviz.css?v=4ae1632d" />
+      <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" type="text/css" href="../_static/css/custom.css?v=76b26ab1" />
+
+  
+      <script src="../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../_static/documentation_options.js?v=b7a2d835"></script>
+      <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
+      <script src="../_static/copybutton.js?v=3cd7d658"></script>
+      <script src="../_static/js/sidebar.js?v=d885a88b"></script>
+      <script src="../_static/js/image-viewer.js?v=2f0cd447"></script>
+      <script src="../_static/js/sticky-tables.js?v=230b6c4d"></script>
+    <script src="../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search"  style="background: #CFB87C" >
+  
+
+          
+          
+          <a href="../index.html">
+            
+              <img src="../_static/Basilisk-Logo.png" class="logo" alt="Logo"/>
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+  
+  <span class="beta-label bsk-logo-beta" role="img"
+        aria-label="Beta documentation for the upcoming Basilisk release"
+        title="Documentation for the upcoming Basilisk release">BETA</span>
+  
+  <nav class="bsk-version-switcher" aria-label="Documentation version">
+    <a href="https://avslab.github.io/basilisk/"
+       >Latest stable</a>
+    <a href="https://avslab.github.io/basilisk/develop/"
+       aria-current="true">Beta</a>
+  </nav>
+
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Basilisk:</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../Install.html">Install</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../Build.html">Building from Source</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../Learn.html">Learning Basilisk</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../Support.html">Support</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../Documentation/index.html">Documentation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../supportData.html">Support Data Files</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../ExternalSites.html">External Sites</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">BSK_SDK:</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../Extensions/overview.html">About Extensions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../Extensions/installing.html">Installing Basilisk Extensions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../Extensions/writing.html">Quick Start: Writing a Basilisk Extension</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">BSK_RL:</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference external" href="https://avslab.github.io/bsk_rl/">Documentation</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Vizard:</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../Vizard/Vizard.html">About Vizard</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../Vizard/VizardDownload.html">Download</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../Vizard/buildFromSource/index.html">Building from Source</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../Vizard/VizardReleaseNotes.html">Release Notes</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../Vizard/VizardGUI.html">User Guide</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../Vizard/vizardAdvanced/index.html">Advanced Features</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../Vizard/vizardGallery.html">Video Gallery</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu"  style="background: #CFB87C" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../index.html">Basilisk</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content style-external-links">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="index.html">Module code</a></li>
+      <li class="breadcrumb-item active">test_site_velocity</li>
+      <li class="wy-breadcrumbs-aside">
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <h1>Source code for test_site_velocity</h1><div class="highlight"><pre>
+<span></span><span class="c1">#</span>
+<span class="c1">#  ISC License</span>
+<span class="c1">#</span>
+<span class="c1">#  Copyright (c) 2026, Autonomous Vehicle Systems Lab, University of Colorado at Boulder</span>
+<span class="c1">#</span>
+<span class="c1">#  Permission to use, copy, modify, and/or distribute this software for any</span>
+<span class="c1">#  purpose with or without fee is hereby granted, provided that the above</span>
+<span class="c1">#  copyright notice and this permission notice appear in all copies.</span>
+<span class="c1">#</span>
+<span class="c1">#  THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES</span>
+<span class="c1">#  WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF</span>
+<span class="c1">#  MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR</span>
+<span class="c1">#  ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES</span>
+<span class="c1">#  WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN</span>
+<span class="c1">#  ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF</span>
+<span class="c1">#  OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">os</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">pytest</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">Basilisk</span><span class="w"> </span><span class="kn">import</span> <span class="n">hasBuildFeature</span>
+
+<span class="n">mujocoEnabled</span> <span class="o">=</span> <span class="n">hasBuildFeature</span><span class="p">(</span><span class="s2">"mujoco"</span><span class="p">)</span>
+<span class="n">pytestmark</span> <span class="o">=</span> <span class="n">pytest</span><span class="o">.</span><span class="n">mark</span><span class="o">.</span><span class="n">skipif</span><span class="p">(</span>
+    <span class="ow">not</span> <span class="n">mujocoEnabled</span><span class="p">,</span>
+    <span class="n">reason</span><span class="o">=</span><span class="s2">"Requires Basilisk built with --mujoco True"</span><span class="p">,</span>
+<span class="p">)</span>
+<span class="k">if</span> <span class="n">mujocoEnabled</span><span class="p">:</span>
+    <span class="kn">from</span><span class="w"> </span><span class="nn">Basilisk.simulation</span><span class="w"> </span><span class="kn">import</span> <span class="n">linearTranslationOneDOFStateEffector</span><span class="p">,</span> <span class="n">mujoco</span><span class="p">,</span> <span class="n">spacecraft</span><span class="p">,</span> <span class="n">svIntegrators</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">Basilisk.architecture</span><span class="w"> </span><span class="kn">import</span> <span class="n">messaging</span><span class="p">,</span> <span class="n">sysModel</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">Basilisk.architecture.bskLogging</span><span class="w"> </span><span class="kn">import</span> <span class="n">BasiliskError</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">Basilisk.utilities</span><span class="w"> </span><span class="kn">import</span> <span class="n">SimulationBaseClass</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">Basilisk.utilities</span><span class="w"> </span><span class="kn">import</span> <span class="n">macros</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">pytest</span>
+
+<span class="n">TEST_FOLDER</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">dirname</span><span class="p">(</span><span class="vm">__file__</span><span class="p">)</span>
+<span class="n">XML_PATH</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">TEST_FOLDER</span><span class="si">}</span><span class="s2">/sat_hub_only.xml"</span>
+
+<span class="n">ROTATED_SITE_XML</span> <span class="o">=</span> <span class="s2">"""</span>
+<span class="s2">&lt;mujoco&gt;</span>
+<span class="s2">  &lt;option gravity="0 0 0"/&gt;</span>
+<span class="s2">  &lt;worldbody&gt;</span>
+<span class="s2">    &lt;body name="hub"&gt;</span>
+<span class="s2">      &lt;freejoint/&gt;</span>
+<span class="s2">      &lt;geom type="sphere" size="0.1" mass="1"/&gt;</span>
+<span class="s2">      &lt;site name="rotated" quat="0.7071067811865476 0 0 0.7071067811865476"/&gt;</span>
+<span class="s2">    &lt;/body&gt;</span>
+<span class="s2">  &lt;/worldbody&gt;</span>
+<span class="s2">&lt;/mujoco&gt;</span>
+<span class="s2">"""</span>
+
+<span class="n">SLIDER_SITE_XML</span> <span class="o">=</span> <span class="s2">"""</span>
+<span class="s2">&lt;mujoco&gt;</span>
+<span class="s2">  &lt;option gravity="0 0 0"/&gt;</span>
+<span class="s2">  &lt;worldbody&gt;</span>
+<span class="s2">    &lt;body name="slider"&gt;</span>
+<span class="s2">      &lt;joint name="slide" type="slide" axis="1 0 0"/&gt;</span>
+<span class="s2">      &lt;geom type="sphere" size="0.1" mass="1"/&gt;</span>
+<span class="s2">      &lt;site name="tip"/&gt;</span>
+<span class="s2">    &lt;/body&gt;</span>
+<span class="s2">  &lt;/worldbody&gt;</span>
+<span class="s2">&lt;/mujoco&gt;</span>
+<span class="s2">"""</span>
+
+
+<div class="viewcode-block" id="PublicationProbe">
+<a class="viewcode-back" href="../Documentation/simulation/mujocoDynamics/_GeneralModuleFiles/_UnitTest/test_site_velocity.html#test_site_velocity.PublicationProbe">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">PublicationProbe</span><span class="p">(</span><span class="n">sysModel</span><span class="o">.</span><span class="n">SysModel</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Record site-message header state from within integration stages."""</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">reader</span><span class="p">):</span>
+        <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">()</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">reader</span> <span class="o">=</span> <span class="n">reader</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">samples</span> <span class="o">=</span> <span class="p">[]</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">UpdateState</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">CurrentSimNanos</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""Record whether the site message was written at this stage time."""</span>
+        <span class="n">is_written</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">reader</span><span class="o">.</span><span class="n">isWritten</span><span class="p">()</span>
+        <span class="n">write_time</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">reader</span><span class="o">.</span><span class="n">timeWritten</span><span class="p">()</span> <span class="k">if</span> <span class="n">is_written</span> <span class="k">else</span> <span class="kc">None</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">samples</span><span class="o">.</span><span class="n">append</span><span class="p">((</span><span class="n">CurrentSimNanos</span><span class="p">,</span> <span class="n">is_written</span><span class="p">,</span> <span class="n">write_time</span><span class="p">))</span></div>
+
+
+
+<div class="viewcode-block" id="DirectJointStateMutator">
+<a class="viewcode-back" href="../Documentation/simulation/mujocoDynamics/_GeneralModuleFiles/_UnitTest/test_site_velocity.html#test_site_velocity.DirectJointStateMutator">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">DirectJointStateMutator</span><span class="p">(</span><span class="n">sysModel</span><span class="o">.</span><span class="n">SysModel</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Mutate joint records without using scene-aware joint setters."""</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">joint</span><span class="p">):</span>
+        <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">()</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">joint</span> <span class="o">=</span> <span class="n">joint</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">UpdateState</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">CurrentSimNanos</span><span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">joint</span><span class="o">.</span><span class="n">getPositionState</span><span class="p">()</span><span class="o">.</span><span class="n">setState</span><span class="p">([[</span><span class="mf">2.5</span><span class="p">]])</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">joint</span><span class="o">.</span><span class="n">getVelocityState</span><span class="p">()</span><span class="o">.</span><span class="n">setState</span><span class="p">([[</span><span class="o">-</span><span class="mf">0.75</span><span class="p">]])</span></div>
+
+
+
+<div class="viewcode-block" id="SiteStateProbe">
+<a class="viewcode-back" href="../Documentation/simulation/mujocoDynamics/_GeneralModuleFiles/_UnitTest/test_site_velocity.html#test_site_velocity.SiteStateProbe">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">SiteStateProbe</span><span class="p">(</span><span class="n">sysModel</span><span class="o">.</span><span class="n">SysModel</span><span class="p">):</span>
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">site</span><span class="p">):</span>
+        <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">()</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">site</span> <span class="o">=</span> <span class="n">site</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">samples</span> <span class="o">=</span> <span class="p">[]</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">UpdateState</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">CurrentSimNanos</span><span class="p">):</span>
+        <span class="n">state</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">site</span><span class="o">.</span><span class="n">stateOutMsg</span><span class="o">.</span><span class="n">read</span><span class="p">()</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">samples</span><span class="o">.</span><span class="n">append</span><span class="p">(</span>
+            <span class="p">(</span><span class="n">state</span><span class="o">.</span><span class="n">r_BN_N</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">state</span><span class="o">.</span><span class="n">v_BN_N</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span>
+        <span class="p">)</span></div>
+
+
+
+<div class="viewcode-block" id="test_siteVelocity">
+<a class="viewcode-back" href="../Documentation/simulation/mujocoDynamics/_GeneralModuleFiles/_UnitTest/test_site_velocity.html#test_site_velocity.test_siteVelocity">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">test_siteVelocity</span><span class="p">():</span>
+<span class="w">    </span><span class="sd">"""Test the velocity output of sites."""</span>
+
+    <span class="n">dt</span> <span class="o">=</span> <span class="mi">1</span> <span class="c1"># s</span>
+    <span class="n">tf</span> <span class="o">=</span> <span class="mi">30</span> <span class="c1"># s</span>
+
+    <span class="c1"># Create sim, process, and task</span>
+    <span class="n">scSim</span> <span class="o">=</span> <span class="n">SimulationBaseClass</span><span class="o">.</span><span class="n">SimBaseClass</span><span class="p">()</span>
+    <span class="n">dynProcess</span> <span class="o">=</span> <span class="n">scSim</span><span class="o">.</span><span class="n">CreateNewProcess</span><span class="p">(</span><span class="s2">"test"</span><span class="p">)</span>
+    <span class="n">dynProcess</span><span class="o">.</span><span class="n">addTask</span><span class="p">(</span><span class="n">scSim</span><span class="o">.</span><span class="n">CreateNewTask</span><span class="p">(</span><span class="s2">"test"</span><span class="p">,</span> <span class="n">macros</span><span class="o">.</span><span class="n">sec2nano</span><span class="p">(</span><span class="n">dt</span><span class="p">)))</span>
+
+    <span class="c1"># Create scene</span>
+    <span class="n">scene</span> <span class="o">=</span> <span class="n">mujoco</span><span class="o">.</span><span class="n">MJScene</span><span class="o">.</span><span class="n">fromFile</span><span class="p">(</span><span class="n">XML_PATH</span><span class="p">)</span>
+    <span class="n">scSim</span><span class="o">.</span><span class="n">AddModelToTask</span><span class="p">(</span><span class="s2">"test"</span><span class="p">,</span> <span class="n">scene</span><span class="p">)</span>
+
+    <span class="c1"># Set initial conditions</span>
+    <span class="n">initialPosition</span> <span class="o">=</span> <span class="p">[</span><span class="mf">1.5</span><span class="p">,</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span><span class="mf">0.75</span><span class="p">]</span>
+    <span class="n">initialVelocity</span> <span class="o">=</span> <span class="p">[</span><span class="mf">5e-3</span><span class="p">,</span><span class="o">-</span><span class="mf">5e-3</span><span class="p">,</span><span class="mf">5e-3</span><span class="p">]</span>
+    <span class="n">initialAttitude</span> <span class="o">=</span> <span class="p">[</span><span class="mf">0.15</span><span class="p">,</span><span class="o">-</span><span class="mf">0.1</span><span class="p">,</span><span class="mf">0.1</span><span class="p">]</span>
+    <span class="n">initialAttitudeRate</span> <span class="o">=</span> <span class="p">[</span><span class="mf">0.01</span><span class="p">,</span><span class="o">-</span><span class="mf">0.01</span><span class="p">,</span><span class="mf">0.005</span><span class="p">]</span>
+
+    <span class="c1"># Save body state through recorder</span>
+    <span class="n">bodyStateRecorder</span> <span class="o">=</span> <span class="n">scene</span><span class="o">.</span><span class="n">getBody</span><span class="p">(</span><span class="s2">"hub"</span><span class="p">)</span><span class="o">.</span><span class="n">getOrigin</span><span class="p">()</span><span class="o">.</span><span class="n">stateOutMsg</span><span class="o">.</span><span class="n">recorder</span><span class="p">()</span>
+    <span class="n">scSim</span><span class="o">.</span><span class="n">AddModelToTask</span><span class="p">(</span><span class="s2">"test"</span><span class="p">,</span> <span class="n">bodyStateRecorder</span><span class="p">)</span>
+
+    <span class="c1"># Initialize sim</span>
+    <span class="n">scSim</span><span class="o">.</span><span class="n">InitializeSimulation</span><span class="p">()</span>
+    <span class="n">scSim</span><span class="o">.</span><span class="n">ConfigureStopTime</span><span class="p">(</span><span class="n">macros</span><span class="o">.</span><span class="n">sec2nano</span><span class="p">(</span><span class="n">tf</span><span class="p">))</span>
+
+    <span class="c1"># Set initial states</span>
+    <span class="n">scene</span><span class="o">.</span><span class="n">getBody</span><span class="p">(</span><span class="s2">"hub"</span><span class="p">)</span><span class="o">.</span><span class="n">setPosition</span><span class="p">(</span><span class="n">initialPosition</span><span class="p">)</span>
+    <span class="n">scene</span><span class="o">.</span><span class="n">getBody</span><span class="p">(</span><span class="s2">"hub"</span><span class="p">)</span><span class="o">.</span><span class="n">setVelocity</span><span class="p">(</span><span class="n">initialVelocity</span><span class="p">)</span>
+    <span class="n">scene</span><span class="o">.</span><span class="n">getBody</span><span class="p">(</span><span class="s2">"hub"</span><span class="p">)</span><span class="o">.</span><span class="n">setAttitude</span><span class="p">(</span><span class="n">initialAttitude</span><span class="p">)</span>
+    <span class="n">scene</span><span class="o">.</span><span class="n">getBody</span><span class="p">(</span><span class="s2">"hub"</span><span class="p">)</span><span class="o">.</span><span class="n">setAttitudeRate</span><span class="p">(</span><span class="n">initialAttitudeRate</span><span class="p">)</span>
+
+    <span class="c1"># run sim</span>
+    <span class="n">scSim</span><span class="o">.</span><span class="n">ExecuteSimulation</span><span class="p">()</span>
+
+    <span class="c1"># validate the simulation output values</span>
+    <span class="n">v_BN_N</span> <span class="o">=</span> <span class="n">bodyStateRecorder</span><span class="o">.</span><span class="n">v_BN_N</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span>
+    <span class="n">omega_BN_B</span> <span class="o">=</span> <span class="n">bodyStateRecorder</span><span class="o">.</span><span class="n">omega_BN_B</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span>
+
+    <span class="n">np</span><span class="o">.</span><span class="n">testing</span><span class="o">.</span><span class="n">assert_allclose</span><span class="p">(</span><span class="n">v_BN_N</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="n">initialVelocity</span><span class="p">),</span> <span class="n">rtol</span><span class="o">=</span><span class="mf">1e-8</span><span class="p">,</span>
+                               <span class="n">err_msg</span><span class="o">=</span><span class="sa">f</span><span class="s2">"Linear velocity </span><span class="si">{</span><span class="n">v_BN_N</span><span class="si">}</span><span class="s2"> not close to expected </span><span class="si">{</span><span class="n">initialVelocity</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+    <span class="n">np</span><span class="o">.</span><span class="n">testing</span><span class="o">.</span><span class="n">assert_allclose</span><span class="p">(</span><span class="n">omega_BN_B</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="n">initialAttitudeRate</span><span class="p">),</span> <span class="n">rtol</span><span class="o">=</span><span class="mf">1e-8</span><span class="p">,</span>
+                               <span class="n">err_msg</span><span class="o">=</span><span class="sa">f</span><span class="s2">"Angular velocity </span><span class="si">{</span><span class="n">omega_BN_B</span><span class="si">}</span><span class="s2"> not close to expected </span><span class="si">{</span><span class="n">initialAttitudeRate</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span></div>
+
+
+
+<div class="viewcode-block" id="test_rotated_site_angular_velocity">
+<a class="viewcode-back" href="../Documentation/simulation/mujocoDynamics/_GeneralModuleFiles/_UnitTest/test_site_velocity.html#test_site_velocity.test_rotated_site_angular_velocity">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">test_rotated_site_angular_velocity</span><span class="p">():</span>
+<span class="w">    </span><span class="sd">"""A rotated site reports global angular velocity in its local frame."""</span>
+    <span class="n">dt</span> <span class="o">=</span> <span class="mf">0.1</span>  <span class="c1"># [s]</span>
+    <span class="n">sc_sim</span> <span class="o">=</span> <span class="n">SimulationBaseClass</span><span class="o">.</span><span class="n">SimBaseClass</span><span class="p">()</span>
+    <span class="n">process</span> <span class="o">=</span> <span class="n">sc_sim</span><span class="o">.</span><span class="n">CreateNewProcess</span><span class="p">(</span><span class="s2">"test"</span><span class="p">)</span>
+    <span class="n">process</span><span class="o">.</span><span class="n">addTask</span><span class="p">(</span><span class="n">sc_sim</span><span class="o">.</span><span class="n">CreateNewTask</span><span class="p">(</span><span class="s2">"test"</span><span class="p">,</span> <span class="n">macros</span><span class="o">.</span><span class="n">sec2nano</span><span class="p">(</span><span class="n">dt</span><span class="p">)))</span>
+
+    <span class="n">scene</span> <span class="o">=</span> <span class="n">mujoco</span><span class="o">.</span><span class="n">MJScene</span><span class="p">(</span><span class="n">ROTATED_SITE_XML</span><span class="p">)</span>
+    <span class="n">sc_sim</span><span class="o">.</span><span class="n">AddModelToTask</span><span class="p">(</span><span class="s2">"test"</span><span class="p">,</span> <span class="n">scene</span><span class="p">)</span>
+    <span class="n">sc_sim</span><span class="o">.</span><span class="n">InitializeSimulation</span><span class="p">()</span>
+    <span class="n">scene</span><span class="o">.</span><span class="n">getBody</span><span class="p">(</span><span class="s2">"hub"</span><span class="p">)</span><span class="o">.</span><span class="n">setAttitudeRate</span><span class="p">([</span><span class="mf">0.1</span><span class="p">,</span> <span class="mf">0.2</span><span class="p">,</span> <span class="mf">0.3</span><span class="p">])</span>
+    <span class="n">sc_sim</span><span class="o">.</span><span class="n">ConfigureStopTime</span><span class="p">(</span><span class="n">macros</span><span class="o">.</span><span class="n">sec2nano</span><span class="p">(</span><span class="n">dt</span><span class="p">))</span>
+    <span class="n">sc_sim</span><span class="o">.</span><span class="n">ExecuteSimulation</span><span class="p">()</span>
+
+    <span class="n">state</span> <span class="o">=</span> <span class="n">scene</span><span class="o">.</span><span class="n">getSite</span><span class="p">(</span><span class="s2">"rotated"</span><span class="p">)</span><span class="o">.</span><span class="n">stateOutMsg</span><span class="o">.</span><span class="n">read</span><span class="p">()</span>
+    <span class="n">np</span><span class="o">.</span><span class="n">testing</span><span class="o">.</span><span class="n">assert_allclose</span><span class="p">(</span>
+        <span class="n">state</span><span class="o">.</span><span class="n">omega_BN_B</span><span class="p">,</span>
+        <span class="p">[</span><span class="mf">0.2</span><span class="p">,</span> <span class="o">-</span><span class="mf">0.1</span><span class="p">,</span> <span class="mf">0.3</span><span class="p">],</span>
+        <span class="n">atol</span><span class="o">=</span><span class="mf">1e-14</span><span class="p">,</span>
+    <span class="p">)</span></div>
+
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">test_explicit_forward_detects_direct_joint_state_mutation</span><span class="p">():</span>
+    <span class="n">scene</span> <span class="o">=</span> <span class="n">mujoco</span><span class="o">.</span><span class="n">MJScene</span><span class="p">(</span><span class="n">SLIDER_SITE_XML</span><span class="p">)</span>
+    <span class="n">joint</span> <span class="o">=</span> <span class="n">scene</span><span class="o">.</span><span class="n">getBody</span><span class="p">(</span><span class="s2">"slider"</span><span class="p">)</span><span class="o">.</span><span class="n">getScalarJoint</span><span class="p">(</span><span class="s2">"slide"</span><span class="p">)</span>
+    <span class="n">site</span> <span class="o">=</span> <span class="n">scene</span><span class="o">.</span><span class="n">getSite</span><span class="p">(</span><span class="s2">"tip"</span><span class="p">)</span>
+    <span class="n">mutator</span> <span class="o">=</span> <span class="n">DirectJointStateMutator</span><span class="p">(</span><span class="n">joint</span><span class="p">)</span>
+    <span class="n">probe</span> <span class="o">=</span> <span class="n">SiteStateProbe</span><span class="p">(</span><span class="n">site</span><span class="p">)</span>
+
+    <span class="n">scene</span><span class="o">.</span><span class="n">AddModelToDynamicsTask</span><span class="p">(</span><span class="n">mutator</span><span class="p">,</span> <span class="mi">100</span><span class="p">)</span>
+    <span class="n">scene</span><span class="o">.</span><span class="n">AddFwdKinematicsToDynamicsTask</span><span class="p">(</span><span class="mi">50</span><span class="p">)</span>
+    <span class="n">scene</span><span class="o">.</span><span class="n">AddModelToDynamicsTask</span><span class="p">(</span><span class="n">probe</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span>
+    <span class="n">scene</span><span class="o">.</span><span class="n">Reset</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
+
+    <span class="n">scene</span><span class="o">.</span><span class="n">integrateState</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span>
+
+    <span class="k">assert</span> <span class="n">probe</span><span class="o">.</span><span class="n">samples</span>
+    <span class="n">np</span><span class="o">.</span><span class="n">testing</span><span class="o">.</span><span class="n">assert_allclose</span><span class="p">(</span>
+        <span class="n">probe</span><span class="o">.</span><span class="n">samples</span><span class="p">,</span>
+        <span class="n">np</span><span class="o">.</span><span class="n">tile</span><span class="p">([</span><span class="mf">2.5</span><span class="p">,</span> <span class="o">-</span><span class="mf">0.75</span><span class="p">],</span> <span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">probe</span><span class="o">.</span><span class="n">samples</span><span class="p">),</span> <span class="mi">1</span><span class="p">)),</span>
+        <span class="n">atol</span><span class="o">=</span><span class="mf">1e-14</span><span class="p">,</span>
+    <span class="p">)</span>
+
+
+<div class="viewcode-block" id="test_site_messages_publish_stage_and_final_states">
+<a class="viewcode-back" href="../Documentation/simulation/mujocoDynamics/_GeneralModuleFiles/_UnitTest/test_site_velocity.html#test_site_velocity.test_site_messages_publish_stage_and_final_states">[docs]</a>
+<span class="nd">@pytest</span><span class="o">.</span><span class="n">mark</span><span class="o">.</span><span class="n">parametrize</span><span class="p">(</span><span class="s2">"extra_eom_call"</span><span class="p">,</span> <span class="p">[</span><span class="kc">False</span><span class="p">,</span> <span class="kc">True</span><span class="p">])</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">test_site_messages_publish_stage_and_final_states</span><span class="p">(</span><span class="n">extra_eom_call</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Joint-state integration preserves stage and final site publication."""</span>
+    <span class="n">dt</span> <span class="o">=</span> <span class="mf">0.1</span>  <span class="c1"># [s]</span>
+    <span class="n">sc_sim</span> <span class="o">=</span> <span class="n">SimulationBaseClass</span><span class="o">.</span><span class="n">SimBaseClass</span><span class="p">()</span>
+    <span class="n">process</span> <span class="o">=</span> <span class="n">sc_sim</span><span class="o">.</span><span class="n">CreateNewProcess</span><span class="p">(</span><span class="s2">"test"</span><span class="p">)</span>
+    <span class="n">process</span><span class="o">.</span><span class="n">addTask</span><span class="p">(</span><span class="n">sc_sim</span><span class="o">.</span><span class="n">CreateNewTask</span><span class="p">(</span><span class="s2">"test"</span><span class="p">,</span> <span class="n">macros</span><span class="o">.</span><span class="n">sec2nano</span><span class="p">(</span><span class="n">dt</span><span class="p">)))</span>
+
+    <span class="n">scene</span> <span class="o">=</span> <span class="n">mujoco</span><span class="o">.</span><span class="n">MJScene</span><span class="p">(</span><span class="n">ROTATED_SITE_XML</span><span class="p">)</span>
+    <span class="n">scene</span><span class="o">.</span><span class="n">extraEoMCall</span> <span class="o">=</span> <span class="n">extra_eom_call</span>
+    <span class="n">sc_sim</span><span class="o">.</span><span class="n">AddModelToTask</span><span class="p">(</span><span class="s2">"test"</span><span class="p">,</span> <span class="n">scene</span><span class="p">)</span>
+
+    <span class="n">site</span> <span class="o">=</span> <span class="n">scene</span><span class="o">.</span><span class="n">getSite</span><span class="p">(</span><span class="s2">"rotated"</span><span class="p">)</span>
+    <span class="n">reader</span> <span class="o">=</span> <span class="n">site</span><span class="o">.</span><span class="n">stateOutMsg</span><span class="o">.</span><span class="n">addSubscriber</span><span class="p">()</span>
+    <span class="n">probe</span> <span class="o">=</span> <span class="n">PublicationProbe</span><span class="p">(</span><span class="n">reader</span><span class="p">)</span>
+    <span class="n">scene</span><span class="o">.</span><span class="n">AddModelToDynamicsTask</span><span class="p">(</span><span class="n">probe</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span>
+
+    <span class="n">sc_sim</span><span class="o">.</span><span class="n">InitializeSimulation</span><span class="p">()</span>
+    <span class="n">scene</span><span class="o">.</span><span class="n">getBody</span><span class="p">(</span><span class="s2">"hub"</span><span class="p">)</span><span class="o">.</span><span class="n">setPosition</span><span class="p">([</span><span class="mf">2.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">])</span>  <span class="c1"># [m]</span>
+    <span class="n">scene</span><span class="o">.</span><span class="n">getBody</span><span class="p">(</span><span class="s2">"hub"</span><span class="p">)</span><span class="o">.</span><span class="n">setVelocity</span><span class="p">([</span><span class="mf">1.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">])</span>  <span class="c1"># [m/s]</span>
+    <span class="n">sc_sim</span><span class="o">.</span><span class="n">ConfigureStopTime</span><span class="p">(</span><span class="n">macros</span><span class="o">.</span><span class="n">sec2nano</span><span class="p">(</span><span class="n">dt</span><span class="p">))</span>
+    <span class="n">sc_sim</span><span class="o">.</span><span class="n">ExecuteSimulation</span><span class="p">()</span>
+
+    <span class="n">positive_stage_samples</span> <span class="o">=</span> <span class="p">[</span>
+        <span class="n">sample</span> <span class="k">for</span> <span class="n">sample</span> <span class="ow">in</span> <span class="n">probe</span><span class="o">.</span><span class="n">samples</span> <span class="k">if</span> <span class="n">sample</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">&gt;</span> <span class="mi">0</span>
+    <span class="p">]</span>
+    <span class="k">assert</span> <span class="n">positive_stage_samples</span>
+    <span class="k">assert</span> <span class="nb">all</span><span class="p">(</span>
+        <span class="n">is_written</span> <span class="ow">and</span> <span class="n">write_time</span> <span class="o">==</span> <span class="n">stage_time</span>
+        <span class="k">for</span> <span class="n">stage_time</span><span class="p">,</span> <span class="n">is_written</span><span class="p">,</span> <span class="n">write_time</span> <span class="ow">in</span> <span class="n">positive_stage_samples</span>
+    <span class="p">)</span>
+    <span class="k">assert</span> <span class="n">reader</span><span class="o">.</span><span class="n">isWritten</span><span class="p">()</span>
+    <span class="n">final_state</span> <span class="o">=</span> <span class="n">site</span><span class="o">.</span><span class="n">stateOutMsg</span><span class="o">.</span><span class="n">read</span><span class="p">()</span>
+    <span class="k">assert</span> <span class="n">reader</span><span class="o">.</span><span class="n">timeWritten</span><span class="p">()</span> <span class="o">==</span> <span class="n">macros</span><span class="o">.</span><span class="n">sec2nano</span><span class="p">(</span><span class="n">dt</span><span class="p">)</span>
+    <span class="k">assert</span> <span class="n">final_state</span><span class="o">.</span><span class="n">r_BN_N</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">==</span> <span class="n">pytest</span><span class="o">.</span><span class="n">approx</span><span class="p">(</span><span class="mf">2.0</span> <span class="o">+</span> <span class="n">dt</span><span class="p">)</span></div>
+
+
+
+<div class="viewcode-block" id="test_accepted_clocks_at_multi_year_epoch">
+<a class="viewcode-back" href="../Documentation/simulation/mujocoDynamics/_GeneralModuleFiles/_UnitTest/test_site_velocity.html#test_site_velocity.test_accepted_clocks_at_multi_year_epoch">[docs]</a>
+<span class="nd">@pytest</span><span class="o">.</span><span class="n">mark</span><span class="o">.</span><span class="n">parametrize</span><span class="p">(</span><span class="s2">"extra_eom_call"</span><span class="p">,</span> <span class="p">[</span><span class="kc">False</span><span class="p">,</span> <span class="kc">True</span><span class="p">])</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">test_accepted_clocks_at_multi_year_epoch</span><span class="p">(</span><span class="n">extra_eom_call</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Check the integer publications and the native clock through a reset and an Euler step."""</span>
+    <span class="n">scene</span> <span class="o">=</span> <span class="n">mujoco</span><span class="o">.</span><span class="n">MJScene</span><span class="p">(</span><span class="n">SLIDER_SITE_XML</span><span class="p">)</span>
+    <span class="n">scene</span><span class="o">.</span><span class="n">extraEoMCall</span> <span class="o">=</span> <span class="n">extra_eom_call</span>
+    <span class="n">scene</span><span class="o">.</span><span class="n">setIntegrator</span><span class="p">(</span><span class="n">svIntegrators</span><span class="o">.</span><span class="n">svIntegratorEuler</span><span class="p">(</span><span class="n">scene</span><span class="p">))</span>
+    <span class="n">body</span> <span class="o">=</span> <span class="n">scene</span><span class="o">.</span><span class="n">getBody</span><span class="p">(</span><span class="s2">"slider"</span><span class="p">)</span>
+    <span class="n">joint</span> <span class="o">=</span> <span class="n">body</span><span class="o">.</span><span class="n">getScalarJoint</span><span class="p">(</span><span class="s2">"slide"</span><span class="p">)</span>
+    <span class="n">site</span> <span class="o">=</span> <span class="n">body</span><span class="o">.</span><span class="n">getOrigin</span><span class="p">()</span><span class="o">.</span><span class="n">stateOutMsg</span><span class="o">.</span><span class="n">addSubscriber</span><span class="p">()</span>
+    <span class="n">mass</span> <span class="o">=</span> <span class="n">body</span><span class="o">.</span><span class="n">massPropertiesOutMsg</span><span class="o">.</span><span class="n">addSubscriber</span><span class="p">()</span>
+    <span class="n">mass_rate</span> <span class="o">=</span> <span class="n">messaging</span><span class="o">.</span><span class="n">SCMassPropsMsgPayload</span><span class="p">()</span>
+    <span class="n">mass_rate</span><span class="o">.</span><span class="n">massSC</span> <span class="o">=</span> <span class="mf">0.25</span>  <span class="c1"># [kg/s]</span>
+    <span class="n">mass_rate_msg</span> <span class="o">=</span> <span class="n">messaging</span><span class="o">.</span><span class="n">SCMassPropsMsg</span><span class="p">()</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="n">mass_rate</span><span class="p">)</span>
+    <span class="n">body</span><span class="o">.</span><span class="n">derivativeMassPropertiesInMsg</span><span class="o">.</span><span class="n">subscribeTo</span><span class="p">(</span><span class="n">mass_rate_msg</span><span class="p">)</span>
+    <span class="n">readers</span> <span class="o">=</span> <span class="p">[</span><span class="n">site</span><span class="p">,</span> <span class="n">scene</span><span class="o">.</span><span class="n">stateOutMsg</span><span class="o">.</span><span class="n">addSubscriber</span><span class="p">(),</span> <span class="n">mass</span><span class="p">,</span>
+               <span class="n">joint</span><span class="o">.</span><span class="n">stateOutMsg</span><span class="o">.</span><span class="n">addSubscriber</span><span class="p">(),</span> <span class="n">joint</span><span class="o">.</span><span class="n">stateDotOutMsg</span><span class="o">.</span><span class="n">addSubscriber</span><span class="p">()]</span>
+    <span class="n">samples</span> <span class="o">=</span> <span class="p">[]</span>
+
+    <span class="k">class</span><span class="w"> </span><span class="nc">ClockProbe</span><span class="p">(</span><span class="n">sysModel</span><span class="o">.</span><span class="n">SysModel</span><span class="p">):</span>
+        <span class="k">def</span><span class="w"> </span><span class="nf">Reset</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">tick</span><span class="p">):</span>
+            <span class="n">samples</span><span class="o">.</span><span class="n">append</span><span class="p">((</span><span class="n">scene</span><span class="o">.</span><span class="n">getEvaluationTime</span><span class="p">(),</span> <span class="n">tick</span><span class="p">))</span>
+
+        <span class="k">def</span><span class="w"> </span><span class="nf">UpdateState</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">tick</span><span class="p">):</span>
+            <span class="n">samples</span><span class="o">.</span><span class="n">append</span><span class="p">((</span><span class="n">scene</span><span class="o">.</span><span class="n">getEvaluationTime</span><span class="p">(),</span> <span class="n">tick</span><span class="p">))</span>
+
+    <span class="n">probe</span> <span class="o">=</span> <span class="n">ClockProbe</span><span class="p">()</span>
+    <span class="n">scene</span><span class="o">.</span><span class="n">AddModelToDynamicsTask</span><span class="p">(</span><span class="n">probe</span><span class="p">)</span>
+    <span class="n">scene</span><span class="o">.</span><span class="n">AddModelToDiffusionDynamicsTask</span><span class="p">(</span><span class="n">probe</span><span class="p">)</span>
+    <span class="n">start</span> <span class="o">=</span> <span class="mi">126_230_400_000_000_003</span>  <span class="c1"># [ns] four Julian years plus three nanoseconds</span>
+    <span class="n">step</span> <span class="o">=</span> <span class="mi">1_000_000_001</span>  <span class="c1"># [ns]</span>
+    <span class="n">scene</span><span class="o">.</span><span class="n">Reset</span><span class="p">(</span><span class="n">start</span><span class="p">)</span>
+    <span class="k">assert</span> <span class="n">samples</span> <span class="o">==</span> <span class="p">[(</span><span class="n">start</span> <span class="o">/</span> <span class="mi">10</span><span class="o">**</span><span class="mi">9</span><span class="p">,</span> <span class="n">start</span><span class="p">)]</span>
+    <span class="n">samples</span><span class="o">.</span><span class="n">clear</span><span class="p">()</span>
+    <span class="n">joint</span><span class="o">.</span><span class="n">setVelocity</span><span class="p">(</span><span class="mf">1.0</span><span class="p">)</span>  <span class="c1"># [m/s]</span>
+    <span class="n">scene</span><span class="o">.</span><span class="n">UpdateState</span><span class="p">(</span><span class="n">start</span><span class="p">)</span>
+    <span class="k">assert</span> <span class="n">samples</span> <span class="o">==</span> <span class="p">[(</span><span class="n">start</span> <span class="o">/</span> <span class="mi">10</span><span class="o">**</span><span class="mi">9</span><span class="p">,</span> <span class="n">start</span><span class="p">)]</span> <span class="o">*</span> <span class="p">(</span><span class="mi">3</span> <span class="k">if</span> <span class="n">extra_eom_call</span> <span class="k">else</span> <span class="mi">1</span><span class="p">)</span>
+    <span class="n">samples</span><span class="o">.</span><span class="n">clear</span><span class="p">()</span>
+    <span class="n">end</span> <span class="o">=</span> <span class="n">start</span> <span class="o">+</span> <span class="n">step</span>
+    <span class="n">scene</span><span class="o">.</span><span class="n">UpdateState</span><span class="p">(</span><span class="n">end</span><span class="p">)</span>
+    <span class="k">assert</span> <span class="n">samples</span> <span class="o">==</span> <span class="p">[(</span><span class="n">start</span> <span class="o">/</span> <span class="mi">10</span><span class="o">**</span><span class="mi">9</span><span class="p">,</span> <span class="n">start</span><span class="p">)]</span> <span class="o">+</span> <span class="p">([(</span><span class="n">end</span> <span class="o">/</span> <span class="mi">10</span><span class="o">**</span><span class="mi">9</span><span class="p">,</span> <span class="n">end</span><span class="p">)]</span> <span class="o">*</span> <span class="mi">2</span> <span class="k">if</span> <span class="n">extra_eom_call</span> <span class="k">else</span> <span class="p">[])</span>
+    <span class="k">assert</span> <span class="n">scene</span><span class="o">.</span><span class="n">getEvaluationTime</span><span class="p">()</span> <span class="o">==</span> <span class="n">end</span> <span class="o">/</span> <span class="mi">10</span><span class="o">**</span><span class="mi">9</span>
+    <span class="k">assert</span> <span class="nb">all</span><span class="p">(</span><span class="n">reader</span><span class="o">.</span><span class="n">timeWritten</span><span class="p">()</span> <span class="o">==</span> <span class="n">end</span> <span class="k">for</span> <span class="n">reader</span> <span class="ow">in</span> <span class="n">readers</span><span class="p">)</span>
+    <span class="k">assert</span> <span class="n">site</span><span class="p">()</span><span class="o">.</span><span class="n">r_BN_N</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">==</span> <span class="n">pytest</span><span class="o">.</span><span class="n">approx</span><span class="p">(</span><span class="n">step</span> <span class="o">*</span> <span class="n">macros</span><span class="o">.</span><span class="n">NANO2SEC</span><span class="p">,</span> <span class="n">rel</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="nb">abs</span><span class="o">=</span><span class="mf">1e-14</span><span class="p">)</span>
+    <span class="k">assert</span> <span class="n">mass</span><span class="p">()</span><span class="o">.</span><span class="n">massSC</span> <span class="o">==</span> <span class="n">pytest</span><span class="o">.</span><span class="n">approx</span><span class="p">(</span><span class="mf">1.0</span> <span class="o">+</span> <span class="n">mass_rate</span><span class="o">.</span><span class="n">massSC</span> <span class="o">*</span> <span class="n">step</span> <span class="o">*</span> <span class="n">macros</span><span class="o">.</span><span class="n">NANO2SEC</span><span class="p">)</span>  <span class="c1"># [kg]</span></div>
+
+
+
+<div class="viewcode-block" id="test_rk4_stage_timestamps_at_multi_year_epoch">
+<a class="viewcode-back" href="../Documentation/simulation/mujocoDynamics/_GeneralModuleFiles/_UnitTest/test_site_velocity.html#test_site_velocity.test_rk4_stage_timestamps_at_multi_year_epoch">[docs]</a>
+<span class="nd">@pytest</span><span class="o">.</span><span class="n">mark</span><span class="o">.</span><span class="n">parametrize</span><span class="p">(</span><span class="s2">"offset, step"</span><span class="p">,</span> <span class="p">[(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">3_906_250</span><span class="p">),</span> <span class="p">(</span><span class="mi">8</span><span class="p">,</span> <span class="mi">1_000_000_000</span><span class="p">),</span> <span class="p">(</span><span class="mi">3</span><span class="p">,</span> <span class="mi">5</span><span class="p">)])</span>  <span class="c1"># [ns]</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">test_rk4_stage_timestamps_at_multi_year_epoch</span><span class="p">(</span><span class="n">offset</span><span class="p">,</span> <span class="n">step</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""RK4 task and site timestamps follow the integer interval even when stage seconds coincide."""</span>
+    <span class="n">primary</span><span class="p">,</span> <span class="n">secondary</span> <span class="o">=</span> <span class="n">mujoco</span><span class="o">.</span><span class="n">MJScene</span><span class="p">(</span><span class="n">SLIDER_SITE_XML</span><span class="p">),</span> <span class="n">mujoco</span><span class="o">.</span><span class="n">MJScene</span><span class="p">(</span><span class="n">SLIDER_SITE_XML</span><span class="p">)</span>
+    <span class="n">primary</span><span class="o">.</span><span class="n">setIntegrator</span><span class="p">(</span><span class="n">svIntegrators</span><span class="o">.</span><span class="n">svIntegratorRK4</span><span class="p">(</span><span class="n">primary</span><span class="p">))</span>
+    <span class="n">primary</span><span class="o">.</span><span class="n">syncDynamicsIntegration</span><span class="p">(</span><span class="n">secondary</span><span class="p">)</span>
+
+    <span class="k">class</span><span class="w"> </span><span class="nc">ClockProbe</span><span class="p">(</span><span class="n">sysModel</span><span class="o">.</span><span class="n">SysModel</span><span class="p">):</span>
+        <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">scene</span><span class="p">):</span>
+            <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">()</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">scene</span> <span class="o">=</span> <span class="n">scene</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">site</span> <span class="o">=</span> <span class="n">scene</span><span class="o">.</span><span class="n">getSite</span><span class="p">(</span><span class="s2">"tip"</span><span class="p">)</span><span class="o">.</span><span class="n">stateOutMsg</span><span class="o">.</span><span class="n">addSubscriber</span><span class="p">()</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">samples</span> <span class="o">=</span> <span class="p">[]</span>
+
+        <span class="k">def</span><span class="w"> </span><span class="nf">UpdateState</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">tick</span><span class="p">):</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">samples</span><span class="o">.</span><span class="n">append</span><span class="p">((</span><span class="n">tick</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">site</span><span class="o">.</span><span class="n">timeWritten</span><span class="p">(),</span> <span class="bp">self</span><span class="o">.</span><span class="n">scene</span><span class="o">.</span><span class="n">getEvaluationTime</span><span class="p">()))</span>
+
+    <span class="n">start</span> <span class="o">=</span> <span class="mi">126_230_400_000_000_000</span> <span class="o">+</span> <span class="n">offset</span>  <span class="c1"># [ns] four Julian years plus the offset</span>
+    <span class="n">probes</span> <span class="o">=</span> <span class="p">[</span><span class="n">ClockProbe</span><span class="p">(</span><span class="n">scene</span><span class="p">)</span> <span class="k">for</span> <span class="n">scene</span> <span class="ow">in</span> <span class="p">(</span><span class="n">primary</span><span class="p">,</span> <span class="n">secondary</span><span class="p">)]</span>
+    <span class="k">for</span> <span class="n">probe</span> <span class="ow">in</span> <span class="n">probes</span><span class="p">:</span>
+        <span class="n">probe</span><span class="o">.</span><span class="n">scene</span><span class="o">.</span><span class="n">AddModelToDynamicsTask</span><span class="p">(</span><span class="n">probe</span><span class="p">)</span>
+        <span class="n">probe</span><span class="o">.</span><span class="n">scene</span><span class="o">.</span><span class="n">Reset</span><span class="p">(</span><span class="n">start</span><span class="p">)</span>
+    <span class="n">primary</span><span class="o">.</span><span class="n">UpdateState</span><span class="p">(</span><span class="n">start</span> <span class="o">+</span> <span class="n">step</span><span class="p">)</span>
+    <span class="n">stages</span> <span class="o">=</span> <span class="p">[</span><span class="n">start</span><span class="p">,</span> <span class="n">start</span> <span class="o">+</span> <span class="n">step</span> <span class="o">//</span> <span class="mi">2</span><span class="p">,</span> <span class="n">start</span> <span class="o">+</span> <span class="n">step</span> <span class="o">//</span> <span class="mi">2</span><span class="p">,</span> <span class="n">start</span> <span class="o">+</span> <span class="n">step</span><span class="p">]</span>
+    <span class="n">seconds</span> <span class="o">=</span> <span class="p">[</span><span class="n">start</span> <span class="o">/</span> <span class="mi">10</span><span class="o">**</span><span class="mi">9</span> <span class="o">+</span> <span class="n">fraction</span> <span class="o">*</span> <span class="p">(</span><span class="n">step</span> <span class="o">*</span> <span class="n">macros</span><span class="o">.</span><span class="n">NANO2SEC</span><span class="p">)</span> <span class="k">for</span> <span class="n">fraction</span> <span class="ow">in</span> <span class="p">(</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.5</span><span class="p">,</span> <span class="mf">0.5</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">)]</span>
+    <span class="k">for</span> <span class="n">probe</span> <span class="ow">in</span> <span class="n">probes</span><span class="p">:</span>
+        <span class="k">assert</span> <span class="n">probe</span><span class="o">.</span><span class="n">samples</span> <span class="o">==</span> <span class="nb">list</span><span class="p">(</span><span class="nb">zip</span><span class="p">(</span><span class="n">stages</span><span class="p">,</span> <span class="n">stages</span><span class="p">,</span> <span class="n">seconds</span><span class="p">))</span>
+        <span class="k">assert</span> <span class="n">probe</span><span class="o">.</span><span class="n">site</span><span class="o">.</span><span class="n">timeWritten</span><span class="p">()</span> <span class="o">==</span> <span class="n">start</span> <span class="o">+</span> <span class="n">step</span></div>
+
+
+
+<div class="viewcode-block" id="test_invalid_final_mass_rejects_synchronized_step">
+<a class="viewcode-back" href="../Documentation/simulation/mujocoDynamics/_GeneralModuleFiles/_UnitTest/test_site_velocity.html#test_site_velocity.test_invalid_final_mass_rejects_synchronized_step">[docs]</a>
+<span class="nd">@pytest</span><span class="o">.</span><span class="n">mark</span><span class="o">.</span><span class="n">parametrize</span><span class="p">(</span><span class="s2">"solver"</span><span class="p">,</span> <span class="p">[</span><span class="s2">"svIntegratorEuler"</span><span class="p">,</span> <span class="s2">"svStochasticIntegratorMayurama"</span><span class="p">])</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">test_invalid_final_mass_rejects_synchronized_step</span><span class="p">(</span><span class="n">solver</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""A negative final mass raises before either scene accepts the step."""</span>
+    <span class="n">primary</span><span class="p">,</span> <span class="n">secondary</span> <span class="o">=</span> <span class="n">mujoco</span><span class="o">.</span><span class="n">MJScene</span><span class="p">(</span><span class="n">SLIDER_SITE_XML</span><span class="p">),</span> <span class="n">mujoco</span><span class="o">.</span><span class="n">MJScene</span><span class="p">(</span><span class="n">SLIDER_SITE_XML</span><span class="p">)</span>
+    <span class="n">primary</span><span class="o">.</span><span class="n">setIntegrator</span><span class="p">(</span><span class="nb">getattr</span><span class="p">(</span><span class="n">svIntegrators</span><span class="p">,</span> <span class="n">solver</span><span class="p">)(</span><span class="n">primary</span><span class="p">))</span>
+    <span class="n">primary</span><span class="o">.</span><span class="n">syncDynamicsIntegration</span><span class="p">(</span><span class="n">secondary</span><span class="p">)</span>
+    <span class="n">rates</span> <span class="o">=</span> <span class="n">messaging</span><span class="o">.</span><span class="n">SCMassPropsMsg</span><span class="p">()</span>
+    <span class="n">rate</span> <span class="o">=</span> <span class="n">messaging</span><span class="o">.</span><span class="n">SCMassPropsMsgPayload</span><span class="p">()</span>
+    <span class="n">rates</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="n">rate</span><span class="p">)</span>
+    <span class="n">secondary</span><span class="o">.</span><span class="n">getBody</span><span class="p">(</span><span class="s2">"slider"</span><span class="p">)</span><span class="o">.</span><span class="n">derivativeMassPropertiesInMsg</span><span class="o">.</span><span class="n">subscribeTo</span><span class="p">(</span><span class="n">rates</span><span class="p">)</span>
+    <span class="n">speeds</span> <span class="o">=</span> <span class="p">(</span><span class="mf">1.0</span><span class="p">,</span> <span class="mf">2.0</span><span class="p">)</span>  <span class="c1"># [m/s]</span>
+    <span class="k">for</span> <span class="n">scene</span><span class="p">,</span> <span class="n">speed</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">((</span><span class="n">primary</span><span class="p">,</span> <span class="n">secondary</span><span class="p">),</span> <span class="n">speeds</span><span class="p">):</span>
+        <span class="n">scene</span><span class="o">.</span><span class="n">Reset</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
+        <span class="n">scene</span><span class="o">.</span><span class="n">getBody</span><span class="p">(</span><span class="s2">"slider"</span><span class="p">)</span><span class="o">.</span><span class="n">getScalarJoint</span><span class="p">(</span><span class="s2">"slide"</span><span class="p">)</span><span class="o">.</span><span class="n">setVelocity</span><span class="p">(</span><span class="n">speed</span><span class="p">)</span>
+
+    <span class="n">step</span> <span class="o">=</span> <span class="n">macros</span><span class="o">.</span><span class="n">sec2nano</span><span class="p">(</span><span class="mf">1.0</span><span class="p">)</span>  <span class="c1"># [ns]</span>
+    <span class="n">primary</span><span class="o">.</span><span class="n">UpdateState</span><span class="p">(</span><span class="n">step</span><span class="p">)</span>
+    <span class="n">rate</span><span class="o">.</span><span class="n">massSC</span> <span class="o">=</span> <span class="o">-</span><span class="mf">2.0</span>  <span class="c1"># [kg/s] both solvers evaluate the derivative at the valid entry mass</span>
+    <span class="n">rates</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="n">rate</span><span class="p">)</span>
+    <span class="k">with</span> <span class="n">pytest</span><span class="o">.</span><span class="n">raises</span><span class="p">(</span><span class="ne">RuntimeError</span><span class="p">,</span> <span class="n">match</span><span class="o">=</span><span class="s2">"finite and nonnegative"</span><span class="p">):</span>
+        <span class="n">primary</span><span class="o">.</span><span class="n">UpdateState</span><span class="p">(</span><span class="mi">2</span> <span class="o">*</span> <span class="n">step</span><span class="p">)</span>
+    <span class="k">for</span> <span class="n">scene</span><span class="p">,</span> <span class="n">speed</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">((</span><span class="n">primary</span><span class="p">,</span> <span class="n">secondary</span><span class="p">),</span> <span class="n">speeds</span><span class="p">):</span>
+        <span class="k">assert</span> <span class="n">scene</span><span class="o">.</span><span class="n">timeBeforeNanos</span> <span class="o">==</span> <span class="n">step</span>
+        <span class="n">joint</span> <span class="o">=</span> <span class="n">scene</span><span class="o">.</span><span class="n">getBody</span><span class="p">(</span><span class="s2">"slider"</span><span class="p">)</span><span class="o">.</span><span class="n">getScalarJoint</span><span class="p">(</span><span class="s2">"slide"</span><span class="p">)</span>
+        <span class="k">assert</span> <span class="n">joint</span><span class="o">.</span><span class="n">getPositionState</span><span class="p">()</span><span class="o">.</span><span class="n">getState</span><span class="p">()[</span><span class="mi">0</span><span class="p">][</span><span class="mi">0</span><span class="p">]</span> <span class="o">==</span> <span class="n">speed</span> <span class="o">*</span> <span class="n">step</span> <span class="o">*</span> <span class="n">macros</span><span class="o">.</span><span class="n">NANO2SEC</span></div>
+
+
+
+<div class="viewcode-block" id="test_late_point_mass_attitude_reference">
+<a class="viewcode-back" href="../Documentation/simulation/mujocoDynamics/_GeneralModuleFiles/_UnitTest/test_site_velocity.html#test_site_velocity.test_late_point_mass_attitude_reference">[docs]</a>
+<span class="nd">@pytest</span><span class="o">.</span><span class="n">mark</span><span class="o">.</span><span class="n">parametrize</span><span class="p">(</span><span class="s2">"primary_is_spacecraft"</span><span class="p">,</span> <span class="p">[</span><span class="kc">True</span><span class="p">,</span> <span class="kc">False</span><span class="p">])</span>
+<span class="nd">@pytest</span><span class="o">.</span><span class="n">mark</span><span class="o">.</span><span class="n">parametrize</span><span class="p">(</span><span class="s2">"link_during_stage"</span><span class="p">,</span> <span class="p">[</span><span class="kc">False</span><span class="p">,</span> <span class="kc">True</span><span class="p">])</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">test_late_point_mass_attitude_reference</span><span class="p">(</span><span class="n">primary_is_spacecraft</span><span class="p">,</span> <span class="n">link_during_stage</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""An unsupported attitude reference raises before either model accepts the step."""</span>
+    <span class="n">sc</span><span class="p">,</span> <span class="n">scene</span> <span class="o">=</span> <span class="n">spacecraft</span><span class="o">.</span><span class="n">Spacecraft</span><span class="p">(),</span> <span class="n">mujoco</span><span class="o">.</span><span class="n">MJScene</span><span class="p">(</span><span class="n">SLIDER_SITE_XML</span><span class="p">)</span>
+    <span class="n">sc</span><span class="o">.</span><span class="n">pointMassTranslationalOnly</span> <span class="o">=</span> <span class="kc">True</span>
+    <span class="n">sc</span><span class="o">.</span><span class="n">hub</span><span class="o">.</span><span class="n">mHub</span> <span class="o">=</span> <span class="mf">1.0</span>  <span class="c1"># [kg]</span>
+    <span class="n">hub_speed</span><span class="p">,</span> <span class="n">slide_speed</span> <span class="o">=</span> <span class="mf">1.0</span><span class="p">,</span> <span class="o">-</span><span class="mf">2.0</span>  <span class="c1"># [m/s]</span>
+    <span class="n">sc</span><span class="o">.</span><span class="n">hub</span><span class="o">.</span><span class="n">v_CN_NInit</span> <span class="o">=</span> <span class="p">[</span><span class="n">hub_speed</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">]</span>  <span class="c1"># [m/s]</span>
+    <span class="n">primary</span><span class="p">,</span> <span class="n">secondary</span> <span class="o">=</span> <span class="p">(</span><span class="n">sc</span><span class="p">,</span> <span class="n">scene</span><span class="p">)</span> <span class="k">if</span> <span class="n">primary_is_spacecraft</span> <span class="k">else</span> <span class="p">(</span><span class="n">scene</span><span class="p">,</span> <span class="n">sc</span><span class="p">)</span>
+    <span class="n">primary</span><span class="o">.</span><span class="n">setIntegrator</span><span class="p">(</span><span class="n">svIntegrators</span><span class="o">.</span><span class="n">svIntegratorRK4</span><span class="p">(</span><span class="n">primary</span><span class="p">))</span>
+    <span class="n">primary</span><span class="o">.</span><span class="n">syncDynamicsIntegration</span><span class="p">(</span><span class="n">secondary</span><span class="p">)</span>
+    <span class="n">scene</span><span class="o">.</span><span class="n">extraEoMCall</span> <span class="o">=</span> <span class="kc">False</span>
+    <span class="n">reference</span> <span class="o">=</span> <span class="n">messaging</span><span class="o">.</span><span class="n">AttRefMsg</span><span class="p">()</span>
+    <span class="n">stages</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="n">link_in_callback</span> <span class="o">=</span> <span class="kc">False</span>
+
+    <span class="k">class</span><span class="w"> </span><span class="nc">StageProbe</span><span class="p">(</span><span class="n">sysModel</span><span class="o">.</span><span class="n">SysModel</span><span class="p">):</span>
+        <span class="k">def</span><span class="w"> </span><span class="nf">UpdateState</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">tick</span><span class="p">):</span>
+            <span class="n">stages</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">tick</span><span class="p">)</span>
+            <span class="k">if</span> <span class="n">link_in_callback</span><span class="p">:</span>
+                <span class="n">sc</span><span class="o">.</span><span class="n">attRefInMsg</span><span class="o">.</span><span class="n">subscribeTo</span><span class="p">(</span><span class="n">reference</span><span class="p">)</span>
+
+    <span class="n">probe</span> <span class="o">=</span> <span class="n">StageProbe</span><span class="p">()</span>
+    <span class="n">scene</span><span class="o">.</span><span class="n">AddModelToDynamicsTask</span><span class="p">(</span><span class="n">probe</span><span class="p">)</span>
+    <span class="n">hub</span> <span class="o">=</span> <span class="n">sc</span><span class="o">.</span><span class="n">scStateOutMsg</span><span class="o">.</span><span class="n">addSubscriber</span><span class="p">()</span>
+    <span class="n">state</span> <span class="o">=</span> <span class="n">scene</span><span class="o">.</span><span class="n">stateOutMsg</span><span class="o">.</span><span class="n">addSubscriber</span><span class="p">()</span>
+    <span class="n">sc</span><span class="o">.</span><span class="n">Reset</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
+    <span class="n">scene</span><span class="o">.</span><span class="n">Reset</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
+    <span class="n">slide</span> <span class="o">=</span> <span class="n">scene</span><span class="o">.</span><span class="n">getBody</span><span class="p">(</span><span class="s2">"slider"</span><span class="p">)</span><span class="o">.</span><span class="n">getScalarJoint</span><span class="p">(</span><span class="s2">"slide"</span><span class="p">)</span>
+    <span class="n">slide</span><span class="o">.</span><span class="n">setVelocity</span><span class="p">(</span><span class="n">slide_speed</span><span class="p">)</span>
+    <span class="n">position</span> <span class="o">=</span> <span class="n">sc</span><span class="o">.</span><span class="n">dynManager</span><span class="o">.</span><span class="n">getStateObject</span><span class="p">(</span><span class="n">sc</span><span class="o">.</span><span class="n">hub</span><span class="o">.</span><span class="n">nameOfHubPosition</span><span class="p">)</span>
+    <span class="n">velocity</span> <span class="o">=</span> <span class="n">sc</span><span class="o">.</span><span class="n">dynManager</span><span class="o">.</span><span class="n">getStateObject</span><span class="p">(</span><span class="n">sc</span><span class="o">.</span><span class="n">hub</span><span class="o">.</span><span class="n">nameOfHubVelocity</span><span class="p">)</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">check</span><span class="p">(</span><span class="n">tick</span><span class="p">):</span>
+        <span class="n">t</span> <span class="o">=</span> <span class="n">tick</span> <span class="o">*</span> <span class="n">macros</span><span class="o">.</span><span class="n">NANO2SEC</span>  <span class="c1"># [s]</span>
+        <span class="k">assert</span> <span class="n">sc</span><span class="o">.</span><span class="n">timeBeforeNanos</span> <span class="o">==</span> <span class="n">scene</span><span class="o">.</span><span class="n">timeBeforeNanos</span> <span class="o">==</span> <span class="n">hub</span><span class="o">.</span><span class="n">timeWritten</span><span class="p">()</span> <span class="o">==</span> <span class="n">state</span><span class="o">.</span><span class="n">timeWritten</span><span class="p">()</span> <span class="o">==</span> <span class="n">tick</span>
+        <span class="k">assert</span> <span class="n">scene</span><span class="o">.</span><span class="n">getEvaluationTime</span><span class="p">()</span> <span class="o">==</span> <span class="n">t</span>
+        <span class="k">assert</span> <span class="n">hub</span><span class="p">()</span><span class="o">.</span><span class="n">r_BN_N</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">==</span> <span class="n">position</span><span class="o">.</span><span class="n">getState</span><span class="p">()[</span><span class="mi">0</span><span class="p">][</span><span class="mi">0</span><span class="p">]</span> <span class="o">==</span> <span class="n">pytest</span><span class="o">.</span><span class="n">approx</span><span class="p">(</span><span class="n">hub_speed</span> <span class="o">*</span> <span class="n">t</span><span class="p">)</span>
+        <span class="k">assert</span> <span class="n">hub</span><span class="p">()</span><span class="o">.</span><span class="n">v_BN_N</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">==</span> <span class="n">velocity</span><span class="o">.</span><span class="n">getState</span><span class="p">()[</span><span class="mi">0</span><span class="p">][</span><span class="mi">0</span><span class="p">]</span> <span class="o">==</span> <span class="n">hub_speed</span>
+        <span class="k">assert</span> <span class="n">state</span><span class="p">()</span><span class="o">.</span><span class="n">qpos</span><span class="p">[</span><span class="mi">0</span><span class="p">][</span><span class="mi">0</span><span class="p">]</span> <span class="o">==</span> <span class="n">slide</span><span class="o">.</span><span class="n">getPositionState</span><span class="p">()</span><span class="o">.</span><span class="n">getState</span><span class="p">()[</span><span class="mi">0</span><span class="p">][</span><span class="mi">0</span><span class="p">]</span> <span class="o">==</span> <span class="n">pytest</span><span class="o">.</span><span class="n">approx</span><span class="p">(</span><span class="n">slide_speed</span> <span class="o">*</span> <span class="n">t</span><span class="p">)</span>
+        <span class="k">assert</span> <span class="n">state</span><span class="p">()</span><span class="o">.</span><span class="n">qvel</span><span class="p">[</span><span class="mi">0</span><span class="p">][</span><span class="mi">0</span><span class="p">]</span> <span class="o">==</span> <span class="n">slide</span><span class="o">.</span><span class="n">getVelocityState</span><span class="p">()</span><span class="o">.</span><span class="n">getState</span><span class="p">()[</span><span class="mi">0</span><span class="p">][</span><span class="mi">0</span><span class="p">]</span> <span class="o">==</span> <span class="n">slide_speed</span>
+
+    <span class="n">step</span> <span class="o">=</span> <span class="n">macros</span><span class="o">.</span><span class="n">sec2nano</span><span class="p">(</span><span class="mf">1.0</span><span class="p">)</span>  <span class="c1"># [ns]</span>
+    <span class="n">primary</span><span class="o">.</span><span class="n">UpdateState</span><span class="p">(</span><span class="n">step</span><span class="p">)</span>
+    <span class="n">check</span><span class="p">(</span><span class="n">step</span><span class="p">)</span>
+    <span class="n">stages</span><span class="o">.</span><span class="n">clear</span><span class="p">()</span>
+    <span class="k">if</span> <span class="n">link_during_stage</span><span class="p">:</span>
+        <span class="n">reference</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="n">messaging</span><span class="o">.</span><span class="n">AttRefMsgPayload</span><span class="p">(),</span> <span class="n">step</span><span class="p">)</span>
+        <span class="n">link_in_callback</span> <span class="o">=</span> <span class="kc">True</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="n">sc</span><span class="o">.</span><span class="n">attRefInMsg</span><span class="o">.</span><span class="n">subscribeTo</span><span class="p">(</span><span class="n">reference</span><span class="p">)</span>  <span class="c1"># Even an unwritten attitude reference is unsupported.</span>
+    <span class="k">with</span> <span class="n">pytest</span><span class="o">.</span><span class="n">raises</span><span class="p">(</span><span class="n">BasiliskError</span><span class="p">,</span> <span class="n">match</span><span class="o">=</span><span class="s2">"does not support attitude reference"</span><span class="p">):</span>
+        <span class="n">primary</span><span class="o">.</span><span class="n">UpdateState</span><span class="p">(</span><span class="mi">2</span> <span class="o">*</span> <span class="n">step</span><span class="p">)</span>
+    <span class="k">assert</span> <span class="nb">bool</span><span class="p">(</span><span class="n">stages</span><span class="p">)</span> <span class="o">==</span> <span class="n">link_during_stage</span>
+    <span class="k">assert</span> <span class="n">sc</span><span class="o">.</span><span class="n">timeBeforeNanos</span> <span class="o">==</span> <span class="n">scene</span><span class="o">.</span><span class="n">timeBeforeNanos</span> <span class="o">==</span> <span class="n">step</span></div>
+
+
+
+<div class="viewcode-block" id="test_accepted_constraint_change_before_kinematics">
+<a class="viewcode-back" href="../Documentation/simulation/mujocoDynamics/_GeneralModuleFiles/_UnitTest/test_site_velocity.html#test_site_velocity.test_accepted_constraint_change_before_kinematics">[docs]</a>
+<span class="nd">@pytest</span><span class="o">.</span><span class="n">mark</span><span class="o">.</span><span class="n">parametrize</span><span class="p">(</span><span class="s2">"from_peer"</span><span class="p">,</span> <span class="p">[</span><span class="kc">False</span><span class="p">,</span> <span class="kc">True</span><span class="p">])</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">test_accepted_constraint_change_before_kinematics</span><span class="p">(</span><span class="n">from_peer</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Activating an equality before accepted drift changes acceleration even with unchanged joints."""</span>
+    <span class="n">xml</span> <span class="o">=</span> <span class="n">SLIDER_SITE_XML</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span>
+        <span class="s2">"&lt;/mujoco&gt;"</span><span class="p">,</span> <span class="s1">'&lt;equality&gt;&lt;joint name="lock" joint1="slide" active="false"/&gt;&lt;/equality&gt;&lt;/mujoco&gt;'</span>
+    <span class="p">)</span>
+    <span class="n">scene</span> <span class="o">=</span> <span class="n">mujoco</span><span class="o">.</span><span class="n">MJScene</span><span class="p">(</span><span class="n">xml</span><span class="p">)</span>
+    <span class="n">scene</span><span class="o">.</span><span class="n">extraEoMCall</span> <span class="o">=</span> <span class="kc">True</span>
+    <span class="n">primary</span> <span class="o">=</span> <span class="n">mujoco</span><span class="o">.</span><span class="n">MJScene</span><span class="p">(</span><span class="s2">"&lt;mujoco/&gt;"</span><span class="p">)</span> <span class="k">if</span> <span class="n">from_peer</span> <span class="k">else</span> <span class="n">scene</span>
+    <span class="n">primary</span><span class="o">.</span><span class="n">setIntegrator</span><span class="p">(</span><span class="n">svIntegrators</span><span class="o">.</span><span class="n">svIntegratorEuler</span><span class="p">(</span><span class="n">primary</span><span class="p">))</span>
+    <span class="k">if</span> <span class="n">from_peer</span><span class="p">:</span>
+        <span class="n">primary</span><span class="o">.</span><span class="n">syncDynamicsIntegration</span><span class="p">(</span><span class="n">scene</span><span class="p">)</span>
+        <span class="n">primary</span><span class="o">.</span><span class="n">extraEoMCall</span> <span class="o">=</span> <span class="kc">True</span>
+    <span class="n">joint</span> <span class="o">=</span> <span class="n">scene</span><span class="o">.</span><span class="n">getBody</span><span class="p">(</span><span class="s2">"slider"</span><span class="p">)</span><span class="o">.</span><span class="n">getScalarJoint</span><span class="p">(</span><span class="s2">"slide"</span><span class="p">)</span>
+    <span class="n">lock</span> <span class="o">=</span> <span class="n">scene</span><span class="o">.</span><span class="n">getEquality</span><span class="p">(</span><span class="s2">"lock"</span><span class="p">)</span>
+    <span class="n">end</span> <span class="o">=</span> <span class="n">macros</span><span class="o">.</span><span class="n">sec2nano</span><span class="p">(</span><span class="mf">1.0</span><span class="p">)</span>  <span class="c1"># [ns]</span>
+
+    <span class="k">class</span><span class="w"> </span><span class="nc">ActivateLock</span><span class="p">(</span><span class="n">sysModel</span><span class="o">.</span><span class="n">SysModel</span><span class="p">):</span>
+        <span class="k">def</span><span class="w"> </span><span class="nf">UpdateState</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">tick</span><span class="p">):</span>
+            <span class="k">if</span> <span class="n">tick</span> <span class="o">==</span> <span class="n">end</span><span class="p">:</span>
+                <span class="n">lock</span><span class="o">.</span><span class="n">setActive</span><span class="p">(</span><span class="kc">True</span><span class="p">)</span>
+
+    <span class="n">callback</span> <span class="o">=</span> <span class="n">ActivateLock</span><span class="p">()</span>
+    <span class="n">primary</span><span class="o">.</span><span class="n">AddModelToDynamicsTask</span><span class="p">(</span><span class="n">callback</span><span class="p">,</span> <span class="n">scene</span><span class="o">.</span><span class="n">FWD_KINEMATICS_PRIORITY</span> <span class="o">+</span> <span class="mi">1</span><span class="p">)</span>
+    <span class="n">primary</span><span class="o">.</span><span class="n">Reset</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">from_peer</span><span class="p">:</span>
+        <span class="n">scene</span><span class="o">.</span><span class="n">Reset</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
+    <span class="n">joint</span><span class="o">.</span><span class="n">setVelocity</span><span class="p">(</span><span class="mf">1.0</span><span class="p">)</span>  <span class="c1"># [m/s]</span>
+    <span class="n">primary</span><span class="o">.</span><span class="n">UpdateState</span><span class="p">(</span><span class="n">end</span><span class="p">)</span>
+    <span class="k">assert</span> <span class="n">joint</span><span class="o">.</span><span class="n">getPositionState</span><span class="p">()</span><span class="o">.</span><span class="n">getState</span><span class="p">()[</span><span class="mi">0</span><span class="p">][</span><span class="mi">0</span><span class="p">]</span> <span class="o">==</span> <span class="n">pytest</span><span class="o">.</span><span class="n">approx</span><span class="p">(</span><span class="mf">1.0</span><span class="p">)</span>  <span class="c1"># [m]</span>
+    <span class="k">assert</span> <span class="n">joint</span><span class="o">.</span><span class="n">getVelocityState</span><span class="p">()</span><span class="o">.</span><span class="n">getStateDeriv</span><span class="p">()[</span><span class="mi">0</span><span class="p">][</span><span class="mi">0</span><span class="p">]</span> <span class="o">&lt;</span> <span class="mf">0.0</span>  <span class="c1"># [m/s^2] restoring acceleration</span></div>
+
+
+
+<div class="viewcode-block" id="test_accepted_diffusion_refreshes_mass_and_passive_force">
+<a class="viewcode-back" href="../Documentation/simulation/mujocoDynamics/_GeneralModuleFiles/_UnitTest/test_site_velocity.html#test_site_velocity.test_accepted_diffusion_refreshes_mass_and_passive_force">[docs]</a>
+<span class="nd">@pytest</span><span class="o">.</span><span class="n">mark</span><span class="o">.</span><span class="n">parametrize</span><span class="p">(</span><span class="s2">"change_rate"</span><span class="p">,</span> <span class="p">[</span><span class="kc">False</span><span class="p">,</span> <span class="kc">True</span><span class="p">])</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">test_accepted_diffusion_refreshes_mass_and_passive_force</span><span class="p">(</span><span class="n">change_rate</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Publish the accepted state before diffusion and refresh the mass matrix and damping afterward."""</span>
+    <span class="kn">from</span><span class="w"> </span><span class="nn">Basilisk.simulation</span><span class="w"> </span><span class="kn">import</span> <span class="n">MJJointReactionForces</span><span class="p">,</span> <span class="n">MJSystemMassMatrix</span>
+
+    <span class="n">xml</span> <span class="o">=</span> <span class="n">SLIDER_SITE_XML</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="s1">'type="slide"'</span><span class="p">,</span> <span class="s1">'type="slide" damping="2"'</span><span class="p">)</span>  <span class="c1"># [N*s/m]</span>
+    <span class="n">scene</span> <span class="o">=</span> <span class="n">mujoco</span><span class="o">.</span><span class="n">MJScene</span><span class="p">(</span><span class="n">xml</span><span class="p">)</span>
+    <span class="n">scene</span><span class="o">.</span><span class="n">extraEoMCall</span> <span class="o">=</span> <span class="kc">True</span>
+    <span class="n">scene</span><span class="o">.</span><span class="n">setIntegrator</span><span class="p">(</span><span class="n">svIntegrators</span><span class="o">.</span><span class="n">svIntegratorEuler</span><span class="p">(</span><span class="n">scene</span><span class="p">))</span>
+    <span class="n">body</span> <span class="o">=</span> <span class="n">scene</span><span class="o">.</span><span class="n">getBody</span><span class="p">(</span><span class="s2">"slider"</span><span class="p">)</span>
+    <span class="n">joint</span> <span class="o">=</span> <span class="n">body</span><span class="o">.</span><span class="n">getScalarJoint</span><span class="p">(</span><span class="s2">"slide"</span><span class="p">)</span>
+    <span class="n">site</span> <span class="o">=</span> <span class="n">scene</span><span class="o">.</span><span class="n">getSite</span><span class="p">(</span><span class="s2">"tip"</span><span class="p">)</span><span class="o">.</span><span class="n">stateOutMsg</span><span class="o">.</span><span class="n">addSubscriber</span><span class="p">()</span>
+    <span class="n">mass</span> <span class="o">=</span> <span class="n">body</span><span class="o">.</span><span class="n">massPropertiesOutMsg</span><span class="o">.</span><span class="n">addSubscriber</span><span class="p">()</span>
+    <span class="n">samples</span> <span class="o">=</span> <span class="p">[]</span>
+
+    <span class="k">class</span><span class="w"> </span><span class="nc">EditState</span><span class="p">(</span><span class="n">sysModel</span><span class="o">.</span><span class="n">SysModel</span><span class="p">):</span>
+        <span class="k">def</span><span class="w"> </span><span class="nf">UpdateState</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">tick</span><span class="p">):</span>
+            <span class="n">samples</span><span class="o">.</span><span class="n">append</span><span class="p">((</span><span class="n">tick</span><span class="p">,</span> <span class="n">site</span><span class="o">.</span><span class="n">timeWritten</span><span class="p">(),</span> <span class="n">site</span><span class="p">()</span><span class="o">.</span><span class="n">v_BN_N</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">mass</span><span class="p">()</span><span class="o">.</span><span class="n">massSC</span><span class="p">))</span>
+            <span class="n">scene</span><span class="o">.</span><span class="n">getMassState</span><span class="p">()</span><span class="o">.</span><span class="n">setState</span><span class="p">([[</span><span class="mf">0.0</span><span class="p">],</span> <span class="p">[</span><span class="mf">3.0</span><span class="p">]])</span>  <span class="c1"># [kg]</span>
+            <span class="k">if</span> <span class="n">change_rate</span><span class="p">:</span>
+                <span class="n">joint</span><span class="o">.</span><span class="n">getVelocityState</span><span class="p">()</span><span class="o">.</span><span class="n">setState</span><span class="p">([[</span><span class="o">-</span><span class="mf">2.0</span><span class="p">]])</span>  <span class="c1"># [m/s]</span>
+
+    <span class="n">callback</span> <span class="o">=</span> <span class="n">EditState</span><span class="p">()</span>
+    <span class="n">scene</span><span class="o">.</span><span class="n">AddModelToDiffusionDynamicsTask</span><span class="p">(</span><span class="n">callback</span><span class="p">)</span>  <span class="c1"># Euler only runs diffusion after acceptance.</span>
+    <span class="n">start</span> <span class="o">=</span> <span class="mi">126_230_400_000_000_003</span>  <span class="c1"># [ns]</span>
+    <span class="n">end</span> <span class="o">=</span> <span class="n">start</span> <span class="o">+</span> <span class="n">macros</span><span class="o">.</span><span class="n">sec2nano</span><span class="p">(</span><span class="mf">1.0</span><span class="p">)</span>  <span class="c1"># [ns]</span>
+    <span class="n">scene</span><span class="o">.</span><span class="n">Reset</span><span class="p">(</span><span class="n">start</span><span class="p">)</span>
+    <span class="n">joint</span><span class="o">.</span><span class="n">setVelocity</span><span class="p">(</span><span class="mf">1.0</span><span class="p">)</span>  <span class="c1"># [m/s]</span>
+    <span class="n">scene</span><span class="o">.</span><span class="n">UpdateState</span><span class="p">(</span><span class="n">end</span><span class="p">)</span>
+    <span class="k">assert</span> <span class="n">samples</span> <span class="o">==</span> <span class="p">[(</span><span class="n">end</span><span class="p">,</span> <span class="n">end</span><span class="p">,</span> <span class="o">-</span><span class="mf">1.0</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">)]</span>  <span class="c1"># [ns], [ns], [m/s], [kg]</span>
+    <span class="k">assert</span> <span class="n">site</span><span class="o">.</span><span class="n">timeWritten</span><span class="p">()</span> <span class="o">==</span> <span class="n">mass</span><span class="o">.</span><span class="n">timeWritten</span><span class="p">()</span> <span class="o">==</span> <span class="n">end</span>
+    <span class="n">velocity</span> <span class="o">=</span> <span class="o">-</span><span class="mf">2.0</span> <span class="k">if</span> <span class="n">change_rate</span> <span class="k">else</span> <span class="o">-</span><span class="mf">1.0</span>  <span class="c1"># [m/s]</span>
+    <span class="k">assert</span> <span class="n">site</span><span class="p">()</span><span class="o">.</span><span class="n">v_BN_N</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">==</span> <span class="n">pytest</span><span class="o">.</span><span class="n">approx</span><span class="p">(</span><span class="n">velocity</span><span class="p">)</span>
+    <span class="k">assert</span> <span class="n">mass</span><span class="p">()</span><span class="o">.</span><span class="n">massSC</span> <span class="o">==</span> <span class="mf">3.0</span>  <span class="c1"># [kg]</span>
+
+    <span class="n">matrix</span> <span class="o">=</span> <span class="n">MJSystemMassMatrix</span><span class="o">.</span><span class="n">MJSystemMassMatrix</span><span class="p">()</span>
+    <span class="n">reactions</span> <span class="o">=</span> <span class="n">MJJointReactionForces</span><span class="o">.</span><span class="n">MJJointReactionForces</span><span class="p">()</span>
+    <span class="k">for</span> <span class="n">model</span> <span class="ow">in</span> <span class="p">(</span><span class="n">matrix</span><span class="p">,</span> <span class="n">reactions</span><span class="p">):</span>
+        <span class="n">model</span><span class="o">.</span><span class="n">scene</span> <span class="o">=</span> <span class="n">scene</span>
+        <span class="n">model</span><span class="o">.</span><span class="n">Reset</span><span class="p">(</span><span class="n">end</span><span class="p">)</span>
+        <span class="n">model</span><span class="o">.</span><span class="n">UpdateState</span><span class="p">(</span><span class="n">end</span><span class="p">)</span>
+    <span class="k">assert</span> <span class="nb">list</span><span class="p">(</span><span class="n">matrix</span><span class="o">.</span><span class="n">massMatrixOutMsg</span><span class="o">.</span><span class="n">read</span><span class="p">()</span><span class="o">.</span><span class="n">massMatrix</span><span class="p">)</span> <span class="o">==</span> <span class="n">pytest</span><span class="o">.</span><span class="n">approx</span><span class="p">([</span><span class="mf">3.0</span><span class="p">])</span>  <span class="c1"># [kg]</span>
+    <span class="k">assert</span> <span class="nb">list</span><span class="p">(</span><span class="n">reactions</span><span class="o">.</span><span class="n">reactionForcesOutMsg</span><span class="o">.</span><span class="n">read</span><span class="p">()</span><span class="o">.</span><span class="n">passiveForces</span><span class="p">)</span> <span class="o">==</span> <span class="n">pytest</span><span class="o">.</span><span class="n">approx</span><span class="p">([</span><span class="o">-</span><span class="mf">2.0</span> <span class="o">*</span> <span class="n">velocity</span><span class="p">])</span>  <span class="c1"># [N]</span></div>
+
+
+
+<div class="viewcode-block" id="test_accepted_callback_reads_published_peer">
+<a class="viewcode-back" href="../Documentation/simulation/mujocoDynamics/_GeneralModuleFiles/_UnitTest/test_site_velocity.html#test_site_velocity.test_accepted_callback_reads_published_peer">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">test_accepted_callback_reads_published_peer</span><span class="p">():</span>
+<span class="w">    </span><span class="sd">"""Accepted callbacks see the published peer and publish their own joint edits."""</span>
+    <span class="n">primary</span><span class="p">,</span> <span class="n">secondary</span> <span class="o">=</span> <span class="n">mujoco</span><span class="o">.</span><span class="n">MJScene</span><span class="p">(</span><span class="n">SLIDER_SITE_XML</span><span class="p">),</span> <span class="n">mujoco</span><span class="o">.</span><span class="n">MJScene</span><span class="p">(</span><span class="n">SLIDER_SITE_XML</span><span class="p">)</span>
+    <span class="n">primary</span><span class="o">.</span><span class="n">setIntegrator</span><span class="p">(</span><span class="n">svIntegrators</span><span class="o">.</span><span class="n">svIntegratorEuler</span><span class="p">(</span><span class="n">primary</span><span class="p">))</span>
+    <span class="n">primary</span><span class="o">.</span><span class="n">syncDynamicsIntegration</span><span class="p">(</span><span class="n">secondary</span><span class="p">)</span>
+    <span class="n">primary</span><span class="o">.</span><span class="n">extraEoMCall</span> <span class="o">=</span> <span class="kc">True</span>
+    <span class="n">site</span> <span class="o">=</span> <span class="n">secondary</span><span class="o">.</span><span class="n">getSite</span><span class="p">(</span><span class="s2">"tip"</span><span class="p">)</span><span class="o">.</span><span class="n">stateOutMsg</span><span class="o">.</span><span class="n">addSubscriber</span><span class="p">()</span>
+    <span class="n">state</span> <span class="o">=</span> <span class="n">secondary</span><span class="o">.</span><span class="n">stateOutMsg</span><span class="o">.</span><span class="n">addSubscriber</span><span class="p">()</span>
+    <span class="n">joint</span> <span class="o">=</span> <span class="n">primary</span><span class="o">.</span><span class="n">getBody</span><span class="p">(</span><span class="s2">"slider"</span><span class="p">)</span><span class="o">.</span><span class="n">getScalarJoint</span><span class="p">(</span><span class="s2">"slide"</span><span class="p">)</span>
+    <span class="n">position</span><span class="p">,</span> <span class="n">velocity</span> <span class="o">=</span> <span class="mf">3.0</span><span class="p">,</span> <span class="o">-</span><span class="mf">0.75</span>  <span class="c1"># [m], [m/s]</span>
+    <span class="n">samples</span> <span class="o">=</span> <span class="p">[]</span>
+
+    <span class="k">class</span><span class="w"> </span><span class="nc">PeerProbe</span><span class="p">(</span><span class="n">sysModel</span><span class="o">.</span><span class="n">SysModel</span><span class="p">):</span>
+        <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">task</span><span class="p">):</span>
+            <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">()</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">task</span> <span class="o">=</span> <span class="n">task</span>
+
+        <span class="k">def</span><span class="w"> </span><span class="nf">UpdateState</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">tick</span><span class="p">):</span>
+            <span class="k">if</span> <span class="n">tick</span> <span class="o">==</span> <span class="n">end</span><span class="p">:</span>
+                <span class="n">samples</span><span class="o">.</span><span class="n">append</span><span class="p">((</span><span class="n">site</span><span class="o">.</span><span class="n">timeWritten</span><span class="p">(),</span> <span class="n">site</span><span class="p">()</span><span class="o">.</span><span class="n">r_BN_N</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">state</span><span class="o">.</span><span class="n">timeWritten</span><span class="p">(),</span>
+                                <span class="n">state</span><span class="p">()</span><span class="o">.</span><span class="n">qpos</span><span class="p">[</span><span class="mi">0</span><span class="p">][</span><span class="mi">0</span><span class="p">],</span> <span class="n">secondary</span><span class="o">.</span><span class="n">getEvaluationTime</span><span class="p">()))</span>
+                <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">task</span> <span class="o">==</span> <span class="s2">"drift"</span><span class="p">:</span>
+                    <span class="n">joint</span><span class="o">.</span><span class="n">getPositionState</span><span class="p">()</span><span class="o">.</span><span class="n">setState</span><span class="p">([[</span><span class="n">position</span><span class="p">]])</span>
+                    <span class="n">joint</span><span class="o">.</span><span class="n">getVelocityState</span><span class="p">()</span><span class="o">.</span><span class="n">setState</span><span class="p">([[</span><span class="n">velocity</span><span class="p">]])</span>
+
+    <span class="n">end</span> <span class="o">=</span> <span class="n">macros</span><span class="o">.</span><span class="n">sec2nano</span><span class="p">(</span><span class="mf">1.0</span><span class="p">)</span>  <span class="c1"># [ns]</span>
+    <span class="n">drift</span><span class="p">,</span> <span class="n">diffusion</span> <span class="o">=</span> <span class="n">PeerProbe</span><span class="p">(</span><span class="s2">"drift"</span><span class="p">),</span> <span class="n">PeerProbe</span><span class="p">(</span><span class="s2">"diffusion"</span><span class="p">)</span>
+    <span class="n">primary</span><span class="o">.</span><span class="n">AddModelToDynamicsTask</span><span class="p">(</span><span class="n">drift</span><span class="p">)</span>
+    <span class="n">primary</span><span class="o">.</span><span class="n">AddModelToDiffusionDynamicsTask</span><span class="p">(</span><span class="n">diffusion</span><span class="p">)</span>
+    <span class="k">for</span> <span class="n">scene</span> <span class="ow">in</span> <span class="p">(</span><span class="n">primary</span><span class="p">,</span> <span class="n">secondary</span><span class="p">):</span>
+        <span class="n">scene</span><span class="o">.</span><span class="n">Reset</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
+    <span class="n">secondary</span><span class="o">.</span><span class="n">getBody</span><span class="p">(</span><span class="s2">"slider"</span><span class="p">)</span><span class="o">.</span><span class="n">getScalarJoint</span><span class="p">(</span><span class="s2">"slide"</span><span class="p">)</span><span class="o">.</span><span class="n">setVelocity</span><span class="p">(</span><span class="mf">2.0</span><span class="p">)</span>  <span class="c1"># [m/s]</span>
+    <span class="n">primary</span><span class="o">.</span><span class="n">UpdateState</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
+    <span class="n">primary</span><span class="o">.</span><span class="n">UpdateState</span><span class="p">(</span><span class="n">end</span><span class="p">)</span>
+    <span class="k">assert</span> <span class="n">samples</span> <span class="o">==</span> <span class="p">[(</span><span class="n">end</span><span class="p">,</span> <span class="mf">2.0</span><span class="p">,</span> <span class="n">end</span><span class="p">,</span> <span class="mf">2.0</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">)]</span> <span class="o">*</span> <span class="mi">2</span>  <span class="c1"># [ns], [m], [ns], [m], [s]</span>
+    <span class="k">for</span> <span class="n">scene</span> <span class="ow">in</span> <span class="p">(</span><span class="n">primary</span><span class="p">,</span> <span class="n">secondary</span><span class="p">):</span>
+        <span class="k">assert</span> <span class="n">scene</span><span class="o">.</span><span class="n">timeBeforeNanos</span> <span class="o">==</span> <span class="n">scene</span><span class="o">.</span><span class="n">stateOutMsg</span><span class="o">.</span><span class="n">addSubscriber</span><span class="p">()</span><span class="o">.</span><span class="n">timeWritten</span><span class="p">()</span> <span class="o">==</span> <span class="n">end</span>
+    <span class="n">scene_state</span> <span class="o">=</span> <span class="n">primary</span><span class="o">.</span><span class="n">stateOutMsg</span><span class="o">.</span><span class="n">addSubscriber</span><span class="p">()</span>
+    <span class="n">primary_site</span> <span class="o">=</span> <span class="n">primary</span><span class="o">.</span><span class="n">getSite</span><span class="p">(</span><span class="s2">"tip"</span><span class="p">)</span><span class="o">.</span><span class="n">stateOutMsg</span><span class="o">.</span><span class="n">addSubscriber</span><span class="p">()</span>
+    <span class="n">q</span><span class="p">,</span> <span class="n">v</span> <span class="o">=</span> <span class="n">joint</span><span class="o">.</span><span class="n">stateOutMsg</span><span class="o">.</span><span class="n">addSubscriber</span><span class="p">(),</span> <span class="n">joint</span><span class="o">.</span><span class="n">stateDotOutMsg</span><span class="o">.</span><span class="n">addSubscriber</span><span class="p">()</span>
+    <span class="k">assert</span> <span class="nb">all</span><span class="p">(</span><span class="n">reader</span><span class="o">.</span><span class="n">timeWritten</span><span class="p">()</span> <span class="o">==</span> <span class="n">end</span> <span class="k">for</span> <span class="n">reader</span> <span class="ow">in</span> <span class="p">(</span><span class="n">scene_state</span><span class="p">,</span> <span class="n">primary_site</span><span class="p">,</span> <span class="n">q</span><span class="p">,</span> <span class="n">v</span><span class="p">))</span>
+    <span class="k">assert</span> <span class="n">joint</span><span class="o">.</span><span class="n">getPositionState</span><span class="p">()</span><span class="o">.</span><span class="n">getState</span><span class="p">()[</span><span class="mi">0</span><span class="p">][</span><span class="mi">0</span><span class="p">]</span> <span class="o">==</span> <span class="n">scene_state</span><span class="p">()</span><span class="o">.</span><span class="n">qpos</span><span class="p">[</span><span class="mi">0</span><span class="p">][</span><span class="mi">0</span><span class="p">]</span> <span class="o">==</span> <span class="n">position</span>
+    <span class="k">assert</span> <span class="n">primary_site</span><span class="p">()</span><span class="o">.</span><span class="n">r_BN_N</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">==</span> <span class="n">q</span><span class="p">()</span><span class="o">.</span><span class="n">state</span> <span class="o">==</span> <span class="n">position</span>
+    <span class="k">assert</span> <span class="n">joint</span><span class="o">.</span><span class="n">getVelocityState</span><span class="p">()</span><span class="o">.</span><span class="n">getState</span><span class="p">()[</span><span class="mi">0</span><span class="p">][</span><span class="mi">0</span><span class="p">]</span> <span class="o">==</span> <span class="n">scene_state</span><span class="p">()</span><span class="o">.</span><span class="n">qvel</span><span class="p">[</span><span class="mi">0</span><span class="p">][</span><span class="mi">0</span><span class="p">]</span> <span class="o">==</span> <span class="n">velocity</span>
+    <span class="k">assert</span> <span class="n">primary_site</span><span class="p">()</span><span class="o">.</span><span class="n">v_BN_N</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">==</span> <span class="n">v</span><span class="p">()</span><span class="o">.</span><span class="n">state</span> <span class="o">==</span> <span class="n">velocity</span>
+    <span class="n">body</span> <span class="o">=</span> <span class="n">primary</span><span class="o">.</span><span class="n">getBody</span><span class="p">(</span><span class="s2">"slider"</span><span class="p">)</span>
+    <span class="n">mass</span> <span class="o">=</span> <span class="n">body</span><span class="o">.</span><span class="n">massPropertiesOutMsg</span><span class="o">.</span><span class="n">addSubscriber</span><span class="p">()</span>
+    <span class="k">assert</span> <span class="n">mass</span><span class="o">.</span><span class="n">timeWritten</span><span class="p">()</span> <span class="o">==</span> <span class="n">end</span>
+    <span class="k">assert</span> <span class="n">mass</span><span class="p">()</span><span class="o">.</span><span class="n">massSC</span> <span class="o">==</span> <span class="n">body</span><span class="o">.</span><span class="n">getMass</span><span class="p">()</span> <span class="o">==</span> <span class="mf">1.0</span>  <span class="c1"># [kg]</span></div>
+
+
+
+<div class="viewcode-block" id="test_accepted_callback_reads_spacecraft_and_effector">
+<a class="viewcode-back" href="../Documentation/simulation/mujocoDynamics/_GeneralModuleFiles/_UnitTest/test_site_velocity.html#test_site_velocity.test_accepted_callback_reads_spacecraft_and_effector">[docs]</a>
+<span class="nd">@pytest</span><span class="o">.</span><span class="n">mark</span><span class="o">.</span><span class="n">parametrize</span><span class="p">(</span><span class="s2">"primary_is_spacecraft"</span><span class="p">,</span> <span class="p">[</span><span class="kc">True</span><span class="p">,</span> <span class="kc">False</span><span class="p">])</span>
+<span class="nd">@pytest</span><span class="o">.</span><span class="n">mark</span><span class="o">.</span><span class="n">parametrize</span><span class="p">(</span><span class="s2">"callback_fails"</span><span class="p">,</span> <span class="p">[</span><span class="kc">False</span><span class="p">,</span> <span class="kc">True</span><span class="p">])</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">test_accepted_callback_reads_spacecraft_and_effector</span><span class="p">(</span><span class="n">primary_is_spacecraft</span><span class="p">,</span> <span class="n">callback_fails</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""A MuJoCo callback sees the accepted hub and slider telemetry, even when it raises."""</span>
+    <span class="n">sc</span><span class="p">,</span> <span class="n">scene</span> <span class="o">=</span> <span class="n">spacecraft</span><span class="o">.</span><span class="n">Spacecraft</span><span class="p">(),</span> <span class="n">mujoco</span><span class="o">.</span><span class="n">MJScene</span><span class="p">(</span><span class="n">SLIDER_SITE_XML</span><span class="p">)</span>
+    <span class="n">sc</span><span class="o">.</span><span class="n">hub</span><span class="o">.</span><span class="n">mHub</span> <span class="o">=</span> <span class="mf">1.0</span>  <span class="c1"># [kg]</span>
+    <span class="n">sc</span><span class="o">.</span><span class="n">hub</span><span class="o">.</span><span class="n">IHubPntBc_B</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">eye</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span><span class="o">.</span><span class="n">tolist</span><span class="p">()</span>  <span class="c1"># [kg*m^2]</span>
+    <span class="n">sc</span><span class="o">.</span><span class="n">hub</span><span class="o">.</span><span class="n">v_CN_NInit</span> <span class="o">=</span> <span class="p">[</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">2.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">]</span>  <span class="c1"># [m/s]</span>
+    <span class="n">slider</span> <span class="o">=</span> <span class="n">linearTranslationOneDOFStateEffector</span><span class="o">.</span><span class="n">LinearTranslationOneDOFStateEffector</span><span class="p">()</span>
+    <span class="n">slider</span><span class="o">.</span><span class="n">setMass</span><span class="p">(</span><span class="mf">1.0</span><span class="p">)</span>  <span class="c1"># [kg]</span>
+    <span class="n">slider</span><span class="o">.</span><span class="n">setRhoDotInit</span><span class="p">(</span><span class="mf">1.0</span><span class="p">)</span>  <span class="c1"># [m/s] along the hub's x axis</span>
+    <span class="n">sc</span><span class="o">.</span><span class="n">addStateEffector</span><span class="p">(</span><span class="n">slider</span><span class="p">)</span>
+    <span class="n">primary</span><span class="p">,</span> <span class="n">secondary</span> <span class="o">=</span> <span class="p">(</span><span class="n">sc</span><span class="p">,</span> <span class="n">scene</span><span class="p">)</span> <span class="k">if</span> <span class="n">primary_is_spacecraft</span> <span class="k">else</span> <span class="p">(</span><span class="n">scene</span><span class="p">,</span> <span class="n">sc</span><span class="p">)</span>
+    <span class="n">primary</span><span class="o">.</span><span class="n">setIntegrator</span><span class="p">(</span><span class="n">svIntegrators</span><span class="o">.</span><span class="n">svIntegratorEuler</span><span class="p">(</span><span class="n">primary</span><span class="p">))</span>
+    <span class="n">primary</span><span class="o">.</span><span class="n">syncDynamicsIntegration</span><span class="p">(</span><span class="n">secondary</span><span class="p">)</span>
+    <span class="n">scene</span><span class="o">.</span><span class="n">extraEoMCall</span> <span class="o">=</span> <span class="kc">True</span>
+
+    <span class="n">hub</span> <span class="o">=</span> <span class="n">sc</span><span class="o">.</span><span class="n">scStateOutMsg</span><span class="o">.</span><span class="n">addSubscriber</span><span class="p">()</span>
+    <span class="n">mass</span> <span class="o">=</span> <span class="n">sc</span><span class="o">.</span><span class="n">scMassOutMsg</span><span class="o">.</span><span class="n">addSubscriber</span><span class="p">()</span>
+    <span class="n">joint</span> <span class="o">=</span> <span class="n">slider</span><span class="o">.</span><span class="n">translatingBodyOutMsg</span><span class="o">.</span><span class="n">addSubscriber</span><span class="p">()</span>
+    <span class="n">body</span> <span class="o">=</span> <span class="n">slider</span><span class="o">.</span><span class="n">translatingBodyConfigLogOutMsg</span><span class="o">.</span><span class="n">addSubscriber</span><span class="p">()</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">read_telemetry</span><span class="p">():</span>
+        <span class="n">ticks</span> <span class="o">=</span> <span class="p">[</span><span class="n">reader</span><span class="o">.</span><span class="n">timeWritten</span><span class="p">()</span> <span class="k">for</span> <span class="n">reader</span> <span class="ow">in</span> <span class="p">(</span><span class="n">hub</span><span class="p">,</span> <span class="n">mass</span><span class="p">,</span> <span class="n">joint</span><span class="p">,</span> <span class="n">body</span><span class="p">)]</span>
+        <span class="k">return</span> <span class="n">ticks</span><span class="p">,</span> <span class="p">[</span><span class="n">hub</span><span class="p">()</span><span class="o">.</span><span class="n">r_BN_N</span><span class="p">[</span><span class="mi">1</span><span class="p">],</span> <span class="n">mass</span><span class="p">()</span><span class="o">.</span><span class="n">c_B</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">joint</span><span class="p">()</span><span class="o">.</span><span class="n">rho</span><span class="p">,</span> <span class="n">body</span><span class="p">()</span><span class="o">.</span><span class="n">r_BN_N</span><span class="p">[</span><span class="mi">0</span><span class="p">]]</span>
+
+    <span class="n">samples</span> <span class="o">=</span> <span class="p">[]</span>
+
+    <span class="k">class</span><span class="w"> </span><span class="nc">Probe</span><span class="p">(</span><span class="n">sysModel</span><span class="o">.</span><span class="n">SysModel</span><span class="p">):</span>
+        <span class="k">def</span><span class="w"> </span><span class="nf">UpdateState</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">tick</span><span class="p">):</span>
+            <span class="n">samples</span><span class="o">.</span><span class="n">append</span><span class="p">((</span><span class="n">tick</span><span class="p">,</span> <span class="n">read_telemetry</span><span class="p">()))</span>
+            <span class="k">if</span> <span class="n">callback_fails</span><span class="p">:</span>
+                <span class="k">raise</span> <span class="ne">RuntimeError</span><span class="p">(</span><span class="s2">"deliberate accepted callback failure"</span><span class="p">)</span>
+
+    <span class="n">probe</span> <span class="o">=</span> <span class="n">Probe</span><span class="p">()</span>
+    <span class="n">scene</span><span class="o">.</span><span class="n">AddModelToDiffusionDynamicsTask</span><span class="p">(</span><span class="n">probe</span><span class="p">)</span>  <span class="c1"># Euler only runs this task after acceptance.</span>
+    <span class="k">for</span> <span class="n">model</span> <span class="ow">in</span> <span class="p">(</span><span class="n">primary</span><span class="p">,</span> <span class="n">secondary</span><span class="p">):</span>
+        <span class="n">model</span><span class="o">.</span><span class="n">Reset</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
+    <span class="n">end</span> <span class="o">=</span> <span class="n">macros</span><span class="o">.</span><span class="n">sec2nano</span><span class="p">(</span><span class="mf">1.0</span><span class="p">)</span>  <span class="c1"># [ns]</span>
+    <span class="k">if</span> <span class="n">callback_fails</span><span class="p">:</span>
+        <span class="k">with</span> <span class="n">pytest</span><span class="o">.</span><span class="n">raises</span><span class="p">(</span><span class="ne">RuntimeError</span><span class="p">,</span> <span class="n">match</span><span class="o">=</span><span class="s2">"director method error"</span><span class="p">):</span>
+            <span class="n">primary</span><span class="o">.</span><span class="n">UpdateState</span><span class="p">(</span><span class="n">end</span><span class="p">)</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="n">primary</span><span class="o">.</span><span class="n">UpdateState</span><span class="p">(</span><span class="n">end</span><span class="p">)</span>
+
+    <span class="k">assert</span> <span class="p">[</span><span class="n">tick</span> <span class="k">for</span> <span class="n">tick</span><span class="p">,</span> <span class="n">_</span> <span class="ow">in</span> <span class="n">samples</span><span class="p">]</span> <span class="o">==</span> <span class="p">[</span><span class="n">end</span><span class="p">]</span>
+    <span class="k">assert</span> <span class="n">sc</span><span class="o">.</span><span class="n">timeBeforeNanos</span> <span class="o">==</span> <span class="n">scene</span><span class="o">.</span><span class="n">timeBeforeNanos</span> <span class="o">==</span> <span class="n">end</span>
+    <span class="k">for</span> <span class="n">ticks</span><span class="p">,</span> <span class="n">positions</span> <span class="ow">in</span> <span class="p">(</span><span class="n">samples</span><span class="p">[</span><span class="mi">0</span><span class="p">][</span><span class="mi">1</span><span class="p">],</span> <span class="n">read_telemetry</span><span class="p">()):</span>
+        <span class="k">assert</span> <span class="n">ticks</span> <span class="o">==</span> <span class="p">[</span><span class="n">end</span><span class="p">]</span> <span class="o">*</span> <span class="mi">4</span>
+        <span class="c1"># Equal masses put the slider half its displacement ahead of the system center of mass.</span>
+        <span class="k">assert</span> <span class="n">positions</span> <span class="o">==</span> <span class="n">pytest</span><span class="o">.</span><span class="n">approx</span><span class="p">([</span><span class="mf">2.0</span><span class="p">,</span> <span class="mf">0.5</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">,</span> <span class="mf">0.5</span><span class="p">])</span>  <span class="c1"># [m]</span></div>
+
+
+
+<div class="viewcode-block" id="test_synchronized_outputs_between_advances">
+<a class="viewcode-back" href="../Documentation/simulation/mujocoDynamics/_GeneralModuleFiles/_UnitTest/test_site_velocity.html#test_site_velocity.test_synchronized_outputs_between_advances">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">test_synchronized_outputs_between_advances</span><span class="p">():</span>
+<span class="w">    </span><span class="sd">"""Both scenes publish accepted RKF45 states, including between primary updates."""</span>
+    <span class="n">xml</span> <span class="o">=</span> <span class="n">SLIDER_SITE_XML</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="s1">'type="slide"'</span><span class="p">,</span> <span class="s1">'type="slide" stiffness="1"'</span><span class="p">)</span>  <span class="c1"># [N/m]</span>
+    <span class="n">primary</span><span class="p">,</span> <span class="n">secondary</span> <span class="o">=</span> <span class="n">mujoco</span><span class="o">.</span><span class="n">MJScene</span><span class="p">(</span><span class="n">xml</span><span class="p">),</span> <span class="n">mujoco</span><span class="o">.</span><span class="n">MJScene</span><span class="p">(</span><span class="n">xml</span><span class="p">)</span>
+    <span class="n">integrator</span> <span class="o">=</span> <span class="n">svIntegrators</span><span class="o">.</span><span class="n">svIntegratorRKF45</span><span class="p">(</span><span class="n">primary</span><span class="p">)</span>
+    <span class="n">integrator</span><span class="o">.</span><span class="n">relTol</span> <span class="o">=</span> <span class="n">integrator</span><span class="o">.</span><span class="n">absTol</span> <span class="o">=</span> <span class="mf">1e-11</span>
+    <span class="n">primary</span><span class="o">.</span><span class="n">setIntegrator</span><span class="p">(</span><span class="n">integrator</span><span class="p">)</span>
+    <span class="n">primary</span><span class="o">.</span><span class="n">syncDynamicsIntegration</span><span class="p">(</span><span class="n">secondary</span><span class="p">)</span>
+    <span class="n">outputs</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="k">for</span> <span class="n">scene</span> <span class="ow">in</span> <span class="p">(</span><span class="n">primary</span><span class="p">,</span> <span class="n">secondary</span><span class="p">):</span>
+        <span class="n">scene</span><span class="o">.</span><span class="n">Reset</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
+        <span class="n">body</span> <span class="o">=</span> <span class="n">scene</span><span class="o">.</span><span class="n">getBody</span><span class="p">(</span><span class="s2">"slider"</span><span class="p">)</span>
+        <span class="n">joint</span> <span class="o">=</span> <span class="n">body</span><span class="o">.</span><span class="n">getScalarJoint</span><span class="p">(</span><span class="s2">"slide"</span><span class="p">)</span>
+        <span class="n">joint</span><span class="o">.</span><span class="n">setVelocity</span><span class="p">(</span><span class="mf">1.0</span><span class="p">)</span>  <span class="c1"># [m/s]</span>
+        <span class="n">outputs</span><span class="o">.</span><span class="n">append</span><span class="p">((</span><span class="n">scene</span><span class="o">.</span><span class="n">stateOutMsg</span><span class="o">.</span><span class="n">addSubscriber</span><span class="p">(),</span> <span class="n">body</span><span class="o">.</span><span class="n">getOrigin</span><span class="p">()</span><span class="o">.</span><span class="n">stateOutMsg</span><span class="o">.</span><span class="n">addSubscriber</span><span class="p">(),</span>
+                        <span class="n">body</span><span class="o">.</span><span class="n">massPropertiesOutMsg</span><span class="o">.</span><span class="n">addSubscriber</span><span class="p">(),</span> <span class="n">joint</span><span class="o">.</span><span class="n">stateOutMsg</span><span class="o">.</span><span class="n">addSubscriber</span><span class="p">(),</span>
+                        <span class="n">joint</span><span class="o">.</span><span class="n">stateDotOutMsg</span><span class="o">.</span><span class="n">addSubscriber</span><span class="p">()))</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">check</span><span class="p">(</span><span class="n">tick</span><span class="p">):</span>
+        <span class="n">t</span> <span class="o">=</span> <span class="n">tick</span> <span class="o">*</span> <span class="n">macros</span><span class="o">.</span><span class="n">NANO2SEC</span>  <span class="c1"># [s]</span>
+        <span class="k">for</span> <span class="n">scene</span><span class="p">,</span> <span class="n">readers</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">((</span><span class="n">primary</span><span class="p">,</span> <span class="n">secondary</span><span class="p">),</span> <span class="n">outputs</span><span class="p">):</span>
+            <span class="n">state</span><span class="p">,</span> <span class="n">site</span><span class="p">,</span> <span class="n">mass</span><span class="p">,</span> <span class="n">position</span><span class="p">,</span> <span class="n">rate</span> <span class="o">=</span> <span class="p">(</span><span class="n">reader</span><span class="p">()</span> <span class="k">for</span> <span class="n">reader</span> <span class="ow">in</span> <span class="n">readers</span><span class="p">)</span>
+            <span class="k">assert</span> <span class="n">scene</span><span class="o">.</span><span class="n">timeBeforeNanos</span> <span class="o">==</span> <span class="n">tick</span>
+            <span class="k">assert</span> <span class="n">scene</span><span class="o">.</span><span class="n">getEvaluationTime</span><span class="p">()</span> <span class="o">==</span> <span class="n">t</span>
+            <span class="k">assert</span> <span class="nb">all</span><span class="p">(</span><span class="n">reader</span><span class="o">.</span><span class="n">timeWritten</span><span class="p">()</span> <span class="o">==</span> <span class="n">tick</span> <span class="k">for</span> <span class="n">reader</span> <span class="ow">in</span> <span class="n">readers</span><span class="p">)</span>
+            <span class="k">assert</span> <span class="n">mass</span><span class="o">.</span><span class="n">massSC</span> <span class="o">==</span> <span class="mf">1.0</span>  <span class="c1"># [kg]</span>
+            <span class="n">np</span><span class="o">.</span><span class="n">testing</span><span class="o">.</span><span class="n">assert_allclose</span><span class="p">([</span><span class="n">state</span><span class="o">.</span><span class="n">qpos</span><span class="p">[</span><span class="mi">0</span><span class="p">][</span><span class="mi">0</span><span class="p">],</span> <span class="n">site</span><span class="o">.</span><span class="n">r_BN_N</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">position</span><span class="o">.</span><span class="n">state</span><span class="p">],</span> <span class="n">np</span><span class="o">.</span><span class="n">sin</span><span class="p">(</span><span class="n">t</span><span class="p">),</span> <span class="n">atol</span><span class="o">=</span><span class="mf">1e-9</span><span class="p">)</span>
+            <span class="n">np</span><span class="o">.</span><span class="n">testing</span><span class="o">.</span><span class="n">assert_allclose</span><span class="p">([</span><span class="n">state</span><span class="o">.</span><span class="n">qvel</span><span class="p">[</span><span class="mi">0</span><span class="p">][</span><span class="mi">0</span><span class="p">],</span> <span class="n">site</span><span class="o">.</span><span class="n">v_BN_N</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">rate</span><span class="o">.</span><span class="n">state</span><span class="p">],</span> <span class="n">np</span><span class="o">.</span><span class="n">cos</span><span class="p">(</span><span class="n">t</span><span class="p">),</span> <span class="n">atol</span><span class="o">=</span><span class="mf">1e-9</span><span class="p">)</span>
+
+    <span class="n">step</span> <span class="o">=</span> <span class="n">macros</span><span class="o">.</span><span class="n">sec2nano</span><span class="p">(</span><span class="mf">1.0</span><span class="p">)</span>  <span class="c1"># [ns]</span>
+    <span class="n">primary</span><span class="o">.</span><span class="n">UpdateState</span><span class="p">(</span><span class="n">step</span><span class="p">)</span>
+    <span class="n">check</span><span class="p">(</span><span class="n">step</span><span class="p">)</span>
+    <span class="n">secondary</span><span class="o">.</span><span class="n">UpdateState</span><span class="p">(</span><span class="n">step</span> <span class="o">+</span> <span class="n">step</span> <span class="o">//</span> <span class="mi">2</span><span class="p">)</span>
+    <span class="n">check</span><span class="p">(</span><span class="n">step</span><span class="p">)</span>
+
+    <span class="n">primary</span><span class="o">.</span><span class="n">UpdateState</span><span class="p">(</span><span class="mi">2</span> <span class="o">*</span> <span class="n">step</span><span class="p">)</span>
+    <span class="n">check</span><span class="p">(</span><span class="mi">2</span> <span class="o">*</span> <span class="n">step</span><span class="p">)</span></div>
+
+
+
+<span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">"__main__"</span><span class="p">:</span>
+    <span class="n">test_siteVelocity</span><span class="p">()</span>
+</pre></div>
+
+           </div>
+          </div>
+          <footer>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2026, Autonomous Vehicle Systems (AVS) Laboratory.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(false);
+      });
+  </script> 
+
+</body>
+</html>

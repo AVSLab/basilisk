@@ -1,0 +1,10 @@
+.. _thrusterMountFlow:
+
+thrusterMountFlow
+=================
+
+.. bsk-module-guide-end::
+
+.. doxygenfile:: thrusterMountFlow.h
+   :project: simulation/dynamics/Thrusters
+

@@ -1,0 +1,10 @@
+.. _cameraImage:
+
+cameraImage
+===========
+
+.. bsk-module-guide-end::
+
+.. doxygenfile:: cameraImage.h
+   :project: architecture/utilities
+

@@ -1,0 +1,1194 @@
+
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>scenarioCameraDemo &mdash; Basilisk 2.13.0b0
+ documentation</title>
+      <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../_static/graphviz.css?v=4ae1632d" />
+      <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" type="text/css" href="../_static/css/custom.css?v=76b26ab1" />
+
+  
+      <script src="../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../_static/documentation_options.js?v=b7a2d835"></script>
+      <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
+      <script src="../_static/copybutton.js?v=3cd7d658"></script>
+      <script src="../_static/js/sidebar.js?v=d885a88b"></script>
+      <script src="../_static/js/image-viewer.js?v=2f0cd447"></script>
+      <script src="../_static/js/sticky-tables.js?v=230b6c4d"></script>
+    <script src="../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search"  style="background: #CFB87C" >
+  
+
+          
+          
+          <a href="../index.html">
+            
+              <img src="../_static/Basilisk-Logo.png" class="logo" alt="Logo"/>
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+  
+  <span class="beta-label bsk-logo-beta" role="img"
+        aria-label="Beta documentation for the upcoming Basilisk release"
+        title="Documentation for the upcoming Basilisk release">BETA</span>
+  
+  <nav class="bsk-version-switcher" aria-label="Documentation version">
+    <a href="https://avslab.github.io/basilisk/"
+       >Latest stable</a>
+    <a href="https://avslab.github.io/basilisk/develop/"
+       aria-current="true">Beta</a>
+  </nav>
+
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Basilisk:</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../Install.html">Install</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../Build.html">Building from Source</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../Learn.html">Learning Basilisk</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../Support.html">Support</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../Documentation/index.html">Documentation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../supportData.html">Support Data Files</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../ExternalSites.html">External Sites</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">BSK_SDK:</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../Extensions/overview.html">About Extensions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../Extensions/installing.html">Installing Basilisk Extensions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../Extensions/writing.html">Quick Start: Writing a Basilisk Extension</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">BSK_RL:</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference external" href="https://avslab.github.io/bsk_rl/">Documentation</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Vizard:</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../Vizard/Vizard.html">About Vizard</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../Vizard/VizardDownload.html">Download</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../Vizard/buildFromSource/index.html">Building from Source</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../Vizard/VizardReleaseNotes.html">Release Notes</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../Vizard/VizardGUI.html">User Guide</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../Vizard/vizardAdvanced/index.html">Advanced Features</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../Vizard/vizardGallery.html">Video Gallery</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu"  style="background: #CFB87C" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../index.html">Basilisk</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content style-external-links">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="index.html">Module code</a></li>
+      <li class="breadcrumb-item active">scenarioCameraDemo</li>
+      <li class="wy-breadcrumbs-aside">
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <h1>Source code for scenarioCameraDemo</h1><div class="highlight"><pre>
+<span></span><span class="c1"># ISC License</span>
+<span class="c1">#</span>
+<span class="c1"># Copyright (c) 2026, Autonomous Vehicle Systems Lab, University of Colorado at Boulder</span>
+<span class="c1">#</span>
+<span class="c1"># Permission to use, copy, modify, and/or distribute this software for any</span>
+<span class="c1"># purpose with or without fee is hereby granted, provided that the above</span>
+<span class="c1"># copyright notice and this permission notice appear in all copies.</span>
+<span class="c1">#</span>
+<span class="c1"># THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES</span>
+<span class="c1"># WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF</span>
+<span class="c1"># MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR</span>
+<span class="c1"># ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES</span>
+<span class="c1"># WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN</span>
+<span class="c1"># ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF</span>
+<span class="c1"># OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.</span>
+
+<span class="sa">r</span><span class="sd">"""</span>
+<span class="sd">Overview</span>
+<span class="sd">--------</span>
+<span class="sd">This scenario demonstrates imaging a nearby satellite with a spacecraft-mounted</span>
+<span class="sd">camera, based on :ref:`scenarioFormationBasic`. The target satellite follows</span>
+<span class="sd">the same circular Earth orbit, 40 m ahead of a reaction-wheel-controlled</span>
+<span class="sd">servicer. Hill-frame guidance points the servicer's camera along track.</span>
+<span class="sd">Vizard renders the target using the textured Aura spacecraft model from</span>
+<span class="sd">:ref:`scenarioDataToViz`. The camera's 20-degree field of view gives a close</span>
+<span class="sd">view of the spacecraft bus. The long solar array can extend beyond the frame.</span>
+<span class="sd">The target dynamics use the demo's rigid-body model.</span>
+<span class="sd">Vizard's fixed directional light illuminates the target. Near-zero ambient</span>
+<span class="sd">light keeps surfaces facing away from the light in deep shadow.</span>
+<span class="sd">The demo compares synthetic camera images and sensor effects; it does not</span>
+<span class="sd">use the images for relative-orbit control or attitude feedback.</span>
+
+<span class="sd">Vizard renders two instrument cameras with the same position, orientation,</span>
+<span class="sd">field of view, resolution, and BSK request times. The left panel shows the raw</span>
+<span class="sd">color image from camera 1. The center panel uses the same image, adds sensor</span>
+<span class="sd">noise, blur, and highlight bloom, and converts it to monochrome. The right</span>
+<span class="sd">panel shows the depth map returned by camera 2. A surface in shadow can be</span>
+<span class="sd">hard to see in color while still appearing clearly in depth.</span>
+
+<span class="sd">.. warning::</span>
+
+<span class="sd">   Vizard 2.4 uses Unity's real-time rasterizer. To compute shadows without</span>
+<span class="sd">   tracing a ray toward the light for each camera pixel, Unity renders a</span>
+<span class="sd">   `shadow map &lt;https://docs.unity3d.com/6000.0/Documentation/Manual/shadow-mapping.html&gt;`_</span>
+<span class="sd">   that stores surface depths as seen from the light.</span>
+
+<span class="sd">   The target can fill the instrument camera's frame yet cover only a few</span>
+<span class="sd">   pixels in the shadow map. As a solar panel's edge moves between those</span>
+<span class="sd">   samples, its shadow can appear to ripple or jump even when the panel is</span>
+<span class="sd">   rigid. Narrowing the camera's field of view can magnify this artifact.</span>
+<span class="sd">   Check the spacecraft attitude history before interpreting a moving shadow</span>
+<span class="sd">   as target motion.</span>
+
+<span class="sd">   Thin features can also flicker as they move between image pixels. Highlight</span>
+<span class="sd">   brightness depends on the scene lighting and the spacecraft model's materials.</span>
+<span class="sd">   Predicting detector counts or signal-to-noise ratio requires calibrated</span>
+<span class="sd">   scene radiance, optics, and detector response.</span>
+
+<span class="sd">Simulation message flow</span>
+<span class="sd">-----------------------</span>
+<span class="sd">The diagram is generated from the configured Basilisk message subscriptions.</span>
+<span class="sd">Follow the two spacecraft state outputs into ``vizMessenger``, which sends the</span>
+<span class="sd">scene to Vizard. The returned image on ``opnavImageOutMsgs[0]`` supplies the</span>
+<span class="sd">clean view and feeds ``degradedInspectionCamera``, the Basilisk :ref:`camera`</span>
+<span class="sd">module used for the monochrome view. The second camera uses ``renderMode=1``</span>
+<span class="sd">and returns packed depth on ``opnavImageOutMsgs[1]``. Python copies all image</span>
+<span class="sd">buffers before the next simulation step and displays replies for the same BSK</span>
+<span class="sd">request time. Recording a ``CameraImageMsgPayload`` alone does not retain its pixels.</span>
+
+<span class="sd">.. figure:: /_images/Scenarios/scenarioCameraDemoMessageConnectionsGraphviz.svg</span>
+<span class="sd">   :align: center</span>
+<span class="sd">   :width: 600px</span>
+<span class="sd">   :alt: Basilisk message connections for spacecraft dynamics, attitude control,</span>
+<span class="sd">         Vizard, and the camera filter.</span>
+
+<span class="sd">   Message connections in the inspection task. Dashed arrows identify</span>
+<span class="sd">   the vehicle, reaction wheel, and camera configuration messages. The graph</span>
+<span class="sd">   shows module subscriptions. Python reads the depth and filtered images</span>
+<span class="sd">   directly, so those reads have no arrows. Select the diagram to view the</span>
+<span class="sd">   full-size SVG.</span>
+
+<span class="sd">Running the demo</span>
+<span class="sd">----------------</span>
+<span class="sd">Build Basilisk with ``--vizInterface True --opNav True`` (see :ref:`configureBuild`)</span>
+<span class="sd">and install :ref:`Vizard &lt;vizardDownload&gt;`. The comparison window uses Pillow,</span>
+<span class="sd">SciPy, and Matplotlib with a GUI backend.</span>
+
+<span class="sd">#. Activate the Basilisk Python environment and run the demo from the repository root::</span>
+
+<span class="sd">       python examples/scenarioCameraDemo.py</span>
+
+<span class="sd">   Basilisk prints the connection address and waits for Vizard.</span>
+
+<span class="sd">#. Open Vizard. For Earth's atmosphere and high-resolution textures in Vizard</span>
+<span class="sd">   2.4, install the optional HD Materials bundle from the Vizard download page</span>
+<span class="sd">   and let it load at the startup screen before connecting. The base installation</span>
+<span class="sd">   can stream camera images on its own.</span>
+
+<span class="sd">#. In **Socket Address**, enter the address printed by the script</span>
+<span class="sd">   (default ``tcp://127.0.0.1:5556``). Select **Receive &amp; Reply** for two-way</span>
+<span class="sd">   DirectComm, choose **Live Display**, and click **Start Visualization**.</span>
+<span class="sd">   If playback is paused, press Play to start the camera stream.</span>
+
+<span class="sd">The default run advances the dynamics every 0.1 s (10 Hz) and requests a pair</span>
+<span class="sd">of 512 x 512 images every 0.2 s (5 Hz), for 600 pairs in 120 s of simulation</span>
+<span class="sd">time. Each pair is separated by two dynamics steps.</span>
+
+<span class="sd">Set ``--frame-interval`` to a multiple of 0.1 s and choose a ``--duration``</span>
+<span class="sd">that is a multiple of that interval. For example, ``--frame-interval 1``</span>
+<span class="sd">requests one image pair per simulated second.</span>
+<span class="sd">Wall-clock throughput depends on the renderer and display.</span>
+<span class="sd">Close the comparison window to stop early. After the run, the final</span>
+<span class="sd">three views stay visible until the window is closed.</span>
+
+<span class="sd">The comparison window includes sliders for noise strength, soft blur, bloom</span>
+<span class="sd">strength, bloom spread, and bloom threshold. Changes appear in the center</span>
+<span class="sd">monochrome panel on the next captured frame.</span>
+<span class="sd">``Reset effects`` restores the command-line starting values. Controls become</span>
+<span class="sd">inactive when the simulation finishes. With ``--output-dir``, each row in</span>
+<span class="sd">``frames.csv`` records ``bsk_request_time_s`` and the five slider settings used</span>
+<span class="sd">for that frame. It also includes the fixed camera parameters ``box_blur_px``</span>
+<span class="sd">(``--blur``), ``dark_current``, ``salt_pepper``, and ``cosmic_rays``.</span>
+<span class="sd">With ``--no-show``, all settings remain at their command-line values.</span>
+
+<span class="sd">Examples::</span>
+
+<span class="sd">    # Save camera and depth PNGs, request times, and the comparison figure.</span>
+<span class="sd">    python examples/scenarioCameraDemo.py --output-dir /tmp/inspection</span>
+
+<span class="sd">    # For an unattended headless capture, let the script launch Vizard.</span>
+<span class="sd">    python examples/scenarioCameraDemo.py --mode headless \</span>
+<span class="sd">        --vizard /Applications/Vizard.app --no-show --duration 10 \</span>
+<span class="sd">        --output-dir /tmp/inspection-headless</span>
+
+<span class="sd">    # Increase degradation; these are camera-module filter parameters.</span>
+<span class="sd">    python examples/scenarioCameraDemo.py --gaussian 8 --blur 5 --salt-pepper 10 --cosmic-rays 3</span>
+
+<span class="sd">    # Exaggerate soft focus and bright-highlight glow for a demonstration.</span>
+<span class="sd">    python examples/scenarioCameraDemo.py \</span>
+<span class="sd">        --soft-blur 2.5 --bloom-strength 1.5 --bloom-radius 8 --bloom-threshold 0.45</span>
+
+<span class="sd">    # Disable the extra Python effects while keeping the native camera filters.</span>
+<span class="sd">    python examples/scenarioCameraDemo.py --soft-blur 0 --bloom-strength 0</span>
+
+<span class="sd">    # Check dynamics and camera geometry without connecting to Vizard.</span>
+<span class="sd">    python examples/scenarioCameraDemo.py --mode offline --duration 10</span>
+
+<span class="sd">For unattended capture, use all three options in the headless example above.</span>
+
+<span class="sd">- ``--mode headless`` checks for missing frames. When the demo launches Vizard,</span>
+<span class="sd">  this mode adds ``-batchmode`` to run Vizard without its display window.</span>
+<span class="sd">- ``--vizard PATH`` launches Vizard and connects it using ``-directComm``.</span>
+<span class="sd">  Without this option, both ``live`` and ``headless`` wait for you to connect</span>
+<span class="sd">  Vizard manually.</span>
+<span class="sd">- ``--no-show`` hides the Python comparison window and sliders. You can</span>
+<span class="sd">  still save the comparison image with ``--output-dir``.</span>
+
+<span class="sd">``--mode offline`` runs the dynamics without connecting to Vizard.</span>
+<span class="sd">Batch rendering requires a graphics device and uses the same instrument</span>
+<span class="sd">camera renderer as **Live Display**. For a manual connection, choose **Live Display**.</span>
+<span class="sd">Vizard 2.4's **No Display** renderer returns ordinary color for depth requests.</span>
+<span class="sd">The demo leaves Vizard's periodic screenshots off. Use ``--output-dir`` to</span>
+<span class="sd">save the images returned to Basilisk in the directory you choose.</span>
+
+<span class="sd">The output directory must be empty or new. The demo starts writing on the</span>
+<span class="sd">first valid frame, so a failed launch can be retried with the same directory.</span>
+<span class="sd">Use a separate name such as ``--flowchart /tmp/inspection/flow.svg`` for the</span>
+<span class="sd">message graph. The graph and its DOT source must have paths distinct from</span>
+<span class="sd">``frames.csv``, ``comparison.png``, and the numbered stream images.</span>
+<span class="sd">In headless mode, missing frames leave gaps in the PNG and CSV frame numbers.</span>
+<span class="sd">The demo saves the frames it received, reports the missing simulation times,</span>
+<span class="sd">and exits with an error. Blank depth images during scene loading count as</span>
+<span class="sd">received frames. If the entire capture contains no usable depth, the demo</span>
+<span class="sd">reports an error after saving the received frames.</span>
+
+<span class="sd">When you start Vizard manually, Basilisk waits indefinitely for the initial</span>
+<span class="sd">connection. Once connected, each capture has a 30 s wall-clock limit.</span>
+<span class="sd">With ``--vizard``, Basilisk prepares the comparison window and DirectComm</span>
+<span class="sd">socket before launching Vizard. Startup and the first camera frame share</span>
+<span class="sd">the first 30 s. Each subsequent capture gets a fresh 30 s.</span>
+<span class="sd">Use ``--startup-timeout SECONDS`` to adjust the limit in either case.</span>
+<span class="sd">If Vizard stops responding, the demo closes the connection and reports</span>
+<span class="sd">the timeout. It closes the Vizard application only if it launched it.</span>
+
+<span class="sd">Camera comparison window</span>
+<span class="sd">------------------------</span>
+<span class="sd">Compare the solar panel's outline across the raw color, degraded monochrome,</span>
+<span class="sd">and depth views. The depth color scale is fixed across frames and gives the</span>
+<span class="sd">distance in meters along the camera's optical axis. Black denotes background</span>
+<span class="sd">with no surface inside the depth camera's clipping planes.</span>
+
+<span class="sd">.. figure:: /_images/static/scenarioCameraDemo.jpg</span>
+<span class="sd">   :align: center</span>
+<span class="sd">   :width: 100%</span>
+<span class="sd">   :alt: Aura in raw color on the left, monochrome in the middle, and</span>
+<span class="sd">         color-coded depth in meters on the right, with live sliders below.</span>
+
+<span class="sd">   Color, monochrome, and decoded depth at 20 s in a run with ``--frame-interval 5``.</span>
+
+<span class="sd">The time above the panels and ``bsk_request_time_s`` in the CSV give the</span>
+<span class="sd">simulation time at which Basilisk requested the images. Vizard replies with</span>
+<span class="sd">pixels and supplies no separate time for the rendered pose. Consecutive requests</span>
+<span class="sd">can return identical color and depth images even while the simulated target</span>
+<span class="sd">attitude changes. The demo retains these repeated frames and their request times.</span>
+
+<span class="sd">Reading the depth map</span>
+<span class="sd">---------------------</span>
+<span class="sd">Vizard 2.4 displays camera 2's packed depth bytes as RGB colors, which gives</span>
+<span class="sd">the satellite a striped appearance. The Python window decodes those bytes and</span>
+<span class="sd">shows depth in meters. You can leave both Vizard panels open or close</span>
+<span class="sd">**Servicer Instrument Camera 2** with the **×** in its title bar.</span>
+
+<span class="sd">The depth camera clips the scene at 25 m and 50 m, bracketing the nominal</span>
+<span class="sd">38 m camera-to-target-center range. Each valid pixel measures depth to the</span>
+<span class="sd">visible surface. This can differ from the range to the target center shown</span>
+<span class="sd">above the panels. Depth comes from scene geometry and is independent of the</span>
+<span class="sd">brightness and sensor effects in the other views.</span>
+
+<span class="sd">With ``--output-dir``, ``depth/`` contains Vizard's original RGB-packed depth</span>
+<span class="sd">PNGs. The three channels encode one depth value. Use ``decode_depth`` with</span>
+<span class="sd">the clipping distances from ``frames.csv`` to recover meters. White</span>
+<span class="sd">background pixels decode to ``NaN``. For example::</span>
+
+<span class="sd">    from pathlib import Path</span>
+<span class="sd">    import numpy as np</span>
+<span class="sd">    from PIL import Image</span>
+<span class="sd">    from examples.scenarioCameraDemo import decode_depth</span>
+
+<span class="sd">    frame = Path("/tmp/inspection/depth/frame_000003.png")</span>
+<span class="sd">    with Image.open(frame) as image:</span>
+<span class="sd">        depth_m = decode_depth(np.array(image.convert("RGB")), near_m=25.0, far_m=50.0)  # [m]</span>
+
+<span class="sd">See :ref:`vizardSettings` for Vizard's depth encoding and precision limits.</span>
+
+<span class="sd">Image effects</span>
+<span class="sd">-------------</span>
+<span class="sd">The default soft focus and restrained bloom approximate the appearance of</span>
+<span class="sd">monochrome rendezvous/inspection imagery. ``blur`` is the native camera's box</span>
+<span class="sd">filter width; ``soft_blur`` is an additional Gaussian standard deviation,</span>
+<span class="sd">both in pixels. ``bloom_threshold`` is normalized linear-light luminance;</span>
+<span class="sd">``bloom_radius`` is the Gaussian halo standard deviation in pixels, and</span>
+<span class="sd">``bloom_strength`` scales the added halo. Bloom is extracted from the clean</span>
+<span class="sd">scene so hot pixels and cosmic rays do not become optical glare sources.</span>
+
+<span class="sd">The Python effects assume the incoming RGB image is sRGB and perform blur,</span>
+<span class="sd">halo addition, and luminance weighting in linear light. The monochrome image</span>
+<span class="sd">is stored as a single-channel 8-bit PNG and displayed on a fixed black/white</span>
+<span class="sd">scale, with no per-frame contrast stretching. The ``clean/``, ``monochrome/``,</span>
+<span class="sd">and ``depth/`` directories use matching frame filenames. The intermediate</span>
+<span class="sd">degraded color image is also available in ``degraded/``.</span>
+
+<span class="sd">Vizard's exposed camera post-processing parameters configure depth of field;</span>
+<span class="sd">this script implements its adjustable bloom in Python after image return.</span>
+<span class="sd">Both the clean Vizard frame (``viz.opnavImageOutMsgs[0]``) and the native</span>
+<span class="sd">camera filter output (``degraded_camera.imageOutMsg``) are Basilisk</span>
+<span class="sd">``CameraImageMsg`` messages. Python decodes these into arrays and applies the</span>
+<span class="sd">remaining effects for display and export. The monochrome view shares the</span>
+<span class="sd">degraded color frame's noise realization. Blur and bloom are illustrative</span>
+<span class="sd">approximations of soft focus and highlight spread. Calibrated spectral response,</span>
+<span class="sd">exposure-integrated motion blur, and detector charge overflow would require</span>
+<span class="sd">additional sensor models.</span>
+<span class="sd">"""</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">argparse</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">csv</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">ctypes</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">io</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">re</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">subprocess</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">sys</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">time</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">matplotlib.pyplot</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">plt</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">matplotlib.widgets</span><span class="w"> </span><span class="kn">import</span> <span class="n">Button</span><span class="p">,</span> <span class="n">Slider</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">PIL</span><span class="w"> </span><span class="kn">import</span> <span class="n">Image</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">scipy.ndimage</span><span class="w"> </span><span class="kn">import</span> <span class="n">gaussian_filter</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">Basilisk</span><span class="w"> </span><span class="kn">import</span> <span class="n">hasBuildFeature</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">Basilisk.architecture</span><span class="w"> </span><span class="kn">import</span> <span class="n">messaging</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">Basilisk.architecture.bskLogging</span><span class="w"> </span><span class="kn">import</span> <span class="n">BasiliskError</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">Basilisk.fswAlgorithms</span><span class="w"> </span><span class="kn">import</span> <span class="n">attTrackingError</span><span class="p">,</span> <span class="n">hillPoint</span><span class="p">,</span> <span class="n">mrpFeedback</span><span class="p">,</span> <span class="n">rwMotorTorque</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">Basilisk.simulation</span><span class="w"> </span><span class="kn">import</span> <span class="n">reactionWheelStateEffector</span><span class="p">,</span> <span class="n">simpleNav</span><span class="p">,</span> <span class="n">spacecraft</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">Basilisk.utilities</span><span class="w"> </span><span class="kn">import</span> <span class="n">RigidBodyKinematics</span> <span class="k">as</span> <span class="n">rbk</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">Basilisk.utilities</span><span class="w"> </span><span class="kn">import</span> <span class="n">SimulationBaseClass</span><span class="p">,</span> <span class="n">macros</span><span class="p">,</span> <span class="n">orbitalMotion</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">Basilisk.utilities</span><span class="w"> </span><span class="kn">import</span> <span class="n">simIncludeGravBody</span><span class="p">,</span> <span class="n">simIncludeRW</span><span class="p">,</span> <span class="n">vizSupport</span>
+
+
+<span class="n">_COLOR_CAMERA_ID</span> <span class="o">=</span> <span class="mi">1</span>
+<span class="n">_DEPTH_CAMERA_ID</span> <span class="o">=</span> <span class="mi">2</span>
+<span class="n">_STREAM_NAMES</span> <span class="o">=</span> <span class="p">(</span><span class="s2">"clean"</span><span class="p">,</span> <span class="s2">"degraded"</span><span class="p">,</span> <span class="s2">"monochrome"</span><span class="p">,</span> <span class="s2">"depth"</span><span class="p">)</span>
+<span class="n">_DYNAMICS_STEP_S</span> <span class="o">=</span> <span class="mf">0.1</span>  <span class="c1"># [s]</span>
+<span class="n">_DEFAULT_FRAME_INTERVAL_S</span> <span class="o">=</span> <span class="mf">0.2</span>  <span class="c1"># [s] 5 Hz</span>
+<span class="n">_DEPTH_CLIP_M</span> <span class="o">=</span> <span class="p">(</span><span class="mf">25.0</span><span class="p">,</span> <span class="mf">50.0</span><span class="p">)</span>  <span class="c1"># [m] Bracket the target around its nominal 38 m range.</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_chart_in_capture</span><span class="p">(</span><span class="n">chart</span><span class="p">,</span> <span class="n">output</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Check Graphviz destinations for collisions and identify charts saved with a capture."""</span>
+    <span class="k">if</span> <span class="n">chart</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">or</span> <span class="n">output</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="k">return</span> <span class="kc">False</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">path_key</span><span class="p">(</span><span class="n">path</span><span class="p">):</span>
+        <span class="c1"># macOS commonly uses case-insensitive volumes with case-sensitive pathlib comparisons.</span>
+        <span class="n">path</span> <span class="o">=</span> <span class="n">path</span><span class="o">.</span><span class="n">resolve</span><span class="p">()</span>
+        <span class="k">return</span> <span class="n">Path</span><span class="p">(</span><span class="nb">str</span><span class="p">(</span><span class="n">path</span><span class="p">)</span><span class="o">.</span><span class="n">casefold</span><span class="p">())</span> <span class="k">if</span> <span class="n">sys</span><span class="o">.</span><span class="n">platform</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"darwin"</span><span class="p">,</span> <span class="s2">"win32"</span><span class="p">)</span> <span class="k">else</span> <span class="n">path</span>
+
+    <span class="n">output</span> <span class="o">=</span> <span class="n">path_key</span><span class="p">(</span><span class="n">output</span><span class="p">)</span>
+    <span class="n">in_capture</span> <span class="o">=</span> <span class="kc">False</span>
+    <span class="n">destinations</span> <span class="o">=</span> <span class="p">[</span><span class="n">chart</span><span class="p">]</span> <span class="k">if</span> <span class="n">chart</span><span class="o">.</span><span class="n">suffix</span><span class="o">.</span><span class="n">lower</span><span class="p">()</span> <span class="o">==</span> <span class="s2">".dot"</span> <span class="k">else</span> <span class="p">[</span><span class="n">chart</span><span class="p">,</span> <span class="n">chart</span><span class="o">.</span><span class="n">with_suffix</span><span class="p">(</span><span class="s2">".dot"</span><span class="p">)]</span>
+    <span class="k">for</span> <span class="n">destination</span> <span class="ow">in</span> <span class="n">destinations</span><span class="p">:</span>
+        <span class="n">path</span> <span class="o">=</span> <span class="n">path_key</span><span class="p">(</span><span class="n">destination</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">path</span> <span class="o">==</span> <span class="n">output</span> <span class="ow">or</span> <span class="n">path</span> <span class="ow">in</span> <span class="n">output</span><span class="o">.</span><span class="n">parents</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Flowchart conflicts with the capture directory: </span><span class="si">{</span><span class="n">destination</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">path</span><span class="o">.</span><span class="n">is_relative_to</span><span class="p">(</span><span class="n">output</span><span class="p">):</span>
+            <span class="n">in_capture</span> <span class="o">=</span> <span class="kc">True</span>
+            <span class="n">parts</span> <span class="o">=</span> <span class="n">path</span><span class="o">.</span><span class="n">relative_to</span><span class="p">(</span><span class="n">output</span><span class="p">)</span><span class="o">.</span><span class="n">parts</span>
+            <span class="n">root</span> <span class="o">=</span> <span class="n">parts</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+            <span class="n">stream_output</span> <span class="o">=</span> <span class="n">root</span> <span class="ow">in</span> <span class="n">_STREAM_NAMES</span> <span class="ow">and</span> <span class="p">(</span>
+                <span class="nb">len</span><span class="p">(</span><span class="n">parts</span><span class="p">)</span> <span class="o">==</span> <span class="mi">1</span> <span class="ow">or</span> <span class="n">re</span><span class="o">.</span><span class="n">fullmatch</span><span class="p">(</span><span class="sa">r</span><span class="s2">"frame_[0-9]{6,}\.png"</span><span class="p">,</span> <span class="n">parts</span><span class="p">[</span><span class="mi">1</span><span class="p">])</span>
+            <span class="p">)</span>
+            <span class="k">if</span> <span class="n">root</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"frames.csv"</span><span class="p">,</span> <span class="s2">"comparison.png"</span><span class="p">)</span> <span class="ow">or</span> <span class="n">stream_output</span><span class="p">:</span>
+                <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Flowchart conflicts with a capture output: </span><span class="si">{</span><span class="n">destination</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">in_capture</span>
+
+
+<div class="viewcode-block" id="decode_image">
+<a class="viewcode-back" href="../examples/scenarioCameraDemo.html#scenarioCameraDemo.decode_image">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">decode_image</span><span class="p">(</span><span class="n">payload</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Copy a valid encoded BSK image into an owning RGB NumPy array.</span>
+
+<span class="sd">    :param payload: Fresh ``CameraImageMsgPayload`` from a live native producer.</span>
+<span class="sd">    :return: RGB image, or ``None`` for an invalid or empty payload.</span>
+
+<span class="sd">    The pointer belongs to the producing module. Call this before advancing</span>
+<span class="sd">    the simulation or destroying that module. ``imageType`` is not a raw-array</span>
+<span class="sd">    shape: Vizard and the camera module send encoded PNG bytes.</span>
+<span class="sd">    """</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">payload</span><span class="o">.</span><span class="n">valid</span> <span class="ow">or</span> <span class="n">payload</span><span class="o">.</span><span class="n">imageBufferLength</span> <span class="o">&lt;=</span> <span class="mi">0</span> <span class="ow">or</span> <span class="ow">not</span> <span class="n">payload</span><span class="o">.</span><span class="n">imagePointer</span><span class="p">:</span>
+        <span class="k">return</span> <span class="kc">None</span>
+    <span class="n">encoded</span> <span class="o">=</span> <span class="n">ctypes</span><span class="o">.</span><span class="n">string_at</span><span class="p">(</span><span class="nb">int</span><span class="p">(</span><span class="n">payload</span><span class="o">.</span><span class="n">imagePointer</span><span class="p">),</span> <span class="n">payload</span><span class="o">.</span><span class="n">imageBufferLength</span><span class="p">)</span>
+    <span class="k">with</span> <span class="n">Image</span><span class="o">.</span><span class="n">open</span><span class="p">(</span><span class="n">io</span><span class="o">.</span><span class="n">BytesIO</span><span class="p">(</span><span class="n">encoded</span><span class="p">))</span> <span class="k">as</span> <span class="n">decoded</span><span class="p">:</span>
+        <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="n">decoded</span><span class="o">.</span><span class="n">convert</span><span class="p">(</span><span class="s2">"RGB"</span><span class="p">))</span></div>
+
+
+
+<div class="viewcode-block" id="synchronized_frames">
+<a class="viewcode-back" href="../examples/scenarioCameraDemo.html#scenarioCameraDemo.synchronized_frames">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">synchronized_frames</span><span class="p">(</span><span class="n">clean_payload</span><span class="p">,</span> <span class="n">degraded_payload</span><span class="p">,</span> <span class="n">depth_payload</span><span class="p">,</span> <span class="n">request_time_ns</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Copy the color, filtered color, and packed depth replies for this BSK request time."""</span>
+    <span class="k">if</span> <span class="p">(</span><span class="ow">not</span> <span class="n">clean_payload</span><span class="o">.</span><span class="n">valid</span> <span class="ow">or</span> <span class="ow">not</span> <span class="n">degraded_payload</span><span class="o">.</span><span class="n">valid</span> <span class="ow">or</span> <span class="ow">not</span> <span class="n">depth_payload</span><span class="o">.</span><span class="n">valid</span>
+            <span class="ow">or</span> <span class="n">clean_payload</span><span class="o">.</span><span class="n">timeTag</span> <span class="o">!=</span> <span class="n">request_time_ns</span> <span class="ow">or</span> <span class="n">depth_payload</span><span class="o">.</span><span class="n">timeTag</span> <span class="o">!=</span> <span class="n">request_time_ns</span><span class="p">):</span>
+        <span class="k">return</span> <span class="kc">None</span>
+    <span class="k">if</span> <span class="p">(</span><span class="n">clean_payload</span><span class="o">.</span><span class="n">timeTag</span> <span class="o">!=</span> <span class="n">degraded_payload</span><span class="o">.</span><span class="n">timeTag</span>
+            <span class="ow">or</span> <span class="n">clean_payload</span><span class="o">.</span><span class="n">cameraID</span> <span class="o">!=</span> <span class="n">degraded_payload</span><span class="o">.</span><span class="n">cameraID</span><span class="p">):</span>
+        <span class="k">raise</span> <span class="ne">RuntimeError</span><span class="p">(</span><span class="s2">"Clean and degraded camera messages do not describe the same frame."</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">clean_payload</span><span class="o">.</span><span class="n">cameraID</span> <span class="o">!=</span> <span class="n">_COLOR_CAMERA_ID</span> <span class="ow">or</span> <span class="n">depth_payload</span><span class="o">.</span><span class="n">cameraID</span> <span class="o">!=</span> <span class="n">_DEPTH_CAMERA_ID</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">RuntimeError</span><span class="p">(</span><span class="s2">"Expected color camera ID 1 and depth camera ID 2."</span><span class="p">)</span>
+    <span class="n">frames</span> <span class="o">=</span> <span class="nb">tuple</span><span class="p">(</span><span class="n">decode_image</span><span class="p">(</span><span class="n">payload</span><span class="p">)</span> <span class="k">for</span> <span class="n">payload</span> <span class="ow">in</span> <span class="p">(</span><span class="n">clean_payload</span><span class="p">,</span> <span class="n">degraded_payload</span><span class="p">,</span> <span class="n">depth_payload</span><span class="p">))</span>
+    <span class="k">if</span> <span class="nb">any</span><span class="p">(</span><span class="n">frame</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">for</span> <span class="n">frame</span> <span class="ow">in</span> <span class="n">frames</span><span class="p">):</span>
+        <span class="k">raise</span> <span class="ne">RuntimeError</span><span class="p">(</span><span class="s2">"A valid camera message contains no image data."</span><span class="p">)</span>
+    <span class="k">if</span> <span class="nb">any</span><span class="p">(</span><span class="n">frame</span><span class="o">.</span><span class="n">shape</span> <span class="o">!=</span> <span class="n">frames</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">shape</span> <span class="k">for</span> <span class="n">frame</span> <span class="ow">in</span> <span class="n">frames</span><span class="p">[</span><span class="mi">1</span><span class="p">:]):</span>
+        <span class="k">raise</span> <span class="ne">RuntimeError</span><span class="p">(</span><span class="s2">"Color, filtered color, and depth image dimensions differ."</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">frames</span></div>
+
+
+
+<div class="viewcode-block" id="decode_depth">
+<a class="viewcode-back" href="../examples/scenarioCameraDemo.html#scenarioCameraDemo.decode_depth">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">decode_depth</span><span class="p">(</span><span class="n">packed_rgb</span><span class="p">,</span> <span class="n">near_m</span><span class="p">,</span> <span class="n">far_m</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Decode a Vizard RGB depth PNG to optical-axis depth in meters, with NaN for the background."""</span>
+    <span class="c1"># A cleared render texture can arrive while Vizard loads the scene.</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">packed_rgb</span><span class="o">.</span><span class="n">any</span><span class="p">():</span>
+        <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">full</span><span class="p">(</span><span class="n">packed_rgb</span><span class="o">.</span><span class="n">shape</span><span class="p">[:</span><span class="mi">2</span><span class="p">],</span> <span class="n">np</span><span class="o">.</span><span class="n">nan</span><span class="p">)</span>
+    <span class="c1"># A color frame from Vizard's No Display renderer can also be a valid RGB PNG.</span>
+    <span class="c1"># Check the most significant digit against the requested near plane before decoding.</span>
+    <span class="k">if</span> <span class="n">packed_rgb</span><span class="p">[:,</span> <span class="p">:,</span> <span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">min</span><span class="p">()</span> <span class="o">&lt;</span> <span class="n">np</span><span class="o">.</span><span class="n">floor</span><span class="p">(</span><span class="mi">255</span> <span class="o">*</span> <span class="n">near_m</span> <span class="o">/</span> <span class="n">far_m</span><span class="p">):</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"Depth pixels fall in front of the near clipping plane. "</span>
+                         <span class="s2">"Select Receive &amp; Reply and Live Display in Vizard to stream instrument-camera depth."</span><span class="p">)</span>
+    <span class="c1"># Vizard packs linear depth in base 255, most significant digit first.</span>
+    <span class="n">red</span><span class="p">,</span> <span class="n">green</span><span class="p">,</span> <span class="n">blue</span> <span class="o">=</span> <span class="n">packed_rgb</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">)</span><span class="o">.</span><span class="n">transpose</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span>
+    <span class="n">depth_m</span> <span class="o">=</span> <span class="p">(</span><span class="n">red</span> <span class="o">+</span> <span class="p">(</span><span class="n">green</span> <span class="o">+</span> <span class="n">blue</span> <span class="o">/</span> <span class="mf">255.0</span><span class="p">)</span> <span class="o">/</span> <span class="mf">255.0</span><span class="p">)</span> <span class="o">*</span> <span class="p">(</span><span class="n">far_m</span> <span class="o">/</span> <span class="mf">255.0</span><span class="p">)</span>
+    <span class="n">depth_m</span><span class="p">[</span><span class="n">depth_m</span> <span class="o">&gt;=</span> <span class="n">far_m</span><span class="p">]</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">nan</span>
+    <span class="k">return</span> <span class="n">depth_m</span></div>
+
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_validate_image_effects</span><span class="p">(</span><span class="n">soft_blur</span><span class="p">,</span> <span class="n">bloom_strength</span><span class="p">,</span> <span class="n">bloom_radius</span><span class="p">,</span> <span class="n">bloom_threshold</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Reject invalid widths, gains, and normalized highlight thresholds."""</span>
+    <span class="n">parameters</span> <span class="o">=</span> <span class="p">[</span><span class="n">soft_blur</span><span class="p">,</span> <span class="n">bloom_strength</span><span class="p">,</span> <span class="n">bloom_radius</span><span class="p">,</span> <span class="n">bloom_threshold</span><span class="p">]</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">np</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">parameters</span><span class="p">)</span><span class="o">.</span><span class="n">all</span><span class="p">()</span> <span class="ow">or</span> <span class="nb">min</span><span class="p">(</span><span class="n">parameters</span><span class="p">)</span> <span class="o">&lt;</span> <span class="mi">0</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"image-effect parameters must be finite and nonnegative"</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">bloom_radius</span> <span class="o">&lt;=</span> <span class="mi">0</span> <span class="ow">or</span> <span class="n">bloom_threshold</span> <span class="o">&gt;</span> <span class="mi">1</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"bloom_radius must be positive and bloom_threshold must be between 0 and 1"</span><span class="p">)</span>
+
+
+<div class="viewcode-block" id="camera_views">
+<a class="viewcode-back" href="../examples/scenarioCameraDemo.html#scenarioCameraDemo.camera_views">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">camera_views</span><span class="p">(</span>
+    <span class="n">clean</span><span class="p">,</span>
+    <span class="n">degraded</span><span class="p">,</span>
+    <span class="o">*</span><span class="p">,</span>
+    <span class="n">soft_blur</span><span class="o">=</span><span class="mf">1.2</span><span class="p">,</span>  <span class="c1"># [pixel] Gaussian standard deviation</span>
+    <span class="n">bloom_strength</span><span class="o">=</span><span class="mf">0.6</span><span class="p">,</span>  <span class="c1"># [-] Additive highlight-halo gain</span>
+    <span class="n">bloom_radius</span><span class="o">=</span><span class="mf">5.0</span><span class="p">,</span>  <span class="c1"># [pixel] Gaussian halo standard deviation</span>
+    <span class="n">bloom_threshold</span><span class="o">=</span><span class="mf">0.65</span><span class="p">,</span>  <span class="c1"># [-] Normalized linear-light luminance</span>
+<span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Create synchronized clean, softened color, and monochrome image views.</span>
+
+<span class="sd">    :param clean: Unmodified Vizard RGB uint8 image.</span>
+<span class="sd">    :param degraded: Matching native camera RGB uint8 image.</span>
+<span class="sd">    :param soft_blur: Additional Gaussian standard deviation in pixels.</span>
+<span class="sd">    :param bloom_strength: Nonnegative halo gain; zero disables bloom.</span>
+<span class="sd">    :param bloom_radius: Positive Gaussian halo standard deviation in pixels.</span>
+<span class="sd">    :param bloom_threshold: Highlight threshold in normalized linear luminance.</span>
+<span class="sd">    :return: Tuple of the original clean array, processed RGB uint8 array, and</span>
+<span class="sd">        a single-channel monochrome uint8 array. Inputs are never modified.</span>
+
+<span class="sd">    The color and monochrome views use the same degraded frame and scene-only</span>
+<span class="sd">    bloom. Linear-light operations assume sRGB input. The monochrome view uses</span>
+<span class="sd">    Rec. 709 luminance weights and the same sRGB display transfer function.</span>
+<span class="sd">    """</span>
+    <span class="n">_validate_image_effects</span><span class="p">(</span><span class="n">soft_blur</span><span class="p">,</span> <span class="n">bloom_strength</span><span class="p">,</span> <span class="n">bloom_radius</span><span class="p">,</span> <span class="n">bloom_threshold</span><span class="p">)</span>
+    <span class="k">if</span> <span class="p">(</span><span class="n">clean</span><span class="o">.</span><span class="n">shape</span> <span class="o">!=</span> <span class="n">degraded</span><span class="o">.</span><span class="n">shape</span> <span class="ow">or</span> <span class="n">clean</span><span class="o">.</span><span class="n">ndim</span> <span class="o">!=</span> <span class="mi">3</span> <span class="ow">or</span> <span class="n">clean</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">2</span><span class="p">]</span> <span class="o">!=</span> <span class="mi">3</span>
+            <span class="ow">or</span> <span class="n">clean</span><span class="o">.</span><span class="n">dtype</span> <span class="o">!=</span> <span class="n">np</span><span class="o">.</span><span class="n">uint8</span> <span class="ow">or</span> <span class="n">degraded</span><span class="o">.</span><span class="n">dtype</span> <span class="o">!=</span> <span class="n">np</span><span class="o">.</span><span class="n">uint8</span><span class="p">):</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"clean and degraded must be matching RGB uint8 arrays"</span><span class="p">)</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">to_linear</span><span class="p">(</span><span class="n">pixels</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""Decode normalized sRGB to linear light."""</span>
+        <span class="n">encoded</span> <span class="o">=</span> <span class="n">pixels</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">float32</span><span class="p">)</span><span class="o">/</span><span class="mf">255.0</span>
+        <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">encoded</span> <span class="o">&lt;=</span> <span class="mf">0.04045</span><span class="p">,</span> <span class="n">encoded</span><span class="o">/</span><span class="mf">12.92</span><span class="p">,</span> <span class="p">((</span><span class="n">encoded</span> <span class="o">+</span> <span class="mf">0.055</span><span class="p">)</span><span class="o">/</span><span class="mf">1.055</span><span class="p">)</span><span class="o">**</span><span class="mf">2.4</span><span class="p">)</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">to_uint8</span><span class="p">(</span><span class="n">linear</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""Encode clipped linear light to 8-bit sRGB display values."""</span>
+        <span class="n">clipped</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">clip</span><span class="p">(</span><span class="n">linear</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">)</span>
+        <span class="n">encoded</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">clipped</span> <span class="o">&lt;=</span> <span class="mf">0.0031308</span><span class="p">,</span> <span class="mf">12.92</span><span class="o">*</span><span class="n">clipped</span><span class="p">,</span> <span class="mf">1.055</span><span class="o">*</span><span class="n">clipped</span><span class="o">**</span><span class="p">(</span><span class="mi">1</span><span class="o">/</span><span class="mf">2.4</span><span class="p">)</span> <span class="o">-</span> <span class="mf">0.055</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">rint</span><span class="p">(</span><span class="mf">255.0</span><span class="o">*</span><span class="n">encoded</span><span class="p">)</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">uint8</span><span class="p">)</span>
+
+    <span class="n">luminance_weights</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="mf">0.2126</span><span class="p">,</span> <span class="mf">0.7152</span><span class="p">,</span> <span class="mf">0.0722</span><span class="p">],</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">float32</span><span class="p">)</span>  <span class="c1"># [-]</span>
+    <span class="n">processed</span> <span class="o">=</span> <span class="n">to_linear</span><span class="p">(</span><span class="n">degraded</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">soft_blur</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">:</span>
+        <span class="c1"># A zero channel-axis width keeps the RGB channels independent.</span>
+        <span class="n">processed</span> <span class="o">=</span> <span class="n">gaussian_filter</span><span class="p">(</span><span class="n">processed</span><span class="p">,</span> <span class="n">sigma</span><span class="o">=</span><span class="p">(</span><span class="n">soft_blur</span><span class="p">,</span> <span class="n">soft_blur</span><span class="p">,</span> <span class="mi">0</span><span class="p">),</span> <span class="n">mode</span><span class="o">=</span><span class="s2">"reflect"</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">bloom_strength</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">:</span>
+        <span class="n">scene</span> <span class="o">=</span> <span class="n">to_linear</span><span class="p">(</span><span class="n">clean</span><span class="p">)</span>
+        <span class="n">luminance</span> <span class="o">=</span> <span class="n">scene</span> <span class="o">@</span> <span class="n">luminance_weights</span>
+        <span class="n">excess</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">maximum</span><span class="p">(</span><span class="n">luminance</span> <span class="o">-</span> <span class="n">bloom_threshold</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">)</span>
+        <span class="n">highlight_fraction</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">divide</span><span class="p">(</span><span class="n">excess</span><span class="p">,</span> <span class="n">luminance</span><span class="p">,</span> <span class="n">out</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">zeros_like</span><span class="p">(</span><span class="n">excess</span><span class="p">),</span> <span class="n">where</span><span class="o">=</span><span class="n">luminance</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">)</span>
+        <span class="n">highlights</span> <span class="o">=</span> <span class="n">scene</span><span class="o">*</span><span class="n">highlight_fraction</span><span class="p">[:,</span> <span class="p">:,</span> <span class="n">np</span><span class="o">.</span><span class="n">newaxis</span><span class="p">]</span>
+        <span class="n">halo</span> <span class="o">=</span> <span class="n">gaussian_filter</span><span class="p">(</span><span class="n">highlights</span><span class="p">,</span> <span class="n">sigma</span><span class="o">=</span><span class="p">(</span><span class="n">bloom_radius</span><span class="p">,</span> <span class="n">bloom_radius</span><span class="p">,</span> <span class="mi">0</span><span class="p">),</span> <span class="n">mode</span><span class="o">=</span><span class="s2">"constant"</span><span class="p">)</span>
+        <span class="n">processed</span> <span class="o">+=</span> <span class="n">bloom_strength</span><span class="o">*</span><span class="n">halo</span>
+    <span class="c1"># Convert before RGB channel clipping so each sensor view saturates independently.</span>
+    <span class="n">monochrome</span> <span class="o">=</span> <span class="n">to_uint8</span><span class="p">(</span><span class="n">processed</span> <span class="o">@</span> <span class="n">luminance_weights</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">clean</span><span class="p">,</span> <span class="n">to_uint8</span><span class="p">(</span><span class="n">processed</span><span class="p">),</span> <span class="n">monochrome</span></div>
+
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_add_effect_sliders</span><span class="p">(</span><span class="n">figure</span><span class="p">,</span> <span class="n">settings</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Add live controls that update the pending settings between camera frames.</span>
+
+<span class="sd">    :param figure: Matplotlib figure with its bottom third reserved for controls.</span>
+<span class="sd">    :param settings: Mutable dictionary containing the five adjustable values.</span>
+<span class="sd">    :return: Slider dictionary and reset button. Keep both alive for the window's</span>
+<span class="sd">        lifetime; widget callbacks update settings without touching native models.</span>
+<span class="sd">    """</span>
+    <span class="c1"># BSK plotting defaults may enable automatic tight layout. This window uses</span>
+    <span class="c1"># fixed control axes, which must retain their reserved space on every draw.</span>
+    <span class="n">figure</span><span class="o">.</span><span class="n">set_layout_engine</span><span class="p">(</span><span class="s2">"none"</span><span class="p">)</span>
+    <span class="n">specifications</span> <span class="o">=</span> <span class="p">[</span>
+        <span class="p">(</span><span class="s2">"gaussian"</span><span class="p">,</span> <span class="s2">"Noise strength"</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="mf">20.0</span><span class="p">),</span>  <span class="c1"># [-]</span>
+        <span class="p">(</span><span class="s2">"soft_blur"</span><span class="p">,</span> <span class="s2">"Soft blur [px]"</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="mf">6.0</span><span class="p">),</span>  <span class="c1"># [pixel] Gaussian sigma</span>
+        <span class="p">(</span><span class="s2">"bloom_strength"</span><span class="p">,</span> <span class="s2">"Bloom strength"</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="mf">3.0</span><span class="p">),</span>  <span class="c1"># [-]</span>
+        <span class="p">(</span><span class="s2">"bloom_radius"</span><span class="p">,</span> <span class="s2">"Bloom spread [px]"</span><span class="p">,</span> <span class="mf">0.5</span><span class="p">,</span> <span class="mf">15.0</span><span class="p">),</span>  <span class="c1"># [pixel] Gaussian sigma</span>
+        <span class="p">(</span><span class="s2">"bloom_threshold"</span><span class="p">,</span> <span class="s2">"Bloom threshold"</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">),</span>  <span class="c1"># [-]</span>
+    <span class="p">]</span>
+    <span class="n">sliders</span> <span class="o">=</span> <span class="p">{}</span>
+    <span class="k">for</span> <span class="n">index</span><span class="p">,</span> <span class="p">(</span><span class="n">name</span><span class="p">,</span> <span class="n">label</span><span class="p">,</span> <span class="n">minimum</span><span class="p">,</span> <span class="n">maximum</span><span class="p">)</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">specifications</span><span class="p">):</span>
+        <span class="c1"># Accommodate valid command-line values outside the usual demo ranges.</span>
+        <span class="n">initial</span> <span class="o">=</span> <span class="n">settings</span><span class="p">[</span><span class="n">name</span><span class="p">]</span>
+        <span class="n">minimum</span><span class="p">,</span> <span class="n">maximum</span> <span class="o">=</span> <span class="nb">min</span><span class="p">(</span><span class="n">minimum</span><span class="p">,</span> <span class="n">initial</span><span class="p">),</span> <span class="nb">max</span><span class="p">(</span><span class="n">maximum</span><span class="p">,</span> <span class="n">initial</span><span class="p">)</span>
+        <span class="n">left</span> <span class="o">=</span> <span class="mf">0.15</span> <span class="k">if</span> <span class="n">index</span> <span class="o">%</span> <span class="mi">2</span> <span class="o">==</span> <span class="mi">0</span> <span class="k">else</span> <span class="mf">0.66</span>
+        <span class="n">bottom</span> <span class="o">=</span> <span class="mf">0.265</span> <span class="o">-</span> <span class="mf">0.075</span><span class="o">*</span><span class="p">(</span><span class="n">index</span> <span class="o">//</span> <span class="mi">2</span><span class="p">)</span>
+        <span class="n">axis</span> <span class="o">=</span> <span class="n">figure</span><span class="o">.</span><span class="n">add_axes</span><span class="p">([</span><span class="n">left</span><span class="p">,</span> <span class="n">bottom</span><span class="p">,</span> <span class="mf">0.27</span><span class="p">,</span> <span class="mf">0.025</span><span class="p">])</span>
+        <span class="n">slider</span> <span class="o">=</span> <span class="n">Slider</span><span class="p">(</span><span class="n">axis</span><span class="p">,</span> <span class="n">label</span><span class="p">,</span> <span class="n">minimum</span><span class="p">,</span> <span class="n">maximum</span><span class="p">,</span> <span class="n">valinit</span><span class="o">=</span><span class="n">initial</span><span class="p">,</span> <span class="n">valfmt</span><span class="o">=</span><span class="s2">"</span><span class="si">%1.2f</span><span class="s2">"</span><span class="p">)</span>
+
+        <span class="k">def</span><span class="w"> </span><span class="nf">update</span><span class="p">(</span><span class="n">value</span><span class="p">,</span> <span class="n">parameter</span><span class="o">=</span><span class="n">name</span><span class="p">):</span>
+<span class="w">            </span><span class="sd">"""Queue one slider value for the next frame's settings snapshot."""</span>
+            <span class="n">settings</span><span class="p">[</span><span class="n">parameter</span><span class="p">]</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">value</span><span class="p">)</span>
+
+        <span class="n">slider</span><span class="o">.</span><span class="n">on_changed</span><span class="p">(</span><span class="n">update</span><span class="p">)</span>
+        <span class="n">sliders</span><span class="p">[</span><span class="n">name</span><span class="p">]</span> <span class="o">=</span> <span class="n">slider</span>
+
+    <span class="n">button</span> <span class="o">=</span> <span class="n">Button</span><span class="p">(</span><span class="n">figure</span><span class="o">.</span><span class="n">add_axes</span><span class="p">([</span><span class="mf">0.71</span><span class="p">,</span> <span class="mf">0.105</span><span class="p">,</span> <span class="mf">0.17</span><span class="p">,</span> <span class="mf">0.045</span><span class="p">]),</span> <span class="s2">"Reset effects"</span><span class="p">)</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">reset</span><span class="p">(</span><span class="n">_event</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""Restore each slider's starting value, including its pending setting."""</span>
+        <span class="k">for</span> <span class="n">slider</span> <span class="ow">in</span> <span class="n">sliders</span><span class="o">.</span><span class="n">values</span><span class="p">():</span>
+            <span class="n">slider</span><span class="o">.</span><span class="n">reset</span><span class="p">()</span>
+
+    <span class="n">button</span><span class="o">.</span><span class="n">on_clicked</span><span class="p">(</span><span class="n">reset</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">sliders</span><span class="p">,</span> <span class="n">button</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_create_comparison_figure</span><span class="p">(</span><span class="n">figure</span><span class="p">,</span> <span class="n">resolution</span><span class="p">,</span> <span class="n">settings</span><span class="p">,</span> <span class="n">show_images</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Prepare the color, monochrome and depth panels and optional live controls."""</span>
+    <span class="n">axes</span> <span class="o">=</span> <span class="n">figure</span><span class="o">.</span><span class="n">subplots</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">3</span><span class="p">)</span>
+    <span class="n">figure</span><span class="o">.</span><span class="n">canvas</span><span class="o">.</span><span class="n">manager</span><span class="o">.</span><span class="n">set_window_title</span><span class="p">(</span><span class="s2">"BSK nearby satellite camera demo"</span><span class="p">)</span>
+    <span class="n">blank</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">((</span><span class="n">resolution</span><span class="p">,</span> <span class="n">resolution</span><span class="p">,</span> <span class="mi">3</span><span class="p">),</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">uint8</span><span class="p">)</span>
+    <span class="n">clean_artist</span> <span class="o">=</span> <span class="n">axes</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">imshow</span><span class="p">(</span><span class="n">blank</span><span class="p">,</span> <span class="n">interpolation</span><span class="o">=</span><span class="s2">"nearest"</span><span class="p">)</span>
+    <span class="n">mono_artist</span> <span class="o">=</span> <span class="n">axes</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">imshow</span><span class="p">(</span><span class="n">blank</span><span class="p">[:,</span> <span class="p">:,</span> <span class="mi">0</span><span class="p">],</span> <span class="n">cmap</span><span class="o">=</span><span class="s2">"gray"</span><span class="p">,</span> <span class="n">interpolation</span><span class="o">=</span><span class="s2">"nearest"</span><span class="p">,</span> <span class="n">vmin</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">vmax</span><span class="o">=</span><span class="mi">255</span><span class="p">)</span>
+    <span class="n">depth_artist</span> <span class="o">=</span> <span class="n">axes</span><span class="p">[</span><span class="mi">2</span><span class="p">]</span><span class="o">.</span><span class="n">imshow</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">full</span><span class="p">(</span><span class="n">blank</span><span class="o">.</span><span class="n">shape</span><span class="p">[:</span><span class="mi">2</span><span class="p">],</span> <span class="n">np</span><span class="o">.</span><span class="n">nan</span><span class="p">),</span>
+                                  <span class="n">cmap</span><span class="o">=</span><span class="n">plt</span><span class="o">.</span><span class="n">get_cmap</span><span class="p">(</span><span class="s2">"viridis"</span><span class="p">)</span><span class="o">.</span><span class="n">with_extremes</span><span class="p">(</span><span class="n">bad</span><span class="o">=</span><span class="s2">"black"</span><span class="p">),</span>
+                                  <span class="n">interpolation</span><span class="o">=</span><span class="s2">"nearest"</span><span class="p">,</span> <span class="n">vmin</span><span class="o">=</span><span class="n">_DEPTH_CLIP_M</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">vmax</span><span class="o">=</span><span class="n">_DEPTH_CLIP_M</span><span class="p">[</span><span class="mi">1</span><span class="p">])</span>
+    <span class="n">depth_scale</span> <span class="o">=</span> <span class="n">axes</span><span class="p">[</span><span class="mi">2</span><span class="p">]</span><span class="o">.</span><span class="n">inset_axes</span><span class="p">([</span><span class="mf">0.08</span><span class="p">,</span> <span class="o">-</span><span class="mf">0.09</span><span class="p">,</span> <span class="mf">0.84</span><span class="p">,</span> <span class="mf">0.025</span><span class="p">])</span>
+    <span class="n">figure</span><span class="o">.</span><span class="n">colorbar</span><span class="p">(</span><span class="n">depth_artist</span><span class="p">,</span> <span class="n">cax</span><span class="o">=</span><span class="n">depth_scale</span><span class="p">,</span> <span class="n">orientation</span><span class="o">=</span><span class="s2">"horizontal"</span><span class="p">)</span>
+    <span class="k">for</span> <span class="n">axis</span><span class="p">,</span> <span class="n">title</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">axes</span><span class="p">,</span> <span class="p">[</span><span class="s2">"Clean color | Vizard"</span><span class="p">,</span> <span class="s2">"Monochrome | sensor effects"</span><span class="p">,</span>
+                                  <span class="s2">"Depth [m] | Vizard"</span><span class="p">]):</span>
+        <span class="n">axis</span><span class="o">.</span><span class="n">set_title</span><span class="p">(</span><span class="n">title</span><span class="p">)</span>
+        <span class="n">axis</span><span class="o">.</span><span class="n">set_axis_off</span><span class="p">()</span>
+    <span class="n">status</span> <span class="o">=</span> <span class="n">figure</span><span class="o">.</span><span class="n">suptitle</span><span class="p">(</span><span class="s2">"Waiting for Vizard camera frames"</span><span class="p">)</span>
+    <span class="n">controls</span> <span class="o">=</span> <span class="kc">None</span>
+    <span class="k">if</span> <span class="n">show_images</span><span class="p">:</span>
+        <span class="n">figure</span><span class="o">.</span><span class="n">subplots_adjust</span><span class="p">(</span><span class="n">left</span><span class="o">=</span><span class="mf">0.03</span><span class="p">,</span> <span class="n">right</span><span class="o">=</span><span class="mf">0.98</span><span class="p">,</span> <span class="n">bottom</span><span class="o">=</span><span class="mf">0.39</span><span class="p">,</span> <span class="n">top</span><span class="o">=</span><span class="mf">0.9</span><span class="p">,</span> <span class="n">wspace</span><span class="o">=</span><span class="mf">0.08</span><span class="p">)</span>
+        <span class="n">sliders</span><span class="p">,</span> <span class="n">reset_button</span> <span class="o">=</span> <span class="n">_add_effect_sliders</span><span class="p">(</span><span class="n">figure</span><span class="p">,</span> <span class="n">settings</span><span class="p">)</span>
+        <span class="n">control_status</span> <span class="o">=</span> <span class="n">figure</span><span class="o">.</span><span class="n">text</span><span class="p">(</span><span class="mf">0.5</span><span class="p">,</span> <span class="mf">0.04</span><span class="p">,</span> <span class="s2">"Slider changes apply to the next frame."</span><span class="p">,</span> <span class="n">ha</span><span class="o">=</span><span class="s2">"center"</span><span class="p">)</span>
+        <span class="n">controls</span> <span class="o">=</span> <span class="n">sliders</span><span class="p">,</span> <span class="n">reset_button</span><span class="p">,</span> <span class="n">control_status</span>
+        <span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">(</span><span class="n">block</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="n">figure</span><span class="o">.</span><span class="n">text</span><span class="p">(</span><span class="mf">0.5</span><span class="p">,</span> <span class="mf">0.045</span><span class="p">,</span>
+                    <span class="sa">f</span><span class="s2">"Noise scale </span><span class="si">{</span><span class="n">settings</span><span class="p">[</span><span class="s1">'gaussian'</span><span class="p">]</span><span class="si">:</span><span class="s2">g</span><span class="si">}</span><span class="s2"> | box blur </span><span class="si">{</span><span class="n">settings</span><span class="p">[</span><span class="s1">'blur'</span><span class="p">]</span><span class="si">}</span><span class="s2"> px | "</span>
+                    <span class="sa">f</span><span class="s2">"soft blur sigma </span><span class="si">{</span><span class="n">settings</span><span class="p">[</span><span class="s1">'soft_blur'</span><span class="p">]</span><span class="si">:</span><span class="s2">g</span><span class="si">}</span><span class="s2"> px | bloom gain </span><span class="si">{</span><span class="n">settings</span><span class="p">[</span><span class="s1">'bloom_strength'</span><span class="p">]</span><span class="si">:</span><span class="s2">g</span><span class="si">}</span><span class="s2">, "</span>
+                    <span class="sa">f</span><span class="s2">"sigma </span><span class="si">{</span><span class="n">settings</span><span class="p">[</span><span class="s1">'bloom_radius'</span><span class="p">]</span><span class="si">:</span><span class="s2">g</span><span class="si">}</span><span class="s2"> px, threshold </span><span class="si">{</span><span class="n">settings</span><span class="p">[</span><span class="s1">'bloom_threshold'</span><span class="p">]</span><span class="si">:</span><span class="s2">g</span><span class="si">}</span><span class="se">\n</span><span class="s2">"</span>
+                    <span class="sa">f</span><span class="s2">"Dark-current scale </span><span class="si">{</span><span class="n">settings</span><span class="p">[</span><span class="s1">'dark_current'</span><span class="p">]</span><span class="si">:</span><span class="s2">g</span><span class="si">}</span><span class="s2"> | bad-pixel scale </span><span class="si">{</span><span class="n">settings</span><span class="p">[</span><span class="s1">'salt_pepper'</span><span class="p">]</span><span class="si">:</span><span class="s2">g</span><span class="si">}</span><span class="s2"> | "</span>
+                    <span class="sa">f</span><span class="s2">"cosmic rays </span><span class="si">{</span><span class="n">settings</span><span class="p">[</span><span class="s1">'cosmic_rays'</span><span class="p">]</span><span class="si">:</span><span class="s2">g</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span> <span class="n">ha</span><span class="o">=</span><span class="s2">"center"</span><span class="p">)</span>
+        <span class="c1"># Reserve space below the inset depth scale for both lines of capture settings.</span>
+        <span class="n">figure</span><span class="o">.</span><span class="n">tight_layout</span><span class="p">(</span><span class="n">rect</span><span class="o">=</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mf">0.20</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mf">0.95</span><span class="p">))</span>
+    <span class="k">return</span> <span class="p">(</span><span class="n">clean_artist</span><span class="p">,</span> <span class="n">mono_artist</span><span class="p">,</span> <span class="n">depth_artist</span><span class="p">),</span> <span class="n">status</span><span class="p">,</span> <span class="n">controls</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_save_frame</span><span class="p">(</span><span class="n">output_path</span><span class="p">,</span> <span class="n">frame_number</span><span class="p">,</span> <span class="n">results</span><span class="p">,</span> <span class="n">packed_depth</span><span class="p">,</span> <span class="n">settings</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Save the current frame and append its metadata, retaining gaps in the request sequence."""</span>
+    <span class="n">first_frame</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">results</span><span class="p">[</span><span class="s2">"bsk_request_times_s"</span><span class="p">])</span> <span class="o">==</span> <span class="mi">1</span>
+    <span class="k">if</span> <span class="n">first_frame</span><span class="p">:</span>
+        <span class="n">output_path</span><span class="o">.</span><span class="n">mkdir</span><span class="p">(</span><span class="n">parents</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">exist_ok</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+        <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="n">_STREAM_NAMES</span><span class="p">:</span>
+            <span class="p">(</span><span class="n">output_path</span> <span class="o">/</span> <span class="n">name</span><span class="p">)</span><span class="o">.</span><span class="n">mkdir</span><span class="p">()</span>
+
+    <span class="c1"># Preserve Vizard's original packed depth bytes for quantitative use.</span>
+    <span class="n">images</span> <span class="o">=</span> <span class="p">(</span><span class="n">results</span><span class="p">[</span><span class="s2">"clean"</span><span class="p">],</span> <span class="n">results</span><span class="p">[</span><span class="s2">"degraded"</span><span class="p">],</span> <span class="n">results</span><span class="p">[</span><span class="s2">"monochrome"</span><span class="p">],</span> <span class="n">packed_depth</span><span class="p">)</span>
+    <span class="n">filename</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"frame_</span><span class="si">{</span><span class="n">frame_number</span><span class="si">:</span><span class="s2">06d</span><span class="si">}</span><span class="s2">.png"</span>
+    <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">pixels</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">_STREAM_NAMES</span><span class="p">,</span> <span class="n">images</span><span class="p">):</span>
+        <span class="n">Image</span><span class="o">.</span><span class="n">fromarray</span><span class="p">(</span><span class="n">pixels</span><span class="p">)</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="n">output_path</span> <span class="o">/</span> <span class="n">name</span> <span class="o">/</span> <span class="n">filename</span><span class="p">)</span>
+
+    <span class="n">row</span> <span class="o">=</span> <span class="p">{</span>
+        <span class="s2">"frame"</span><span class="p">:</span> <span class="n">frame_number</span><span class="p">,</span> <span class="s2">"bsk_request_time_s"</span><span class="p">:</span> <span class="n">results</span><span class="p">[</span><span class="s2">"bsk_request_times_s"</span><span class="p">][</span><span class="o">-</span><span class="mi">1</span><span class="p">],</span>
+        <span class="s2">"camera_id"</span><span class="p">:</span> <span class="n">_COLOR_CAMERA_ID</span><span class="p">,</span> <span class="s2">"range_m"</span><span class="p">:</span> <span class="n">results</span><span class="p">[</span><span class="s2">"range_m"</span><span class="p">][</span><span class="o">-</span><span class="mi">1</span><span class="p">],</span>
+        <span class="s2">"boresight_error_deg"</span><span class="p">:</span> <span class="n">results</span><span class="p">[</span><span class="s2">"boresight_error_deg"</span><span class="p">][</span><span class="o">-</span><span class="mi">1</span><span class="p">],</span>
+        <span class="s2">"gaussian"</span><span class="p">:</span> <span class="n">settings</span><span class="p">[</span><span class="s2">"gaussian"</span><span class="p">],</span> <span class="s2">"soft_blur_px"</span><span class="p">:</span> <span class="n">settings</span><span class="p">[</span><span class="s2">"soft_blur"</span><span class="p">],</span>
+        <span class="s2">"bloom_strength"</span><span class="p">:</span> <span class="n">settings</span><span class="p">[</span><span class="s2">"bloom_strength"</span><span class="p">],</span> <span class="s2">"bloom_radius_px"</span><span class="p">:</span> <span class="n">settings</span><span class="p">[</span><span class="s2">"bloom_radius"</span><span class="p">],</span>
+        <span class="s2">"bloom_threshold"</span><span class="p">:</span> <span class="n">settings</span><span class="p">[</span><span class="s2">"bloom_threshold"</span><span class="p">],</span> <span class="s2">"depth_camera_id"</span><span class="p">:</span> <span class="n">_DEPTH_CAMERA_ID</span><span class="p">,</span>
+        <span class="s2">"depth_near_m"</span><span class="p">:</span> <span class="n">_DEPTH_CLIP_M</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="s2">"depth_far_m"</span><span class="p">:</span> <span class="n">_DEPTH_CLIP_M</span><span class="p">[</span><span class="mi">1</span><span class="p">],</span>
+        <span class="s2">"box_blur_px"</span><span class="p">:</span> <span class="n">settings</span><span class="p">[</span><span class="s2">"blur"</span><span class="p">],</span> <span class="s2">"dark_current"</span><span class="p">:</span> <span class="n">settings</span><span class="p">[</span><span class="s2">"dark_current"</span><span class="p">],</span>
+        <span class="s2">"salt_pepper"</span><span class="p">:</span> <span class="n">settings</span><span class="p">[</span><span class="s2">"salt_pepper"</span><span class="p">],</span> <span class="s2">"cosmic_rays"</span><span class="p">:</span> <span class="n">settings</span><span class="p">[</span><span class="s2">"cosmic_rays"</span><span class="p">],</span>
+    <span class="p">}</span>
+    <span class="k">with</span> <span class="p">(</span><span class="n">output_path</span> <span class="o">/</span> <span class="s2">"frames.csv"</span><span class="p">)</span><span class="o">.</span><span class="n">open</span><span class="p">(</span><span class="s2">"x"</span> <span class="k">if</span> <span class="n">first_frame</span> <span class="k">else</span> <span class="s2">"a"</span><span class="p">,</span> <span class="n">newline</span><span class="o">=</span><span class="s2">""</span><span class="p">,</span> <span class="n">encoding</span><span class="o">=</span><span class="s2">"utf-8"</span><span class="p">)</span> <span class="k">as</span> <span class="n">stream</span><span class="p">:</span>
+        <span class="n">writer</span> <span class="o">=</span> <span class="n">csv</span><span class="o">.</span><span class="n">DictWriter</span><span class="p">(</span><span class="n">stream</span><span class="p">,</span> <span class="n">fieldnames</span><span class="o">=</span><span class="n">row</span><span class="o">.</span><span class="n">keys</span><span class="p">())</span>
+        <span class="k">if</span> <span class="n">first_frame</span><span class="p">:</span>
+            <span class="n">writer</span><span class="o">.</span><span class="n">writeheader</span><span class="p">()</span>
+        <span class="n">writer</span><span class="o">.</span><span class="n">writerow</span><span class="p">(</span><span class="n">row</span><span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_launch_vizard</span><span class="p">(</span><span class="n">path</span><span class="p">,</span> <span class="n">mode</span><span class="p">,</span> <span class="n">port</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Launch the supplied Vizard executable or macOS application bundle."""</span>
+    <span class="n">executable</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">path</span><span class="p">)</span><span class="o">.</span><span class="n">expanduser</span><span class="p">()</span><span class="o">.</span><span class="n">resolve</span><span class="p">()</span>
+    <span class="k">if</span> <span class="n">executable</span><span class="o">.</span><span class="n">suffix</span><span class="o">.</span><span class="n">lower</span><span class="p">()</span> <span class="o">==</span> <span class="s2">".app"</span><span class="p">:</span>
+        <span class="n">executable</span> <span class="o">=</span> <span class="n">executable</span> <span class="o">/</span> <span class="s2">"Contents"</span> <span class="o">/</span> <span class="s2">"MacOS"</span> <span class="o">/</span> <span class="s2">"Vizard"</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">executable</span><span class="o">.</span><span class="n">is_file</span><span class="p">():</span>
+        <span class="k">raise</span> <span class="ne">FileNotFoundError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Vizard executable not found: </span><span class="si">{</span><span class="n">executable</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+    <span class="n">command</span> <span class="o">=</span> <span class="p">[</span><span class="nb">str</span><span class="p">(</span><span class="n">executable</span><span class="p">)]</span>
+    <span class="k">if</span> <span class="n">mode</span> <span class="o">==</span> <span class="s2">"headless"</span><span class="p">:</span>
+        <span class="n">command</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="s2">"-batchmode"</span><span class="p">)</span>
+    <span class="n">command</span><span class="o">.</span><span class="n">extend</span><span class="p">([</span><span class="s2">"-directComm"</span><span class="p">,</span> <span class="sa">f</span><span class="s2">"tcp://127.0.0.1:</span><span class="si">{</span><span class="n">port</span><span class="si">}</span><span class="s2">"</span><span class="p">])</span>
+    <span class="k">return</span> <span class="n">subprocess</span><span class="o">.</span><span class="n">Popen</span><span class="p">(</span><span class="n">command</span><span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_wait_for_vizard</span><span class="p">(</span><span class="n">viz</span><span class="p">,</span> <span class="n">renderer</span><span class="p">,</span> <span class="n">port</span><span class="p">,</span> <span class="n">deadline</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Wait for the launched renderer to answer the queued DirectComm request."""</span>
+    <span class="n">poll_interval</span> <span class="o">=</span> <span class="mf">0.1</span>  <span class="c1"># [s]</span>
+    <span class="k">while</span> <span class="n">renderer</span><span class="o">.</span><span class="n">poll</span><span class="p">()</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="n">remaining</span> <span class="o">=</span> <span class="n">deadline</span> <span class="o">-</span> <span class="n">time</span><span class="o">.</span><span class="n">monotonic</span><span class="p">()</span>
+        <span class="k">if</span> <span class="n">remaining</span> <span class="o">&lt;=</span> <span class="mi">0</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">TimeoutError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Vizard did not complete the handshake on port </span><span class="si">{</span><span class="n">port</span><span class="si">}</span><span class="s2"> before the startup deadline."</span><span class="p">)</span>
+        <span class="n">wait_ms</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="nb">round</span><span class="p">(</span><span class="mi">1000</span> <span class="o">*</span> <span class="nb">min</span><span class="p">(</span><span class="n">poll_interval</span><span class="p">,</span> <span class="n">remaining</span><span class="p">)))</span>  <span class="c1"># [ms]</span>
+        <span class="k">if</span> <span class="n">viz</span><span class="o">.</span><span class="n">waitForConnection</span><span class="p">(</span><span class="n">wait_ms</span><span class="p">):</span>
+            <span class="k">return</span>
+    <span class="k">raise</span> <span class="ne">RuntimeError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Vizard exited with status </span><span class="si">{</span><span class="n">renderer</span><span class="o">.</span><span class="n">returncode</span><span class="si">}</span><span class="s2"> before connecting on port </span><span class="si">{</span><span class="n">port</span><span class="si">}</span><span class="s2">."</span><span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_setup_formation</span><span class="p">(</span><span class="n">sim</span><span class="p">,</span> <span class="n">task_name</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Set up the two spacecraft and the servicer's Hill-frame pointing control.</span>
+
+<span class="sd">    Return both spacecraft, the wheel effector, and the configuration messages.</span>
+<span class="sd">    Keeping the messages alive also lets the flowchart show their subscriptions.</span>
+<span class="sd">    """</span>
+    <span class="n">servicer</span> <span class="o">=</span> <span class="n">spacecraft</span><span class="o">.</span><span class="n">Spacecraft</span><span class="p">()</span>
+    <span class="n">servicer</span><span class="o">.</span><span class="n">ModelTag</span> <span class="o">=</span> <span class="s2">"Servicer"</span>
+    <span class="n">servicer</span><span class="o">.</span><span class="n">hub</span><span class="o">.</span><span class="n">mHub</span> <span class="o">=</span> <span class="mf">750.0</span>  <span class="c1"># [kg]</span>
+    <span class="n">inertia</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">diag</span><span class="p">([</span><span class="mf">900.0</span><span class="p">,</span> <span class="mf">800.0</span><span class="p">,</span> <span class="mf">600.0</span><span class="p">])</span>  <span class="c1"># [kg*m^2]</span>
+    <span class="n">servicer</span><span class="o">.</span><span class="n">hub</span><span class="o">.</span><span class="n">IHubPntBc_B</span> <span class="o">=</span> <span class="n">inertia</span><span class="o">.</span><span class="n">tolist</span><span class="p">()</span>
+    <span class="n">target</span> <span class="o">=</span> <span class="n">spacecraft</span><span class="o">.</span><span class="n">Spacecraft</span><span class="p">()</span>
+    <span class="n">target</span><span class="o">.</span><span class="n">ModelTag</span> <span class="o">=</span> <span class="s2">"TargetSatellite"</span>
+    <span class="n">target</span><span class="o">.</span><span class="n">hub</span><span class="o">.</span><span class="n">mHub</span> <span class="o">=</span> <span class="mf">350.0</span>  <span class="c1"># [kg]</span>
+    <span class="n">target</span><span class="o">.</span><span class="n">hub</span><span class="o">.</span><span class="n">IHubPntBc_B</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">diag</span><span class="p">([</span><span class="mf">600.0</span><span class="p">,</span> <span class="mf">650.0</span><span class="p">,</span> <span class="mf">450.0</span><span class="p">])</span><span class="o">.</span><span class="n">tolist</span><span class="p">()</span>  <span class="c1"># [kg*m^2]</span>
+    <span class="n">servicer</span><span class="o">.</span><span class="n">syncDynamicsIntegration</span><span class="p">(</span><span class="n">target</span><span class="p">)</span>
+    <span class="n">sim</span><span class="o">.</span><span class="n">AddModelToTask</span><span class="p">(</span><span class="n">task_name</span><span class="p">,</span> <span class="n">servicer</span><span class="p">,</span> <span class="mi">100</span><span class="p">)</span>
+    <span class="n">sim</span><span class="o">.</span><span class="n">AddModelToTask</span><span class="p">(</span><span class="n">task_name</span><span class="p">,</span> <span class="n">target</span><span class="p">,</span> <span class="mi">100</span><span class="p">)</span>
+    <span class="n">gravity</span> <span class="o">=</span> <span class="n">simIncludeGravBody</span><span class="o">.</span><span class="n">gravBodyFactory</span><span class="p">()</span>
+    <span class="n">earth</span> <span class="o">=</span> <span class="n">gravity</span><span class="o">.</span><span class="n">createEarth</span><span class="p">()</span>
+    <span class="n">earth</span><span class="o">.</span><span class="n">isCentralBody</span> <span class="o">=</span> <span class="kc">True</span>
+    <span class="n">gravity</span><span class="o">.</span><span class="n">addBodiesTo</span><span class="p">(</span><span class="n">servicer</span><span class="p">)</span>
+    <span class="n">gravity</span><span class="o">.</span><span class="n">addBodiesTo</span><span class="p">(</span><span class="n">target</span><span class="p">)</span>
+
+    <span class="n">elements</span> <span class="o">=</span> <span class="n">orbitalMotion</span><span class="o">.</span><span class="n">ClassicElements</span><span class="p">()</span>
+    <span class="n">elements</span><span class="o">.</span><span class="n">a</span> <span class="o">=</span> <span class="mf">10000000.0</span>  <span class="c1"># [m]</span>
+    <span class="n">elements</span><span class="o">.</span><span class="n">e</span> <span class="o">=</span> <span class="mf">0.0</span>  <span class="c1"># [-]</span>
+    <span class="n">elements</span><span class="o">.</span><span class="n">i</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">deg2rad</span><span class="p">(</span><span class="mf">33.3</span><span class="p">)</span>  <span class="c1"># [rad]</span>
+    <span class="n">elements</span><span class="o">.</span><span class="n">Omega</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">deg2rad</span><span class="p">(</span><span class="mf">48.2</span><span class="p">)</span>  <span class="c1"># [rad]</span>
+    <span class="n">elements</span><span class="o">.</span><span class="n">omega</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">deg2rad</span><span class="p">(</span><span class="mf">90.0</span><span class="p">)</span>  <span class="c1"># [rad]</span>
+    <span class="n">elements</span><span class="o">.</span><span class="n">f</span> <span class="o">=</span> <span class="mf">0.0</span>  <span class="c1"># [rad]</span>
+    <span class="n">position_N</span><span class="p">,</span> <span class="n">velocity_N</span> <span class="o">=</span> <span class="n">orbitalMotion</span><span class="o">.</span><span class="n">elem2rv</span><span class="p">(</span><span class="n">earth</span><span class="o">.</span><span class="n">mu</span><span class="p">,</span> <span class="n">elements</span><span class="p">)</span>
+    <span class="n">servicer</span><span class="o">.</span><span class="n">hub</span><span class="o">.</span><span class="n">r_CN_NInit</span> <span class="o">=</span> <span class="n">position_N</span>
+    <span class="n">servicer</span><span class="o">.</span><span class="n">hub</span><span class="o">.</span><span class="n">v_CN_NInit</span> <span class="o">=</span> <span class="n">velocity_N</span>
+    <span class="n">separation_m</span> <span class="o">=</span> <span class="mf">40.0</span>  <span class="c1"># [m] Along-track arc length</span>
+    <span class="n">elements</span><span class="o">.</span><span class="n">f</span> <span class="o">+=</span> <span class="n">separation_m</span><span class="o">/</span><span class="n">elements</span><span class="o">.</span><span class="n">a</span>
+    <span class="n">target_position_N</span><span class="p">,</span> <span class="n">target_velocity_N</span> <span class="o">=</span> <span class="n">orbitalMotion</span><span class="o">.</span><span class="n">elem2rv</span><span class="p">(</span><span class="n">earth</span><span class="o">.</span><span class="n">mu</span><span class="p">,</span> <span class="n">elements</span><span class="p">)</span>
+    <span class="n">target</span><span class="o">.</span><span class="n">hub</span><span class="o">.</span><span class="n">r_CN_NInit</span> <span class="o">=</span> <span class="n">target_position_N</span>
+    <span class="n">target</span><span class="o">.</span><span class="n">hub</span><span class="o">.</span><span class="n">v_CN_NInit</span> <span class="o">=</span> <span class="n">target_velocity_N</span>
+    <span class="n">target</span><span class="o">.</span><span class="n">hub</span><span class="o">.</span><span class="n">sigma_BNInit</span> <span class="o">=</span> <span class="p">[</span><span class="mf">0.0</span><span class="p">,</span> <span class="o">-</span><span class="mf">0.1</span><span class="p">,</span> <span class="mf">0.2</span><span class="p">]</span>  <span class="c1"># [-] MRP</span>
+    <span class="n">target</span><span class="o">.</span><span class="n">hub</span><span class="o">.</span><span class="n">omega_BN_BInit</span> <span class="o">=</span> <span class="p">[</span><span class="mf">0.01</span><span class="p">,</span> <span class="o">-</span><span class="mf">0.03</span><span class="p">,</span> <span class="o">-</span><span class="mf">0.03</span><span class="p">]</span>  <span class="c1"># [rad/s]</span>
+
+    <span class="n">radial_N</span> <span class="o">=</span> <span class="n">position_N</span><span class="o">/</span><span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">norm</span><span class="p">(</span><span class="n">position_N</span><span class="p">)</span>
+    <span class="n">normal_N</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">cross</span><span class="p">(</span><span class="n">position_N</span><span class="p">,</span> <span class="n">velocity_N</span><span class="p">)</span>
+    <span class="n">normal_N</span> <span class="o">/=</span> <span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">norm</span><span class="p">(</span><span class="n">normal_N</span><span class="p">)</span>
+    <span class="n">dcm_HN</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="n">radial_N</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">cross</span><span class="p">(</span><span class="n">normal_N</span><span class="p">,</span> <span class="n">radial_N</span><span class="p">),</span> <span class="n">normal_N</span><span class="p">])</span>
+    <span class="n">sigma_R0R</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="n">np</span><span class="o">.</span><span class="n">tan</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">pi</span><span class="o">/</span><span class="mi">8</span><span class="p">),</span> <span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">])</span>  <span class="c1"># [-] MRP: 90 deg offset</span>
+    <span class="n">dcm_BN</span> <span class="o">=</span> <span class="n">rbk</span><span class="o">.</span><span class="n">MRP2C</span><span class="p">(</span><span class="o">-</span><span class="n">sigma_R0R</span><span class="p">)</span> <span class="o">@</span> <span class="n">dcm_HN</span>
+    <span class="n">servicer</span><span class="o">.</span><span class="n">hub</span><span class="o">.</span><span class="n">sigma_BNInit</span> <span class="o">=</span> <span class="n">rbk</span><span class="o">.</span><span class="n">C2MRP</span><span class="p">(</span><span class="n">dcm_BN</span><span class="p">)</span>
+    <span class="n">mean_motion</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="n">earth</span><span class="o">.</span><span class="n">mu</span><span class="o">/</span><span class="n">elements</span><span class="o">.</span><span class="n">a</span><span class="o">**</span><span class="mi">3</span><span class="p">)</span>
+    <span class="n">servicer</span><span class="o">.</span><span class="n">hub</span><span class="o">.</span><span class="n">omega_BN_BInit</span> <span class="o">=</span> <span class="n">dcm_BN</span> <span class="o">@</span> <span class="p">(</span><span class="n">mean_motion</span><span class="o">*</span><span class="n">normal_N</span><span class="p">)</span>
+
+    <span class="n">wheel_factory</span> <span class="o">=</span> <span class="n">simIncludeRW</span><span class="o">.</span><span class="n">rwFactory</span><span class="p">()</span>
+    <span class="n">wheel_momentum</span> <span class="o">=</span> <span class="mf">50.0</span>  <span class="c1"># [N*m*s]</span>
+    <span class="n">wheel_speeds</span> <span class="o">=</span> <span class="p">[</span><span class="mf">100.0</span><span class="p">,</span> <span class="mf">200.0</span><span class="p">,</span> <span class="mf">300.0</span><span class="p">]</span>  <span class="c1"># [RPM]</span>
+    <span class="k">for</span> <span class="n">axis</span><span class="p">,</span> <span class="n">speed</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">eye</span><span class="p">(</span><span class="mi">3</span><span class="p">),</span> <span class="n">wheel_speeds</span><span class="p">):</span>
+        <span class="n">wheel_factory</span><span class="o">.</span><span class="n">create</span><span class="p">(</span><span class="s2">"Honeywell_HR16"</span><span class="p">,</span> <span class="n">axis</span><span class="o">.</span><span class="n">tolist</span><span class="p">(),</span>
+                             <span class="n">maxMomentum</span><span class="o">=</span><span class="n">wheel_momentum</span><span class="p">,</span> <span class="n">Omega</span><span class="o">=</span><span class="n">speed</span><span class="p">,</span>
+                             <span class="n">RWModel</span><span class="o">=</span><span class="n">messaging</span><span class="o">.</span><span class="n">BalancedWheels</span><span class="p">)</span>
+    <span class="n">wheels</span> <span class="o">=</span> <span class="n">reactionWheelStateEffector</span><span class="o">.</span><span class="n">ReactionWheelStateEffector</span><span class="p">()</span>
+    <span class="n">wheel_factory</span><span class="o">.</span><span class="n">addToSpacecraft</span><span class="p">(</span><span class="s2">"servicerWheels"</span><span class="p">,</span> <span class="n">wheels</span><span class="p">,</span> <span class="n">servicer</span><span class="p">)</span>
+    <span class="n">sim</span><span class="o">.</span><span class="n">AddModelToTask</span><span class="p">(</span><span class="n">task_name</span><span class="p">,</span> <span class="n">wheels</span><span class="p">,</span> <span class="mi">90</span><span class="p">)</span>
+
+    <span class="n">navigation</span> <span class="o">=</span> <span class="n">simpleNav</span><span class="o">.</span><span class="n">SimpleNav</span><span class="p">()</span>
+    <span class="n">navigation</span><span class="o">.</span><span class="n">ModelTag</span> <span class="o">=</span> <span class="s2">"servicerNavigation"</span>
+    <span class="n">navigation</span><span class="o">.</span><span class="n">scStateInMsg</span><span class="o">.</span><span class="n">subscribeTo</span><span class="p">(</span><span class="n">servicer</span><span class="o">.</span><span class="n">scStateOutMsg</span><span class="p">)</span>
+    <span class="n">guidance</span> <span class="o">=</span> <span class="n">hillPoint</span><span class="o">.</span><span class="n">hillPoint</span><span class="p">()</span>
+    <span class="n">guidance</span><span class="o">.</span><span class="n">ModelTag</span> <span class="o">=</span> <span class="s2">"inspectionHillPoint"</span>
+    <span class="n">guidance</span><span class="o">.</span><span class="n">transNavInMsg</span><span class="o">.</span><span class="n">subscribeTo</span><span class="p">(</span><span class="n">navigation</span><span class="o">.</span><span class="n">transOutMsg</span><span class="p">)</span>
+    <span class="n">tracking</span> <span class="o">=</span> <span class="n">attTrackingError</span><span class="o">.</span><span class="n">attTrackingError</span><span class="p">()</span>
+    <span class="n">tracking</span><span class="o">.</span><span class="n">ModelTag</span> <span class="o">=</span> <span class="s2">"inspectionTrackingError"</span>
+    <span class="n">tracking</span><span class="o">.</span><span class="n">sigma_R0R</span> <span class="o">=</span> <span class="n">sigma_R0R</span>
+    <span class="n">tracking</span><span class="o">.</span><span class="n">attRefInMsg</span><span class="o">.</span><span class="n">subscribeTo</span><span class="p">(</span><span class="n">guidance</span><span class="o">.</span><span class="n">attRefOutMsg</span><span class="p">)</span>
+    <span class="n">tracking</span><span class="o">.</span><span class="n">attNavInMsg</span><span class="o">.</span><span class="n">subscribeTo</span><span class="p">(</span><span class="n">navigation</span><span class="o">.</span><span class="n">attOutMsg</span><span class="p">)</span>
+    <span class="n">vehicle_msg</span> <span class="o">=</span> <span class="n">messaging</span><span class="o">.</span><span class="n">VehicleConfigMsg</span><span class="p">()</span><span class="o">.</span><span class="n">write</span><span class="p">(</span>
+        <span class="n">messaging</span><span class="o">.</span><span class="n">VehicleConfigMsgPayload</span><span class="p">(</span><span class="n">ISCPntB_B</span><span class="o">=</span><span class="n">inertia</span><span class="o">.</span><span class="n">flatten</span><span class="p">()</span><span class="o">.</span><span class="n">tolist</span><span class="p">())</span>
+    <span class="p">)</span>
+    <span class="n">wheel_msg</span> <span class="o">=</span> <span class="n">wheel_factory</span><span class="o">.</span><span class="n">getConfigMessage</span><span class="p">()</span>
+    <span class="n">control</span> <span class="o">=</span> <span class="n">mrpFeedback</span><span class="o">.</span><span class="n">mrpFeedback</span><span class="p">()</span>
+    <span class="n">control</span><span class="o">.</span><span class="n">ModelTag</span> <span class="o">=</span> <span class="s2">"inspectionAttitudeControl"</span>
+    <span class="n">control</span><span class="o">.</span><span class="n">K</span> <span class="o">=</span> <span class="mf">3.5</span>  <span class="c1"># [N*m] Gain multiplying dimensionless MRP error</span>
+    <span class="n">control</span><span class="o">.</span><span class="n">P</span> <span class="o">=</span> <span class="mf">30.0</span>  <span class="c1"># [N*m*s] Angular-rate feedback gain</span>
+    <span class="n">control</span><span class="o">.</span><span class="n">Ki</span> <span class="o">=</span> <span class="o">-</span><span class="mf">1.0</span>  <span class="c1"># [N*m] Negative value disables integral feedback</span>
+    <span class="n">control</span><span class="o">.</span><span class="n">guidInMsg</span><span class="o">.</span><span class="n">subscribeTo</span><span class="p">(</span><span class="n">tracking</span><span class="o">.</span><span class="n">attGuidOutMsg</span><span class="p">)</span>
+    <span class="n">control</span><span class="o">.</span><span class="n">vehConfigInMsg</span><span class="o">.</span><span class="n">subscribeTo</span><span class="p">(</span><span class="n">vehicle_msg</span><span class="p">)</span>
+    <span class="n">control</span><span class="o">.</span><span class="n">rwParamsInMsg</span><span class="o">.</span><span class="n">subscribeTo</span><span class="p">(</span><span class="n">wheel_msg</span><span class="p">)</span>
+    <span class="n">control</span><span class="o">.</span><span class="n">rwSpeedsInMsg</span><span class="o">.</span><span class="n">subscribeTo</span><span class="p">(</span><span class="n">wheels</span><span class="o">.</span><span class="n">rwSpeedOutMsg</span><span class="p">)</span>
+    <span class="n">motor</span> <span class="o">=</span> <span class="n">rwMotorTorque</span><span class="o">.</span><span class="n">rwMotorTorque</span><span class="p">()</span>
+    <span class="n">motor</span><span class="o">.</span><span class="n">ModelTag</span> <span class="o">=</span> <span class="s2">"inspectionWheelTorques"</span>
+    <span class="n">motor</span><span class="o">.</span><span class="n">controlAxes_B</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">eye</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span><span class="o">.</span><span class="n">flatten</span><span class="p">()</span><span class="o">.</span><span class="n">tolist</span><span class="p">()</span>
+    <span class="n">motor</span><span class="o">.</span><span class="n">vehControlInMsg</span><span class="o">.</span><span class="n">subscribeTo</span><span class="p">(</span><span class="n">control</span><span class="o">.</span><span class="n">cmdTorqueOutMsg</span><span class="p">)</span>
+    <span class="n">motor</span><span class="o">.</span><span class="n">rwParamsInMsg</span><span class="o">.</span><span class="n">subscribeTo</span><span class="p">(</span><span class="n">wheel_msg</span><span class="p">)</span>
+    <span class="n">wheels</span><span class="o">.</span><span class="n">rwMotorCmdInMsg</span><span class="o">.</span><span class="n">subscribeTo</span><span class="p">(</span><span class="n">motor</span><span class="o">.</span><span class="n">rwMotorTorqueOutMsg</span><span class="p">)</span>
+    <span class="k">for</span> <span class="n">model</span><span class="p">,</span> <span class="n">priority</span> <span class="ow">in</span> <span class="p">[(</span><span class="n">navigation</span><span class="p">,</span> <span class="mi">80</span><span class="p">),</span> <span class="p">(</span><span class="n">guidance</span><span class="p">,</span> <span class="mi">70</span><span class="p">),</span> <span class="p">(</span><span class="n">tracking</span><span class="p">,</span> <span class="mi">60</span><span class="p">),</span>
+                            <span class="p">(</span><span class="n">control</span><span class="p">,</span> <span class="mi">50</span><span class="p">),</span> <span class="p">(</span><span class="n">motor</span><span class="p">,</span> <span class="mi">40</span><span class="p">)]:</span>
+        <span class="n">sim</span><span class="o">.</span><span class="n">AddModelToTask</span><span class="p">(</span><span class="n">task_name</span><span class="p">,</span> <span class="n">model</span><span class="p">,</span> <span class="n">priority</span><span class="p">)</span>
+
+    <span class="k">return</span> <span class="n">servicer</span><span class="p">,</span> <span class="n">target</span><span class="p">,</span> <span class="n">wheels</span><span class="p">,</span> <span class="p">{</span><span class="s2">"vehicleConfigMsg"</span><span class="p">:</span> <span class="n">vehicle_msg</span><span class="p">,</span> <span class="s2">"rwConfigMsg"</span><span class="p">:</span> <span class="n">wheel_msg</span><span class="p">}</span>
+
+
+<div class="viewcode-block" id="run">
+<a class="viewcode-back" href="../examples/scenarioCameraDemo.html#scenarioCameraDemo.run">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">run</span><span class="p">(</span>
+    <span class="n">show_images</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+    <span class="o">*</span><span class="p">,</span>
+    <span class="n">mode</span><span class="o">=</span><span class="s2">"live"</span><span class="p">,</span>
+    <span class="n">duration</span><span class="o">=</span><span class="mf">120.0</span><span class="p">,</span>  <span class="c1"># [s]</span>
+    <span class="n">frame_interval</span><span class="o">=</span><span class="n">_DEFAULT_FRAME_INTERVAL_S</span><span class="p">,</span>
+    <span class="n">resolution</span><span class="o">=</span><span class="mi">512</span><span class="p">,</span>
+    <span class="n">vizard_path</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
+    <span class="n">startup_timeout</span><span class="o">=</span><span class="mf">30.0</span><span class="p">,</span>  <span class="c1"># [s]</span>
+    <span class="n">port</span><span class="o">=</span><span class="mi">5556</span><span class="p">,</span>
+    <span class="n">output_dir</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
+    <span class="n">flowchart</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
+    <span class="n">gaussian</span><span class="o">=</span><span class="mf">2.0</span><span class="p">,</span>  <span class="c1"># [-] Native camera noise scaling parameter</span>
+    <span class="n">blur</span><span class="o">=</span><span class="mi">3</span><span class="p">,</span>  <span class="c1"># [pixel] Box-filter width</span>
+    <span class="n">dark_current</span><span class="o">=</span><span class="mf">0.0</span><span class="p">,</span>  <span class="c1"># [-] Native camera dark-current scaling parameter</span>
+    <span class="n">salt_pepper</span><span class="o">=</span><span class="mf">0.5</span><span class="p">,</span>  <span class="c1"># [-] Native camera bad-pixel scaling parameter</span>
+    <span class="n">cosmic_rays</span><span class="o">=</span><span class="mf">0.0</span><span class="p">,</span>  <span class="c1"># [-] Native camera cosmic-ray parameter</span>
+    <span class="n">soft_blur</span><span class="o">=</span><span class="mf">1.2</span><span class="p">,</span>  <span class="c1"># [pixel] Additional Gaussian standard deviation</span>
+    <span class="n">bloom_strength</span><span class="o">=</span><span class="mf">0.6</span><span class="p">,</span>  <span class="c1"># [-] Additive highlight-halo gain</span>
+    <span class="n">bloom_radius</span><span class="o">=</span><span class="mf">5.0</span><span class="p">,</span>  <span class="c1"># [pixel] Gaussian halo standard deviation</span>
+    <span class="n">bloom_threshold</span><span class="o">=</span><span class="mf">0.65</span><span class="p">,</span>  <span class="c1"># [-] Normalized linear-light luminance</span>
+<span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Run the inspection simulation and display/save three camera views.</span>
+
+<span class="sd">    :param show_images: Display live sliders and images, then retain the final window.</span>
+<span class="sd">    :param mode: ``live`` for interactive capture, ``headless`` for missing-frame checks</span>
+<span class="sd">        and batch rendering on automatic launch, or ``offline`` for dynamics only.</span>
+<span class="sd">    :param duration: Simulation duration in seconds; a multiple of frame_interval.</span>
+<span class="sd">    :param frame_interval: BSK request interval in multiples of 0.1 s, default 0.2 s.</span>
+<span class="sd">    :param resolution: Width and height of the square camera image in pixels.</span>
+<span class="sd">    :param vizard_path: Executable or macOS application bundle to launch. With no path,</span>
+<span class="sd">        both capture modes wait for a manual connection.</span>
+<span class="sd">    :param startup_timeout: Wall-clock seconds per capture. The first deadline includes</span>
+<span class="sd">        automatic launch or begins after a manual connection.</span>
+<span class="sd">    :param port: Local Vizard DirectComm TCP port.</span>
+<span class="sd">    :param output_dir: Optional empty/new directory for PNGs and frame metadata.</span>
+<span class="sd">    :param flowchart: Optional path for a Graphviz message connection diagram.</span>
+<span class="sd">    :param gaussian: Nonnegative native camera Gaussian-noise parameter.</span>
+<span class="sd">    :param blur: Zero to disable, or a positive odd box-filter width in pixels.</span>
+<span class="sd">    :param dark_current: Nonnegative native camera dark-current parameter.</span>
+<span class="sd">    :param salt_pepper: Nonnegative native camera bad-pixel parameter.</span>
+<span class="sd">    :param cosmic_rays: Nonnegative native camera cosmic-ray parameter.</span>
+<span class="sd">    :param soft_blur: Additional Gaussian standard deviation in pixels.</span>
+<span class="sd">    :param bloom_strength: Nonnegative highlight-halo gain; zero disables bloom.</span>
+<span class="sd">    :param bloom_radius: Positive Gaussian halo standard deviation in pixels.</span>
+<span class="sd">    :param bloom_threshold: Highlight threshold in normalized linear luminance.</span>
+<span class="sd">    :return: Dictionary containing geometry histories, BSK request times for received</span>
+<span class="sd">        frames (``bsk_request_times_s``, also available as ``frame_times_s``), and the</span>
+<span class="sd">        last clean/degraded RGB, monochrome, and decoded ``depth_m`` arrays.</span>
+<span class="sd">        Pixel histories are streamed to disk when ``output_dir`` is supplied.</span>
+<span class="sd">    """</span>
+    <span class="k">if</span> <span class="n">mode</span> <span class="ow">not</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"live"</span><span class="p">,</span> <span class="s2">"headless"</span><span class="p">,</span> <span class="s2">"offline"</span><span class="p">):</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"mode must be live, headless, or offline"</span><span class="p">)</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">np</span><span class="o">.</span><span class="n">isfinite</span><span class="p">([</span><span class="n">duration</span><span class="p">,</span> <span class="n">frame_interval</span><span class="p">])</span><span class="o">.</span><span class="n">all</span><span class="p">()</span> <span class="ow">or</span> <span class="n">frame_interval</span> <span class="o">&lt;</span> <span class="n">_DYNAMICS_STEP_S</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"duration and frame_interval must be finite and frame_interval "</span>
+                         <span class="sa">f</span><span class="s2">"must be at least </span><span class="si">{</span><span class="n">_DYNAMICS_STEP_S</span><span class="si">:</span><span class="s2">g</span><span class="si">}</span><span class="s2"> s"</span><span class="p">)</span>
+    <span class="n">step_ns</span> <span class="o">=</span> <span class="n">macros</span><span class="o">.</span><span class="n">sec2nano</span><span class="p">(</span><span class="n">_DYNAMICS_STEP_S</span><span class="p">)</span>
+    <span class="n">frame_ns</span> <span class="o">=</span> <span class="n">macros</span><span class="o">.</span><span class="n">sec2nano</span><span class="p">(</span><span class="n">frame_interval</span><span class="p">)</span>
+    <span class="n">duration_ns</span> <span class="o">=</span> <span class="n">macros</span><span class="o">.</span><span class="n">sec2nano</span><span class="p">(</span><span class="n">duration</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">frame_ns</span> <span class="o">%</span> <span class="n">step_ns</span> <span class="ow">or</span> <span class="n">duration_ns</span> <span class="o">&lt;</span> <span class="n">frame_ns</span> <span class="ow">or</span> <span class="n">duration_ns</span> <span class="o">%</span> <span class="n">frame_ns</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"frame_interval must be a multiple of </span><span class="si">{</span><span class="n">_DYNAMICS_STEP_S</span><span class="si">:</span><span class="s2">g</span><span class="si">}</span><span class="s2"> s and "</span>
+                         <span class="s2">"duration a positive multiple of frame_interval"</span><span class="p">)</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">resolution</span><span class="p">,</span> <span class="nb">int</span><span class="p">)</span> <span class="ow">or</span> <span class="n">resolution</span> <span class="o">&lt;</span> <span class="mi">8</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"resolution must be an integer &gt;= 8 pixels"</span><span class="p">)</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">blur</span><span class="p">,</span> <span class="nb">int</span><span class="p">)</span> <span class="ow">or</span> <span class="n">blur</span> <span class="o">&lt;</span> <span class="mi">0</span> <span class="ow">or</span> <span class="p">(</span><span class="n">blur</span> <span class="o">&gt;</span> <span class="mi">0</span> <span class="ow">and</span> <span class="n">blur</span> <span class="o">%</span> <span class="mi">2</span> <span class="o">==</span> <span class="mi">0</span><span class="p">):</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"blur must be zero or a positive odd integer"</span><span class="p">)</span>
+    <span class="n">filters</span> <span class="o">=</span> <span class="p">[</span><span class="n">gaussian</span><span class="p">,</span> <span class="n">dark_current</span><span class="p">,</span> <span class="n">salt_pepper</span><span class="p">,</span> <span class="n">cosmic_rays</span><span class="p">]</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">np</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">filters</span><span class="p">)</span><span class="o">.</span><span class="n">all</span><span class="p">()</span> <span class="ow">or</span> <span class="nb">min</span><span class="p">(</span><span class="n">filters</span><span class="p">)</span> <span class="o">&lt;</span> <span class="mi">0</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"camera degradation parameters must be finite and nonnegative"</span><span class="p">)</span>
+    <span class="n">_validate_image_effects</span><span class="p">(</span><span class="n">soft_blur</span><span class="p">,</span> <span class="n">bloom_strength</span><span class="p">,</span> <span class="n">bloom_radius</span><span class="p">,</span> <span class="n">bloom_threshold</span><span class="p">)</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">port</span><span class="p">,</span> <span class="nb">int</span><span class="p">)</span> <span class="ow">or</span> <span class="ow">not</span> <span class="mi">1</span> <span class="o">&lt;=</span> <span class="n">port</span> <span class="o">&lt;=</span> <span class="mi">65535</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"port must be an integer from 1 to 65535"</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">mode</span> <span class="o">==</span> <span class="s2">"offline"</span> <span class="ow">and</span> <span class="p">(</span><span class="n">vizard_path</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">or</span> <span class="n">output_dir</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">):</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"offline mode does not launch Vizard or save images"</span><span class="p">)</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="mi">0</span> <span class="o">&lt;</span> <span class="n">startup_timeout</span> <span class="o">&lt;=</span> <span class="n">np</span><span class="o">.</span><span class="n">iinfo</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">int32</span><span class="p">)</span><span class="o">.</span><span class="n">max</span> <span class="o">/</span> <span class="mi">1000</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"startup_timeout must be positive and fit in a signed 32-bit millisecond interval"</span><span class="p">)</span>
+    <span class="n">timeout_ms</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">ceil</span><span class="p">(</span><span class="n">startup_timeout</span> <span class="o">*</span> <span class="mi">1000</span><span class="p">))</span>  <span class="c1"># [ms]</span>
+
+    <span class="n">output_path</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">output_dir</span><span class="p">)</span><span class="o">.</span><span class="n">expanduser</span><span class="p">()</span><span class="o">.</span><span class="n">resolve</span><span class="p">()</span> <span class="k">if</span> <span class="n">output_dir</span> <span class="k">else</span> <span class="kc">None</span>
+    <span class="k">if</span> <span class="n">output_path</span> <span class="ow">and</span> <span class="n">output_path</span><span class="o">.</span><span class="n">exists</span><span class="p">()</span> <span class="ow">and</span> <span class="nb">any</span><span class="p">(</span><span class="n">output_path</span><span class="o">.</span><span class="n">iterdir</span><span class="p">()):</span>
+        <span class="k">raise</span> <span class="ne">FileExistsError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Output directory must be empty: </span><span class="si">{</span><span class="n">output_path</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">flowchart</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="n">flowchart</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">flowchart</span><span class="p">)</span><span class="o">.</span><span class="n">expanduser</span><span class="p">()</span><span class="o">.</span><span class="n">resolve</span><span class="p">()</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="n">flowchart</span><span class="o">.</span><span class="n">suffix</span><span class="p">:</span>
+            <span class="n">flowchart</span> <span class="o">=</span> <span class="n">flowchart</span><span class="o">.</span><span class="n">with_suffix</span><span class="p">(</span><span class="s2">".svg"</span><span class="p">)</span>
+    <span class="n">chart_in_capture</span> <span class="o">=</span> <span class="n">_chart_in_capture</span><span class="p">(</span><span class="n">flowchart</span><span class="p">,</span> <span class="n">output_path</span><span class="p">)</span>
+
+    <span class="k">for</span> <span class="n">feature</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"vizInterface"</span><span class="p">,</span> <span class="s2">"opNav"</span><span class="p">):</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="n">hasBuildFeature</span><span class="p">(</span><span class="n">feature</span><span class="p">):</span>
+            <span class="k">raise</span> <span class="ne">RuntimeError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"This demo requires Basilisk built with </span><span class="si">{</span><span class="n">feature</span><span class="si">}</span><span class="s2"> enabled."</span><span class="p">)</span>
+    <span class="kn">from</span><span class="w"> </span><span class="nn">Basilisk.simulation</span><span class="w"> </span><span class="kn">import</span> <span class="n">camera</span><span class="p">,</span> <span class="n">vizInterface</span>
+
+    <span class="n">sim</span> <span class="o">=</span> <span class="n">SimulationBaseClass</span><span class="o">.</span><span class="n">SimBaseClass</span><span class="p">()</span>
+    <span class="n">task_name</span> <span class="o">=</span> <span class="s2">"inspectionTask"</span>
+    <span class="n">process</span> <span class="o">=</span> <span class="n">sim</span><span class="o">.</span><span class="n">CreateNewProcess</span><span class="p">(</span><span class="s2">"inspectionProcess"</span><span class="p">)</span>
+    <span class="c1"># Vizard initializes ground tracks from two scene states. If the first regular</span>
+    <span class="c1"># tick requests an image, send one earlier state before waiting for that image.</span>
+    <span class="n">initial_step_ns</span> <span class="o">=</span> <span class="n">step_ns</span> <span class="o">//</span> <span class="mi">2</span> <span class="k">if</span> <span class="n">mode</span> <span class="o">!=</span> <span class="s2">"offline"</span> <span class="ow">and</span> <span class="n">frame_ns</span> <span class="o">==</span> <span class="n">step_ns</span> <span class="k">else</span> <span class="n">step_ns</span>
+    <span class="n">process</span><span class="o">.</span><span class="n">addTask</span><span class="p">(</span><span class="n">sim</span><span class="o">.</span><span class="n">CreateNewTask</span><span class="p">(</span><span class="n">task_name</span><span class="p">,</span> <span class="n">initial_step_ns</span><span class="p">))</span>
+
+    <span class="n">servicer</span><span class="p">,</span> <span class="n">target</span><span class="p">,</span> <span class="n">wheels</span><span class="p">,</span> <span class="n">config_messages</span> <span class="o">=</span> <span class="n">_setup_formation</span><span class="p">(</span><span class="n">sim</span><span class="p">,</span> <span class="n">task_name</span><span class="p">)</span>
+
+    <span class="c1"># Give both Vizard cameras the same view of the target.</span>
+    <span class="n">viz</span> <span class="o">=</span> <span class="n">vizSupport</span><span class="o">.</span><span class="n">enableUnityVisualization</span><span class="p">(</span>
+        <span class="n">sim</span><span class="p">,</span> <span class="n">task_name</span><span class="p">,</span> <span class="p">[</span><span class="n">servicer</span><span class="p">,</span> <span class="n">target</span><span class="p">],</span>
+        <span class="n">rwEffectorList</span><span class="o">=</span><span class="p">[</span><span class="n">wheels</span><span class="p">,</span> <span class="kc">None</span><span class="p">],</span>
+        <span class="n">liveStream</span><span class="o">=</span><span class="n">mode</span> <span class="o">!=</span> <span class="s2">"offline"</span><span class="p">,</span>
+        <span class="c1"># saveFile=__file__,</span>
+    <span class="p">)</span>
+    <span class="n">aura</span> <span class="o">=</span> <span class="n">vizInterface</span><span class="o">.</span><span class="n">CustomModel</span><span class="p">()</span>
+    <span class="n">aura</span><span class="o">.</span><span class="n">modelPath</span> <span class="o">=</span> <span class="nb">str</span><span class="p">(</span><span class="n">Path</span><span class="p">(</span><span class="vm">__file__</span><span class="p">)</span><span class="o">.</span><span class="n">resolve</span><span class="p">()</span><span class="o">.</span><span class="n">parent</span> <span class="o">/</span> <span class="s2">"dataForExamples"</span> <span class="o">/</span> <span class="s2">"Aura_27.obj"</span><span class="p">)</span>
+    <span class="n">aura</span><span class="o">.</span><span class="n">simBodiesToModify</span> <span class="o">=</span> <span class="n">vizInterface</span><span class="o">.</span><span class="n">StringVector</span><span class="p">([</span><span class="n">target</span><span class="o">.</span><span class="n">ModelTag</span><span class="p">])</span>
+    <span class="n">aura</span><span class="o">.</span><span class="n">rotation</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">deg2rad</span><span class="p">([</span><span class="mf">180.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="o">-</span><span class="mf">90.0</span><span class="p">])</span><span class="o">.</span><span class="n">tolist</span><span class="p">()</span>  <span class="c1"># [rad] Align the mesh to the target body axes.</span>
+    <span class="n">aura</span><span class="o">.</span><span class="n">scale</span> <span class="o">=</span> <span class="p">[</span><span class="mf">1.0</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">]</span>
+    <span class="n">aura</span><span class="o">.</span><span class="n">shader</span> <span class="o">=</span> <span class="mi">1</span>  <span class="c1"># Unity Standard Shader</span>
+    <span class="n">viz</span><span class="o">.</span><span class="n">settings</span><span class="o">.</span><span class="n">customModelList</span> <span class="o">=</span> <span class="n">vizInterface</span><span class="o">.</span><span class="n">CustomModelConfig</span><span class="p">([</span><span class="n">aura</span><span class="p">])</span>
+    <span class="n">viz</span><span class="o">.</span><span class="n">reqComAddress</span> <span class="o">=</span> <span class="s2">"127.0.0.1"</span>
+    <span class="n">viz</span><span class="o">.</span><span class="n">reqPortNumber</span> <span class="o">=</span> <span class="nb">str</span><span class="p">(</span><span class="n">port</span><span class="p">)</span>
+    <span class="n">viz</span><span class="o">.</span><span class="n">deferConnection</span> <span class="o">=</span> <span class="n">vizard_path</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span>
+    <span class="n">viz</span><span class="o">.</span><span class="n">saveCameraImagesInVizard</span> <span class="o">=</span> <span class="kc">False</span>
+    <span class="n">viz</span><span class="o">.</span><span class="n">settings</span><span class="o">.</span><span class="n">skyBox</span> <span class="o">=</span> <span class="s2">"black"</span>
+    <span class="n">viz</span><span class="o">.</span><span class="n">settings</span><span class="o">.</span><span class="n">ambient</span> <span class="o">=</span> <span class="mf">0.01</span>  <span class="c1"># [-] Scene ambient light</span>
+    <span class="n">viz</span><span class="o">.</span><span class="n">settings</span><span class="o">.</span><span class="n">spacecraftShadowBrightness</span> <span class="o">=</span> <span class="mf">0.0</span>  <span class="c1"># [-] Disable ambient fill on spacecraft</span>
+    <span class="n">viz</span><span class="o">.</span><span class="n">settings</span><span class="o">.</span><span class="n">sunIntensity</span> <span class="o">=</span> <span class="mf">2.0</span>  <span class="c1"># [-] Directional-light intensity multiplier</span>
+    <span class="n">viz</span><span class="o">.</span><span class="n">settings</span><span class="o">.</span><span class="n">orbitLinesOn</span> <span class="o">=</span> <span class="o">-</span><span class="mi">1</span>
+    <span class="n">viz</span><span class="o">.</span><span class="n">settings</span><span class="o">.</span><span class="n">trueTrajectoryLinesOn</span> <span class="o">=</span> <span class="o">-</span><span class="mi">1</span>
+    <span class="n">viz</span><span class="o">.</span><span class="n">settings</span><span class="o">.</span><span class="n">viewCameraViewHUD</span> <span class="o">=</span> <span class="mi">1</span>
+    <span class="n">camera_position_B</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="mf">2.0</span><span class="p">])</span>  <span class="c1"># [m]</span>
+    <span class="n">camera_geometry</span> <span class="o">=</span> <span class="nb">dict</span><span class="p">(</span>
+        <span class="n">parentName</span><span class="o">=</span><span class="n">servicer</span><span class="o">.</span><span class="n">ModelTag</span><span class="p">,</span>
+        <span class="n">fieldOfView</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">deg2rad</span><span class="p">(</span><span class="mf">20.0</span><span class="p">),</span>  <span class="c1"># [rad]</span>
+        <span class="n">resolution</span><span class="o">=</span><span class="p">[</span><span class="n">resolution</span><span class="p">,</span> <span class="n">resolution</span><span class="p">],</span>
+        <span class="n">cameraPos_B</span><span class="o">=</span><span class="n">camera_position_B</span><span class="o">.</span><span class="n">tolist</span><span class="p">(),</span> <span class="n">sigma_CB</span><span class="o">=</span><span class="p">[</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">],</span>
+        <span class="n">skyBox</span><span class="o">=</span><span class="s2">"black"</span><span class="p">,</span> <span class="n">postProcessingOn</span><span class="o">=-</span><span class="mi">1</span><span class="p">,</span> <span class="n">showHUDElementsInImage</span><span class="o">=-</span><span class="mi">1</span><span class="p">,</span>
+    <span class="p">)</span>
+    <span class="n">camera_config</span><span class="p">,</span> <span class="n">camera_msg</span> <span class="o">=</span> <span class="n">vizSupport</span><span class="o">.</span><span class="n">createCameraConfigMsg</span><span class="p">(</span><span class="n">viz</span><span class="p">,</span> <span class="n">cameraID</span><span class="o">=</span><span class="n">_COLOR_CAMERA_ID</span><span class="p">,</span> <span class="o">**</span><span class="n">camera_geometry</span><span class="p">)</span>
+    <span class="n">depth_config</span><span class="p">,</span> <span class="n">depth_msg</span> <span class="o">=</span> <span class="n">vizSupport</span><span class="o">.</span><span class="n">createCameraConfigMsg</span><span class="p">(</span>
+        <span class="n">viz</span><span class="p">,</span> <span class="n">cameraID</span><span class="o">=</span><span class="n">_DEPTH_CAMERA_ID</span><span class="p">,</span> <span class="n">renderMode</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span>
+        <span class="n">depthMapClippingPlanes</span><span class="o">=</span><span class="nb">list</span><span class="p">(</span><span class="n">_DEPTH_CLIP_M</span><span class="p">),</span> <span class="o">**</span><span class="n">camera_geometry</span><span class="p">)</span>
+    <span class="k">for</span> <span class="n">config</span><span class="p">,</span> <span class="n">msg</span> <span class="ow">in</span> <span class="p">((</span><span class="n">camera_config</span><span class="p">,</span> <span class="n">camera_msg</span><span class="p">),</span> <span class="p">(</span><span class="n">depth_config</span><span class="p">,</span> <span class="n">depth_msg</span><span class="p">)):</span>
+        <span class="n">config</span><span class="o">.</span><span class="n">isOn</span> <span class="o">=</span> <span class="mi">1</span>
+        <span class="n">config</span><span class="o">.</span><span class="n">renderRate</span> <span class="o">=</span> <span class="n">frame_ns</span>  <span class="c1"># [ns] Same integer interval as the capture loop.</span>
+        <span class="n">msg</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="n">config</span><span class="p">)</span>
+    <span class="n">degraded_camera</span> <span class="o">=</span> <span class="n">camera</span><span class="o">.</span><span class="n">Camera</span><span class="p">()</span>
+    <span class="n">degraded_camera</span><span class="o">.</span><span class="n">ModelTag</span> <span class="o">=</span> <span class="s2">"degradedInspectionCamera"</span>
+    <span class="n">degraded_camera</span><span class="o">.</span><span class="n">imageInMsg</span><span class="o">.</span><span class="n">subscribeTo</span><span class="p">(</span><span class="n">viz</span><span class="o">.</span><span class="n">opnavImageOutMsgs</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span>
+    <span class="n">degraded_camera</span><span class="o">.</span><span class="n">gaussian</span> <span class="o">=</span> <span class="n">gaussian</span>
+    <span class="n">degraded_camera</span><span class="o">.</span><span class="n">blurParam</span> <span class="o">=</span> <span class="n">blur</span>
+    <span class="n">degraded_camera</span><span class="o">.</span><span class="n">darkCurrent</span> <span class="o">=</span> <span class="n">dark_current</span>
+    <span class="n">degraded_camera</span><span class="o">.</span><span class="n">saltPepper</span> <span class="o">=</span> <span class="n">salt_pepper</span>
+    <span class="n">degraded_camera</span><span class="o">.</span><span class="n">cosmicRays</span> <span class="o">=</span> <span class="n">cosmic_rays</span>
+    <span class="c1"># Run after vizMessenger (default priority -1) to process its frame in the same tick.</span>
+    <span class="n">sim</span><span class="o">.</span><span class="n">AddModelToTask</span><span class="p">(</span><span class="n">task_name</span><span class="p">,</span> <span class="n">degraded_camera</span><span class="p">,</span> <span class="o">-</span><span class="mi">10</span><span class="p">)</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">save_flowchart</span><span class="p">():</span>
+<span class="w">        </span><span class="sd">"""Write the configured message graph to its requested destination."""</span>
+        <span class="n">sim</span><span class="o">.</span><span class="n">ShowMessageConnectionFigure</span><span class="p">(</span>
+            <span class="n">renderer</span><span class="o">=</span><span class="s2">"graphviz"</span><span class="p">,</span> <span class="n">fileName</span><span class="o">=</span><span class="nb">str</span><span class="p">(</span><span class="n">flowchart</span><span class="p">),</span>
+            <span class="n">graphvizFormat</span><span class="o">=</span><span class="n">flowchart</span><span class="o">.</span><span class="n">suffix</span><span class="o">.</span><span class="n">lstrip</span><span class="p">(</span><span class="s2">"."</span><span class="p">),</span>
+            <span class="n">extraMessages</span><span class="o">=</span><span class="p">{</span><span class="o">**</span><span class="n">config_messages</span><span class="p">,</span>
+                           <span class="s2">"cameraConfigMsg"</span><span class="p">:</span> <span class="n">camera_msg</span><span class="p">,</span> <span class="s2">"depthCameraConfigMsg"</span><span class="p">:</span> <span class="n">depth_msg</span><span class="p">},</span>
+            <span class="n">includeUnlinked</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
+        <span class="p">)</span>
+
+    <span class="k">if</span> <span class="n">flowchart</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="ow">not</span> <span class="n">chart_in_capture</span><span class="p">:</span>
+        <span class="n">save_flowchart</span><span class="p">()</span>
+    <span class="n">results</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"time_s"</span><span class="p">:</span> <span class="p">[],</span> <span class="s2">"range_m"</span><span class="p">:</span> <span class="p">[],</span> <span class="s2">"boresight_error_deg"</span><span class="p">:</span> <span class="p">[],</span>
+               <span class="s2">"target_sigma"</span><span class="p">:</span> <span class="p">[],</span> <span class="s2">"bsk_request_times_s"</span><span class="p">:</span> <span class="p">[],</span> <span class="s2">"clean"</span><span class="p">:</span> <span class="kc">None</span><span class="p">,</span>
+               <span class="s2">"degraded"</span><span class="p">:</span> <span class="kc">None</span><span class="p">,</span> <span class="s2">"monochrome"</span><span class="p">:</span> <span class="kc">None</span><span class="p">,</span> <span class="s2">"depth_m"</span><span class="p">:</span> <span class="kc">None</span><span class="p">,</span> <span class="s2">"field_of_view_rad"</span><span class="p">:</span> <span class="n">camera_config</span><span class="o">.</span><span class="n">fieldOfView</span><span class="p">}</span>
+    <span class="n">effect_settings</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"gaussian"</span><span class="p">:</span> <span class="n">gaussian</span><span class="p">,</span> <span class="s2">"blur"</span><span class="p">:</span> <span class="n">blur</span><span class="p">,</span> <span class="s2">"dark_current"</span><span class="p">:</span> <span class="n">dark_current</span><span class="p">,</span>
+                       <span class="s2">"salt_pepper"</span><span class="p">:</span> <span class="n">salt_pepper</span><span class="p">,</span> <span class="s2">"cosmic_rays"</span><span class="p">:</span> <span class="n">cosmic_rays</span><span class="p">,</span> <span class="s2">"soft_blur"</span><span class="p">:</span> <span class="n">soft_blur</span><span class="p">,</span>
+                       <span class="s2">"bloom_strength"</span><span class="p">:</span> <span class="n">bloom_strength</span><span class="p">,</span> <span class="s2">"bloom_radius"</span><span class="p">:</span> <span class="n">bloom_radius</span><span class="p">,</span>
+                       <span class="s2">"bloom_threshold"</span><span class="p">:</span> <span class="n">bloom_threshold</span><span class="p">}</span>
+    <span class="n">figure</span> <span class="o">=</span> <span class="kc">None</span>
+    <span class="n">controls</span> <span class="o">=</span> <span class="kc">None</span>
+    <span class="n">last_frame_effects</span> <span class="o">=</span> <span class="kc">None</span>
+    <span class="n">renderer</span> <span class="o">=</span> <span class="kc">None</span>
+    <span class="n">has_usable_depth</span> <span class="o">=</span> <span class="kc">False</span>
+    <span class="n">missing_times_ns</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="n">stopped_by_user</span> <span class="o">=</span> <span class="kc">False</span>
+    <span class="k">try</span><span class="p">:</span>
+        <span class="k">if</span> <span class="n">mode</span> <span class="o">!=</span> <span class="s2">"offline"</span><span class="p">:</span>
+            <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Vizard connection: -directComm tcp://127.0.0.1:</span><span class="si">{</span><span class="n">port</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span> <span class="n">flush</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+            <span class="k">if</span> <span class="n">show_images</span> <span class="ow">or</span> <span class="n">output_path</span><span class="p">:</span>
+                <span class="n">figure</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">figure</span><span class="p">(</span><span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mi">15</span><span class="p">,</span> <span class="mi">8</span><span class="p">)</span> <span class="k">if</span> <span class="n">show_images</span> <span class="k">else</span> <span class="p">(</span><span class="mi">15</span><span class="p">,</span> <span class="mi">6</span><span class="p">))</span>
+                <span class="n">artists</span><span class="p">,</span> <span class="n">status</span><span class="p">,</span> <span class="n">controls</span> <span class="o">=</span> <span class="n">_create_comparison_figure</span><span class="p">(</span><span class="n">figure</span><span class="p">,</span> <span class="n">resolution</span><span class="p">,</span> <span class="n">effect_settings</span><span class="p">,</span> <span class="n">show_images</span><span class="p">)</span>
+
+        <span class="n">sim</span><span class="o">.</span><span class="n">InitializeSimulation</span><span class="p">()</span>
+        <span class="k">if</span> <span class="n">vizard_path</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="n">deadline</span> <span class="o">=</span> <span class="n">time</span><span class="o">.</span><span class="n">monotonic</span><span class="p">()</span> <span class="o">+</span> <span class="n">startup_timeout</span>
+            <span class="n">viz</span><span class="o">.</span><span class="n">setCommunicationDeadline</span><span class="p">(</span><span class="n">timeout_ms</span><span class="p">)</span>
+            <span class="n">renderer</span> <span class="o">=</span> <span class="n">_launch_vizard</span><span class="p">(</span><span class="n">vizard_path</span><span class="p">,</span> <span class="n">mode</span><span class="p">,</span> <span class="n">port</span><span class="p">)</span>
+            <span class="n">_wait_for_vizard</span><span class="p">(</span><span class="n">viz</span><span class="p">,</span> <span class="n">renderer</span><span class="p">,</span> <span class="n">port</span><span class="p">,</span> <span class="n">deadline</span><span class="p">)</span>
+        <span class="k">for</span> <span class="n">frame_number</span><span class="p">,</span> <span class="n">stop_ns</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="nb">range</span><span class="p">(</span><span class="n">frame_ns</span><span class="p">,</span> <span class="n">duration_ns</span> <span class="o">+</span> <span class="mi">1</span><span class="p">,</span> <span class="n">frame_ns</span><span class="p">),</span> <span class="n">start</span><span class="o">=</span><span class="mi">1</span><span class="p">):</span>
+            <span class="k">if</span> <span class="n">figure</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">show_images</span> <span class="ow">and</span> <span class="ow">not</span> <span class="n">plt</span><span class="o">.</span><span class="n">fignum_exists</span><span class="p">(</span><span class="n">figure</span><span class="o">.</span><span class="n">number</span><span class="p">):</span>
+                <span class="n">stopped_by_user</span> <span class="o">=</span> <span class="kc">True</span>
+                <span class="k">break</span>
+            <span class="k">if</span> <span class="n">renderer</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">renderer</span><span class="o">.</span><span class="n">poll</span><span class="p">()</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+                <span class="k">raise</span> <span class="ne">RuntimeError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Vizard exited with status </span><span class="si">{</span><span class="n">renderer</span><span class="o">.</span><span class="n">returncode</span><span class="si">}</span><span class="s2">."</span><span class="p">)</span>
+            <span class="c1"># Only automatic launch shares its startup deadline with the first frame.</span>
+            <span class="k">if</span> <span class="n">mode</span> <span class="o">!=</span> <span class="s2">"offline"</span> <span class="ow">and</span> <span class="p">(</span><span class="n">renderer</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">or</span> <span class="n">results</span><span class="p">[</span><span class="s2">"bsk_request_times_s"</span><span class="p">]):</span>
+                <span class="n">viz</span><span class="o">.</span><span class="n">setCommunicationDeadline</span><span class="p">(</span><span class="n">timeout_ms</span><span class="p">)</span>
+            <span class="c1"># GUI callbacks run between simulation chunks. Freeze one set of</span>
+            <span class="c1"># values for native noise, Python image effects, and exported metadata.</span>
+            <span class="n">frame_effects</span> <span class="o">=</span> <span class="n">effect_settings</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span>
+            <span class="n">degraded_camera</span><span class="o">.</span><span class="n">gaussian</span> <span class="o">=</span> <span class="n">frame_effects</span><span class="p">[</span><span class="s2">"gaussian"</span><span class="p">]</span>
+            <span class="n">sim</span><span class="o">.</span><span class="n">ConfigureStopTime</span><span class="p">(</span><span class="n">stop_ns</span><span class="p">)</span>
+            <span class="k">try</span><span class="p">:</span>
+                <span class="n">sim</span><span class="o">.</span><span class="n">ExecuteSimulation</span><span class="p">()</span>
+            <span class="k">except</span> <span class="n">BasiliskError</span> <span class="k">as</span> <span class="n">error</span><span class="p">:</span>
+                <span class="k">if</span> <span class="n">renderer</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">renderer</span><span class="o">.</span><span class="n">poll</span><span class="p">()</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+                    <span class="k">raise</span> <span class="ne">RuntimeError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Vizard exited with status </span><span class="si">{</span><span class="n">renderer</span><span class="o">.</span><span class="n">returncode</span><span class="si">}</span><span class="s2"> during capture."</span><span class="p">)</span> <span class="kn">from</span><span class="w"> </span><span class="nn">error</span>
+                <span class="k">raise</span>
+            <span class="k">if</span> <span class="n">frame_number</span> <span class="o">==</span> <span class="mi">1</span> <span class="ow">and</span> <span class="n">initial_step_ns</span> <span class="o">!=</span> <span class="n">step_ns</span><span class="p">:</span>
+                <span class="n">process</span><span class="o">.</span><span class="n">updateTaskPeriod</span><span class="p">(</span><span class="n">task_name</span><span class="p">,</span> <span class="n">step_ns</span><span class="p">)</span>
+            <span class="n">servicer_state</span> <span class="o">=</span> <span class="n">servicer</span><span class="o">.</span><span class="n">scStateOutMsg</span><span class="o">.</span><span class="n">read</span><span class="p">()</span>
+            <span class="n">target_state</span> <span class="o">=</span> <span class="n">target</span><span class="o">.</span><span class="n">scStateOutMsg</span><span class="o">.</span><span class="n">read</span><span class="p">()</span>
+            <span class="n">dcm_BN</span> <span class="o">=</span> <span class="n">rbk</span><span class="o">.</span><span class="n">MRP2C</span><span class="p">(</span><span class="n">servicer_state</span><span class="o">.</span><span class="n">sigma_BN</span><span class="p">)</span>
+            <span class="n">relative_B</span> <span class="o">=</span> <span class="n">dcm_BN</span> <span class="o">@</span> <span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="n">target_state</span><span class="o">.</span><span class="n">r_BN_N</span><span class="p">)</span> <span class="o">-</span> <span class="n">servicer_state</span><span class="o">.</span><span class="n">r_BN_N</span><span class="p">)</span>
+            <span class="n">camera_relative_B</span> <span class="o">=</span> <span class="n">relative_B</span> <span class="o">-</span> <span class="n">camera_position_B</span>
+            <span class="n">range_m</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">norm</span><span class="p">(</span><span class="n">camera_relative_B</span><span class="p">)</span>
+            <span class="n">error_deg</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">rad2deg</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">arccos</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">clip</span><span class="p">(</span><span class="n">camera_relative_B</span><span class="p">[</span><span class="mi">2</span><span class="p">]</span><span class="o">/</span><span class="n">range_m</span><span class="p">,</span> <span class="o">-</span><span class="mf">1.0</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">)))</span>
+            <span class="n">results</span><span class="p">[</span><span class="s2">"time_s"</span><span class="p">]</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">stop_ns</span><span class="o">*</span><span class="n">macros</span><span class="o">.</span><span class="n">NANO2SEC</span><span class="p">)</span>
+            <span class="n">results</span><span class="p">[</span><span class="s2">"range_m"</span><span class="p">]</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">range_m</span><span class="p">)</span>
+            <span class="n">results</span><span class="p">[</span><span class="s2">"boresight_error_deg"</span><span class="p">]</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">error_deg</span><span class="p">)</span>
+            <span class="n">results</span><span class="p">[</span><span class="s2">"target_sigma"</span><span class="p">]</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">target_state</span><span class="o">.</span><span class="n">sigma_BN</span><span class="p">)</span>
+            <span class="k">if</span> <span class="n">mode</span> <span class="o">==</span> <span class="s2">"offline"</span><span class="p">:</span>
+                <span class="k">continue</span>
+            <span class="n">clean_payload</span> <span class="o">=</span> <span class="n">viz</span><span class="o">.</span><span class="n">opnavImageOutMsgs</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">read</span><span class="p">()</span>
+            <span class="n">degraded_payload</span> <span class="o">=</span> <span class="n">degraded_camera</span><span class="o">.</span><span class="n">imageOutMsg</span><span class="o">.</span><span class="n">read</span><span class="p">()</span>
+            <span class="n">depth_payload</span> <span class="o">=</span> <span class="n">viz</span><span class="o">.</span><span class="n">opnavImageOutMsgs</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">read</span><span class="p">()</span>
+            <span class="n">frames</span> <span class="o">=</span> <span class="n">synchronized_frames</span><span class="p">(</span><span class="n">clean_payload</span><span class="p">,</span> <span class="n">degraded_payload</span><span class="p">,</span> <span class="n">depth_payload</span><span class="p">,</span> <span class="n">stop_ns</span><span class="p">)</span>
+            <span class="k">if</span> <span class="n">mode</span> <span class="o">==</span> <span class="s2">"headless"</span> <span class="ow">and</span> <span class="n">frames</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+                <span class="n">missing_times_ns</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">stop_ns</span><span class="p">)</span>
+            <span class="k">elif</span> <span class="n">frames</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+                <span class="n">last_frame_effects</span> <span class="o">=</span> <span class="n">frame_effects</span>
+                <span class="n">request_time_s</span> <span class="o">=</span> <span class="n">stop_ns</span><span class="o">*</span><span class="n">macros</span><span class="o">.</span><span class="n">NANO2SEC</span>
+                <span class="n">results</span><span class="p">[</span><span class="s2">"bsk_request_times_s"</span><span class="p">]</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">request_time_s</span><span class="p">)</span>
+                <span class="n">clean</span><span class="p">,</span> <span class="n">filtered</span><span class="p">,</span> <span class="n">packed_depth</span> <span class="o">=</span> <span class="n">frames</span>
+                <span class="n">clean</span><span class="p">,</span> <span class="n">degraded</span><span class="p">,</span> <span class="n">mono</span> <span class="o">=</span> <span class="n">camera_views</span><span class="p">(</span><span class="n">clean</span><span class="p">,</span> <span class="n">filtered</span><span class="p">,</span> <span class="n">soft_blur</span><span class="o">=</span><span class="n">frame_effects</span><span class="p">[</span><span class="s2">"soft_blur"</span><span class="p">],</span>
+                                                      <span class="n">bloom_strength</span><span class="o">=</span><span class="n">frame_effects</span><span class="p">[</span><span class="s2">"bloom_strength"</span><span class="p">],</span>
+                                                      <span class="n">bloom_radius</span><span class="o">=</span><span class="n">frame_effects</span><span class="p">[</span><span class="s2">"bloom_radius"</span><span class="p">],</span>
+                                                      <span class="n">bloom_threshold</span><span class="o">=</span><span class="n">frame_effects</span><span class="p">[</span><span class="s2">"bloom_threshold"</span><span class="p">])</span>
+                <span class="n">depth_m</span> <span class="o">=</span> <span class="n">decode_depth</span><span class="p">(</span><span class="n">packed_depth</span><span class="p">,</span> <span class="o">*</span><span class="n">_DEPTH_CLIP_M</span><span class="p">)</span>
+                <span class="n">has_usable_depth</span> <span class="o">=</span> <span class="n">has_usable_depth</span> <span class="ow">or</span> <span class="n">np</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">depth_m</span><span class="p">)</span><span class="o">.</span><span class="n">any</span><span class="p">()</span>
+                <span class="n">results</span><span class="o">.</span><span class="n">update</span><span class="p">(</span><span class="n">clean</span><span class="o">=</span><span class="n">clean</span><span class="p">,</span> <span class="n">degraded</span><span class="o">=</span><span class="n">degraded</span><span class="p">,</span> <span class="n">monochrome</span><span class="o">=</span><span class="n">mono</span><span class="p">,</span> <span class="n">depth_m</span><span class="o">=</span><span class="n">depth_m</span><span class="p">)</span>
+                <span class="k">if</span> <span class="n">output_path</span><span class="p">:</span>
+                    <span class="n">_save_frame</span><span class="p">(</span><span class="n">output_path</span><span class="p">,</span> <span class="n">frame_number</span><span class="p">,</span> <span class="n">results</span><span class="p">,</span> <span class="n">packed_depth</span><span class="p">,</span> <span class="n">frame_effects</span><span class="p">)</span>
+                <span class="k">if</span> <span class="n">figure</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+                    <span class="k">for</span> <span class="n">artist</span><span class="p">,</span> <span class="n">pixels</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">artists</span><span class="p">,</span> <span class="p">(</span><span class="n">clean</span><span class="p">,</span> <span class="n">mono</span><span class="p">,</span> <span class="n">depth_m</span><span class="p">)):</span>
+                        <span class="n">artist</span><span class="o">.</span><span class="n">set_data</span><span class="p">(</span><span class="n">pixels</span><span class="p">)</span>
+                    <span class="n">status</span><span class="o">.</span><span class="n">set_text</span><span class="p">(</span><span class="sa">f</span><span class="s2">"BSK request time = </span><span class="si">{</span><span class="n">request_time_s</span><span class="si">:</span><span class="s2">.1f</span><span class="si">}</span><span class="s2"> s | frame </span><span class="si">{</span><span class="n">frame_number</span><span class="si">}</span><span class="s2"> | "</span>
+                                    <span class="sa">f</span><span class="s2">"camera range = </span><span class="si">{</span><span class="n">range_m</span><span class="si">:</span><span class="s2">.1f</span><span class="si">}</span><span class="s2"> m"</span><span class="p">)</span>
+                    <span class="k">if</span> <span class="n">show_images</span><span class="p">:</span>
+                        <span class="n">figure</span><span class="o">.</span><span class="n">canvas</span><span class="o">.</span><span class="n">draw_idle</span><span class="p">()</span>
+            <span class="k">if</span> <span class="n">figure</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">show_images</span><span class="p">:</span>
+                <span class="n">plt</span><span class="o">.</span><span class="n">pause</span><span class="p">(</span><span class="mf">0.001</span><span class="p">)</span>  <span class="c1"># [s] Service GUI events between simulation chunks</span>
+
+        <span class="k">if</span> <span class="n">mode</span> <span class="o">==</span> <span class="s2">"live"</span> <span class="ow">and</span> <span class="ow">not</span> <span class="n">results</span><span class="p">[</span><span class="s2">"bsk_request_times_s"</span><span class="p">]</span> <span class="ow">and</span> <span class="ow">not</span> <span class="n">stopped_by_user</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">RuntimeError</span><span class="p">(</span><span class="s2">"No camera frames received. Check Vizard playback and the camera configuration."</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">controls</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="n">sliders</span><span class="p">,</span> <span class="n">reset_button</span><span class="p">,</span> <span class="n">control_status</span> <span class="o">=</span> <span class="n">controls</span>
+            <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">slider</span> <span class="ow">in</span> <span class="n">sliders</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+                <span class="k">if</span> <span class="n">last_frame_effects</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+                    <span class="n">slider</span><span class="o">.</span><span class="n">set_val</span><span class="p">(</span><span class="n">last_frame_effects</span><span class="p">[</span><span class="n">name</span><span class="p">])</span>
+                <span class="n">slider</span><span class="o">.</span><span class="n">set_active</span><span class="p">(</span><span class="kc">False</span><span class="p">)</span>
+            <span class="n">reset_button</span><span class="o">.</span><span class="n">set_active</span><span class="p">(</span><span class="kc">False</span><span class="p">)</span>
+            <span class="n">control_status</span><span class="o">.</span><span class="n">set_text</span><span class="p">(</span><span class="s2">"Simulation stopped. Controls show the last frame's settings; close to exit."</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">output_path</span> <span class="ow">and</span> <span class="n">figure</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">results</span><span class="p">[</span><span class="s2">"bsk_request_times_s"</span><span class="p">]:</span>
+            <span class="n">figure</span><span class="o">.</span><span class="n">savefig</span><span class="p">(</span><span class="n">output_path</span> <span class="o">/</span> <span class="s2">"comparison.png"</span><span class="p">,</span> <span class="n">dpi</span><span class="o">=</span><span class="mi">150</span><span class="p">)</span>
+            <span class="k">if</span> <span class="n">chart_in_capture</span><span class="p">:</span>
+                <span class="n">save_flowchart</span><span class="p">()</span>
+        <span class="n">capture_errors</span> <span class="o">=</span> <span class="p">[]</span>
+        <span class="k">if</span> <span class="n">missing_times_ns</span><span class="p">:</span>
+            <span class="n">times</span> <span class="o">=</span> <span class="s2">", "</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">ns</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">macros</span><span class="o">.</span><span class="n">NANO2SEC</span><span class="si">:</span><span class="s2">.1f</span><span class="si">}</span><span class="s2"> s"</span> <span class="k">for</span> <span class="n">ns</span> <span class="ow">in</span> <span class="n">missing_times_ns</span><span class="p">)</span>
+            <span class="n">capture_errors</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Incomplete headless capture. Missing camera frames at </span><span class="si">{</span><span class="n">times</span><span class="si">}</span><span class="s2">."</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">results</span><span class="p">[</span><span class="s2">"bsk_request_times_s"</span><span class="p">]</span> <span class="ow">and</span> <span class="ow">not</span> <span class="n">has_usable_depth</span><span class="p">:</span>
+            <span class="n">capture_errors</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="s2">"No usable depth in any received frame. "</span>
+                                  <span class="s2">"Check the Vizard depth camera and its clipping planes."</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">capture_errors</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">RuntimeError</span><span class="p">(</span><span class="s2">" "</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">capture_errors</span><span class="p">))</span>
+        <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Finished: received color and depth at </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">results</span><span class="p">[</span><span class="s1">'bsk_request_times_s'</span><span class="p">])</span><span class="si">}</span><span class="s2"> BSK request times."</span><span class="p">,</span> <span class="n">flush</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">figure</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">show_images</span> <span class="ow">and</span> <span class="n">plt</span><span class="o">.</span><span class="n">fignum_exists</span><span class="p">(</span><span class="n">figure</span><span class="o">.</span><span class="n">number</span><span class="p">):</span>
+            <span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">(</span><span class="n">block</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+    <span class="k">finally</span><span class="p">:</span>
+        <span class="k">if</span> <span class="n">mode</span> <span class="o">!=</span> <span class="s2">"offline"</span><span class="p">:</span>
+            <span class="n">viz</span><span class="o">.</span><span class="n">closeConnection</span><span class="p">()</span>
+        <span class="k">if</span> <span class="n">figure</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="n">plt</span><span class="o">.</span><span class="n">close</span><span class="p">(</span><span class="n">figure</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">renderer</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">renderer</span><span class="o">.</span><span class="n">poll</span><span class="p">()</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="n">renderer</span><span class="o">.</span><span class="n">terminate</span><span class="p">()</span>
+            <span class="k">try</span><span class="p">:</span>
+                <span class="n">renderer</span><span class="o">.</span><span class="n">wait</span><span class="p">(</span><span class="n">timeout</span><span class="o">=</span><span class="mf">5.0</span><span class="p">)</span>  <span class="c1"># [s]</span>
+            <span class="k">except</span> <span class="n">subprocess</span><span class="o">.</span><span class="n">TimeoutExpired</span><span class="p">:</span>
+                <span class="n">renderer</span><span class="o">.</span><span class="n">kill</span><span class="p">()</span>
+                <span class="n">renderer</span><span class="o">.</span><span class="n">wait</span><span class="p">()</span>
+    <span class="k">for</span> <span class="n">key</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"time_s"</span><span class="p">,</span> <span class="s2">"range_m"</span><span class="p">,</span> <span class="s2">"boresight_error_deg"</span><span class="p">,</span> <span class="s2">"target_sigma"</span><span class="p">,</span> <span class="s2">"bsk_request_times_s"</span><span class="p">):</span>
+        <span class="n">results</span><span class="p">[</span><span class="n">key</span><span class="p">]</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">results</span><span class="p">[</span><span class="n">key</span><span class="p">])</span>
+    <span class="n">results</span><span class="p">[</span><span class="s2">"frame_times_s"</span><span class="p">]</span> <span class="o">=</span> <span class="n">results</span><span class="p">[</span><span class="s2">"bsk_request_times_s"</span><span class="p">]</span>
+    <span class="k">return</span> <span class="n">results</span></div>
+
+
+
+<div class="viewcode-block" id="main">
+<a class="viewcode-back" href="../examples/scenarioCameraDemo.html#scenarioCameraDemo.main">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">main</span><span class="p">():</span>
+<span class="w">    </span><span class="sd">"""Parse command-line settings and run the camera inspection demo."""</span>
+    <span class="n">parser</span> <span class="o">=</span> <span class="n">argparse</span><span class="o">.</span><span class="n">ArgumentParser</span><span class="p">(</span>
+        <span class="n">description</span><span class="o">=</span><span class="s2">"View a nearby satellite in raw color, degraded monochrome, and depth."</span>
+    <span class="p">)</span>
+    <span class="n">parser</span><span class="o">.</span><span class="n">add_argument</span><span class="p">(</span><span class="s2">"--mode"</span><span class="p">,</span> <span class="n">choices</span><span class="o">=</span><span class="p">(</span><span class="s2">"live"</span><span class="p">,</span> <span class="s2">"headless"</span><span class="p">,</span> <span class="s2">"offline"</span><span class="p">),</span> <span class="n">default</span><span class="o">=</span><span class="s2">"live"</span><span class="p">,</span>
+                        <span class="n">help</span><span class="o">=</span><span class="s2">"Use live capture (default), headless capture with missing-frame checks and "</span>
+                             <span class="s2">"batch rendering when launched with --vizard, or offline dynamics only"</span><span class="p">)</span>
+    <span class="n">parser</span><span class="o">.</span><span class="n">add_argument</span><span class="p">(</span><span class="s2">"--vizard"</span><span class="p">,</span> <span class="n">dest</span><span class="o">=</span><span class="s2">"vizard_path"</span><span class="p">,</span> <span class="n">metavar</span><span class="o">=</span><span class="s2">"PATH"</span><span class="p">,</span>
+                        <span class="n">help</span><span class="o">=</span><span class="s2">"Launch this executable or macOS .app bundle. Without it, live and headless "</span>
+                             <span class="s2">"capture wait for a manual Vizard connection"</span><span class="p">)</span>
+    <span class="n">parser</span><span class="o">.</span><span class="n">add_argument</span><span class="p">(</span><span class="s2">"--startup-timeout"</span><span class="p">,</span> <span class="nb">type</span><span class="o">=</span><span class="nb">float</span><span class="p">,</span> <span class="n">default</span><span class="o">=</span><span class="mf">30.0</span><span class="p">,</span>  <span class="c1"># [s]</span>
+                        <span class="n">help</span><span class="o">=</span><span class="s2">"Seconds per capture, including automatic startup for the first frame (default: 30)"</span><span class="p">)</span>
+    <span class="n">parser</span><span class="o">.</span><span class="n">add_argument</span><span class="p">(</span><span class="s2">"--port"</span><span class="p">,</span> <span class="nb">type</span><span class="o">=</span><span class="nb">int</span><span class="p">,</span> <span class="n">default</span><span class="o">=</span><span class="mi">5556</span><span class="p">,</span> <span class="n">help</span><span class="o">=</span><span class="s2">"Local Vizard DirectComm port"</span><span class="p">)</span>
+    <span class="n">parser</span><span class="o">.</span><span class="n">add_argument</span><span class="p">(</span><span class="s2">"--duration"</span><span class="p">,</span> <span class="nb">type</span><span class="o">=</span><span class="nb">float</span><span class="p">,</span> <span class="n">default</span><span class="o">=</span><span class="mf">120.0</span><span class="p">,</span> <span class="n">help</span><span class="o">=</span><span class="s2">"Simulation duration [s]"</span><span class="p">)</span>  <span class="c1"># [s]</span>
+    <span class="n">parser</span><span class="o">.</span><span class="n">add_argument</span><span class="p">(</span><span class="s2">"--frame-interval"</span><span class="p">,</span> <span class="nb">type</span><span class="o">=</span><span class="nb">float</span><span class="p">,</span> <span class="n">default</span><span class="o">=</span><span class="n">_DEFAULT_FRAME_INTERVAL_S</span><span class="p">,</span>
+                        <span class="n">help</span><span class="o">=</span><span class="sa">f</span><span class="s2">"BSK request interval in multiples of </span><span class="si">{</span><span class="n">_DYNAMICS_STEP_S</span><span class="si">:</span><span class="s2">g</span><span class="si">}</span><span class="s2"> s (default: %(default)g s)"</span><span class="p">)</span>
+    <span class="n">parser</span><span class="o">.</span><span class="n">add_argument</span><span class="p">(</span><span class="s2">"--resolution"</span><span class="p">,</span> <span class="nb">type</span><span class="o">=</span><span class="nb">int</span><span class="p">,</span> <span class="n">default</span><span class="o">=</span><span class="mi">512</span><span class="p">,</span> <span class="n">help</span><span class="o">=</span><span class="s2">"Square image width/height [pixel]"</span><span class="p">)</span>
+    <span class="n">parser</span><span class="o">.</span><span class="n">add_argument</span><span class="p">(</span><span class="s2">"--gaussian"</span><span class="p">,</span> <span class="nb">type</span><span class="o">=</span><span class="nb">float</span><span class="p">,</span> <span class="n">default</span><span class="o">=</span><span class="mf">2.0</span><span class="p">,</span> <span class="n">help</span><span class="o">=</span><span class="s2">"Native Gaussian-noise parameter"</span><span class="p">)</span>  <span class="c1"># [-]</span>
+    <span class="n">parser</span><span class="o">.</span><span class="n">add_argument</span><span class="p">(</span><span class="s2">"--blur"</span><span class="p">,</span> <span class="nb">type</span><span class="o">=</span><span class="nb">int</span><span class="p">,</span> <span class="n">default</span><span class="o">=</span><span class="mi">3</span><span class="p">,</span> <span class="n">help</span><span class="o">=</span><span class="s2">"Odd box-filter width; 0 disables [pixel]"</span><span class="p">)</span>  <span class="c1"># [pixel]</span>
+    <span class="n">parser</span><span class="o">.</span><span class="n">add_argument</span><span class="p">(</span><span class="s2">"--dark-current"</span><span class="p">,</span> <span class="nb">type</span><span class="o">=</span><span class="nb">float</span><span class="p">,</span> <span class="n">default</span><span class="o">=</span><span class="mf">0.0</span><span class="p">,</span> <span class="n">help</span><span class="o">=</span><span class="s2">"Native dark-current parameter"</span><span class="p">)</span>  <span class="c1"># [-]</span>
+    <span class="n">parser</span><span class="o">.</span><span class="n">add_argument</span><span class="p">(</span><span class="s2">"--salt-pepper"</span><span class="p">,</span> <span class="nb">type</span><span class="o">=</span><span class="nb">float</span><span class="p">,</span> <span class="n">default</span><span class="o">=</span><span class="mf">0.5</span><span class="p">,</span> <span class="n">help</span><span class="o">=</span><span class="s2">"Native bad-pixel parameter"</span><span class="p">)</span>  <span class="c1"># [-]</span>
+    <span class="n">parser</span><span class="o">.</span><span class="n">add_argument</span><span class="p">(</span><span class="s2">"--cosmic-rays"</span><span class="p">,</span> <span class="nb">type</span><span class="o">=</span><span class="nb">float</span><span class="p">,</span> <span class="n">default</span><span class="o">=</span><span class="mf">0.0</span><span class="p">,</span> <span class="n">help</span><span class="o">=</span><span class="s2">"Native cosmic-ray parameter"</span><span class="p">)</span>  <span class="c1"># [-]</span>
+    <span class="n">parser</span><span class="o">.</span><span class="n">add_argument</span><span class="p">(</span><span class="s2">"--soft-blur"</span><span class="p">,</span> <span class="nb">type</span><span class="o">=</span><span class="nb">float</span><span class="p">,</span> <span class="n">default</span><span class="o">=</span><span class="mf">1.2</span><span class="p">,</span> <span class="n">help</span><span class="o">=</span><span class="s2">"Gaussian blur sigma [pixel]"</span><span class="p">)</span>  <span class="c1"># [pixel]</span>
+    <span class="n">parser</span><span class="o">.</span><span class="n">add_argument</span><span class="p">(</span><span class="s2">"--bloom-strength"</span><span class="p">,</span> <span class="nb">type</span><span class="o">=</span><span class="nb">float</span><span class="p">,</span> <span class="n">default</span><span class="o">=</span><span class="mf">0.6</span><span class="p">,</span> <span class="n">help</span><span class="o">=</span><span class="s2">"Halo gain; 0 disables bloom"</span><span class="p">)</span>  <span class="c1"># [-]</span>
+    <span class="n">parser</span><span class="o">.</span><span class="n">add_argument</span><span class="p">(</span><span class="s2">"--bloom-radius"</span><span class="p">,</span> <span class="nb">type</span><span class="o">=</span><span class="nb">float</span><span class="p">,</span> <span class="n">default</span><span class="o">=</span><span class="mf">5.0</span><span class="p">,</span> <span class="n">help</span><span class="o">=</span><span class="s2">"Gaussian halo sigma [pixel]"</span><span class="p">)</span>  <span class="c1"># [pixel]</span>
+    <span class="n">parser</span><span class="o">.</span><span class="n">add_argument</span><span class="p">(</span><span class="s2">"--bloom-threshold"</span><span class="p">,</span> <span class="nb">type</span><span class="o">=</span><span class="nb">float</span><span class="p">,</span> <span class="n">default</span><span class="o">=</span><span class="mf">0.65</span><span class="p">,</span> <span class="n">help</span><span class="o">=</span><span class="s2">"Linear highlight threshold [0, 1]"</span><span class="p">)</span>  <span class="c1"># [-]</span>
+    <span class="n">parser</span><span class="o">.</span><span class="n">add_argument</span><span class="p">(</span><span class="s2">"--output-dir"</span><span class="p">,</span> <span class="nb">type</span><span class="o">=</span><span class="n">Path</span><span class="p">,</span> <span class="n">help</span><span class="o">=</span><span class="s2">"Save camera and packed depth PNGs, frames.csv, and comparison.png"</span><span class="p">)</span>
+    <span class="n">parser</span><span class="o">.</span><span class="n">add_argument</span><span class="p">(</span><span class="s2">"--flowchart"</span><span class="p">,</span> <span class="nb">type</span><span class="o">=</span><span class="n">Path</span><span class="p">,</span> <span class="n">metavar</span><span class="o">=</span><span class="s2">"FILE"</span><span class="p">,</span> <span class="n">help</span><span class="o">=</span><span class="s2">"Save the message graph, e.g. flow.svg"</span><span class="p">)</span>
+    <span class="n">parser</span><span class="o">.</span><span class="n">add_argument</span><span class="p">(</span><span class="s2">"--no-show"</span><span class="p">,</span> <span class="n">dest</span><span class="o">=</span><span class="s2">"show_images"</span><span class="p">,</span> <span class="n">action</span><span class="o">=</span><span class="s2">"store_false"</span><span class="p">,</span>
+                        <span class="n">help</span><span class="o">=</span><span class="s2">"Hide the Python comparison window and sliders in either capture mode"</span><span class="p">)</span>
+    <span class="n">arguments</span> <span class="o">=</span> <span class="n">parser</span><span class="o">.</span><span class="n">parse_args</span><span class="p">()</span>
+    <span class="n">run</span><span class="p">(</span><span class="o">**</span><span class="nb">vars</span><span class="p">(</span><span class="n">arguments</span><span class="p">))</span></div>
+
+
+
+<span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">"__main__"</span><span class="p">:</span>
+    <span class="n">main</span><span class="p">()</span>
+</pre></div>
+
+           </div>
+          </div>
+          <footer>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2026, Autonomous Vehicle Systems (AVS) Laboratory.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(false);
+      });
+  </script> 
+
+</body>
+</html>
