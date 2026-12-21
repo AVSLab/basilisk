@@ -1,1 +1,0 @@
-- Fixed a lifetime issue when redirecting a C++ output to another module's embedded output: the source module now remains alive while its storage is used by the redirected output, readers, or recorders. This includes outputs accessed through temporary MuJoCo body and site proxies. Redirecting to an output whose module has already been deleted raises ``ReferenceError``.

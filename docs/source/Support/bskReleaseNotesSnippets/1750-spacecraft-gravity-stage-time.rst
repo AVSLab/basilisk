@@ -1,1 +1,0 @@
-- :ref:`Spacecraft <spacecraft>` gravity now uses integer nanosecond differences at fixed Runge–Kutta stages to preserve planet position and orientation accuracy at multi-year epochs (issue 1750).

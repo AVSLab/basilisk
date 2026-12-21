@@ -1,1 +1,0 @@
-- :ref:`vizInterface` now reports why Vizard 2.4.1 rejects an incompatible live scene and how to recover. See :ref:`vizardLiveSceneCompatibility` for when you can reuse an open viewer.

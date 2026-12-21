@@ -1,1 +1,0 @@
-- Clarified how Vizard's :ref:`model size multipliers <vizardSizeMultipliers>` override saved display scales and how to double the factory sizes in Planet View and Solar System View.

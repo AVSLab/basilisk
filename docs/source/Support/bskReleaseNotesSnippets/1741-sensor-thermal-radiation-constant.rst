@@ -1,1 +1,0 @@
-- Use the CODATA Stefan-Boltzmann constant for radiative heat loss in the ``sensorThermal`` module.
