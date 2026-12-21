@@ -1,1 +1,0 @@
-- Fixed the error message of ``atmosphericDrag()`` in ``orbitalMotion``, which printed the position components with an index shifted by one and read past the end of the position vector.

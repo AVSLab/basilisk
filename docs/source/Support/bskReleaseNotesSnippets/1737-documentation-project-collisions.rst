@@ -1,1 +1,0 @@
-- Fixed documentation build failures when C/C++ source folders share a name, such as ``_UnitTest``, by keeping their Doxygen projects separate (#1737).

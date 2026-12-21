@@ -1,1 +1,0 @@
-- ``run_all_test.py`` runs the live Vizard OpNav scenarios separately after the parallel tests pass, with a 300-second limit for the entire live phase.

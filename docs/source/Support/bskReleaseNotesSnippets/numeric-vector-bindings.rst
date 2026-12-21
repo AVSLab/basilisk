@@ -1,2 +1,0 @@
-- Fixed import-order-dependent numeric-vector binding errors affecting storage-message reads after importing :ref:`simpleInstrument`, ``zeroWindModel.VectorDouble``, and :ref:`linkBudget` lookup tables. Indexing, slicing, and mutation now work with the shared messaging vector without changing the native ABI.
-- Fixed Python access to :ref:`jointArrayRefProfiler` output vectors when :ref:`hingedJointArrayMotor` is imported after the profiler.

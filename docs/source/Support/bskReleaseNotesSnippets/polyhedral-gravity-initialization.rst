@@ -1,1 +1,0 @@
-- :ref:`polyhedralGravityModel` now raises ``BasiliskError`` when evaluating acceleration or potential before successful initialization, after failed initialization, or with changed mesh dimensions or invalid vertex indices.

@@ -1,1 +1,0 @@
-- :ref:`bskLogging` now preserves complete formatted messages, including long UTF-8 identifiers in Python exceptions.
