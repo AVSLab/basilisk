@@ -18,6 +18,7 @@
 */
 
 #include "fswAlgorithms/smallBodyNavigation/smallBodyNavEKF/smallBodyNavEKF.h"
+#include "architecture/utilities/astroConstants.h"
 #include "architecture/utilities/linearAlgebra.h"
 #include "architecture/utilities/macroDefinitions.h"
 #include "architecture/utilities/messageAge.h"
@@ -274,13 +275,14 @@ void SmallBodyNavEKF::computeEquationsOfMotion(const StateVector& x_hat, const S
     MRP2C(this->navAttInMsgBuffer.sigma_BN, dcm_BN_meas);
     Eigen::Matrix3d dcm_OB;
     dcm_OB = dcm_ON * cArray2EigenMatrix3d(*dcm_BN_meas).transpose();
+    const double srpDistanceFactor = std::pow(AU2M / r_SO_O.norm(), 2); // [-]
     /* Now compute x2_dot */
     x_hat_dot_k.segment(3, 3) = -F_ddot * o_hat_3_tilde * x_1 - 2 * F_dot * o_hat_3_tilde * x_2 -
                                 pow(F_dot, 2) * o_hat_3_tilde * o_hat_3_tilde * x_1 -
                                 mu_ast * x_1 / pow(x_1.norm(), 3) +
                                 mu_sun * (3 * (r_SO_O / r_SO_O.norm()) * (r_SO_O / r_SO_O.norm()).transpose() - I) *
                                     x_1 / pow(r_SO_O.norm(), 3) +
-                                C_SRP * P_0 * (1 + rho) * (A_sc / M_sc) * o_hat_1 / pow(r_SO_O.norm(), 2) +
+                                C_SRP * P_0 * (1 + rho) * (A_sc / M_sc) * srpDistanceFactor * o_hat_1 +
                                 dcm_OB * thrust_B / M_sc + dcm_OB * cmdForce_B / M_sc;
 
     /* x3_dot */
