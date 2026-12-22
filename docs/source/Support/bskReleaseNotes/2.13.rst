@@ -7,8 +7,6 @@ Version 2.13 Release Notes
 
    <span id="version-release"></span>
 
-.. _bsk-release-current:
-
 .. _bsk-release-2-13-0:
 
 Version 2.13.0 (December 21, 2026)

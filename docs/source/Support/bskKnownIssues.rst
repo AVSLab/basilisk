@@ -16,6 +16,7 @@ releases newest first, including the development version where applicable.
 .. toctree::
    :maxdepth: 1
 
+   2.14 <bskKnownIssues/2.14>
    2.13 <bskKnownIssues/2.13>
    2.12 <bskKnownIssues/2.12>
    2.11 <bskKnownIssues/2.11>

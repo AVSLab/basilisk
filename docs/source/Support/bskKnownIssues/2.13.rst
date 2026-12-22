@@ -7,8 +7,6 @@ Version 2.13 Known Issues
 
    <span id="version-release"></span>
 
-.. _bsk-known-issues-current:
-
 .. _bsk-known-issues-2-13-0:
 
 Version 2.13.0 (December 21, 2026)
