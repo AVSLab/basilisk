@@ -46,7 +46,7 @@ The blank source lines between bullets do not add spacing to the rendered list.
 
 Sphinx compiles both snippet collections automatically before reading pages.
 This includes `make html`, `make.bat html`, direct Sphinx builds, and single-page
-previews. The active series page, currently `bskKnownIssues/2.13.rst`, includes
+previews. During the 2.14 beta cycle, `bskKnownIssues/2.14.rst` includes
 the generated `bskKnownIssuesSnippets/_compiled_latest.rst` under
 `Version |release|`. Its relative include is
 `.. include:: ../bskKnownIssuesSnippets/_compiled_latest.rst`.
