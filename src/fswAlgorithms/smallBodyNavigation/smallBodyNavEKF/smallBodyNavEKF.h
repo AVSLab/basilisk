@@ -28,6 +28,7 @@
 #include "architecture/msgPayloadDefC/NavTransMsgPayload.h"
 #include "architecture/msgPayloadDefC/SmallBodyNavMsgPayload.h"
 #include "architecture/msgPayloadDefCpp/THROutputMsgPayload.h"
+#include "architecture/utilities/avsEigenMRP.h"
 #include "architecture/utilities/avsEigenSupport.h"
 #include "architecture/utilities/bskLogging.h"
 #include "architecture/utilities/orbitalMotion.h"
@@ -65,14 +66,16 @@ class SmallBodyNavEKF : public SysModel
     using StateMatrix = Eigen::Matrix<double, stateSize, stateSize>;
 
     void validateStateDimensions(); //!< Reject state and covariance dimensions incompatible with the filter.
-    bool readMessages(uint64_t CurrentSimNanos);          //!< Whether prediction has all required inputs.
-    void writeMessages(uint64_t CurrentSimNanos);         //!< Writes output messages
-    void predict(double timeStep);                        //!< Predict the state and covariance.
-    void aprioriState(double timeStep);                   //!< Integrate the state and transition matrix.
-    void aprioriCovar();                                  //!< Propagate the error covariance.
-    void checkMRPSwitching();                             //!< Checks the MRPs for switching
-    void computeDynamicsMatrix(const StateVector& x_hat); //!< Computes the new dynamics matrix, A_k
-    void measurementUpdate();                             //!< Computes the measurement update for the EKF
+    bool readMessages(uint64_t CurrentSimNanos);  //!< Whether prediction has all required inputs.
+    void writeMessages(uint64_t CurrentSimNanos); //!< Writes output messages
+    void predict(double timeStep);                //!< Predict the state and covariance.
+    void aprioriState(double timeStep);           //!< Integrate the state and transition matrix.
+    void aprioriCovar();                          //!< Propagate the error covariance.
+    void checkMRPSwitching();                     //!< Checks the MRPs for switching
+    void computeDynamicsMatrix(const Eigen::Vector3d& x_1,
+                               const Eigen::MRPd& sigma_AN,
+                               const Eigen::Vector3d& omega_AN_A);
+    void measurementUpdate(); //!< Computes the measurement update for the EKF
     void computeEquationsOfMotion(
         const StateVector& x_hat,
         const StateMatrix& Phi); //!< Computes the EOMs of the state and state transition matrix
