@@ -248,23 +248,18 @@ void SmallBodyNavEKF::aprioriState(double timeStep)
     Phi_k = Phi_k + (k1_phi + 2 * k2_phi + 2 * k3_phi + k4_phi) / 6;
 }
 
-/*! This method calculates the EOMs of the state vector and state transition matrix
-    @param x_hat
-    @param Phi
-
-*/
+/*! @brief Compute the state and state transition matrix derivatives at an RK4 stage.
+ *  @param x_hat State estimate at this stage.
+ *  @param Phi State transition matrix at this stage.
+ */
 void SmallBodyNavEKF::computeEquationsOfMotion(const StateVector& x_hat, const StateMatrix& Phi)
 {
     /* Create temporary state vectors for readability */
     Eigen::Vector3d x_1;
     Eigen::Vector3d x_2;
-    Eigen::Vector3d x_3;
-    Eigen::Vector3d x_4;
 
     x_1 << x_hat.segment(0, 3);
     x_2 << x_hat.segment(3, 3);
-    x_3 << x_hat.segment(6, 3);
-    x_4 << x_hat.segment(9, 3);
 
     /* x1_dot */
     x_hat_dot_k.segment(0, 3) = x_2;
@@ -286,14 +281,15 @@ void SmallBodyNavEKF::computeEquationsOfMotion(const StateVector& x_hat, const S
                                 dcm_OB * thrust_B / M_sc + dcm_OB * cmdForce_B / M_sc;
 
     /* x3_dot */
-    x_hat_dot_k.segment(6, 3) =
-        0.25 * ((1 - pow(x_3.norm(), 2)) * I + 2 * eigenTilde(x_3) + 2 * x_3 * x_3.transpose()) * x_4;
+    const Eigen::MRPd sigma_AN(x_hat.segment<3>(6));
+    const Eigen::Vector3d omega_AN_A = x_hat.segment<3>(9);
+    x_hat_dot_k.segment(6, 3) = 0.25 * sigma_AN.Bmat() * omega_AN_A;
 
     /* x4_dot */
     x_hat_dot_k.segment(9, 3) << 0, 0, 0;
 
     /* Re-compute the dynamics matrix and compute Phi_dot */
-    computeDynamicsMatrix(x_hat);
+    computeDynamicsMatrix(x_1, sigma_AN, omega_AN_A);
     Phi_dot_k = A_k * Phi;
 }
 
@@ -389,22 +385,15 @@ void SmallBodyNavEKF::measurementUpdate()
     P_k = P_k1;
 }
 
-/*! This method computes the state dynamics matrix, A, for the next iteration
-
-*/
-void SmallBodyNavEKF::computeDynamicsMatrix(const StateVector& x_hat)
+/*! @brief Linearize the state dynamics at the current RK4 stage.
+ *  @param x_1 [m] Spacecraft position relative to the small body in the Hill frame.
+ *  @param sigma_AN [-] Small body attitude relative to the inertial frame.
+ *  @param omega_AN_A [rad/s] Small body angular velocity in the small body's frame.
+ */
+void SmallBodyNavEKF::computeDynamicsMatrix(const Eigen::Vector3d& x_1,
+                                            const Eigen::MRPd& sigma_AN,
+                                            const Eigen::Vector3d& omega_AN_A)
 {
-    /* Create temporary state vectors for readability */
-    Eigen::Vector3d x_1;
-    Eigen::Vector3d x_2;
-    Eigen::Vector3d x_3;
-    Eigen::Vector3d x_4;
-
-    x_1 << x_hat.segment(0, 3);
-    x_2 << x_hat.segment(3, 3);
-    x_3 << x_hat.segment(6, 3);
-    x_4 << x_hat.segment(9, 3);
-
     /* First set the matrix to zero (many indices are zero) */
     A_k.setZero();
 
@@ -421,8 +410,9 @@ void SmallBodyNavEKF::computeDynamicsMatrix(const StateVector& x_hat)
 
     /* x_3 partial */
     A_k.block(6, 6, 3, 3) =
-        0.5 * (x_3 * x_4.transpose() - x_4 * x_3.transpose() - eigenTilde(x_4) + (x_4.transpose() * x_3) * I);
-    A_k.block(6, 9, 3, 3) = 0.25 * ((1 - pow(x_3.norm(), 2)) * I + 2 * eigenTilde(x_3) + 2 * x_3 * x_3.transpose());
+        0.5 * (sigma_AN.coeffs() * omega_AN_A.transpose() - omega_AN_A * sigma_AN.coeffs().transpose() -
+               eigenTilde(omega_AN_A) + omega_AN_A.dot(sigma_AN.coeffs()) * I);
+    A_k.block(6, 9, 3, 3) = 0.25 * sigma_AN.Bmat();
 }
 
 /*! This is the main method that gets called every time the module is updated.
