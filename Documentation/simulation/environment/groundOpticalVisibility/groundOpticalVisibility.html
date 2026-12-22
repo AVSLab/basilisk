@@ -1,0 +1,782 @@
+
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../../../../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>C++ Module: groundOpticalVisibility &mdash; Basilisk 2.13.0
+ documentation</title>
+      <link rel="stylesheet" type="text/css" href="../../../../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../../../../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../../../../_static/graphviz.css?v=4ae1632d" />
+      <link rel="stylesheet" type="text/css" href="../../../../_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" type="text/css" href="../../../../_static/css/custom.css?v=76b26ab1" />
+
+  
+      <script src="../../../../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../../../../_static/documentation_options.js?v=f5edd4dd"></script>
+      <script src="../../../../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script src="../../../../_static/clipboard.min.js?v=a7894cd8"></script>
+      <script src="../../../../_static/copybutton.js?v=3cd7d658"></script>
+      <script>window.MathJax = {"svg": {"fontCache": "global"}}</script>
+      <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
+      <script src="../../../../_static/js/sidebar.js?v=d885a88b"></script>
+      <script src="../../../../_static/js/image-viewer.js?v=2f0cd447"></script>
+      <script src="../../../../_static/js/sticky-tables.js?v=230b6c4d"></script>
+    <script src="../../../../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../../../../genindex.html" />
+    <link rel="search" title="Search" href="../../../../search.html" />
+    <link rel="next" title="_UnitTest" href="_UnitTest/index.html" />
+    <link rel="prev" title="test_groundMapping" href="../groundMapping/_UnitTest/test_groundMapping.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search"  style="background: #CFB87C" >
+  
+
+          
+          
+          <a href="../../../../index.html">
+            
+              <img src="../../../../_static/Basilisk-Logo.png" class="logo" alt="Logo"/>
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../../../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+  
+  <nav class="bsk-version-switcher" aria-label="Documentation version">
+    <a href="https://avslab.github.io/basilisk/"
+       aria-current="true">Latest stable</a>
+    <a href="https://avslab.github.io/basilisk/develop/"
+       >Beta</a>
+  </nav>
+
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Basilisk:</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../../../../Install.html">Install</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../Build.html">Building from Source</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../Learn.html">Learning Basilisk</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../Support.html">Support</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="../../../index.html">Documentation</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="../../../architecture/index.html">architecture</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../fswAlgorithms/index.html">fswAlgorithms</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../moduleTemplates/index.html">moduleTemplates</a></li>
+<li class="toctree-l2 current"><a class="reference internal" href="../../index.html">simulation</a><ul class="current">
+<li class="toctree-l3"><a class="reference internal" href="../../communication/index.html">communication</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../deviceInterface/index.html">deviceInterface</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../dynamics/index.html">dynamics</a></li>
+<li class="toctree-l3 current"><a class="reference internal" href="../index.html">environment</a><ul class="current">
+<li class="toctree-l4"><a class="reference internal" href="../_GeneralModuleFiles/index.html">_GeneralModuleFiles</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../albedo/albedo.html">albedo</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../dentonFluxModel/dentonFluxModel.html">dentonFluxModel</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../earthRadiationModel/earthRadiationModel.html">earthRadiationModel</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../eclipse/eclipse.html">eclipse</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../ephemerisConverter/ephemerisConverter.html">ephemerisConverter</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../ExponentialAtmosphere/exponentialAtmosphere.html">exponentialAtmosphere</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../groundLocation/groundLocation.html">groundLocation</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../groundMapping/groundMapping.html">groundMapping</a></li>
+<li class="toctree-l4 current"><a class="current reference internal" href="#">groundOpticalVisibility</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../magneticFieldCenteredDipole/magneticFieldCenteredDipole.html">magneticFieldCenteredDipole</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../magneticFieldWMM/magneticFieldWMM.html">magneticFieldWMM</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../MsisAtmosphere/msisAtmosphere.html">msisAtmosphere</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../planetEphemeris/planetEphemeris.html">planetEphemeris</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../solarFlux/solarFlux.html">solarFlux</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../spacecraftChargingDynamics/spacecraftChargingDynamics.html">spacecraftChargingDynamics</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../spacecraftChargingEquilibrium/spacecraftChargingEquilibrium.html">spacecraftChargingEquilibrium</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../spacecraftLocation/spacecraftLocation.html">spacecraftLocation</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../spaceWeatherData/spaceWeatherData.html">spaceWeatherData</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../spiceInterface/spiceInterface.html">spiceInterface</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../stripLocation/stripLocation.html">stripLocation</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../TabularAtmosphere/tabularAtmosphere.html">tabularAtmosphere</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../ZeroWindModel/zeroWindModel.html">zeroWindModel</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="../../forceTorque/index.html">forceTorque</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../mujocoDynamics/index.html">mujocoDynamics</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../navigation/index.html">navigation</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../onboardDataHandling/index.html">onboardDataHandling</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../power/index.html">power</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../sensors/index.html">sensors</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../simSynch/simSynch.html">simSynch</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../thermal/index.html">thermal</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../vizard/index.html">vizard</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../../utilities/index.html">utilities</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../supportData.html">Support Data Files</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../ExternalSites.html">External Sites</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">BSK_SDK:</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../../../Extensions/overview.html">About Extensions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../Extensions/installing.html">Installing Basilisk Extensions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../Extensions/writing.html">Quick Start: Writing a Basilisk Extension</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">BSK_RL:</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference external" href="https://avslab.github.io/bsk_rl/">Documentation</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Vizard:</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../../../Vizard/Vizard.html">About Vizard</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../Vizard/VizardDownload.html">Download</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../Vizard/buildFromSource/index.html">Building from Source</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../Vizard/VizardReleaseNotes.html">Release Notes</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../Vizard/VizardGUI.html">User Guide</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../Vizard/vizardAdvanced/index.html">Advanced Features</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../Vizard/vizardGallery.html">Video Gallery</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu"  style="background: #CFB87C" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../../../index.html">Basilisk</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content style-external-links">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../../../index.html">Documentation</a></li>
+          <li class="breadcrumb-item"><a href="../../index.html">simulation</a></li>
+          <li class="breadcrumb-item"><a href="../index.html">environment</a></li>
+      <li class="breadcrumb-item active"><span class="module-type-label module-type-cpp">C++</span> Module: groundOpticalVisibility</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../../../../_sources/Documentation/simulation/environment/groundOpticalVisibility/groundOpticalVisibility.rst.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="c-module-groundopticalvisibility">
+<span id="groundopticalvisibility"></span><h1><span class="module-type-label module-type-cpp">C++</span> Module: groundOpticalVisibility<a class="headerlink" href="#c-module-groundopticalvisibility" title="Link to this heading"></a></h1>
+<aside class="bsk-module-auxiliary sidebar">
+<p class="sidebar-title">Auxiliary Files</p>
+<ul class="simple">
+<li><p><a class="reference internal" href="_UnitTest/index.html"><span class="doc">Unit tests</span></a></p></li>
+</ul>
+<p><strong>Example usage</strong></p>
+<ul class="bsk-module-examples simple">
+<li><p><a class="reference internal" href="../../../../examples/scenarioGroundTelescope.html">scenario<wbr>Ground<wbr>Telescope</a></p></li>
+</ul>
+</aside>
+<div class="toctree-wrapper compound">
+</div>
+<section id="executive-summary">
+<h2>Executive Summary<a class="headerlink" href="#executive-summary" title="Link to this heading"></a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">GroundOpticalVisibility</span></code> is a C++ <code class="docutils literal notranslate"><span class="pre">SysModel</span></code> that evaluates optical observing
+conditions for one ground station and its connected spacecraft. It publishes a
+<code class="docutils literal notranslate"><span class="pre">DeviceStatusMsg</span></code> with <code class="docutils literal notranslate"><span class="pre">deviceStatus</span> <span class="pre">=</span> <span class="pre">1</span></code> when the station is dark enough,
+the target is sufficiently separated from the Sun, and the target has sufficient
+sunlight. Missing, unwritten, stale, future-dated, or geometrically invalid inputs
+publish zero. Native readers support <code class="docutils literal notranslate"><span class="pre">subscribeTo()</span></code> and <code class="docutils literal notranslate"><span class="pre">unsubscribe()</span></code>.</p>
+</section>
+<section id="message-connection-descriptions">
+<h2>Message Connection Descriptions<a class="headerlink" href="#message-connection-descriptions" title="Link to this heading"></a></h2>
+<div align="center" class="align-center"><div class="graphviz"><object data="../../../../_images/graphviz-0a13e65cf25be15042ae552c94b9b12e5d22863d.svg" type="image/svg+xml" class="graphviz">
+<p class="warning">groundOpticalVisibility module input and output messages</p></object></div>
+</div>
+<table class="docutils align-default" id="id1">
+<caption><span class="caption-text">Ground optical visibility message interfaces</span><a class="headerlink" href="#id1" title="Link to this table"></a></caption>
+<colgroup>
+<col style="width: 25.0%" />
+<col style="width: 25.0%" />
+<col style="width: 50.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Msg Variable Name</p></th>
+<th class="head"><p>Msg Type</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>groundStateInMsg</p></td>
+<td><p><a class="reference internal" href="../../../architecture/msgPayloadDefC/GroundStateMsgPayload.html#groundstatemsgpayload"><span class="std std-ref">GroundStateMsgPayload</span></a></p></td>
+<td><p>Station inertial position and local upward normal.</p></td>
+</tr>
+<tr class="row-odd"><td><p>targetStateInMsg</p></td>
+<td><p><a class="reference internal" href="../../../architecture/msgPayloadDefC/SCStatesMsgPayload.html#scstatesmsgpayload"><span class="std std-ref">SCStatesMsgPayload</span></a></p></td>
+<td><p>Connected target inertial position.</p></td>
+</tr>
+<tr class="row-even"><td><p>sunInMsg</p></td>
+<td><p><a class="reference internal" href="../../../architecture/msgPayloadDefC/SpicePlanetStateMsgPayload.html#spiceplanetstatemsgpayload"><span class="std std-ref">SpicePlanetStateMsgPayload</span></a></p></td>
+<td><p>Sun inertial position.</p></td>
+</tr>
+<tr class="row-odd"><td><p>eclipseInMsg</p></td>
+<td><p><a class="reference internal" href="../../../architecture/msgPayloadDefC/EclipseMsgPayload.html#eclipsemsgpayload"><span class="std std-ref">EclipseMsgPayload</span></a></p></td>
+<td><p>Fraction of the solar disk unocculted at the connected target.</p></td>
+</tr>
+<tr class="row-even"><td><p>visibilityOutMsg</p></td>
+<td><p><a class="reference internal" href="../../../architecture/msgPayloadDefC/DeviceStatusMsgPayload.html#devicestatusmsgpayload"><span class="std std-ref">DeviceStatusMsgPayload</span></a></p></td>
+<td><p>Optical conditions pass when deviceStatus equals one.</p></td>
+</tr>
+</tbody>
+</table>
+<p>The four required inputs are <code class="docutils literal notranslate"><span class="pre">groundStateInMsg</span></code> (<code class="docutils literal notranslate"><span class="pre">GroundStateMsg</span></code>),
+<code class="docutils literal notranslate"><span class="pre">targetStateInMsg</span></code> (<code class="docutils literal notranslate"><span class="pre">SCStatesMsg</span></code>), <code class="docutils literal notranslate"><span class="pre">sunInMsg</span></code> (<code class="docutils literal notranslate"><span class="pre">SpicePlanetStateMsg</span></code>),
+and <code class="docutils literal notranslate"><span class="pre">eclipseInMsg</span></code> (<code class="docutils literal notranslate"><span class="pre">EclipseMsg</span></code>). The output is <code class="docutils literal notranslate"><span class="pre">visibilityOutMsg</span></code>
+(<code class="docutils literal notranslate"><span class="pre">DeviceStatusMsg</span></code>). Ground state comes from <code class="docutils literal notranslate"><span class="pre">groundLocation</span></code> and the
+illumination fraction from <code class="docutils literal notranslate"><span class="pre">eclipse</span></code> for the same spacecraft as the target input.</p>
+</section>
+<section id="user-guide">
+<h2>User Guide<a class="headerlink" href="#user-guide" title="Link to this heading"></a></h2>
+<p>Configure the gate with setters before initialization. Each setter has a
+matching getter, such as <code class="docutils literal notranslate"><span class="pre">setMaxSunElevation()</span></code> and <code class="docutils literal notranslate"><span class="pre">getMaxSunElevation()</span></code>.
+Later changes take effect on the next update. The gate checks all settings
+at reset and on each update. Invalid settings raise <code class="docutils literal notranslate"><span class="pre">BasiliskError</span></code> in
+both direct Python calls and scheduled simulations.</p>
+<p>The gate uses the following defaults.</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">getMaxSunElevation()</span></code> returns the maximum solar center elevation in
+radians, initially equivalent to -12 degrees.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">getMinSunSeparation()</span></code> returns the minimum station-centered angle
+between target and Sun in radians, initially equivalent to 30 degrees.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">getMinIlluminationFraction()</span></code> returns the minimum unocculted fraction
+of the solar disk as seen from the target, initially 0.99 [-].
+Calling <code class="docutils literal notranslate"><span class="pre">setMinIlluminationFraction(0.0)</span></code> disables this threshold.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">getMaxInputAge()</span></code> returns the inclusive maximum age of each input, initially 1.0 s.</p></li>
+</ul>
+<p>The gate checks each input independently. A future timestamp or an age
+even one nanosecond past the configured limit closes the gate. As in
+<a class="reference internal" href="../../deviceInterface/groundTelescope/groundTelescope.html#groundtelescope"><span class="std std-ref">C++ Module: groundTelescope</span></a>, the gate subtracts integer nanosecond timestamps.
+For ages of <span class="math notranslate nohighlight">\(2^{23}\)</span> s or more, it compares whole seconds and the
+remaining nanoseconds separately because double-precision seconds can
+no longer distinguish every nanosecond.</p>
+<p>The -12 degree criterion follows the optical satellite observing window used by
+<a class="reference external" href="https://doi.org/10.3390/s18061868">OWL-Net</a>. The 30 degree separation and
+0.99 sunlight fraction are configurable simulation assumptions, not universal
+telescope specifications. Input age is a software freshness policy.</p>
+<p>For example, after building Basilisk with the new module:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">Basilisk.simulation</span><span class="w"> </span><span class="kn">import</span> <span class="n">groundOpticalVisibility</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">math</span>
+
+<span class="n">visibility</span> <span class="o">=</span> <span class="n">groundOpticalVisibility</span><span class="o">.</span><span class="n">GroundOpticalVisibility</span><span class="p">()</span>
+<span class="n">visibility</span><span class="o">.</span><span class="n">setMaxSunElevation</span><span class="p">(</span><span class="n">math</span><span class="o">.</span><span class="n">radians</span><span class="p">(</span><span class="o">-</span><span class="mf">18.0</span><span class="p">))</span>  <span class="c1"># [rad]</span>
+<span class="n">visibility</span><span class="o">.</span><span class="n">setMinSunSeparation</span><span class="p">(</span><span class="n">math</span><span class="o">.</span><span class="n">radians</span><span class="p">(</span><span class="mf">40.0</span><span class="p">))</span>  <span class="c1"># [rad]</span>
+<span class="n">visibility</span><span class="o">.</span><span class="n">setMinIlluminationFraction</span><span class="p">(</span><span class="mf">0.999</span><span class="p">)</span>  <span class="c1"># [-]</span>
+<span class="n">visibility</span><span class="o">.</span><span class="n">setMaxInputAge</span><span class="p">(</span><span class="mf">2.0</span><span class="p">)</span>  <span class="c1"># [s]</span>
+<span class="n">visibility</span><span class="o">.</span><span class="n">groundStateInMsg</span><span class="o">.</span><span class="n">subscribeTo</span><span class="p">(</span><span class="n">station</span><span class="o">.</span><span class="n">currentGroundStateOutMsg</span><span class="p">)</span>
+<span class="n">visibility</span><span class="o">.</span><span class="n">targetStateInMsg</span><span class="o">.</span><span class="n">subscribeTo</span><span class="p">(</span><span class="n">target</span><span class="o">.</span><span class="n">scStateOutMsg</span><span class="p">)</span>
+<span class="n">visibility</span><span class="o">.</span><span class="n">sunInMsg</span><span class="o">.</span><span class="n">subscribeTo</span><span class="p">(</span><span class="n">sun_message</span><span class="p">)</span>
+<span class="n">visibility</span><span class="o">.</span><span class="n">eclipseInMsg</span><span class="o">.</span><span class="n">subscribeTo</span><span class="p">(</span><span class="n">eclipse_model</span><span class="o">.</span><span class="n">eclipseOutMsgs</span><span class="p">[</span><span class="n">target_index</span><span class="p">])</span>
+<span class="n">telescope</span><span class="o">.</span><span class="n">visibilityInMsg</span><span class="o">.</span><span class="n">subscribeTo</span><span class="p">(</span><span class="n">visibility</span><span class="o">.</span><span class="n">visibilityOutMsg</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>Schedule state producers first, then <code class="docutils literal notranslate"><span class="pre">groundLocation</span></code> and <code class="docutils literal notranslate"><span class="pre">eclipse</span></code>, then
+this module, then the telescope. When switching targets, reconnect both the
+spacecraft state and corresponding eclipse output; connect the telescope access
+reader to the same target’s access output. All inputs must share an inertial
+frame, origin, and consistent epoch. Inputs are not propagated between samples.</p>
+</section>
+<section id="detailed-module-description">
+<h2>Detailed Module Description<a class="headerlink" href="#detailed-module-description" title="Link to this heading"></a></h2>
+<p>Let <span class="math notranslate nohighlight">\(g,t,s\)</span> be the inertial station, target, and Sun positions. Normalize
+the supplied station normal to obtain the local up direction <span class="math notranslate nohighlight">\(\hat{u}\)</span>. A hat
+over a parenthesized difference means to subtract the positions, then normalize.
+For unit directions <span class="math notranslate nohighlight">\(a\)</span> and <span class="math notranslate nohighlight">\(b\)</span>, define their angular separation as</p>
+<div class="math notranslate nohighlight">
+\[\theta(a,b) = \operatorname{atan2}\left(\lVert a \times b \rVert, a \cdot b\right).\]</div>
+<p>The cross product preserves small angular offsets near alignment and opposition
+even when the dot product rounds to <span class="math notranslate nohighlight">\(+1\)</span> or <span class="math notranslate nohighlight">\(-1\)</span>. The gate computes
+the solar elevation, Sun separation, and phase angle as follows.</p>
+<div class="math notranslate nohighlight">
+\[\begin{split}h_\odot &amp;= \operatorname{atan2}\left(\hat{u}\cdot\widehat{(s-g)},
+    \lVert\hat{u}\times\widehat{(s-g)}\rVert\right),\\
+\epsilon &amp;= \theta(\widehat{(s-g)},\widehat{(t-g)}),\\
+\alpha &amp;= \theta(\widehat{(s-t)},\widehat{(g-t)}).\end{split}\]</div>
+<p>For solar elevation, the dot product gives the signed vertical component
+of the Sun direction. The cross product magnitude gives its horizontal
+component, preserving small offsets from zenith and nadir.
+The gate passes when solar elevation <span class="math notranslate nohighlight">\(h_\odot\)</span> is at or below the maximum,
+separation <span class="math notranslate nohighlight">\(\epsilon\)</span> is at or above the minimum, and illumination fraction
+is at or above its minimum.</p>
+<p>The phase angle <span class="math notranslate nohighlight">\(\alpha\)</span> (<code class="docutils literal notranslate"><span class="pre">getPhaseAngle()</span></code>) is measured at the spacecraft
+between the directions to the Sun and to the station. It indicates which side
+of the spacecraft the station sees relative to the Sun. Near 0 degrees, the
+station sees the Sun-facing side. Near 180 degrees, it sees the side facing
+away from the Sun. This angle is reported for diagnostics only and does not
+affect the visibility flag.</p>
+<p>The diagnostics are read-only. Call <code class="docutils literal notranslate"><span class="pre">getSunElevation()</span></code>, <code class="docutils literal notranslate"><span class="pre">getSunSeparation()</span></code>,
+and <code class="docutils literal notranslate"><span class="pre">getPhaseAngle()</span></code> for the angles [rad] and <code class="docutils literal notranslate"><span class="pre">getIlluminationFraction()</span></code>
+for the unocculted fraction. Use <code class="docutils literal notranslate"><span class="pre">getInputsValid()</span></code>, <code class="docutils literal notranslate"><span class="pre">getDarkEnough()</span></code>,
+<code class="docutils literal notranslate"><span class="pre">getSunSeparated()</span></code>, and <code class="docutils literal notranslate"><span class="pre">getIlluminatedEnough()</span></code> to inspect the individual
+conditions. <code class="docutils literal notranslate"><span class="pre">getVisible()</span></code> reports the combined result and <code class="docutils literal notranslate"><span class="pre">getReason()</span></code>
+identifies any failed conditions.</p>
+<p>Invalid inputs clear all angles and the fraction to NaN and all flags to false.
+Valid inputs that fail a threshold retain the geometry. Reset preserves
+connections and publishes zero until an update evaluates the inputs.</p>
+</section>
+<section id="module-assumptions-and-limitations">
+<h2>Module Assumptions and Limitations<a class="headerlink" href="#module-assumptions-and-limitations" title="Link to this heading"></a></h2>
+<p>This is an observing-conditions gate, not a detection probability or brightness
+model. Illumination is the visible solar disk fraction at the target, not the
+illuminated fraction of spacecraft surfaces. Weather, atmospheric extinction,
+refraction, lunar background, target shape, attitude, reflectivity, and instrument
+sensitivity are not modeled. Horizon access remains a separate <code class="docutils literal notranslate"><span class="pre">groundLocation</span></code>
+calculation. The Sun separation applies to the requested target direction; it
+does not enforce Sun avoidance along a mount slew trajectory. No exposure or
+imaging action is implemented here.</p>
+</section>
+<section id="verification">
+<h2>Verification<a class="headerlink" href="#verification" title="Link to this heading"></a></h2>
+<p>The unit tests cover analytic geometry, translation invariance, threshold
+boundaries and runtime configuration, invalid input handling, native message
+link changes, independent horizon access, and gating a <code class="docutils literal notranslate"><span class="pre">GroundTelescope</span></code>.
+For each input, the tests verify that the gate accepts a message at the age
+limit and closes one nanosecond later, including for ages above <span class="math notranslate nohighlight">\(2^{53}\)</span> ns.
+They also check the Sun separation, phase angle, and published gate for exact
+alignment and opposition and for small offsets from both directions.
+Solar elevation tests verify the darkness flag and published gate at
+zenith and nadir and for small offsets from both directions.</p>
+<hr class="docutils" />
+<dl class="cpp class">
+<dt class="sig sig-object cpp" id="_CPPv423GroundOpticalVisibility">
+<span id="_CPPv323GroundOpticalVisibility"></span><span id="_CPPv223GroundOpticalVisibility"></span><span id="GroundOpticalVisibility"></span><span class="target" id="class_ground_optical_visibility"></span><span class="k"><span class="pre">class</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">GroundOpticalVisibility</span></span></span><span class="w"> </span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="k"><span class="pre">public</span></span><span class="w"> </span><a class="reference internal" href="../../../architecture/_GeneralModuleFiles/sys_model.html#_CPPv48SysModel" title="SysModel"><span class="n"><span class="pre">SysModel</span></span></a><a class="headerlink" href="#_CPPv423GroundOpticalVisibility" title="Link to this definition"></a><br /></dt>
+<dd><div class="docutils container">
+<em>#include &lt;groundOpticalVisibility.h&gt;</em></div>
+<p>Evaluate optical observing conditions for one station and target. </p>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>All positions must share an inertial frame and origin. Geometric access is a separate gate. </p>
+</div>
+<div class="breathe-sectiondef docutils container">
+<p class="breathe-sectiondef-title rubric" id="breathe-section-title-public-functions">Public Functions</p>
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4N23GroundOpticalVisibility23GroundOpticalVisibilityEv">
+<span id="_CPPv3N23GroundOpticalVisibility23GroundOpticalVisibilityEv"></span><span id="_CPPv2N23GroundOpticalVisibility23GroundOpticalVisibilityEv"></span><span id="GroundOpticalVisibility::GroundOpticalVisibility"></span><span class="target" id="class_ground_optical_visibility_1aa2af56df6a49491b70e05c4f4d9eb915"></span><span class="sig-name descname"><span class="n"><span class="pre">GroundOpticalVisibility</span></span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv4N23GroundOpticalVisibility23GroundOpticalVisibilityEv" title="Link to this definition"></a><br /></dt>
+<dd></dd></dl>
+
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4N23GroundOpticalVisibility5ResetE8uint64_t">
+<span id="_CPPv3N23GroundOpticalVisibility5ResetE8uint64_t"></span><span id="_CPPv2N23GroundOpticalVisibility5ResetE8uint64_t"></span><span id="GroundOpticalVisibility::Reset__uint64_t"></span><span class="target" id="class_ground_optical_visibility_1a73124059ab9b4df2c8298ce7ab4a1fa2"></span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">Reset</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">uint64_t</span></span><span class="w"> </span><span class="n sig-param"><span class="pre">CurrentSimNanos</span></span><span class="sig-paren">)</span><span class="w"> </span><span class="k"><span class="pre">override</span></span><a class="headerlink" href="#_CPPv4N23GroundOpticalVisibility5ResetE8uint64_t" title="Link to this definition"></a><br /></dt>
+<dd><p>Validate the thresholds, clear diagnostics and publish a closed gate. </p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>CurrentSimNanos</strong> – [ns] Simulation time at reset. </p>
+</dd>
+<dt class="field-even">Throws<span class="colon">:</span></dt>
+<dd class="field-even"><p><span><span class="cpp-expr sig sig-inline cpp"><span class="n">BasiliskError</span></span></span> – If a threshold or the input age limit is invalid. </p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4N23GroundOpticalVisibility11UpdateStateE8uint64_t">
+<span id="_CPPv3N23GroundOpticalVisibility11UpdateStateE8uint64_t"></span><span id="_CPPv2N23GroundOpticalVisibility11UpdateStateE8uint64_t"></span><span id="GroundOpticalVisibility::UpdateState__uint64_t"></span><span class="target" id="class_ground_optical_visibility_1abd2f0b7057e820bc4402355c7b235b5f"></span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">UpdateState</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">uint64_t</span></span><span class="w"> </span><span class="n sig-param"><span class="pre">CurrentSimNanos</span></span><span class="sig-paren">)</span><span class="w"> </span><span class="k"><span class="pre">override</span></span><a class="headerlink" href="#_CPPv4N23GroundOpticalVisibility11UpdateStateE8uint64_t" title="Link to this definition"></a><br /></dt>
+<dd><p>Evaluate the current geometry and publish the optical gate. </p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>CurrentSimNanos</strong> – [ns] Current simulation time. </p>
+</dd>
+<dt class="field-even">Throws<span class="colon">:</span></dt>
+<dd class="field-even"><p><span><span class="cpp-expr sig sig-inline cpp"><span class="n">BasiliskError</span></span></span> – If a runtime configuration change is invalid. </p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4N23GroundOpticalVisibility18setMaxSunElevationEd">
+<span id="_CPPv3N23GroundOpticalVisibility18setMaxSunElevationEd"></span><span id="_CPPv2N23GroundOpticalVisibility18setMaxSunElevationEd"></span><span id="GroundOpticalVisibility::setMaxSunElevation__double"></span><span class="target" id="class_ground_optical_visibility_1a6035ea47cd66bd9c99c9a17befb4a9ac"></span><span class="k"><span class="pre">inline</span></span><span class="w"> </span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">setMaxSunElevation</span></span></span><span class="sig-paren">(</span><span class="kt"><span class="pre">double</span></span><span class="w"> </span><span class="n sig-param"><span class="pre">value</span></span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv4N23GroundOpticalVisibility18setMaxSunElevationEd" title="Link to this definition"></a><br /></dt>
+<dd><p>Set the station darkness threshold. </p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>value</strong> – [rad] Maximum Sun elevation at the station. </p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4NK23GroundOpticalVisibility18getMaxSunElevationEv">
+<span id="_CPPv3NK23GroundOpticalVisibility18getMaxSunElevationEv"></span><span id="_CPPv2NK23GroundOpticalVisibility18getMaxSunElevationEv"></span><span id="GroundOpticalVisibility::getMaxSunElevationC"></span><span class="target" id="class_ground_optical_visibility_1a90e292b23cff6de1a155217830e54377"></span><span class="k"><span class="pre">inline</span></span><span class="w"> </span><span class="kt"><span class="pre">double</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">getMaxSunElevation</span></span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><span class="w"> </span><span class="k"><span class="pre">const</span></span><a class="headerlink" href="#_CPPv4NK23GroundOpticalVisibility18getMaxSunElevationEv" title="Link to this definition"></a><br /></dt>
+<dd><p>Read the station darkness threshold. </p>
+<dl class="field-list simple">
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p>[rad] Maximum Sun elevation at the station. </p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4N23GroundOpticalVisibility19setMinSunSeparationEd">
+<span id="_CPPv3N23GroundOpticalVisibility19setMinSunSeparationEd"></span><span id="_CPPv2N23GroundOpticalVisibility19setMinSunSeparationEd"></span><span id="GroundOpticalVisibility::setMinSunSeparation__double"></span><span class="target" id="class_ground_optical_visibility_1a819ced93d809a083cc40e8b6b452f076"></span><span class="k"><span class="pre">inline</span></span><span class="w"> </span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">setMinSunSeparation</span></span></span><span class="sig-paren">(</span><span class="kt"><span class="pre">double</span></span><span class="w"> </span><span class="n sig-param"><span class="pre">value</span></span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv4N23GroundOpticalVisibility19setMinSunSeparationEd" title="Link to this definition"></a><br /></dt>
+<dd><p>Set the Sun separation threshold. </p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>value</strong> – [rad] Minimum angular separation of the target and Sun at the station. </p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4NK23GroundOpticalVisibility19getMinSunSeparationEv">
+<span id="_CPPv3NK23GroundOpticalVisibility19getMinSunSeparationEv"></span><span id="_CPPv2NK23GroundOpticalVisibility19getMinSunSeparationEv"></span><span id="GroundOpticalVisibility::getMinSunSeparationC"></span><span class="target" id="class_ground_optical_visibility_1a44813b17e380335c2c09422defbf3592"></span><span class="k"><span class="pre">inline</span></span><span class="w"> </span><span class="kt"><span class="pre">double</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">getMinSunSeparation</span></span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><span class="w"> </span><span class="k"><span class="pre">const</span></span><a class="headerlink" href="#_CPPv4NK23GroundOpticalVisibility19getMinSunSeparationEv" title="Link to this definition"></a><br /></dt>
+<dd><p>Read the Sun separation threshold. </p>
+<dl class="field-list simple">
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p>[rad] Minimum angular separation of the target and Sun at the station. </p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4N23GroundOpticalVisibility26setMinIlluminationFractionEd">
+<span id="_CPPv3N23GroundOpticalVisibility26setMinIlluminationFractionEd"></span><span id="_CPPv2N23GroundOpticalVisibility26setMinIlluminationFractionEd"></span><span id="GroundOpticalVisibility::setMinIlluminationFraction__double"></span><span class="target" id="class_ground_optical_visibility_1ac85c6119929e3496295f7c44721d8a8f"></span><span class="k"><span class="pre">inline</span></span><span class="w"> </span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">setMinIlluminationFraction</span></span></span><span class="sig-paren">(</span><span class="kt"><span class="pre">double</span></span><span class="w"> </span><span class="n sig-param"><span class="pre">value</span></span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv4N23GroundOpticalVisibility26setMinIlluminationFractionEd" title="Link to this definition"></a><br /></dt>
+<dd><p>Set the target illumination threshold. </p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>value</strong> – [-] Minimum fraction of the solar disk visible at the target. </p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4NK23GroundOpticalVisibility26getMinIlluminationFractionEv">
+<span id="_CPPv3NK23GroundOpticalVisibility26getMinIlluminationFractionEv"></span><span id="_CPPv2NK23GroundOpticalVisibility26getMinIlluminationFractionEv"></span><span id="GroundOpticalVisibility::getMinIlluminationFractionC"></span><span class="target" id="class_ground_optical_visibility_1a3f830ddab598d584659c12680f6dd7e8"></span><span class="k"><span class="pre">inline</span></span><span class="w"> </span><span class="kt"><span class="pre">double</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">getMinIlluminationFraction</span></span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><span class="w"> </span><span class="k"><span class="pre">const</span></span><a class="headerlink" href="#_CPPv4NK23GroundOpticalVisibility26getMinIlluminationFractionEv" title="Link to this definition"></a><br /></dt>
+<dd><p>Read the target illumination threshold. </p>
+<dl class="field-list simple">
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p>[-] Minimum fraction of the solar disk visible at the target. </p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4N23GroundOpticalVisibility14setMaxInputAgeEd">
+<span id="_CPPv3N23GroundOpticalVisibility14setMaxInputAgeEd"></span><span id="_CPPv2N23GroundOpticalVisibility14setMaxInputAgeEd"></span><span id="GroundOpticalVisibility::setMaxInputAge__double"></span><span class="target" id="class_ground_optical_visibility_1a419677dbc42ad9779c0d5447283491ec"></span><span class="k"><span class="pre">inline</span></span><span class="w"> </span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">setMaxInputAge</span></span></span><span class="sig-paren">(</span><span class="kt"><span class="pre">double</span></span><span class="w"> </span><span class="n sig-param"><span class="pre">value</span></span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv4N23GroundOpticalVisibility14setMaxInputAgeEd" title="Link to this definition"></a><br /></dt>
+<dd><p>Set the input freshness limit. </p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>value</strong> – [s] Maximum age of each input, inclusive. </p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4NK23GroundOpticalVisibility14getMaxInputAgeEv">
+<span id="_CPPv3NK23GroundOpticalVisibility14getMaxInputAgeEv"></span><span id="_CPPv2NK23GroundOpticalVisibility14getMaxInputAgeEv"></span><span id="GroundOpticalVisibility::getMaxInputAgeC"></span><span class="target" id="class_ground_optical_visibility_1ad45b05c32458e173aad24efa374287ca"></span><span class="k"><span class="pre">inline</span></span><span class="w"> </span><span class="kt"><span class="pre">double</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">getMaxInputAge</span></span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><span class="w"> </span><span class="k"><span class="pre">const</span></span><a class="headerlink" href="#_CPPv4NK23GroundOpticalVisibility14getMaxInputAgeEv" title="Link to this definition"></a><br /></dt>
+<dd><p>Read the input freshness limit. </p>
+<dl class="field-list simple">
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p>[s] Maximum age of each input, inclusive. </p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4NK23GroundOpticalVisibility15getSunElevationEv">
+<span id="_CPPv3NK23GroundOpticalVisibility15getSunElevationEv"></span><span id="_CPPv2NK23GroundOpticalVisibility15getSunElevationEv"></span><span id="GroundOpticalVisibility::getSunElevationC"></span><span class="target" id="class_ground_optical_visibility_1a7e9a58d95b7ec6e0e2d74a5331be4d4c"></span><span class="k"><span class="pre">inline</span></span><span class="w"> </span><span class="kt"><span class="pre">double</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">getSunElevation</span></span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><span class="w"> </span><span class="k"><span class="pre">const</span></span><a class="headerlink" href="#_CPPv4NK23GroundOpticalVisibility15getSunElevationEv" title="Link to this definition"></a><br /></dt>
+<dd><p>Read the Sun elevation at the station. </p>
+<dl class="field-list simple">
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p>[rad] Solar elevation above the horizon, or NaN for invalid inputs. </p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4NK23GroundOpticalVisibility16getSunSeparationEv">
+<span id="_CPPv3NK23GroundOpticalVisibility16getSunSeparationEv"></span><span id="_CPPv2NK23GroundOpticalVisibility16getSunSeparationEv"></span><span id="GroundOpticalVisibility::getSunSeparationC"></span><span class="target" id="class_ground_optical_visibility_1a0bbcdfd7b9d412fc0a0749f69c6dbdd0"></span><span class="k"><span class="pre">inline</span></span><span class="w"> </span><span class="kt"><span class="pre">double</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">getSunSeparation</span></span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><span class="w"> </span><span class="k"><span class="pre">const</span></span><a class="headerlink" href="#_CPPv4NK23GroundOpticalVisibility16getSunSeparationEv" title="Link to this definition"></a><br /></dt>
+<dd><p>Read the angular separation from the Sun. </p>
+<dl class="field-list simple">
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p>[rad] Target/Sun angle at the station, or NaN for invalid inputs. </p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4NK23GroundOpticalVisibility13getPhaseAngleEv">
+<span id="_CPPv3NK23GroundOpticalVisibility13getPhaseAngleEv"></span><span id="_CPPv2NK23GroundOpticalVisibility13getPhaseAngleEv"></span><span id="GroundOpticalVisibility::getPhaseAngleC"></span><span class="target" id="class_ground_optical_visibility_1ae44098be5c4c84d2494d7aed32fdec07"></span><span class="k"><span class="pre">inline</span></span><span class="w"> </span><span class="kt"><span class="pre">double</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">getPhaseAngle</span></span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><span class="w"> </span><span class="k"><span class="pre">const</span></span><a class="headerlink" href="#_CPPv4NK23GroundOpticalVisibility13getPhaseAngleEv" title="Link to this definition"></a><br /></dt>
+<dd><p>Read the target phase angle. </p>
+<dl class="field-list simple">
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p>[rad] Sun/station angle at the target, or NaN for invalid inputs. </p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4NK23GroundOpticalVisibility23getIlluminationFractionEv">
+<span id="_CPPv3NK23GroundOpticalVisibility23getIlluminationFractionEv"></span><span id="_CPPv2NK23GroundOpticalVisibility23getIlluminationFractionEv"></span><span id="GroundOpticalVisibility::getIlluminationFractionC"></span><span class="target" id="class_ground_optical_visibility_1acc1240a3f9d3e6bd95ed16338f0d30b5"></span><span class="k"><span class="pre">inline</span></span><span class="w"> </span><span class="kt"><span class="pre">double</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">getIlluminationFraction</span></span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><span class="w"> </span><span class="k"><span class="pre">const</span></span><a class="headerlink" href="#_CPPv4NK23GroundOpticalVisibility23getIlluminationFractionEv" title="Link to this definition"></a><br /></dt>
+<dd><p>Read the target illumination fraction. </p>
+<dl class="field-list simple">
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p>[-] Unocculted fraction of the solar disk, or NaN for invalid inputs. </p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4NK23GroundOpticalVisibility14getInputsValidEv">
+<span id="_CPPv3NK23GroundOpticalVisibility14getInputsValidEv"></span><span id="_CPPv2NK23GroundOpticalVisibility14getInputsValidEv"></span><span id="GroundOpticalVisibility::getInputsValidC"></span><span class="target" id="class_ground_optical_visibility_1ab5fd99ba0f2bce7d20e3ffa48c132482"></span><span class="k"><span class="pre">inline</span></span><span class="w"> </span><span class="kt"><span class="pre">bool</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">getInputsValid</span></span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><span class="w"> </span><span class="k"><span class="pre">const</span></span><a class="headerlink" href="#_CPPv4NK23GroundOpticalVisibility14getInputsValidEv" title="Link to this definition"></a><br /></dt>
+<dd><p>Read the input validity flag. </p>
+<dl class="field-list simple">
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p>True when all inputs are current and the geometry is defined. </p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4NK23GroundOpticalVisibility13getDarkEnoughEv">
+<span id="_CPPv3NK23GroundOpticalVisibility13getDarkEnoughEv"></span><span id="_CPPv2NK23GroundOpticalVisibility13getDarkEnoughEv"></span><span id="GroundOpticalVisibility::getDarkEnoughC"></span><span class="target" id="class_ground_optical_visibility_1a83302a0b2ac239ba9f1760f0649ff788"></span><span class="k"><span class="pre">inline</span></span><span class="w"> </span><span class="kt"><span class="pre">bool</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">getDarkEnough</span></span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><span class="w"> </span><span class="k"><span class="pre">const</span></span><a class="headerlink" href="#_CPPv4NK23GroundOpticalVisibility13getDarkEnoughEv" title="Link to this definition"></a><br /></dt>
+<dd><p>Read the station darkness flag. </p>
+<dl class="field-list simple">
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p>True when the Sun is at or below the maximum elevation. </p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4NK23GroundOpticalVisibility15getSunSeparatedEv">
+<span id="_CPPv3NK23GroundOpticalVisibility15getSunSeparatedEv"></span><span id="_CPPv2NK23GroundOpticalVisibility15getSunSeparatedEv"></span><span id="GroundOpticalVisibility::getSunSeparatedC"></span><span class="target" id="class_ground_optical_visibility_1a8e850a384349195d17d3d30093fca231"></span><span class="k"><span class="pre">inline</span></span><span class="w"> </span><span class="kt"><span class="pre">bool</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">getSunSeparated</span></span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><span class="w"> </span><span class="k"><span class="pre">const</span></span><a class="headerlink" href="#_CPPv4NK23GroundOpticalVisibility15getSunSeparatedEv" title="Link to this definition"></a><br /></dt>
+<dd><p>Read the Sun separation flag. </p>
+<dl class="field-list simple">
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p>True when the target meets the Sun separation threshold. </p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4NK23GroundOpticalVisibility20getIlluminatedEnoughEv">
+<span id="_CPPv3NK23GroundOpticalVisibility20getIlluminatedEnoughEv"></span><span id="_CPPv2NK23GroundOpticalVisibility20getIlluminatedEnoughEv"></span><span id="GroundOpticalVisibility::getIlluminatedEnoughC"></span><span class="target" id="class_ground_optical_visibility_1a8b16e0408e25823a95f4b628c2002658"></span><span class="k"><span class="pre">inline</span></span><span class="w"> </span><span class="kt"><span class="pre">bool</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">getIlluminatedEnough</span></span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><span class="w"> </span><span class="k"><span class="pre">const</span></span><a class="headerlink" href="#_CPPv4NK23GroundOpticalVisibility20getIlluminatedEnoughEv" title="Link to this definition"></a><br /></dt>
+<dd><p>Read the illumination flag. </p>
+<dl class="field-list simple">
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p>True when the target meets the illumination threshold. </p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4NK23GroundOpticalVisibility10getVisibleEv">
+<span id="_CPPv3NK23GroundOpticalVisibility10getVisibleEv"></span><span id="_CPPv2NK23GroundOpticalVisibility10getVisibleEv"></span><span id="GroundOpticalVisibility::getVisibleC"></span><span class="target" id="class_ground_optical_visibility_1a538acf35615946e98828a7dc5e1a9daf"></span><span class="k"><span class="pre">inline</span></span><span class="w"> </span><span class="kt"><span class="pre">bool</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">getVisible</span></span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><span class="w"> </span><span class="k"><span class="pre">const</span></span><a class="headerlink" href="#_CPPv4NK23GroundOpticalVisibility10getVisibleEv" title="Link to this definition"></a><br /></dt>
+<dd><p>Read the optical visibility flag. </p>
+<dl class="field-list simple">
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p>True when the inputs are valid and all optical conditions pass. </p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4NK23GroundOpticalVisibility9getReasonEv">
+<span id="_CPPv3NK23GroundOpticalVisibility9getReasonEv"></span><span id="_CPPv2NK23GroundOpticalVisibility9getReasonEv"></span><span id="GroundOpticalVisibility::getReasonC"></span><span class="target" id="class_ground_optical_visibility_1a8ee8281994cfbe16bf1c3fa75c666030"></span><span class="k"><span class="pre">inline</span></span><span class="w"> </span><span class="n"><span class="pre">std</span></span><span class="p"><span class="pre">::</span></span><span class="n"><span class="pre">string</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">getReason</span></span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><span class="w"> </span><span class="k"><span class="pre">const</span></span><a class="headerlink" href="#_CPPv4NK23GroundOpticalVisibility9getReasonEv" title="Link to this definition"></a><br /></dt>
+<dd><p>Read the reason for a closed optical gate. </p>
+<dl class="field-list simple">
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p>Input problem or failed gate names, or an empty string on success. </p>
+</dd>
+</dl>
+</dd></dl>
+
+</div>
+<div class="breathe-sectiondef docutils container">
+<p class="breathe-sectiondef-title rubric" id="breathe-section-title-public-members">Public Members</p>
+<dl class="cpp var">
+<dt class="sig sig-object cpp" id="_CPPv4N23GroundOpticalVisibility16groundStateInMsgE">
+<span id="_CPPv3N23GroundOpticalVisibility16groundStateInMsgE"></span><span id="_CPPv2N23GroundOpticalVisibility16groundStateInMsgE"></span><span id="GroundOpticalVisibility::groundStateInMsg__ReadFunctor:GroundStateMsgPayload:"></span><span class="target" id="class_ground_optical_visibility_1ac71c469b4e8d535ed10730c381963b32"></span><a class="reference internal" href="../../../architecture/messaging/messaging.html#_CPPv4I0E11ReadFunctor" title="ReadFunctor"><span class="n"><span class="pre">ReadFunctor</span></span></a><span class="p"><span class="pre">&lt;</span></span><a class="reference internal" href="../../../architecture/msgPayloadDefC/GroundStateMsgPayload.html#_CPPv421GroundStateMsgPayload" title="GroundStateMsgPayload"><span class="n"><span class="pre">GroundStateMsgPayload</span></span></a><span class="p"><span class="pre">&gt;</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">groundStateInMsg</span></span></span><a class="headerlink" href="#_CPPv4N23GroundOpticalVisibility16groundStateInMsgE" title="Link to this definition"></a><br /></dt>
+<dd><p>Inertial station position and local up direction. </p>
+</dd></dl>
+
+<dl class="cpp var">
+<dt class="sig sig-object cpp" id="_CPPv4N23GroundOpticalVisibility16targetStateInMsgE">
+<span id="_CPPv3N23GroundOpticalVisibility16targetStateInMsgE"></span><span id="_CPPv2N23GroundOpticalVisibility16targetStateInMsgE"></span><span id="GroundOpticalVisibility::targetStateInMsg__ReadFunctor:SCStatesMsgPayload:"></span><span class="target" id="class_ground_optical_visibility_1af6e87c5ae6314ada481c670cc0ef23b1"></span><a class="reference internal" href="../../../architecture/messaging/messaging.html#_CPPv4I0E11ReadFunctor" title="ReadFunctor"><span class="n"><span class="pre">ReadFunctor</span></span></a><span class="p"><span class="pre">&lt;</span></span><a class="reference internal" href="../../../architecture/msgPayloadDefC/SCStatesMsgPayload.html#_CPPv418SCStatesMsgPayload" title="SCStatesMsgPayload"><span class="n"><span class="pre">SCStatesMsgPayload</span></span></a><span class="p"><span class="pre">&gt;</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">targetStateInMsg</span></span></span><a class="headerlink" href="#_CPPv4N23GroundOpticalVisibility16targetStateInMsgE" title="Link to this definition"></a><br /></dt>
+<dd><p>Inertial target position. </p>
+</dd></dl>
+
+<dl class="cpp var">
+<dt class="sig sig-object cpp" id="_CPPv4N23GroundOpticalVisibility8sunInMsgE">
+<span id="_CPPv3N23GroundOpticalVisibility8sunInMsgE"></span><span id="_CPPv2N23GroundOpticalVisibility8sunInMsgE"></span><span id="GroundOpticalVisibility::sunInMsg__ReadFunctor:SpicePlanetStateMsgPayload:"></span><span class="target" id="class_ground_optical_visibility_1a1f4d90699b1fc9e2ccf45d36adb51d92"></span><a class="reference internal" href="../../../architecture/messaging/messaging.html#_CPPv4I0E11ReadFunctor" title="ReadFunctor"><span class="n"><span class="pre">ReadFunctor</span></span></a><span class="p"><span class="pre">&lt;</span></span><a class="reference internal" href="../../../architecture/msgPayloadDefC/SpicePlanetStateMsgPayload.html#_CPPv426SpicePlanetStateMsgPayload" title="SpicePlanetStateMsgPayload"><span class="n"><span class="pre">SpicePlanetStateMsgPayload</span></span></a><span class="p"><span class="pre">&gt;</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">sunInMsg</span></span></span><a class="headerlink" href="#_CPPv4N23GroundOpticalVisibility8sunInMsgE" title="Link to this definition"></a><br /></dt>
+<dd><p>Inertial Sun position. </p>
+</dd></dl>
+
+<dl class="cpp var">
+<dt class="sig sig-object cpp" id="_CPPv4N23GroundOpticalVisibility12eclipseInMsgE">
+<span id="_CPPv3N23GroundOpticalVisibility12eclipseInMsgE"></span><span id="_CPPv2N23GroundOpticalVisibility12eclipseInMsgE"></span><span id="GroundOpticalVisibility::eclipseInMsg__ReadFunctor:EclipseMsgPayload:"></span><span class="target" id="class_ground_optical_visibility_1ae5b9e92b4a810adff17b6dee3f0a9acb"></span><a class="reference internal" href="../../../architecture/messaging/messaging.html#_CPPv4I0E11ReadFunctor" title="ReadFunctor"><span class="n"><span class="pre">ReadFunctor</span></span></a><span class="p"><span class="pre">&lt;</span></span><a class="reference internal" href="../../../architecture/msgPayloadDefC/EclipseMsgPayload.html#_CPPv417EclipseMsgPayload" title="EclipseMsgPayload"><span class="n"><span class="pre">EclipseMsgPayload</span></span></a><span class="p"><span class="pre">&gt;</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">eclipseInMsg</span></span></span><a class="headerlink" href="#_CPPv4N23GroundOpticalVisibility12eclipseInMsgE" title="Link to this definition"></a><br /></dt>
+<dd><p>Target illumination from the eclipse model. </p>
+</dd></dl>
+
+<dl class="cpp var">
+<dt class="sig sig-object cpp" id="_CPPv4N23GroundOpticalVisibility16visibilityOutMsgE">
+<span id="_CPPv3N23GroundOpticalVisibility16visibilityOutMsgE"></span><span id="_CPPv2N23GroundOpticalVisibility16visibilityOutMsgE"></span><span id="GroundOpticalVisibility::visibilityOutMsg__Message:DeviceStatusMsgPayload:"></span><span class="target" id="class_ground_optical_visibility_1aad58e7645130e359167114da47aeea2e"></span><a class="reference internal" href="../../../architecture/messaging/messaging.html#_CPPv4I0E7Message" title="Message"><span class="n"><span class="pre">Message</span></span></a><span class="p"><span class="pre">&lt;</span></span><a class="reference internal" href="../../../architecture/msgPayloadDefC/DeviceStatusMsgPayload.html#_CPPv422DeviceStatusMsgPayload" title="DeviceStatusMsgPayload"><span class="n"><span class="pre">DeviceStatusMsgPayload</span></span></a><span class="p"><span class="pre">&gt;</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">visibilityOutMsg</span></span></span><a class="headerlink" href="#_CPPv4N23GroundOpticalVisibility16visibilityOutMsgE" title="Link to this definition"></a><br /></dt>
+<dd><p>On when all optical conditions pass. </p>
+</dd></dl>
+
+<dl class="cpp var">
+<dt class="sig sig-object cpp" id="_CPPv4N23GroundOpticalVisibility9bskLoggerE">
+<span id="_CPPv3N23GroundOpticalVisibility9bskLoggerE"></span><span id="_CPPv2N23GroundOpticalVisibility9bskLoggerE"></span><span id="GroundOpticalVisibility::bskLogger__BSKLogger"></span><span class="target" id="class_ground_optical_visibility_1aef322d23e66a7a914720c7169e4e170c"></span><span class="n"><span class="pre">BSKLogger</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">bskLogger</span></span></span><a class="headerlink" href="#_CPPv4N23GroundOpticalVisibility9bskLoggerE" title="Link to this definition"></a><br /></dt>
+<dd><p>Basilisk logger. </p>
+</dd></dl>
+
+</div>
+<div class="breathe-sectiondef docutils container">
+<p class="breathe-sectiondef-title rubric" id="breathe-section-title-private-functions">Private Functions</p>
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4N23GroundOpticalVisibility21validateConfigurationEv">
+<span id="_CPPv3N23GroundOpticalVisibility21validateConfigurationEv"></span><span id="_CPPv2N23GroundOpticalVisibility21validateConfigurationEv"></span><span id="GroundOpticalVisibility::validateConfiguration"></span><span class="target" id="class_ground_optical_visibility_1a4a12b2f2dd8534a14d62d01a75122a14"></span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">validateConfiguration</span></span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv4N23GroundOpticalVisibility21validateConfigurationEv" title="Link to this definition"></a><br /></dt>
+<dd></dd></dl>
+
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4N23GroundOpticalVisibility16clearDiagnosticsEv">
+<span id="_CPPv3N23GroundOpticalVisibility16clearDiagnosticsEv"></span><span id="_CPPv2N23GroundOpticalVisibility16clearDiagnosticsEv"></span><span id="GroundOpticalVisibility::clearDiagnostics"></span><span class="target" id="class_ground_optical_visibility_1afd5a36234b63ecee6486a295d3bcf60a"></span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">clearDiagnostics</span></span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv4N23GroundOpticalVisibility16clearDiagnosticsEv" title="Link to this definition"></a><br /></dt>
+<dd></dd></dl>
+
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4N23GroundOpticalVisibility16evaluateGeometryEv">
+<span id="_CPPv3N23GroundOpticalVisibility16evaluateGeometryEv"></span><span id="_CPPv2N23GroundOpticalVisibility16evaluateGeometryEv"></span><span id="GroundOpticalVisibility::evaluateGeometry"></span><span class="target" id="class_ground_optical_visibility_1a78921ffe8085f5f4f8bb4001a2d2aa51"></span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">evaluateGeometry</span></span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv4N23GroundOpticalVisibility16evaluateGeometryEv" title="Link to this definition"></a><br /></dt>
+<dd></dd></dl>
+
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4N23GroundOpticalVisibility11writeOutputE8uint64_t">
+<span id="_CPPv3N23GroundOpticalVisibility11writeOutputE8uint64_t"></span><span id="_CPPv2N23GroundOpticalVisibility11writeOutputE8uint64_t"></span><span id="GroundOpticalVisibility::writeOutput__uint64_t"></span><span class="target" id="class_ground_optical_visibility_1af17e720001324ab3304c8940bfabd57d"></span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">writeOutput</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">uint64_t</span></span><span class="w"> </span><span class="n sig-param"><span class="pre">currentSimNanos</span></span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv4N23GroundOpticalVisibility11writeOutputE8uint64_t" title="Link to this definition"></a><br /></dt>
+<dd></dd></dl>
+
+</div>
+<div class="breathe-sectiondef docutils container">
+<p class="breathe-sectiondef-title rubric" id="breathe-section-title-private-members">Private Members</p>
+<dl class="cpp var">
+<dt class="sig sig-object cpp" id="_CPPv4N23GroundOpticalVisibility15maxSunElevationE">
+<span id="_CPPv3N23GroundOpticalVisibility15maxSunElevationE"></span><span id="_CPPv2N23GroundOpticalVisibility15maxSunElevationE"></span><span id="GroundOpticalVisibility::maxSunElevation__double"></span><span class="target" id="class_ground_optical_visibility_1ab32ca0a90b7dfbe7b478acd0052f5963"></span><span class="kt"><span class="pre">double</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">maxSunElevation</span></span></span><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="o"><span class="pre">-</span></span><span class="m"><span class="pre">12.0</span></span><span class="w"> </span><span class="o"><span class="pre">*</span></span><span class="w"> </span><span class="n"><span class="pre">D2R</span></span><a class="headerlink" href="#_CPPv4N23GroundOpticalVisibility15maxSunElevationE" title="Link to this definition"></a><br /></dt>
+<dd><p>[rad] Maximum Sun elevation at the station. </p>
+</dd></dl>
+
+<dl class="cpp var">
+<dt class="sig sig-object cpp" id="_CPPv4N23GroundOpticalVisibility16minSunSeparationE">
+<span id="_CPPv3N23GroundOpticalVisibility16minSunSeparationE"></span><span id="_CPPv2N23GroundOpticalVisibility16minSunSeparationE"></span><span id="GroundOpticalVisibility::minSunSeparation__double"></span><span class="target" id="class_ground_optical_visibility_1a4619a3c3130099ed1129a7fdac82901c"></span><span class="kt"><span class="pre">double</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">minSunSeparation</span></span></span><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="m"><span class="pre">30.0</span></span><span class="w"> </span><span class="o"><span class="pre">*</span></span><span class="w"> </span><span class="n"><span class="pre">D2R</span></span><a class="headerlink" href="#_CPPv4N23GroundOpticalVisibility16minSunSeparationE" title="Link to this definition"></a><br /></dt>
+<dd><p>[rad] Minimum target/Sun angular separation. </p>
+</dd></dl>
+
+<dl class="cpp var">
+<dt class="sig sig-object cpp" id="_CPPv4N23GroundOpticalVisibility23minIlluminationFractionE">
+<span id="_CPPv3N23GroundOpticalVisibility23minIlluminationFractionE"></span><span id="_CPPv2N23GroundOpticalVisibility23minIlluminationFractionE"></span><span id="GroundOpticalVisibility::minIlluminationFraction__double"></span><span class="target" id="class_ground_optical_visibility_1ac26fa95fd77b5d9a1480b652e5ea017e"></span><span class="kt"><span class="pre">double</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">minIlluminationFraction</span></span></span><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="m"><span class="pre">0.99</span></span><a class="headerlink" href="#_CPPv4N23GroundOpticalVisibility23minIlluminationFractionE" title="Link to this definition"></a><br /></dt>
+<dd><p>[-] Minimum unocculted fraction of the solar disk. </p>
+</dd></dl>
+
+<dl class="cpp var">
+<dt class="sig sig-object cpp" id="_CPPv4N23GroundOpticalVisibility11maxInputAgeE">
+<span id="_CPPv3N23GroundOpticalVisibility11maxInputAgeE"></span><span id="_CPPv2N23GroundOpticalVisibility11maxInputAgeE"></span><span id="GroundOpticalVisibility::maxInputAge__double"></span><span class="target" id="class_ground_optical_visibility_1a55afd08b29469f8978a1d552df055ee7"></span><span class="kt"><span class="pre">double</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">maxInputAge</span></span></span><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="m"><span class="pre">1.0</span></span><a class="headerlink" href="#_CPPv4N23GroundOpticalVisibility11maxInputAgeE" title="Link to this definition"></a><br /></dt>
+<dd><p>[s] Maximum age of each input, inclusive. </p>
+</dd></dl>
+
+<dl class="cpp var">
+<dt class="sig sig-object cpp" id="_CPPv4N23GroundOpticalVisibility12sunElevationE">
+<span id="_CPPv3N23GroundOpticalVisibility12sunElevationE"></span><span id="_CPPv2N23GroundOpticalVisibility12sunElevationE"></span><span id="GroundOpticalVisibility::sunElevation__double"></span><span class="target" id="class_ground_optical_visibility_1af552ddaba6d5142e52fbd694d744a2ea"></span><span class="kt"><span class="pre">double</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">sunElevation</span></span></span><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="n"><span class="pre">std</span></span><span class="p"><span class="pre">::</span></span><span class="n"><span class="pre">numeric_limits</span></span><span class="p"><span class="pre">&lt;</span></span><span class="kt"><span class="pre">double</span></span><span class="p"><span class="pre">&gt;</span></span><span class="p"><span class="pre">::</span></span><span class="n"><span class="pre">quiet_NaN</span></span><span class="p"><span class="pre">(</span></span><span class="p"><span class="pre">)</span></span><a class="headerlink" href="#_CPPv4N23GroundOpticalVisibility12sunElevationE" title="Link to this definition"></a><br /></dt>
+<dd><p>[rad] Solar elevation above the horizon. </p>
+</dd></dl>
+
+<dl class="cpp var">
+<dt class="sig sig-object cpp" id="_CPPv4N23GroundOpticalVisibility13sunSeparationE">
+<span id="_CPPv3N23GroundOpticalVisibility13sunSeparationE"></span><span id="_CPPv2N23GroundOpticalVisibility13sunSeparationE"></span><span id="GroundOpticalVisibility::sunSeparation__double"></span><span class="target" id="class_ground_optical_visibility_1ad3e01d1fc753f34b23e94d180402a787"></span><span class="kt"><span class="pre">double</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">sunSeparation</span></span></span><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="n"><span class="pre">std</span></span><span class="p"><span class="pre">::</span></span><span class="n"><span class="pre">numeric_limits</span></span><span class="p"><span class="pre">&lt;</span></span><span class="kt"><span class="pre">double</span></span><span class="p"><span class="pre">&gt;</span></span><span class="p"><span class="pre">::</span></span><span class="n"><span class="pre">quiet_NaN</span></span><span class="p"><span class="pre">(</span></span><span class="p"><span class="pre">)</span></span><a class="headerlink" href="#_CPPv4N23GroundOpticalVisibility13sunSeparationE" title="Link to this definition"></a><br /></dt>
+<dd><p>[rad] Target/Sun angle at the station. </p>
+</dd></dl>
+
+<dl class="cpp var">
+<dt class="sig sig-object cpp" id="_CPPv4N23GroundOpticalVisibility10phaseAngleE">
+<span id="_CPPv3N23GroundOpticalVisibility10phaseAngleE"></span><span id="_CPPv2N23GroundOpticalVisibility10phaseAngleE"></span><span id="GroundOpticalVisibility::phaseAngle__double"></span><span class="target" id="class_ground_optical_visibility_1ad00232b25e58e470d4228cd4be211688"></span><span class="kt"><span class="pre">double</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">phaseAngle</span></span></span><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="n"><span class="pre">std</span></span><span class="p"><span class="pre">::</span></span><span class="n"><span class="pre">numeric_limits</span></span><span class="p"><span class="pre">&lt;</span></span><span class="kt"><span class="pre">double</span></span><span class="p"><span class="pre">&gt;</span></span><span class="p"><span class="pre">::</span></span><span class="n"><span class="pre">quiet_NaN</span></span><span class="p"><span class="pre">(</span></span><span class="p"><span class="pre">)</span></span><a class="headerlink" href="#_CPPv4N23GroundOpticalVisibility10phaseAngleE" title="Link to this definition"></a><br /></dt>
+<dd><p>[rad] Sun/station angle at the target. </p>
+</dd></dl>
+
+<dl class="cpp var">
+<dt class="sig sig-object cpp" id="_CPPv4N23GroundOpticalVisibility20illuminationFractionE">
+<span id="_CPPv3N23GroundOpticalVisibility20illuminationFractionE"></span><span id="_CPPv2N23GroundOpticalVisibility20illuminationFractionE"></span><span id="GroundOpticalVisibility::illuminationFraction__double"></span><span class="target" id="class_ground_optical_visibility_1a50ac84cdfaa6880a0a3de622a06e152c"></span><span class="kt"><span class="pre">double</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">illuminationFraction</span></span></span><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="n"><span class="pre">std</span></span><span class="p"><span class="pre">::</span></span><span class="n"><span class="pre">numeric_limits</span></span><span class="p"><span class="pre">&lt;</span></span><span class="kt"><span class="pre">double</span></span><span class="p"><span class="pre">&gt;</span></span><span class="p"><span class="pre">::</span></span><span class="n"><span class="pre">quiet_NaN</span></span><span class="p"><span class="pre">(</span></span><span class="p"><span class="pre">)</span></span><a class="headerlink" href="#_CPPv4N23GroundOpticalVisibility20illuminationFractionE" title="Link to this definition"></a><br /></dt>
+<dd><p>[-] Unocculted solar disk fraction. </p>
+</dd></dl>
+
+<dl class="cpp var">
+<dt class="sig sig-object cpp" id="_CPPv4N23GroundOpticalVisibility11inputsValidE">
+<span id="_CPPv3N23GroundOpticalVisibility11inputsValidE"></span><span id="_CPPv2N23GroundOpticalVisibility11inputsValidE"></span><span id="GroundOpticalVisibility::inputsValid__b"></span><span class="target" id="class_ground_optical_visibility_1aa535d0c18ca4c1baffa9bbed1472a7bd"></span><span class="kt"><span class="pre">bool</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">inputsValid</span></span></span><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="k"><span class="pre">false</span></span><a class="headerlink" href="#_CPPv4N23GroundOpticalVisibility11inputsValidE" title="Link to this definition"></a><br /></dt>
+<dd><p>All inputs are current and the geometry is defined. </p>
+</dd></dl>
+
+<dl class="cpp var">
+<dt class="sig sig-object cpp" id="_CPPv4N23GroundOpticalVisibility10darkEnoughE">
+<span id="_CPPv3N23GroundOpticalVisibility10darkEnoughE"></span><span id="_CPPv2N23GroundOpticalVisibility10darkEnoughE"></span><span id="GroundOpticalVisibility::darkEnough__b"></span><span class="target" id="class_ground_optical_visibility_1aa912fd4eedd10785656c669f558f1b4b"></span><span class="kt"><span class="pre">bool</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">darkEnough</span></span></span><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="k"><span class="pre">false</span></span><a class="headerlink" href="#_CPPv4N23GroundOpticalVisibility10darkEnoughE" title="Link to this definition"></a><br /></dt>
+<dd><p>Station meets the darkness requirement. </p>
+</dd></dl>
+
+<dl class="cpp var">
+<dt class="sig sig-object cpp" id="_CPPv4N23GroundOpticalVisibility12sunSeparatedE">
+<span id="_CPPv3N23GroundOpticalVisibility12sunSeparatedE"></span><span id="_CPPv2N23GroundOpticalVisibility12sunSeparatedE"></span><span id="GroundOpticalVisibility::sunSeparated__b"></span><span class="target" id="class_ground_optical_visibility_1a1d8c9fa29762b11c9e34a861902485d7"></span><span class="kt"><span class="pre">bool</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">sunSeparated</span></span></span><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="k"><span class="pre">false</span></span><a class="headerlink" href="#_CPPv4N23GroundOpticalVisibility12sunSeparatedE" title="Link to this definition"></a><br /></dt>
+<dd><p>Target meets the Sun separation requirement. </p>
+</dd></dl>
+
+<dl class="cpp var">
+<dt class="sig sig-object cpp" id="_CPPv4N23GroundOpticalVisibility17illuminatedEnoughE">
+<span id="_CPPv3N23GroundOpticalVisibility17illuminatedEnoughE"></span><span id="_CPPv2N23GroundOpticalVisibility17illuminatedEnoughE"></span><span id="GroundOpticalVisibility::illuminatedEnough__b"></span><span class="target" id="class_ground_optical_visibility_1a4c985eb2c47520a25ccd65bb18971a07"></span><span class="kt"><span class="pre">bool</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">illuminatedEnough</span></span></span><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="k"><span class="pre">false</span></span><a class="headerlink" href="#_CPPv4N23GroundOpticalVisibility17illuminatedEnoughE" title="Link to this definition"></a><br /></dt>
+<dd><p>Target meets the illumination requirement. </p>
+</dd></dl>
+
+<dl class="cpp var">
+<dt class="sig sig-object cpp" id="_CPPv4N23GroundOpticalVisibility7visibleE">
+<span id="_CPPv3N23GroundOpticalVisibility7visibleE"></span><span id="_CPPv2N23GroundOpticalVisibility7visibleE"></span><span id="GroundOpticalVisibility::visible__b"></span><span class="target" id="class_ground_optical_visibility_1afe71aeb6544bcdcc7a1020a0efc98813"></span><span class="kt"><span class="pre">bool</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">visible</span></span></span><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="k"><span class="pre">false</span></span><a class="headerlink" href="#_CPPv4N23GroundOpticalVisibility7visibleE" title="Link to this definition"></a><br /></dt>
+<dd><p>All optical gates pass. </p>
+</dd></dl>
+
+<dl class="cpp var">
+<dt class="sig sig-object cpp" id="_CPPv4N23GroundOpticalVisibility6reasonE">
+<span id="_CPPv3N23GroundOpticalVisibility6reasonE"></span><span id="_CPPv2N23GroundOpticalVisibility6reasonE"></span><span id="GroundOpticalVisibility::reason__ss"></span><span class="target" id="class_ground_optical_visibility_1a7af4471c00501a503fbe90b53cb1a1d6"></span><span class="n"><span class="pre">std</span></span><span class="p"><span class="pre">::</span></span><span class="n"><span class="pre">string</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">reason</span></span></span><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="s"><span class="pre">&quot;awaiting_update&quot;</span></span><a class="headerlink" href="#_CPPv4N23GroundOpticalVisibility6reasonE" title="Link to this definition"></a><br /></dt>
+<dd><p>Missing input or failed gate names, empty on success. </p>
+</dd></dl>
+
+</div>
+</dd></dl>
+
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="../groundMapping/_UnitTest/test_groundMapping.html" class="btn btn-neutral float-left" title="test_groundMapping" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="_UnitTest/index.html" class="btn btn-neutral float-right" title="_UnitTest" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2026, Autonomous Vehicle Systems (AVS) Laboratory.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(false);
+      });
+  </script> 
+
+</body>
+</html>
