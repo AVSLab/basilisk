@@ -38,9 +38,9 @@ SmallBodyNavEKF::SmallBodyNavEKF()
     this->o_hat_1 << 1, 0, 0;
     this->I.setIdentity();
     this->I_full.setIdentity();
-    this->C_SRP = 1.0;
-    this->P_0 = 4.56e-6;
-    this->rho = 0.4;
+    this->C_SRP = 1.0;   // [-]
+    this->P_0 = 4.56e-6; // [N/m^2] at 1 AU
+    this->rho = 0.4;     // [-]
     this->x_hat_dot_k.setZero();
     this->x_hat_k1_.setZero();
     this->x_hat_k1.setZero();

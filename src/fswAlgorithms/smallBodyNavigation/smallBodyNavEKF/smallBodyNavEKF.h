@@ -94,11 +94,11 @@ class SmallBodyNavEKF : public SysModel
 
     BSKLogger bskLogger; //!< -- BSK Logging
 
-    double C_SRP;            //!< SRP scaling coefficient
-    double P_0;              //!< SRP at 1 AU
-    double rho;              //!< Surface reflectivity
-    double A_sc;             //!< Surface area of the spacecraft
-    double M_sc;             //!< Mass of the spacecraft
+    double C_SRP;            //!< [-] Solar radiation pressure scaling coefficient
+    double P_0;              //!< [N/m^2] Solar radiation pressure at 1 AU
+    double rho;              //!< [-] Surface reflectivity
+    double A_sc;             //!< [m^2] Spacecraft surface area
+    double M_sc;             //!< [kg] Spacecraft mass
     double mu_ast;           //!< Gravitational constant of the asteroid
     Eigen::MatrixXd Q;       //!< Process Noise
     Eigen::MatrixXd R;       //!< Measurement Noise
@@ -149,8 +149,7 @@ class SmallBodyNavEKF : public SysModel
     double F_dot;                  //!< Time rate of change of true anomaly
     double F_ddot;                 //!< Second time derivative of true anomaly
     Eigen::Matrix3d dcm_ON;        //!< DCM from the inertial frame to the small-body's hill frame
-    Eigen::Vector3d
-        r_SO_O; //!< Vector from the small body's origin to the inertial frame origin in small-body hill frame components
+    Eigen::Vector3d r_SO_O;        //!< [m] Position of the Sun relative to the small body in the Hill frame
 };
 
 #endif
