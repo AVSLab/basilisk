@@ -1,5 +1,6 @@
-- In Basilisk 2.12.2 and earlier, :ref:`smallBodyNavEKF` used a wrong coefficient in the partial derivative of the
-  small body MRP rate with respect to its angular velocity. The predicted attitude covariance was wrong for nonzero
-  attitudes, and the error grew with the MRP norm. The propagated state was not affected, but the measurement update
-  uses the covariance and could be affected. The fix makes the dynamics matrix match the propagated kinematics. There is
-  no workaround on affected releases other than applying the fix.
+- In Basilisk 2.0.6 through 2.13.0, :ref:`smallBodyNavEKF` used an incorrect
+  coefficient in the partial derivative of the small body's MRP rate with
+  respect to its angular velocity (issue #1768). The error grew with the
+  MRP norm and could distort the predicted attitude covariance and subsequent
+  measurement updates. The filter now uses the same MRP kinematic matrix
+  for state propagation and the angular velocity partial.
