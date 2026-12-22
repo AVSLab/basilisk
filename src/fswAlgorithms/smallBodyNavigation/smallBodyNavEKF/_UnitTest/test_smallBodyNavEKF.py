@@ -187,6 +187,45 @@ def test_future_input_at_startup(future):
     assert output.timeWritten() == epoch + 1
 
 
+@pytest.mark.parametrize("sigma", [
+    [0.0, 0.0, 0.0],
+    [0.2, -0.1, 0.2],
+    [0.5, 0.4, -0.3],
+])
+def test_attitude_covariance_matches_state_dynamics(sigma):
+    """The predicted attitude covariance must match a linearization of the filter's own state prediction."""
+    attitude = np.array(sigma + [0.01, -0.02, 0.015])  # [-, rad/s]
+    initial_covariance = np.zeros((12, 12))
+    initial_covariance[6:, 6:] = np.diag([1e-4, 2e-4, 3e-4, 1e-6, 2e-6, 3e-6])  # squared state units
+
+    module, inputs = make_timed_filter(0)
+    module.Q = np.zeros((12, 12)).tolist()
+    for source, payload in inputs.values():
+        source.write(payload, 0)
+    module.UpdateState(0)
+    position_velocity = np.ravel(module.x_hat_k)[:6]
+    step = 10_000_000_000  # [ns]
+    epoch = 0  # [ns]
+
+    def predict(attitude_state):
+        """Run one update without new measurements and return the attitude state and covariance."""
+        nonlocal epoch
+        module.x_hat_k = np.concatenate((position_velocity, attitude_state)).tolist()
+        module.P_k = initial_covariance.tolist()
+        epoch += step
+        module.UpdateState(epoch)
+        return np.ravel(module.x_hat_k)[6:], np.array(module.P_k)[6:, 6:]
+
+    _, covariance = predict(attitude)
+    delta = 1e-6  # [-, rad/s]
+    transition = np.column_stack([
+        (predict(attitude + offset)[0] - predict(attitude - offset)[0]) / (2 * delta)
+        for offset in delta * np.eye(6)
+    ])
+    expected = transition @ initial_covariance[6:, 6:] @ transition.T
+    np.testing.assert_allclose(covariance, expected, rtol=1e-6, atol=1e-12)
+
+
 def test_prediction_uses_last_available_inputs():
     """A future delivery must match a delivery made exactly when the inputs become due."""
     early, early_inputs = make_timed_filter(0)

@@ -1,0 +1,1 @@
+- Fixed the attitude block of the dynamics matrix in :ref:`smallBodyNavEKF`, which did not match the MRP kinematics used to propagate the state. The predicted small body attitude covariance is now consistent with the filter dynamics.

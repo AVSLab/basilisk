@@ -422,7 +422,7 @@ void SmallBodyNavEKF::computeDynamicsMatrix(const StateVector& x_hat)
     /* x_3 partial */
     A_k.block(6, 6, 3, 3) =
         0.5 * (x_3 * x_4.transpose() - x_4 * x_3.transpose() - eigenTilde(x_4) + (x_4.transpose() * x_3) * I);
-    A_k.block(6, 9, 3, 3) = 0.25 * ((1 - pow(x_3.norm(), 2)) * I + 2 * eigenTilde(x_3) + 3 * x_3 * x_3.transpose());
+    A_k.block(6, 9, 3, 3) = 0.25 * ((1 - pow(x_3.norm(), 2)) * I + 2 * eigenTilde(x_3) + 2 * x_3 * x_3.transpose());
 }
 
 /*! This is the main method that gets called every time the module is updated.
