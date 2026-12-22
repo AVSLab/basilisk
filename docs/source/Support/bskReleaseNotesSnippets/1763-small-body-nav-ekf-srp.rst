@@ -1,0 +1,1 @@
+- Fixed :ref:`smallBodyNavEKF` to scale solar radiation pressure by :math:`(1\,\mathrm{AU}/d)^2`, where :math:`d` is the distance between the Sun and the small body (issue #1763).
