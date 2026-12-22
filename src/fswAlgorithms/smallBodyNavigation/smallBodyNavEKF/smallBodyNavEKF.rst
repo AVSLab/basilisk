@@ -219,6 +219,9 @@ The module assumptions and limitations are listed below:
 
  - The spacecraft's attitude and rate are perfectly known
  - The small body's position and velocity in the inertial frame are perfectly known
+ - The inertial frame is heliocentric, with the Sun at the origin. The first
+   Hill basis vector :math:`\hat{\mathbf{o}}_1` therefore points away from
+   the Sun, in the direction of the solar radiation pressure acceleration.
  - Please refer to the cited works for specific assumptions about the filter dynamics
  - The matrix :math:`H_{k+1}` is identity
 
@@ -232,8 +235,15 @@ The user then must set the following module variables:
 - ``Q``, the process noise covariances
 - ``R``, the measurement noise covariance
 - ``x_hat_k`` to initialize :math:`x_0`
-- ``P_k`` to initialize :math:`P_0`
+- ``P_k`` to initialize the state covariance
 
+The filter models solar radiation pressure (SRP) along the outward radial
+direction :math:`\hat{\mathbf{o}}_1` of the Hill frame. The pressure at 1 AU,
+``P_0``, defaults to :math:`4.56 \times 10^{-6}\,\mathrm{N/m^2}`.
+The filter scales this pressure by :math:`(1\,\mathrm{AU}/d)^2`, where
+:math:`d` is the distance between the Sun and the small body. The surface
+reflectivity ``rho`` defaults to 0.4 and the scaling coefficient ``C_SRP``
+defaults to 1. Set ``C_SRP`` to zero to disable SRP.
 
 Connect the translational navigation, attitude, asteroid ephemeris and Sun
 ephemeris inputs. The force command and thruster inputs are optional.
