@@ -19,7 +19,7 @@
 
 import numpy as np
 import pytest
-from Basilisk.architecture import bskLogging, messaging
+from Basilisk.architecture import astroConstants, bskLogging, messaging
 from Basilisk.fswAlgorithms import smallBodyNavEKF
 from Basilisk.utilities import SimulationBaseClass
 from Basilisk.utilities import macros, orbitalMotion
@@ -60,7 +60,7 @@ def test_smallBodyNavEKF_rejects_invalid_dimensions(method, field, shape):
         getattr(module, method)(0)
 
 
-def make_timed_filter(epoch):
+def make_timed_filter(epoch, radius=2e11):  # [ns, m]
     """Return a reset filter and independent writers with a circular asteroid orbit."""
     module = smallBodyNavEKF.SmallBodyNavEKF()
     module.A_sc = 1.0  # [m^2]
@@ -69,7 +69,6 @@ def make_timed_filter(epoch):
     module.x_hat_k = [2010., 1510., 1010., 0., 2., 0., 0.14, 0., 0., 0., 0., 0.]  # [m, m/s, MRP, rad/s]
     for matrix in ("P_k", "Q", "R"):
         setattr(module, matrix, (0.1 * np.eye(12)).tolist())  # squared state units
-    radius = 2e11  # [m]
     speed = np.sqrt(orbitalMotion.MU_SUN * 1e9 / radius)  # [m/s]
     nav = messaging.NavTransMsgPayload()
     nav.r_BN_N = [radius + 1000., 1000., 1000.]  # [m]
@@ -309,6 +308,32 @@ def test_prediction_covariance_between_corrections():
             published = np.asarray(output.read().covar)
             np.testing.assert_allclose(published[block], expected)
             np.testing.assert_allclose(module.P_k, published)
+
+
+@pytest.mark.parametrize("distance_au, srp_scale", [
+    (1.0, None), (1.355887692, None), (2.0, None), (1.0, 0.5), (1.0, 0.0),  # [AU, -]
+])
+def test_srp_radial_velocity(distance_au, srp_scale):
+    """Check the predicted radial velocity with default, scaled and disabled SRP."""
+    epoch = 1  # [ns] Start after the input writes to skip measurement corrections.
+    step = 1.0  # [s]
+    module, inputs = make_timed_filter(epoch, radius=distance_au * astroConstants.AU2M)
+    # Use the documented defaults independently of the filter's runtime values.
+    acceleration_at_1_au = 6.384e-8  # [m/s^2] 4.56e-6 N/m^2 * (1 + 0.4) * 1 m^2 / 100 kg
+    if srp_scale is not None:
+        module.C_SRP = srp_scale
+        acceleration_at_1_au *= srp_scale
+
+    # On the Hill z-axis at rest, only SRP produces an initial radial acceleration.
+    module.x_hat_k = [0., 0., 1000.] + [0.] * 9  # [m, m/s, MRP, rad/s]
+    for source, payload in inputs.values():
+        source.write(payload, 0)
+    module.UpdateState(epoch)
+    module.UpdateState(epoch + macros.sec2nano(step))
+
+    expected_velocity = acceleration_at_1_au * step / distance_au**2  # [m/s]
+    # Allow for the small change in radial acceleration as the spacecraft moves.
+    np.testing.assert_allclose(module.smallBodyNavOutMsg.read().state[3], expected_velocity, rtol=1e-8, atol=0.)
 
 
 def test_smallBodyNavEKF(show_plots):
