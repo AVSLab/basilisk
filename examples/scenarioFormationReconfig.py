@@ -20,18 +20,27 @@
 r"""
 Overview
 --------
-This script sets up a formation flying scenario with two spacecraft.
-The deputy spacecraft reconfigures its relative orbit in one orbit from one initial orbital element difference to
-target orbital element difference.
+A deputy uses three burns to change its orbit relative to a chief spacecraft.
+The target specifies six differences in orbital elements. Both spacecraft
+start on eccentric orbits, so a burn's effect depends on where it occurs.
 This script is found in the folder ``basilisk/examples`` and executed by using::
 
       python3 scenarioFormationReconfig.py
 
 The simulation layout is shown in the following illustration.
-Two spacecraft are orbiting the earth at close distance. No perturbation in assumed.
-Each spacecraft sends a :ref:`simpleNav` output message of type :ref:`NavAttMsgPayload` message at a certain period
-to :ref:`spacecraftReconfig`,
-where burn scheduling is executed to achieve reconfiguration.
+Every 2 s, :ref:`spacecraftReconfig` uses the latest :ref:`simpleNav`
+translation estimates from both spacecraft to schedule the deputy's burns.
+The thruster set reads each command before the deputy advances past its
+start time. A 50 ms dynamics step resolves the fractional second at the
+end of each burn. For example, the last command lasts about 2.65 s.
+The two parallel 22 N nozzles should deliver about 117 N s of impulse,
+or 0.23 m/s of velocity change for the 500 kg deputy.
+
+The thruster set runs before the deputy, so each nozzle message reports
+the force from the previous step. For a command at 4458 s, the deputy
+first experiences thrust during the step ending at 4458.05 s. The nozzle
+message first shows that thrust at 4458.10 s. This one-step delay affects
+only telemetry.
 
 .. image:: /_images/static/test_scenarioFormationReconfig.svg
     :align: center
@@ -40,11 +49,10 @@ Illustration of Simulation Results
 ----------------------------------
 ::
 
-    show_plots = True, useRefAttitude = False
+    run(show_plots=True, useRefAttitude=False)
 
-In this case, reference attitude input is omitted.
-Therefore, attitude control is executed to achieve thruster burn.
-This resulting feedback control error is shown below.
+Without a separate pointing reference the deputy only needs to align
+its thrust axis for each burn. Time is measured in chief orbits.
 
 .. image:: /_images/Scenarios/scenarioFormationReconfig10.svg
    :align: center
@@ -63,11 +71,11 @@ errors over the maneuver, with a small residual remaining at the end.
 
 ::
 
-    show_plots = True, useRefAttitude = True
+    run(show_plots=True, useRefAttitude=True)
 
-In this case, reference attitude input is included.
-Therefore, attitude control is executed to both achieve thruster burn and reference attitude.
-This resulting feedback control error is shown below.
+With inertial pointing enabled, the deputy slews away from the reference
+for each burn and returns to it afterward. Compare the additional peaks
+in attitude error with the first case.
 
 .. image:: /_images/Scenarios/scenarioFormationReconfig11.svg
    :align: center
@@ -80,15 +88,13 @@ This resulting feedback control error is shown below.
 """
 
 
-import itertools
+from copy import copy
 import math
 import os
 
 import matplotlib.pyplot as plt
 import numpy as np
-from Basilisk import __path__
 from Basilisk.architecture import messaging
-from Basilisk.architecture import astroConstants
 from Basilisk.fswAlgorithms import attTrackingError
 from Basilisk.fswAlgorithms import inertial3D
 from Basilisk.fswAlgorithms import mrpFeedback
@@ -98,7 +104,6 @@ from Basilisk.simulation import simpleNav
 from Basilisk.simulation import spacecraft
 from Basilisk.simulation import thrusterDynamicEffector
 from Basilisk.utilities import SimulationBaseClass
-from Basilisk.utilities import fswSetupThrusters
 from Basilisk.utilities import macros
 from Basilisk.utilities import orbitalMotion
 from Basilisk.utilities import simIncludeGravBody
@@ -106,26 +111,23 @@ from Basilisk.utilities import simIncludeThruster
 from Basilisk.utilities import vizSupport
 from Basilisk.utilities import simHelpers
 
-bskPath = __path__[0]
 fileName = os.path.basename(os.path.splitext(__file__)[0])
 
 
 def run(show_plots, useRefAttitude):
-    """
-    At the end of the python script you can specify the following example parameters.
+    """Reconfigure the deputy orbit relative to the chief.
 
-    Args:
-        show_plots (bool): Determines if the script should display plots
-        useRefAttitude (bool): Determines if reference attitude is used
+    :param show_plots: Display the figures.
+    :param useRefAttitude: Track an inertial reference between burns.
+    :return: A dictionary mapping figure names to Matplotlib figures.
     """
     scSim = SimulationBaseClass.SimBaseClass()
 
     # ----- dynamics ----- #
     dynProcessName = "dynProcess"
     dynTaskName = "dynTask"
-    dynProcess = scSim.CreateNewProcess(dynProcessName)
-    timeStep = 2.0
-    dynTimeStep = macros.sec2nano(timeStep)
+    dynProcess = scSim.CreateNewProcess(dynProcessName, 2)
+    dynTimeStep = macros.sec2nano(0.05)  # [ns]
     dynProcess.addTask(scSim.CreateNewTask(dynTaskName, dynTimeStep))
 
     # sc
@@ -159,10 +161,9 @@ def run(show_plots, useRefAttitude):
     thrusterEffector2 = thrusterDynamicEffector.ThrusterDynamicEffector()
     scSim.AddModelToTask(dynTaskName, thrusterEffector2, 3)
     thFactory2 = simIncludeThruster.thrusterFactory()
-    location = [[0.0, 0.0, 0.0], [0.0, 0.0, 0.0]]
-    direction = [[1.0, 1.0, 1.0], [1.0, 1.0, 1.0]]  # get thrust in +z direction
-    for pos_B, dir_B in zip(location, direction):
-        thFactory2.create('MOOG_Monarc_22_6', pos_B, dir_B, useMinPulseTime=False)
+    # Two parallel nozzles point along the body diagonal.
+    for _ in range(2):
+        thFactory2.create('MOOG_Monarc_22_6', [0.0, 0.0, 0.0], [1.0, 1.0, 1.0], useMinPulseTime=False)
     thFactory2.addToSpacecraft(scObject2.ModelTag, thrusterEffector2, scObject2)
 
     # extObj
@@ -182,8 +183,8 @@ def run(show_plots, useRefAttitude):
     # ----- fsw ----- #
     fswProcessName = "fswProcess"
     fswTaskName = "fswTask"
-    fswProcess = scSim.CreateNewProcess(fswProcessName)
-    fswTimeStep = macros.sec2nano(timeStep)
+    fswProcess = scSim.CreateNewProcess(fswProcessName, 1)
+    fswTimeStep = macros.sec2nano(2.0)  # [ns]
     fswProcess.addTask(scSim.CreateNewTask(fswTaskName, fswTimeStep))
 
     # VehicleConfigFswMsg
@@ -199,13 +200,8 @@ def run(show_plots, useRefAttitude):
     inertial3DObj.sigma_R0N = [1.0, 0.0, 0.0]
     scSim.AddModelToTask(fswTaskName, inertial3DObj, 11)
 
-    # thrusterConfigMsg
-    fswSetupThrusters.clearSetup()
-    for key, th in thFactory2.thrusterList.items():
-        loc_B_tmp = list(itertools.chain.from_iterable(th.thrLoc_B))
-        dir_B_tmp = list(itertools.chain.from_iterable(th.thrDir_B))
-        fswSetupThrusters.create(loc_B_tmp, dir_B_tmp, th.MaxThrust)
-    fswThrConfMsg = fswSetupThrusters.writeConfigMessage()
+    # Use the same nozzle locations, directions and force limits in both tasks.
+    fswThrConfMsg = thFactory2.getConfigMessage()
 
     # spacecraftReconfig
     spacecraftReconfigModule = spacecraftReconfig.spacecraftReconfig()
@@ -217,8 +213,9 @@ def run(show_plots, useRefAttitude):
     spacecraftReconfigModule.thrustConfigInMsg.subscribeTo(fswThrConfMsg)
     spacecraftReconfigModule.vehicleConfigInMsg.subscribeTo(vcMsg)
     thrusterEffector2.cmdsInMsg.subscribeTo(spacecraftReconfigModule.onTimeOutMsg)
-    spacecraftReconfigModule.mu = astroConstants.MU_EARTH*1e9  # [m^3/s^2]
+    spacecraftReconfigModule.mu = mu
     spacecraftReconfigModule.attControlTime = 400  # [s]
+    # Normalized semimajor axis and eccentricity differences [-], then four angle differences [rad].
     spacecraftReconfigModule.targetClassicOED = [0.0000, 0.0001, 0.0002, -0.0001, -0.0002, -0.0003]
     scSim.AddModelToTask(fswTaskName, spacecraftReconfigModule, 10)
 
@@ -252,21 +249,21 @@ def run(show_plots, useRefAttitude):
     E = orbitalMotion.M2E(M, oe.e)
     oe.f = orbitalMotion.E2f(E, oe.e)
     rN, vN = orbitalMotion.elem2rv(mu, oe)
-    orbitalMotion.rv2elem(mu, rN, vN)
     scObject.hub.r_CN_NInit = rN  # m
     scObject.hub.v_CN_NInit = vN  # m/s
     scObject.hub.sigma_BNInit = [[0.0], [0.0], [0.0]]  # sigma_BN_B
     scObject.hub.omega_BN_BInit = [[0.0], [0.0], [0.0]]  # rad/s - omega_BN_B
 
-    oe2 = oe
-    oe2.a = (1 + 0.0003)*oe2.a
-    oe2.e = oe2.e - 0.0002
-    oe2.i = oe2.i + 0.0001
-    oe2.Omega = oe2.Omega + 0.0004
-    oe2.omega = oe2.omega - 0.0001
-    M2 = M + 0.0002
-    E2 = orbitalMotion.M2E(M2, oe.e)
-    oe2.f = orbitalMotion.E2f(E2, oe.e)
+    # Keep the chief's elements unchanged for the orbital clock.
+    oe2 = copy(oe)
+    oe2.a = oe.a * (1 + 0.0003)  # [m]
+    oe2.e -= 0.0002  # [-]
+    oe2.i += 0.0001  # [rad]
+    oe2.Omega += 0.0004  # [rad]
+    oe2.omega -= 0.0001  # [rad]
+    M2 = M + 0.0002  # [rad]
+    E2 = orbitalMotion.M2E(M2, oe2.e)
+    oe2.f = orbitalMotion.E2f(E2, oe2.e)
     rN2, vN2 = orbitalMotion.elem2rv(mu, oe2)
     scObject2.hub.r_CN_NInit = rN2  # m
     scObject2.hub.v_CN_NInit = vN2  # m/s
@@ -278,7 +275,7 @@ def run(show_plots, useRefAttitude):
     simulationTime = orbit_period*1.1
     simulationTime = macros.sec2nano(simulationTime)
     numDataPoints = 1000
-    samplingTime = simHelpers.samplingTime(simulationTime, dynTimeStep, numDataPoints)
+    samplingTime = simHelpers.samplingTime(simulationTime, fswTimeStep, numDataPoints)
     dataLog = scObject.scStateOutMsg.recorder(samplingTime)
     dataLog2 = scObject2.scStateOutMsg.recorder(samplingTime)
     attErrLog = attError.attGuidOutMsg.recorder(samplingTime)
@@ -307,7 +304,7 @@ def run(show_plots, useRefAttitude):
 
     # ----- plot ----- #
     # classic orbital element difference (figure1)
-    plt.figure(1)
+    plt.figure(1, clear=True)
     oed = np.empty((len(pos[:, 0]), 6))
     for i in range(0, len(pos[:, 0])):
         oe_tmp = orbitalMotion.rv2elem(mu, pos[i], vel[i])
@@ -325,23 +322,22 @@ def run(show_plots, useRefAttitude):
                 oed[i, j] = oed[i, j] - 2*math.pi
             if(oed[i, j] < -math.pi):
                 oed[i, j] = oed[i, j] + 2*math.pi
-    plt.plot(timeData, oed[:, 0], label="da")
-    plt.plot(timeData, oed[:, 1], label="de")
-    plt.plot(timeData, oed[:, 2], label="di")
-    plt.plot(timeData, oed[:, 3], label="dOmega")
-    plt.plot(timeData, oed[:, 4], label="domega")
-    plt.plot(timeData, oed[:, 5], label="dM")
-    plt.legend()
-    plt.xlabel("time [orbit]")
-    plt.ylabel("orbital element difference")
+    labels = (r"$\Delta a/a$", r"$\Delta e$", r"$\Delta i$", r"$\Delta\Omega$", r"$\Delta\omega$", r"$\Delta M$")
+    for values, label in zip(oed.T, labels):
+        plt.plot(timeData, values * 1e6, label=label)  # [ppm] or [µrad]
+    plt.legend(ncol=3, loc="lower center", bbox_to_anchor=(0.5, 1))
+    plt.xlabel("Time [chief orbits]")
+    plt.ylabel("Offset [ppm or µrad]")
+    plt.tight_layout()
     figureList = {}
     pltName = fileName + "1" + str(int(useRefAttitude))
     figureList[pltName] = plt.figure(1)
     # attitude control error (figure2)
-    plt.figure(2)
+    plt.figure(2, clear=True)
     plt.plot(attErrLog.times() * macros.NANO2SEC / orbit_period, attErr)
-    plt.xlabel("time [orbit]")
-    plt.ylabel("MRP Error")
+    plt.legend(["x", "y", "z"])
+    plt.xlabel("Time [chief orbits]")
+    plt.ylabel("Attitude error (MRP)")
     pltName = fileName + "2" + str(int(useRefAttitude))
     figureList[pltName] = plt.figure(2)
 
@@ -359,14 +355,14 @@ def run(show_plots, useRefAttitude):
         ax.set_title(name)
         ax.set_ylabel(unit)
         ax.margins(x=0)
-    fig.supxlabel("Time [orbits]")
+    fig.supxlabel("Time [chief orbits]")
     figureList[f"{fileName}3{int(useRefAttitude)}"] = fig
 
     if(show_plots):
         plt.show()
     plt.close("all")
 
-    return pos, vel, pos2, vel2, attErr, numDataPoints, figureList
+    return figureList
 
 if __name__ == "__main__":
     run(
