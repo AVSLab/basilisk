@@ -52,14 +52,19 @@ and will live stream the data to Vizard.
    Vizard Direct Communication Panel Illustration
 
 
-To avoid the simulation running too quickly, this tutorial example script includes the ``clock_sync`` module that
-enables a 50x realtime mode using::
+For live streaming, the simulation runs at 50 times real time::
 
-    clockSync = clock_synch.ClockSynch()
+    clockSync = simSynch.ClockSynch()
     clockSync.accelFactor = 50.0
     scSim.AddModelToTask(simTaskName, clockSync)
 
-This way a 10s simulation time step will take 0.2 seconds with the 50x speed up factor.
+At 50 times real time, a 10 s step takes 0.2 s of wall-clock time.
+
+Press ``b`` and confirm the burn. Before each advance, the loop requests
+one step of thrust at the displayed time. With a 1 s step, a request at
+1 s applies from 1 to 2 s. Pressing ``x`` stops further requests immediately,
+even while paused. The scheduled thruster update runs after the spacecraft
+so Vizard receives the force and motion from the same step.
 
 """
 
@@ -80,11 +85,6 @@ import matplotlib.pyplot as plt
 import numpy as np
 import datetime as dt
 
-# The path to the location of Basilisk
-# Used to get the location of supporting data.
-from Basilisk import __path__
-
-bskPath = __path__[0]
 fileName = os.path.basename(os.path.splitext(__file__)[0])
 
 # import simulation related support
@@ -243,18 +243,17 @@ def run(
 
     # Configure thruster
     thrusterSet = thrusterDynamicEffector.ThrusterDynamicEffector()
+    # Publish the completed step's thrust before Vizard reads it.
     scSim.AddModelToTask(simTaskName, thrusterSet)
 
     # Make a fresh thruster factory instance, this is critical to run multiple times
     thFactory = simIncludeThruster.thrusterFactory()
-    thFactory.create("MOOG_Monarc_22_6", [0, 0, 0], [0, -1.5, 0])
+    thFactory.create("MOOG_Monarc_22_6", [0, 0, 0], [0, -1, 0])  # [m], unit direction
     thrModelTag = "ACSThrusterDynamics"
     thFactory.addToSpacecraft(thrModelTag, thrusterSet, scObject)
 
-    thrMsgData = messaging.THRArrayOnTimeCmdMsgPayload(OnTimeRequest=[0, 0, 0])
-
+    oneStepBurn = messaging.THRArrayOnTimeCmdMsgPayload(OnTimeRequest=[simulationTimeStep * macros.NANO2SEC])
     thrMsg = messaging.THRArrayOnTimeCmdMsg()
-    thrMsg.write(thrMsgData)
     thrusterSet.cmdsInMsg.subscribeTo(thrMsg)
 
     # set the simulation time
@@ -296,6 +295,7 @@ def run(
             scObject,
             thrEffectorList=thrusterSet,
             thrColors=vizSupport.toRGBA255("white"),
+            # saveFile=__file__,
             liveStream=liveStream,
             broadcastStream=broadcastStream,
         )
@@ -375,6 +375,11 @@ Press 'p' to pause the simulation, 'z' to stop the simulation, 'q' to stop the s
             viz.UpdateState(incrementalStopTime)
             clockSync.Reset(0)
         else:
+            # Apply the command before the spacecraft advances past its start time.
+            if continueBurn:
+                thrMsg.write(oneStepBurn, incrementalStopTime)
+                if thrusterSet.ReadInputs(incrementalStopTime):
+                    thrusterSet.ConfigureThrustRequests(incrementalStopTime * macros.NANO2SEC)
             incrementalStopTime += simulationTimeStep
             scSim.ConfigureStopTime(incrementalStopTime)
             scSim.ExecuteSimulation()
@@ -402,14 +407,6 @@ Press 'p' to pause the simulation, 'z' to stop the simulation, 'q' to stop the s
                     viz.liveSettings.terminateVizard = True
                     viz.UpdateState(incrementalStopTime)
                     exit(0)
-                if "x" in keyInputs:
-                    print("key - x")
-                    priorKeyPressTime = now
-                    if continueBurn:
-                        print("Stopping burn.")
-                        continueBurn = False
-                        thrMsgData.OnTimeRequest = [0, 0, 0]
-                        thrMsg.write(thrMsgData, incrementalStopTime)
                 if "z" in keyInputs:
                     print("key - z")
                     priorKeyPressTime = now
@@ -432,14 +429,14 @@ Press 'p' to pause the simulation, 'z' to stop the simulation, 'q' to stop the s
                     else:
                         print("Cancelling burn.")
 
+            # Always honor a stop, even during the delay between other key presses.
+            if "x" in keyInputs and continueBurn:
+                print("Stopping burn.")
+                continueBurn = False
+
             # Append info panel
             if incrementalStopTime == 100 * simulationTimeStep:
                 viz.vizEventDialogs.append(infopanel)
-
-            # Turn on thrusters
-            if continueBurn:
-                thrMsgData.OnTimeRequest = [100, 100, 100]
-                thrMsg.write(thrMsgData, incrementalStopTime)
 
     if useSphericalHarmonics:
         gravFactory.unloadSpiceKernels()
@@ -450,7 +447,7 @@ Press 'p' to pause the simulation, 'z' to stop the simulation, 'q' to stop the s
     posData = dataLog.r_BN_N
     velData = dataLog.v_BN_N
 
-    np.set_printoptions(precision=16)
+    timeOrbits = dataLog.times() * macros.NANO2SEC / P
 
     #
     #   plot the results
@@ -463,7 +460,7 @@ Press 'p' to pause the simulation, 'z' to stop the simulation, 'q' to stop the s
     ax.ticklabel_format(useOffset=False, style="plain")
     for idx in range(3):
         plt.plot(
-            dataLog.times() * macros.NANO2SEC / P,
+            timeOrbits,
             posData[:, idx] / 1000.0,
             color=simHelpers.getLineColor(idx, 3),
             label="$r_{BN," + str(idx) + "}$",
@@ -528,12 +525,12 @@ Press 'p' to pause the simulation, 'z' to stop the simulation, 'q' to stop the s
             oeData = orbitalMotion.rv2elem(mu, posData[idx], velData[idx])
             smaData.append(oeData.a / 1000.0)
         plt.plot(
-            posData[:, 0] * macros.NANO2SEC / P,
+            timeOrbits,
             smaData,
             color="#aa0000",
         )
         plt.xlabel("Time [orbits]")
-        plt.ylabel("SMA [km]")
+        plt.ylabel("Semimajor axis [km]")
 
     pltName = fileName + "2" + orbitCase + str(int(useSphericalHarmonics)) + planetCase
     figureList[pltName] = plt.figure(2)
