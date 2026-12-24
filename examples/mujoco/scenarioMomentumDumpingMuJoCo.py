@@ -70,8 +70,8 @@ sequence:
    it requests an angular-momentum change, delta-H [N m s], to reduce it
    to that level. Otherwise it requests zero change. Later threshold
    crossings do not trigger another check unless the module is reset again.
-#. :ref:`thrForceMapping` maps the desaturation delta-H request into
-   individual thruster impulse requests [N s].
+#. :ref:`thrForceMapping` uses the same center of mass as the MuJoCo model
+   to map the delta-H request into individual thruster impulses [N s].
 #. :ref:`thrMomentumDumping` divides the requested impulses by the configured
    maximum thrust [N] to obtain firing durations [s], then distributes them
    over discrete on-time pulses.
@@ -87,7 +87,8 @@ Several small adapter modules bridge Basilisk messaging to MuJoCo objects:
 
 #. :ref:`arrayMotorTorqueToSingleActuators` splits the single
    ``ArrayMotorTorqueMsg`` from ``rwMotorTorque`` into individual
-   ``SingleActuatorMsg`` commands, one per MuJoCo wheel actuator.
+   ``SingleActuatorMsg`` commands, one per MuJoCo wheel actuator. Each
+   motor's ``ctrlrange`` in the XML limits its torque to the wheel rating.
 #. :ref:`scalarJointStatesToRWSpeed` reads each wheel's spin rate directly
    from its MuJoCo joint state and republishes them as a single ``RWSpeedMsg``
    for the momentum-management chain.
@@ -99,14 +100,20 @@ Earth gravity is configured using :ref:`NBodyGravity<NBodyGravity>` with a
 :ref:`pointMassGravityModel<pointMassGravityModel>` as the central body,
 applied to the hub only.
 
-The spacecraft is placed on a near-circular low Earth orbit (LEO), and the
-wheels are initialized above the 80 N m s momentum threshold. The simulation
-runs to 10 seconds, then explicitly resets ``thrMomentumManagement``. Its
-next FSW update at 11 seconds publishes a fresh delta-H request. This avoids
-the initial request at time zero, whose timestamp is not recognized as a
-new request by ``thrMomentumDumping`` after initialization. The simulation
-continues to a total elapsed time of 5 minutes while the wheels provide
-attitude control and the thrusters execute the requested dumping sequence.
+The 100 Hz dynamics task runs before the 1 Hz FSW task so the controller
+sees the current spacecraft and wheel states. At the next dynamics tick,
+``thrOnTimeToForce`` reads the command before ``MJScene`` advances the
+spacecraft. This holds the force constant through all integration stages.
+For example, the force logged at 10.01 s applies from 10.00 s to 10.01 s.
+Fractional pulse lengths round up to the next 10 ms step.
+
+The spacecraft starts in a near-circular low Earth orbit. A nonzero
+request at time zero would trigger a firing at 1 s. To coast for 10 s,
+the example starts with an infinite momentum threshold, then sets it to
+80 N m s and resets ``thrMomentumManagement`` before the 10 s FSW update.
+Thrusters 2, 4, 6 and 8 fire for one second, wait 99 idle periods and
+deliver the remaining impulse at 110 s. Over five minutes, the net wheel
+momentum settles from 114.56 N m s to about 79.96 N m s.
 
 Attitude error, rate tracking error, individual and total wheel momenta,
 requested angular-momentum change, wheel speeds, thruster impulse requests,
@@ -127,18 +134,26 @@ Illustration of Simulation Results
 .. image:: /_images/Scenarios/scenarioMomentumDumpingMuJoCo_DH.svg
    :align: center
 
-The delta-H plot shows the command held between momentum-management resets,
-not the accumulated momentum removed by the thrusters. Use the wheel-momentum
-history above to assess the resulting change in stored wheel momentum.
+The delta-H plot shows the command held between momentum-management resets.
+The wheel-momentum history above shows how much momentum the wheels shed.
 
 .. image:: /_images/Scenarios/scenarioMomentumDumpingMuJoCo_rwSpeeds.svg
    :align: center
+
+The two colors in the on-time plot show how the requested nozzle
+impulse is split across the two firings. Each second at full thrust
+contributes 5 N s.
 
 .. image:: /_images/Scenarios/scenarioMomentumDumpingMuJoCo_thrImpulse.svg
    :align: center
 
 .. image:: /_images/Scenarios/scenarioMomentumDumpingMuJoCo_OnTimeReq.svg
    :align: center
+
+Each column below starts a new firing. The dashed line marks the requested
+cutoff. For example, nozzle 2 requests about 0.411 s in the second firing.
+MuJoCo applies 5 N for 42 complete steps, or 0.42 s. Compare this with
+the endpoint samples in :ref:`scenarioMomentumDumping`.
 
 .. image:: /_images/Scenarios/scenarioMomentumDumpingMuJoCo_thrForce.svg
    :align: center
@@ -149,14 +164,13 @@ import matplotlib.pyplot as plt
 import numpy as np
 
 from Basilisk.utilities import SimulationBaseClass, macros, orbitalMotion, simHelpers, simIncludeRW, simIncludeThruster
-from Basilisk.simulation import NBodyGravity, mujoco, pointMassGravityModel, simpleNav, thrOnTimeToForce, arrayMotorTorqueToSingleActuators, saturationSingleActuator, scalarJointStatesToRWSpeed
+from Basilisk.simulation import NBodyGravity, mujoco, pointMassGravityModel, simpleNav, thrOnTimeToForce, arrayMotorTorqueToSingleActuators, scalarJointStatesToRWSpeed
 from Basilisk.fswAlgorithms import mrpFeedback, inertial3D, attTrackingError, rwMotorTorque, thrMomentumManagement, thrForceMapping, thrMomentumDumping
-from Basilisk.architecture import messaging, sysModel
-
-from Basilisk import __path__
+from Basilisk.architecture import messaging
 
 # Used to tag saved figs with name of file
 fileName = os.path.basename(os.path.splitext(__file__)[0])
+HUB_COM_Z = 1.28  # [m] Hub and wheel centers of mass along the body z-axis.
 
 # -------------------------------------------------------------------------
 # PLOTTING FUNCTIONS
@@ -193,29 +207,23 @@ def plot_rate_error(timeData, dataOmegaBR):
     return fig
 
 
-def plot_rw_momenta(timeData, dataOmegaRw, RW, numRW):
-    """Plot the RW momenta."""
-    # Total momentum norm found by projecting each wheel's momentum onto spin axis and summing
-    totMomentumNorm = []
-    for j in range(len(timeData)):
-        totMomentum = np.zeros(3)
-        for idx in range(numRW):
-            for k in range(3):
-                totMomentum[k] = totMomentum[k] + dataOmegaRw[j, idx] * RW[idx].Js * RW[idx].gsHat_B[k][0]
-        totMomentumNorm.append(np.linalg.norm(totMomentum))
-
+def plot_rw_momenta(timeData, wheelMomentum, netMomentum_B, target):
+    """Plot individual wheel momenta and the norm of their vector sum."""
+    numRW = wheelMomentum.shape[1]
+    totMomentumNorm = np.linalg.norm(netMomentum_B, axis=1)
     fig = plt.figure(num = 3, clear = True)
     ax = fig.gca()
     ax.ticklabel_format(useOffset = False, style = 'plain')
     for idx in range(numRW):
-        plt.plot(timeData, dataOmegaRw[:, idx] * RW[idx].Js,
+        plt.plot(timeData, wheelMomentum[:, idx],
                  color = simHelpers.getLineColor(idx, numRW),
                  label = r'$H_{' + str(idx+1) + r'}$')
     plt.plot(timeData, totMomentumNorm, '--',
              label = r'$\|H\|$')
-    plt.legend(loc = 'lower right')
+    plt.axhline(target, color="0.4", linestyle=":", label="Target")
+    plt.legend(ncol=3, loc="upper right")
     plt.xlabel('Time [min]')
-    plt.ylabel('RW Momentum (Nms)')
+    plt.ylabel('Wheel momentum [N m s]')
 
     return fig
 
@@ -235,12 +243,12 @@ def plot_DH(timeData, dataDH):
     ax = fig.gca()
     ax.ticklabel_format(useOffset = False, style = 'plain')
     for idx in range(3):
-        plt.plot(timeData, dataDH[:, idx],
+        plt.step(timeData, dataDH[:, idx], where="post",
                  color = simHelpers.getLineColor(idx, 3),
                  label = r'$\Delta H_{' + str(idx+1) + r'}$')
     plt.legend(loc = 'lower right')
     plt.xlabel('Time [min]')
-    plt.ylabel('Requested momentum change [N m s]')
+    plt.ylabel(r'Requested $\Delta H$ [N m s]')
 
     return fig
 
@@ -262,53 +270,53 @@ def plot_rw_speeds(timeData, dataOmegaRW, numRW):
     return fig
 
 
-def plot_thrImpulse(timeDataFSW, dataMap, numTh):
-    """Plot the Thruster force values."""
-    fig = plt.figure(num = 6, clear = True)
-    ax = fig.gca()
-    ax.ticklabel_format(useOffset = False, style = 'plain')
-    for idx in range(numTh):
-        plt.plot(timeDataFSW, dataMap[:, idx],
-                 color = simHelpers.getLineColor(idx, numTh),
-                 label = r'$thrImpulse_{' + str(idx+1) + r'}$')
-    plt.legend(loc = 'lower right')
-    plt.xlabel('Time [min]')
-    plt.ylabel('Impulse requested [Ns]')
-
+def plot_thrImpulse(impulse):
+    """Show how the requested impulse is distributed among the nozzles."""
+    fig, ax = plt.subplots()
+    ax.bar(np.arange(1, len(impulse) + 1), impulse)
+    ax.set_xlabel("Nozzle number")
+    ax.set_ylabel("Requested impulse [N s]")
     return fig
 
 
-def plot_OnTimeRequest(timeData, dataOnTime, numTh):
-    """Plot the thruster on time requests."""
-    fig = plt.figure(num = 7, clear = True)
-    ax = fig.gca()
-    ax.ticklabel_format(useOffset = False, style = 'plain')
-    for idx in range(numTh):
-        plt.plot(timeData, dataOnTime[:, idx],
-                 color = simHelpers.getLineColor(idx, numTh),
-                 label = r'$OnTimeRequest_{' + str(idx+1) + r'}$')
-    plt.legend(loc = 'lower right')
-    plt.xlabel('Time [min]')
-    plt.ylabel('OnTimeRequest [sec]')
-
+def plot_OnTimeRequest(fswTime, onTime):
+    """Show how successive commands add up to the total on-time per nozzle."""
+    fig, ax = plt.subplots()
+    nozzles = np.arange(1, onTime.shape[1] + 1)
+    total = np.zeros(len(nozzles))
+    for pulse in np.flatnonzero(np.any(onTime > 0, axis=1)):
+        ax.bar(nozzles, onTime[pulse], bottom=total, label=f"Start at {fswTime[pulse]:g} s")
+        total += onTime[pulse]
+    if np.any(total):
+        ax.legend(loc="upper left")
+    ax.set_xlabel("Nozzle number")
+    ax.set_ylabel("Requested on-time [s]")
     return fig
 
 
-def plot_thrForce(timeDataFSW, dataThr, numTh):
-    """Plot the Thruster force values."""
-    fig = plt.figure(num = 8, clear = True)
-    ax = fig.gca()
-    ax.ticklabel_format(useOffset = False, style = 'plain')
-    for idx in range(numTh):
-        plt.plot(timeDataFSW, dataThr[idx],
-                 color = simHelpers.getLineColor(idx, numTh),
-                 label = r'$thrForce_{' + str(idx+1) + r'}$')
-    plt.legend(loc = 'lower right')
-    plt.xlabel('Time [min]')
-    plt.ylabel('Thruster force [N]')
+def plot_thrForce(dynTime, force, fswTime, onTime):
+    """Compare the sampled thrust with the commanded cutoff for each pulse."""
+    pulses = np.flatnonzero(np.any(onTime > 0, axis=1))
+    if pulses.size == 0:
+        fig, ax = plt.subplots()
+        ax.plot(dynTime, force)
+        ax.set(xlabel="Time [s]", ylabel="Nozzle thrust [N]", title="No firing requested")
+        return fig
 
+    nozzles = np.flatnonzero(np.any(onTime > 0, axis=0))
+    fig, axes = plt.subplots(len(nozzles), len(pulses), sharex=True, sharey=True, squeeze=False,
+                             figsize=(8, 5), constrained_layout=True)
+    for col, pulse in enumerate(pulses):
+        elapsed = dynTime - fswTime[pulse]
+        window = (elapsed >= -0.05) & (elapsed <= onTime.max() + 0.05)  # [s]
+        axes[0, col].set_title(f"Start at {fswTime[pulse]:g} s")
+        for row, nozzle in enumerate(nozzles):
+            ax = axes[row, col]
+            ax.step(elapsed[window], force[window, nozzle], where="pre")
+            ax.axvline(onTime[pulse, nozzle], color="0.4", linestyle="--")
+            axes[row, 0].set_ylabel(f"TH{nozzle + 1} [N]")
+    fig.supxlabel("Time since command [s]")
     return fig
-
 
 
 def addRWsXML(rwPos: list,
@@ -421,7 +429,7 @@ def makeMjXmlString():
 
     # All 4 RWs mounted at same offset point, canted along 4 different spin axes
     c = 2**-0.5
-    rwPos = [[0.0, 0.0, 1.28]] * 4 # m
+    rwPos = [[0.0, 0.0, HUB_COM_Z]] * 4  # [m]
     rwAxes = [[c, 0, c], [0, c, c], [-c, 0, c], [0, -c, c]]
 
     # 8 ACS thrusters at hub corners, each aligned with a principal body axis
@@ -449,7 +457,7 @@ def makeMjXmlString():
     <worldbody>
         <body name = "hub" pos = "0 0 0">
             <freejoint name = "busFree"/>
-            <inertial pos = "0 0 {b}" mass = "{hubMass}" diaginertia = "{hubIxx} {hubIyy} {hubIzz}"/>
+            <inertial pos = "0 0 {HUB_COM_Z}" mass = "{hubMass}" diaginertia = "{hubIxx} {hubIyy} {hubIzz}"/>
             <geom name = "hubVisual" type = "box" size = "1 1 1.28" rgba = "1 1 1 1"/>
 
 {thrSites}
@@ -473,41 +481,32 @@ def makeMjXmlString():
 def run(showPlots: bool = False):
     """Run five minutes of wheel attitude control and requested desaturation.
 
-    :param showPlots: Display the Matplotlib figures and wait for the plot
-        windows to close when True. Defaults to False; figures are still
-        generated and returned in either case.
-    :returns: Dictionary mapping scenario-prefixed names to eight Matplotlib
-        figures: attitude and rate errors, wheel momenta, requested momentum
-        change, wheel speeds, thruster impulses, on-times, and forces.
-        No files are saved by this function.
-    :rtype: dict
+    :param showPlots: Display the figures.
+    :return: The figure dictionary.
     """
     # -------------------------------------------------------------------------
     # 1) Simulation configuration and MJScene dynamics model
     # -------------------------------------------------------------------------
     fswTaskName = "fswTask"
     dynTaskName = "dynTask"
-    recordTaskName = "recordTask"
     simProcessName = "simProcess"
 
     # Initializing simulation time/time-steps for dynamics/fsw task
     simulationTime = macros.min2nano(5)  # [ns]
     simulationTimeStepFsw = macros.sec2nano(1)  # [ns]
-    simulationTimeStepDyn = macros.sec2nano(0.1)  # [ns]
+    simulationTimeStepDyn = macros.sec2nano(0.01)  # [ns]
 
     sim = SimulationBaseClass.SimBaseClass()
 
     dynProcess = sim.CreateNewProcess(simProcessName)
-    # Run dynamics and navigation, then FSW, then record the current outputs.
-    dynProcess.addTask(sim.CreateNewTask(dynTaskName, simulationTimeStepDyn), 3)
-    dynProcess.addTask(sim.CreateNewTask(fswTaskName, simulationTimeStepFsw), 2)
-    dynProcess.addTask(sim.CreateNewTask(recordTaskName, simulationTimeStepDyn), 1)
+    # Run dynamics and navigation first so FSW uses the current state.
+    dynProcess.addTask(sim.CreateNewTask(dynTaskName, simulationTimeStepDyn), 2)
+    dynProcess.addTask(sim.CreateNewTask(fswTaskName, simulationTimeStepFsw), 1)
 
     # Constructing MJ XML string (hub + 4 RWs + 8 thrusters) and loading into MJScene
     xmlString, RWs, THRs, rwFactory, thrFactory = makeMjXmlString()
     scene = mujoco.MJScene(xmlString)
     scene.ModelTag = "mujocoScene"
-    scene.extraEoMCall = True  # lets custom sys models step alongside MuJoCo's EoM evaluation
     sim.AddModelToTask(dynTaskName, scene)
 
     # -------------------------------------------------------------------------
@@ -600,7 +599,7 @@ def run(showPlots: bool = False):
     thrDesatControl = thrMomentumManagement.thrMomentumManagement()
     thrDesatControl.ModelTag = "thrMomentumManagement"
     sim.AddModelToTask(fswTaskName, thrDesatControl)
-    thrDesatControl.hs_min = 80  # [N m s] Target net wheel momentum after dumping.
+    thrDesatControl.hs_min = np.inf  # [N m s] Inhibit dumping during the initial coast.
 
     # Map angular impulse [N m s] to individual thruster impulses [N s].
     thrForceMappingObj = thrForceMapping.thrForceMapping()
@@ -614,7 +613,7 @@ def run(showPlots: bool = False):
     thrDump = thrMomentumDumping.thrMomentumDumping()
     thrDump.ModelTag = "thrDump"
     sim.AddModelToTask(fswTaskName, thrDump)
-    thrDump.maxCounterValue = 100 # Number of control periods (simulationTimeStepFsw) to wait between two subsequent on-times
+    thrDump.maxCounterValue = 99  # One firing period plus 99 idle periods between starts.
     thrDump.thrMinFireTime = 0.02  # [s]
 
     # FSW-facing config messages describing all 4 wheels / 8 thrusters
@@ -624,25 +623,15 @@ def run(showPlots: bool = False):
     # -------------------------------------------------------------------------
     # 6) Distribute torques/forces
     # -------------------------------------------------------------------------
-    rwUMax = RWs[0].u_max
-
     arrayToSingles = arrayMotorTorqueToSingleActuators.ArrayMotorTorqueToSingleActuators()
     arrayToSingles.ModelTag = "arrayMotorTorqueToSingleActuators"
     arrayToSingles.setNumActuators(numRWs)
     arrayToSingles.torqueInMsg.subscribeTo(rwMotorTorqueObj.rwMotorTorqueOutMsg)
     sim.AddModelToTask(fswTaskName, arrayToSingles)
 
-    torqueLimiters = []
-    for i in range(numRWs):
-        limiter = saturationSingleActuator.SaturationSingleActuator()
-        limiter.ModelTag = f"rw{i+1}TorqueLimiter"
-        limiter.setMinInput(-rwUMax)
-        limiter.setMaxInput(rwUMax)
-        limiter.actuatorInMsg.subscribeTo(arrayToSingles.actuatorOutMsgs[i])
-        sim.AddModelToTask(fswTaskName, limiter)
-        RWActuators[i].actuatorInMsg.subscribeTo(limiter.actuatorOutMsg)
-        torqueLimiters.append(limiter)
-
+    # The MuJoCo motors enforce the torque limits set in addRWsXML().
+    for i, actuator in enumerate(RWActuators):
+        actuator.actuatorInMsg.subscribeTo(arrayToSingles.actuatorOutMsgs[i])
 
     # thrOnTimeToForce used to convert on-time commands from FSW stack to instant on/off
     # thruster actuator messages for MuJoCo thrusters
@@ -652,7 +641,8 @@ def run(showPlots: bool = False):
         thrForceConverter.addThruster()
     thrForceConverter.setThrMag([thr.MaxThrust for thr in THRs])
 
-    scene.AddModelToDynamicsTask(thrForceConverter)
+    # Update the pulse timers once per step, before MJScene integrates with that force.
+    sim.AddModelToTask(dynTaskName, thrForceConverter, 1)
     thrForceConverter.onTimeInMsg.subscribeTo(thrDump.thrusterOnTimeOutMsg)
 
     for i in range(numTHRs):
@@ -661,8 +651,10 @@ def run(showPlots: bool = False):
     # -------------------------------------------------------------------------
     # 6) Message Linking
     # -------------------------------------------------------------------------
-    # Inertia tensor passed into config message, vehicle config created
-    vehicleConfigOut = messaging.VehicleConfigMsgPayload(ISCPntB_B = [1700,0,0, 0,1700,0, 0,0,1800])  # [kg m^2]
+    # Use the same center of mass for thruster moment arms and MuJoCo dynamics.
+    vehicleConfigOut = messaging.VehicleConfigMsgPayload(
+        ISCPntB_B=I.flatten().tolist(), CoM_B=[0.0, 0.0, HUB_COM_Z]  # [kg m^2], [m]
+    )
     vcMsg = messaging.VehicleConfigMsg().write(vehicleConfigOut)
     mrpControl.vehConfigInMsg.subscribeTo(vcMsg)
 
@@ -694,41 +686,19 @@ def run(showPlots: bool = False):
     # -------------------------------------------------------------------------
     # 7) Set up data recording
     # -------------------------------------------------------------------------
-    numDataPoints = 5000
-    samplingTime = simHelpers.samplingTime(simulationTime, simulationTimeStepDyn, numDataPoints)
+    # Record the tracking error and commands at the FSW rate.
+    attErrorLog = attError.attGuidOutMsg.recorder()
+    deltaHLog = thrDesatControl.deltaHOutMsg.recorder()
+    thrMapLog = thrForceMappingObj.thrForceCmdOutMsg.recorder()
+    onTimeLog = thrDump.thrusterOnTimeOutMsg.recorder()
+    for log in (attErrorLog, deltaHLog, thrMapLog, onTimeLog):
+        sim.AddModelToTask(fswTaskName, log)
 
-    sNavRec = simpleNavObj.attOutMsg.recorder(samplingTime)
-    sim.AddModelToTask(recordTaskName, sNavRec)
-
-    dataRec = busBody.getCenterOfMass().stateOutMsg.recorder(samplingTime)
-    sim.AddModelToTask(recordTaskName, dataRec)
-
-    rwMotorLog = rwMotorTorqueObj.rwMotorTorqueOutMsg.recorder(samplingTime)
-    sim.AddModelToTask(recordTaskName, rwMotorLog)
-
-    attErrorLog = attError.attGuidOutMsg.recorder(samplingTime)
-    sim.AddModelToTask(recordTaskName, attErrorLog)
-
-    deltaHLog  = thrDesatControl.deltaHOutMsg.recorder(samplingTime)
-    sim.AddModelToTask(recordTaskName, deltaHLog)
-
-    thrMapLog = thrForceMappingObj.thrForceCmdOutMsg.recorder(samplingTime)
-    sim.AddModelToTask(recordTaskName, thrMapLog)
-
-    onTimeLog = thrDump.thrusterOnTimeOutMsg.recorder(samplingTime)
-    sim.AddModelToTask(recordTaskName, onTimeLog)
-
-    # Wheel speeds live as individual MuJoCo joint states, so log each separately and column-stack later for plotting
-    rwSpeedLogs = []
-    for i in range(numRWs):
-        rwSpeedLogs.append(RWJoints[i].stateDotOutMsg.recorder(samplingTime))
-        sim.AddModelToTask(recordTaskName, rwSpeedLogs[i])
-
-    # Delivered force at each thruster actuator, logged individually
-    thrForceLogs = []
-    for i in range(numTHRs):
-        thrForceLogs.append(THRActuators[i].actuatorInMsg.recorder(samplingTime))
-        sim.AddModelToTask(recordTaskName, thrForceLogs[i])
+    # Each wheel joint and nozzle actuator has its own output.
+    rwSpeedLogs = [joint.stateDotOutMsg.recorder() for joint in RWJoints]
+    thrForceLogs = [actuator.actuatorInMsg.recorder() for actuator in THRActuators]
+    for log in rwSpeedLogs + thrForceLogs:
+        sim.AddModelToTask(dynTaskName, log)
 
     # -------------------------------------------------------------------------
     # 8) Running simulation
@@ -746,13 +716,12 @@ def run(showPlots: bool = False):
         omega_radps = initialOmegas[i] * macros.RPM
         RWJoints[i].setVelocity(omega_radps)
 
-    # Coast for 10 s before requesting a new momentum check.
-    sim.ConfigureStopTime(macros.sec2nano(10.0))  # [ns]
+    # Stop at the preceding FSW tick so the momentum check runs at 10 s.
+    dumpStart = macros.sec2nano(10.0)  # [ns]
+    sim.ConfigureStopTime(dumpStart - simulationTimeStepFsw)
     sim.ExecuteSimulation()
-
-    # The next FSW update at 11 s writes a fresh delta-H request. A request
-    # timestamped at zero is not recognized as new by thrMomentumDumping.
-    thrDesatControl.Reset(macros.sec2nano(10.0))  # [ns]
+    thrDesatControl.hs_min = 80.0  # [N m s]
+    thrDesatControl.Reset(sim.TotalSim.CurrentNanos)
 
     sim.ConfigureStopTime(simulationTime)
     sim.ExecuteSimulation()
@@ -762,32 +731,33 @@ def run(showPlots: bool = False):
     # -------------------------------------------------------------------------
     dataSigmaBR = attErrorLog.sigma_BR
     dataOmegaBR = attErrorLog.omega_BR_B
-    # Column-stack per-wheel speed logs into a single (numSamples x numRWs) array
-    dataOmegaRW = np.column_stack([np.squeeze(rwSpeedLogs[i].state) for i in range(numRWs)])
     dataDH = deltaHLog.torqueRequestBody
-    dataMap = thrMapLog.thrForce
-    dataOnTime = onTimeLog.OnTimeRequest
+    impulse = thrMapLog.thrForce[-1, :numTHRs]
+    dataOnTime = onTimeLog.OnTimeRequest[:, :numTHRs]
+    dataThr = np.column_stack([log.input for log in thrForceLogs])
 
-    # Gather delivered thruster force logs into list of arrays, one per thruster
-    dataThr = []
-    for i in range(numTHRs):
-        dataThr.append(thrForceLogs[i].input)
+    # Sum the wheel momenta as vectors in the body frame before taking the norm.
+    dataOmegaRW = np.column_stack([log.state for log in rwSpeedLogs])
+    spinAxes_B = np.array([rw.gsHat_B for rw in RWs]).reshape(numRWs, 3)
+    wheelMomentum = dataOmegaRW * np.array([rw.Js for rw in RWs])
+    netMomentum_B = wheelMomentum @ spinAxes_B
 
-    np.set_printoptions(precision=16)
-
-    timeData = rwMotorLog.times() * macros.NANO2MIN
+    fswSeconds = onTimeLog.times() * macros.NANO2SEC
+    dynSeconds = thrForceLogs[0].times() * macros.NANO2SEC
+    fswTime = fswSeconds / 60  # [min]
+    dynTime = dynSeconds / 60  # [min]
 
     # Generating plots
     plt.close("all")
     figureList = {}
-    figureList[fileName + "_attError"] = plot_attitude_error(timeData, dataSigmaBR)
-    figureList[fileName + "_rateError"] = plot_rate_error(timeData, dataOmegaBR)
-    figureList[fileName + "_rwMomenta"] = plot_rw_momenta(timeData, dataOmegaRW, RWs, numRWs)
-    figureList[fileName + "_DH"] = plot_DH(timeData, dataDH)
-    figureList[fileName + "_rwSpeeds"] = plot_rw_speeds(timeData, dataOmegaRW, numRWs)
-    figureList[fileName + "_thrImpulse"] = plot_thrImpulse(timeData, dataMap, numTHRs)
-    figureList[fileName + "_OnTimeReq"] = plot_OnTimeRequest(timeData, dataOnTime, numTHRs)
-    figureList[fileName + "_thrForce"] = plot_thrForce(timeData, dataThr, numTHRs)
+    figureList[fileName + "_attError"] = plot_attitude_error(fswTime, dataSigmaBR)
+    figureList[fileName + "_rateError"] = plot_rate_error(fswTime, dataOmegaBR)
+    figureList[fileName + "_rwMomenta"] = plot_rw_momenta(dynTime, wheelMomentum, netMomentum_B, thrDesatControl.hs_min)
+    figureList[fileName + "_DH"] = plot_DH(fswTime, dataDH)
+    figureList[fileName + "_rwSpeeds"] = plot_rw_speeds(dynTime, dataOmegaRW, numRWs)
+    figureList[fileName + "_thrImpulse"] = plot_thrImpulse(impulse)
+    figureList[fileName + "_OnTimeReq"] = plot_OnTimeRequest(fswSeconds, dataOnTime)
+    figureList[fileName + "_thrForce"] = plot_thrForce(dynSeconds, dataThr, fswSeconds, dataOnTime)
 
     if showPlots:
         plt.show()
