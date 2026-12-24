@@ -16,68 +16,24 @@
 #  OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
 #
 
-
-#
-# Basilisk Scenario Script and Integrated Test
-#
-# Purpose:  Integrated test of the spacecraft(), RWs, simpleNav() and
-#           mrpFeedback() modules.  Illustrates a 6-DOV spacecraft detumbling in orbit
-#           while using the Thrusters to do the attitude control actuation.
 # Author:   Giulio Napolitano
 # Creation Date:  Jan. 7, 2017
-#
 
-
-import inspect
-import os
 import sys
+from pathlib import Path
 
 import pytest
 from Basilisk.utilities import simHelpers
 
-# Get current file path
-filename = inspect.getframeinfo(inspect.currentframe()).filename
-path = os.path.dirname(os.path.abspath(filename))
-
-sys.path.append(path + '/../../examples')
+path = Path(__file__).resolve().parent
+sys.path.append(str(path.parents[1] / "examples"))
 import scenarioAttitudeFeedback2T_TH
 
 
-# uncomment this line is this test is to be skipped in the global unit test run, adjust message as needed
-# @pytest.mark.skipif(conditionstring)
-# uncomment this line if this test has an expected failure, adjust message as needed
-# @pytest.mark.xfail(True)
-
-# The following 'parametrize' function decorator provides the parameters and expected results for each
-#   of the multiple test runs for this test.
 @pytest.mark.parametrize("useDVThrusters", [False, True])
 @pytest.mark.scenarioTest
-
-# provide a unique test method name, starting with test_
 def test_bskAttitudeFeedback2T_TH(show_plots, useDVThrusters):
-    """This function is called by the py.test environment."""
-    # each test method requires a single assert method to be called
-
-    testFailCount = 0  # zero unit test result counter
-    testMessages = []  # create empty array to store test log messages
-
-    try:
-        figureList = scenarioAttitudeFeedback2T_TH.run(show_plots, useDVThrusters)
-        # save the figures to the Doxygen scenario images folder
-        for pltName, plt in list(figureList.items()):
-            simHelpers.saveScenarioFigure(pltName, plt, path)
-
-    except OSError as err:
-        testFailCount += 1
-        testMessages.append("scenarioAttitudeFeedback2T_TH  test are failed.")
-
-    #   print out success message if no error were found
-    if testFailCount == 0:
-        print("PASSED ")
-    else:
-        print(testFailCount)
-        print(testMessages)
-
-    # each test method requires a single assert method to be called
-    # this check below just makes sure no sub-test failures were found
-    assert testFailCount < 1, testMessages
+    """Run attitude control with the dynamic thruster effector and save its figures."""
+    figures = scenarioAttitudeFeedback2T_TH.run(show_plots, useDVThrusters)
+    for name, figure in figures.items():
+        simHelpers.saveScenarioFigure(name, figure, path)
