@@ -33,9 +33,13 @@ bskPath = __path__[0]
 
 
 class BSKDynamicModels:
+    """Configure the dynamics and hardware for one spacecraft.
+
+    :param SimBase: MultiSat simulation.
+    :param dynRate: Dynamics step [s].
+    :param spacecraftIndex: Index of this spacecraft in the formation.
     """
-    Defines the Dynamics class.
-    """
+
     def __init__(self, SimBase, dynRate, spacecraftIndex):
         self.I_sc = None
         self.solarPanelAxis = None
@@ -76,7 +80,6 @@ class BSKDynamicModels:
         SimBase.AddModelToTask(self.taskName, self.simpleNavObject, 100)
         SimBase.AddModelToTask(self.taskName, self.simpleMassPropsObject, 99)
         SimBase.AddModelToTask(self.taskName, self.rwStateEffector, 100)
-        SimBase.AddModelToTask(self.taskName, self.thrusterDynamicEffector, 100)
         SimBase.AddModelToTask(self.taskName, self.solarPanel, 100)
         SimBase.AddModelToTask(self.taskName, self.powerSink, 100)
         SimBase.AddModelToTask(self.taskName, self.powerMonitor, 100)
@@ -160,8 +163,11 @@ class BSKDynamicModels:
         self.rwFactory.addToSpacecraft("RWArray" + str(self.spacecraftIndex), self.rwStateEffector, self.scObject)
 
     def SetThrusterDynEffector(self):
-        """
-        Defines the thruster state effector.
+        """Attach the thruster set to the spacecraft.
+
+        The spacecraft computes thrust during integration. Scenarios that use
+        thrusters schedule the effector to read commands and publish nozzle
+        messages, as shown in :ref:`scenario_StationKeepingMultiSat`.
         """
         location = [[0.0, 0.0, 0.0]]
         direction = [[0.0, 0.0, 1.0]]

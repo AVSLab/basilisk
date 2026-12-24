@@ -88,29 +88,23 @@ environment process.
 
 BSK_MultiSatDynamics file description
 -------------------------------------
-Looking at the :ref:`BSK_MultiSatDynamics` file, it can be observed that the dynamics process for each spacecraft
-consists of one tasks named ``DynamicsTaskX`` where ``X`` represents that spacecraft's index. This task are added to the
-corresponding dynamics process and an instance of a specific object is added.
+For each spacecraft, :ref:`BSK_MultiSatDynamics` creates a task named
+``DynamicsTaskX``, where ``X`` is the spacecraft index. It connects the
+environment's gravity bodies to the :ref:`spacecraft` and configures
+:ref:`simpleNav` and :ref:`reactionWheelStateEffector`. The power model
+uses :ref:`simpleSolarPanel`, :ref:`simplePowerSink`, :ref:`simpleBattery`
+and :ref:`ReactionWheelPower`.
 
-The dynamics class creates a :ref:`spacecraft`, :ref:`simpleNav`, :ref:`reactionWheelStateEffector` and
-:ref:`thrusterDynamicEffector` objects. It also creates a :ref:`fuelTank` module that uses truster information to show
-the status of the onboard fuel tank. Although no attitude guidance and control is implemented in this example, this
-class will be used in other scenarios that make use of those control surfaces (see :ref:`scenario_AttGuidMultiSat` and
-:ref:`scenario_StationKeepingMultiSat`).
-
-The dynamics script also sets up a number of power-related modules such as :ref:`simpleSolarPanel`,
-:ref:`simplePowerSink`, :ref:`simpleBattery` and :ref:`ReactionWheelPower`.
-
-The necessary connections between the environment and dynamics classes are also done in this file, such as adding the
-gravity bodies from the environment into the spacecraft object.
-
-After that, each object is added to the corresponding task. As before, the message names are very important. The
-standardization of these names is the only way to properly connect the environment, dynamics and FSW messages properly.
+The dynamics model attaches a :ref:`thrusterDynamicEffector` to the
+spacecraft and connects it to the :ref:`fuelTank`. This example coasts
+without flight software, so it leaves the thruster set unscheduled.
 
 BSK_MultiSatFsw file description
 --------------------------------
-This file can be added in a similar way to the dynamics file. By adding this file, each spacecraft will have its own FSW
-process with specific guidance modes.
+:ref:`scenario_AttGuidMultiSat` adds :ref:`BSK_MultiSatFsw` to give each
+spacecraft its own pointing modes. :ref:`scenario_StationKeepingMultiSat`
+adds one shared task for all thruster sets. It runs after flight software
+and before the next dynamics step, even when a spacecraft is in standby.
 
 Illustration of Simulation Results
 ----------------------------------

@@ -20,76 +20,72 @@ r"""
 Overview
 --------
 
-This script sets up three 6-DOF spacecraft orbiting the Earth in formation. The goal of this scenario is to
+Three spacecraft orbit Earth in formation. Each follows a pointing
+reference between maneuvers and turns its single nozzle into position
+for each orbit correction. Run the example from
+``examples/MultiSatBskSim/scenariosMultiSat`` with::
 
-#. introduce formation flying control with desired orbital element differences,
-#. evidence how the module can conciliate attitude requests with thruster requirements, and
-#. show how one can choose whether the chief of the formation is a spacecraft or the formation's barycenter.
+    python3 scenario_StationKeepingMultiSat.py
 
-The script is found in the folder ``basilisk/examples/MultiSatBskSim/scenariosMultiSat`` and is executed by using::
+Dynamics and control
+--------------------
 
-      python3 scenario_StationKeepingMultiSat.py
+This example uses the dynamics and flight software from
+:ref:`scenario_AttGuidMultiSat`. Set ``stationKeeping`` to ``"ON"`` for each
+spacecraft that should maneuver. :ref:`spacecraftReconfig` temporarily
+replaces the pointing reference to align the thrust axis for a burn.
+After the burn it passes the original pointing reference through again.
 
-This simulation is based on the :ref:`scenario_AttGuidMultiSat` with the addition of station keeping control. Attitude
-mode requests are processed in the same way as before, but now there is the added complexity of introducing formation
-control, which can influence attitude requests.
+Dynamics advances each spacecraft every 0.2 s. At each 1 s control tick,
+flight software uses the current navigation data to plan the next burn.
+:ref:`BSK_MultiSatFsw` gets the nozzle geometry and thrust limits from
+the same factory that built the thrusters in :ref:`BSK_MultiSatDynamics`.
 
-The user can choose whether to use the zeroth index spacecraft or the formation's barycenter as the formation's chief.
-On that note, some geometries are not possible when using the barycenter as a reference point for the formation. This is
-because the barycenter is influenced by the spacecraft reorienting themselves, and so only some geometries are feasible.
-Failure to take this into account results in the spacecraft continuously correcting their orbits without ever
-converging.
+One shared 1 Hz task runs after all spacecraft finish their flight
+software updates. Each thruster set reads its command for the next
+interval and publishes the force from the completed dynamics step.
+Vizard runs last in the same task so it sees all three nozzle updates.
 
-For simplicity, the script plots only the information related to one of the spacecraft, despite logging the necessary
-information for all spacecraft in the simulation.
+The task runs in a separate process so it stays active when a spacecraft
+enters ``standby``. Standby suspends attitude control and station keeping.
+A burn already in progress finishes at its scheduled cutoff, even if
+the pointing mode changes. The example switches modes between burns.
 
-Custom Dynamics Configurations Instructions
--------------------------------------------
+The shared task also records the attitude reference, tracking error and
+wheel torque commands every 10 s. These samples stay aligned with the
+navigation data even when standby disables the attitude control tasks.
 
-The dynamics modules required for this scenario are the same used in :ref:`scenario_BasicOrbitMultiSat` and
-:ref:`scenario_AttGuidMultiSat`. However, this example takes full advantage of all the features of the dynamics class,
-which includes thrusters for orbit corrections.
+The plots sample applied thrust and fuel mass at 5 Hz. For spacecraft 1's
+first burn, commanded at 2633 s, the first nonzero force sample is at
+2633.2 s. The next Vizard frame shows the burn at 2634 s.
 
-Custom FSW Configurations Instructions
---------------------------------------
+Choosing a chief
+----------------
 
-As stated in the previous section, the :ref:`BSK_MultiSatFsw` class used in this example is the same as the one used in
-:ref:`scenario_AttGuidMultiSat`. The main difference is that the station keeping module is now used, which allows for
-relative orbit geometry control.
+With ``relativeNavigation=False``, spacecraft 0 is the chief and only
+spacecraft 1 and 2 maneuver. With ``relativeNavigation=True``, all three
+maneuver relative to the formation barycenter. Each burn then also
+moves the reference used by the other spacecraft.
 
-If no station keeping is desired, then the FSW stack works exactly as in :ref:`scenario_AttGuidMultiSat`. However, if
-station keeping is set properly, the FSW events work as follows. First, the attitude reference is set given the pointing
-requirements. Then, the station keeping module computes the information regarding the necessary corrective burns, such
-as point in orbit, duration, thrust, attitude requirements, etc. With this information, the module then chooses whether
-the spacecraft is in a point in orbit where a burn is required. If it is, the attitude reference from the pointing
-requirement is overruled in favor of the necessary attitude to complete the current burn. If it is not, the reference
-attitude passes through unchanged.
-
-The control law used to drive the formation to its intended orbital element differences is guaranteed to converge if the
-chief has Keplerian motion. This might not be the case when the chief is the formation's barycenter, as its orbital
-elements change in accordance to how each spacecraft is maneuvering. One way to help with convergence is to make sure
-that the barycenter has invariant orbital elements. This can be achieved by guaranteeing that the following equation
-holds:
+For small offsets, choose target element differences :math:`\Delta oe_i`
+whose mass-weighted sum vanishes. This keeps the targets consistent
+with the barycenter to first order.
 
 .. math::
-    \sum_i m_i\Delta oe_i = 0
 
-Activation of the station keeping mode is done through the ``stationKeeping`` flag. If set to ``True``, formation
-control will be activated.
+    \sum_i m_i\,\Delta oe_i = 0
 
-Due to the fact that the ``spacecraftReconfig`` module only accepts messages of the type :ref:`attRefMsgPayload`, the
-``locationPointing`` module always outputs a reference message and the ``attTrackingError`` module is always called,
-unlike how it happens in :ref:`scenario_AttGuidMultiSat`.
+For example, spacecraft 0 and 1 start with equal masses and request
+opposite eccentricity offsets of -0.005 and +0.005. Spacecraft 2
+requests zero eccentricity offset.
 
 Illustration of Simulation Results
 ----------------------------------
 
-Since three spacecraft are simulated, and to prevent excessively busy plots, only the information pertaining to one
-spacecraft is plotted per simulation.
+The attitude, power and propulsion plots show spacecraft 1. The orbit
+plots show the formation with spacecraft 0 as chief::
 
-::
-
-    show_plots = True, numberSpacecraft=3, relativeNavigation=False
+    run(showPlots=True, numberSpacecraft=3, relativeNavigation=False)
 
 .. image:: /_images/Scenarios/scenario_StationKeepingMultiSat_attitude.svg
    :align: center
@@ -118,8 +114,15 @@ spacecraft is plotted per simulation.
 .. image:: /_images/Scenarios/scenario_StationKeepingMultiSat_orbits.svg
    :align: center
 
+In the Hill frame, spacecraft 0 stays at the origin. The curves trace
+spacecraft 1 and 2 relative to this moving reference.
+
 .. image:: /_images/Scenarios/scenario_StationKeepingMultiSat_relativeOrbits.svg
    :align: center
+
+Spacecraft 1 starts with nearly the same eccentricity as the chief.
+The first two burns bring the eccentricity difference close to the
+requested +0.005. A smaller residual remains in the mean anomaly.
 
 .. image:: /_images/Scenarios/scenario_StationKeepingMultiSat_oeDifferences.svg
    :align: center
@@ -129,6 +132,10 @@ spacecraft is plotted per simulation.
 
 .. image:: /_images/Scenarios/scenario_StationKeepingMultiSat_fuel.svg
    :align: center
+
+Each drop in fuel mass corresponds to a burn at full thrust (116 N).
+The final burn lasts about 12 s. Sampling fuel and thrust at the dynamics
+rate resolves this short correction.
 
 .. image:: /_images/Scenarios/scenario_StationKeepingMultiSat_thrustPercentage.svg
    :align: center
@@ -162,21 +169,26 @@ import BSK_MultiSatFsw
 # Import plotting files for your scenario
 import BSK_MultiSatPlotting as plt
 
-# Create your own scenario child class
+
 class scenario_StationKeepingFormationFlying(BSKSim, BSKScenario):
     def __init__(self, numberSpacecraft, relativeNavigation):
         super(scenario_StationKeepingFormationFlying, self).__init__(
-            numberSpacecraft, relativeNavigation=relativeNavigation, fswRate=1, dynRate=1, envRate=1, relNavRate=1)
+            numberSpacecraft, relativeNavigation=relativeNavigation,
+            fswRate=1, dynRate=0.2, envRate=1, relNavRate=1)  # [s]
         self.name = 'scenario_StationKeepingFormationFlying'
 
-        # Connect the environment, dynamics and FSW classes. It is crucial that these are set in the order specified, as
-        # some connects made imply that some modules already exist
         self.set_EnvModel(BSK_EnvironmentEarth)
         self.set_DynModel([BSK_MultiSatDynamics] * numberSpacecraft)
         self.set_FswModel([BSK_MultiSatFsw] * numberSpacecraft)
 
+        # Run after all FSW processes (priority 100), even when a spacecraft is in standby.
+        self.thrusterTaskName = "thrusterTask"
+        thrusterProc = self.CreateNewProcess("ThrusterProcess", 50)
+        thrusterProc.addTask(self.CreateNewTask(self.thrusterTaskName, macros.sec2nano(self.fswRate)))
+        for model in self.DynModels:
+            self.AddModelToTask(self.thrusterTaskName, model.thrusterDynamicEffector, 1)
+
         # declare empty class variables
-        self.samplingTime = []
         self.snTransLog = []
         self.snAttLog = []
         self.attErrorLog = []
@@ -187,9 +199,8 @@ class scenario_StationKeepingFormationFlying(BSKSim, BSKScenario):
         self.psLog = []
         self.pmLog = []
         self.rwLogs = [[] for _ in range(self.numberSpacecraft)]
-        self.rwPowerLogs = [[] for _ in range(self.numberSpacecraft)]
         self.fuelLog = []
-        self.thrLogs = [[] for _ in range(self.numberSpacecraft)]
+        self.thrustLog = []
         self.chiefTransLog = None
 
         # declare empty containers for orbital elements
@@ -200,26 +211,15 @@ class scenario_StationKeepingFormationFlying(BSKSim, BSKScenario):
         self.log_outputs(relativeNavigation)
 
         if vizSupport.vizFound:
-            # if this scenario is to interface with the BSK Viz, uncomment the following line
-            DynModelsList = []
-            rwStateEffectorList = []
-            thDynamicEffectorList = []
-            for i in range(self.numberSpacecraft):
-                DynModelsList.append(self.DynModels[i].scObject)
-                rwStateEffectorList.append(self.DynModels[i].rwStateEffector)
-                thDynamicEffectorList.append([self.DynModels[i].thrusterDynamicEffector])
-
-            gsList = []
-            # Initialize the vizPanels list before the loop
             self.vizPanels = []
-            for i in range(self.numberSpacecraft):
+            for model in self.DynModels:
                 batteryPanel = vizSupport.vizInterface.GenericStorage()
                 batteryPanel.label = "Battery"
                 batteryPanel.units = "Ws"
                 batteryPanel.color = vizSupport.vizInterface.IntVector(vizSupport.toRGBA255("red") + vizSupport.toRGBA255("lightgreen"))
                 batteryPanel.thresholds = vizSupport.vizInterface.IntVector([20])
                 batteryInMsg = messaging.PowerStorageStatusMsgReader()
-                batteryInMsg.subscribeTo(self.DynModels[i].powerMonitor.batPowerOutMsg)
+                batteryInMsg.subscribeTo(model.powerMonitor.batPowerOutMsg)
                 batteryPanel.batteryStateInMsg = batteryInMsg
 
                 tankPanel = vizSupport.vizInterface.GenericStorage()
@@ -227,26 +227,25 @@ class scenario_StationKeepingFormationFlying(BSKSim, BSKScenario):
                 tankPanel.units = "kg"
                 tankPanel.color = vizSupport.vizInterface.IntVector(vizSupport.toRGBA255("cyan"))
                 tankInMsg = messaging.FuelTankMsgReader()
-                tankInMsg.subscribeTo(self.DynModels[i].fuelTankStateEffector.fuelTankOutMsg)
+                tankInMsg.subscribeTo(model.fuelTankStateEffector.fuelTankOutMsg)
                 tankPanel.fuelTankStateInMsg = tankInMsg
 
-                # Append panels to the class-level list
-                self.vizPanels.append(batteryPanel)
-                self.vizPanels.append(tankPanel)
-                gsList.append([batteryPanel, tankPanel])
+                self.vizPanels.append([batteryPanel, tankPanel])
 
-            viz = vizSupport.enableUnityVisualization(self, self.DynModels[0].taskName, DynModelsList
-                                                      # , saveFile=__file__
-                                                      , rwEffectorList=rwStateEffectorList
-                                                      , thrEffectorList=thDynamicEffectorList
-                                                      , genericStorageList=gsList
-                                                      )
+            # Sample all spacecraft after the final thruster update.
+            viz = vizSupport.enableUnityVisualization(
+                self, self.thrusterTaskName, [model.scObject for model in self.DynModels],
+                # saveFile=__file__,
+                rwEffectorList=[model.rwStateEffector for model in self.DynModels],
+                thrEffectorList=[[model.thrusterDynamicEffector] for model in self.DynModels],
+                genericStorageList=self.vizPanels,
+            )
             viz.settings.showSpacecraftLabels = True
             viz.settings.orbitLinesOn = 2  # show osculating relative orbit trajectories
             viz.settings.mainCameraTarget = "sat-1"
             viz.liveSettings.relativeOrbitChief = "sat-0"  # set the chief for relative orbit trajectory
-            for i in range(self.numberSpacecraft):
-                vizSupport.setInstrumentGuiSetting(viz, spacecraftName=self.DynModels[i].scObject.ModelTag,
+            for model in self.DynModels:
+                vizSupport.setInstrumentGuiSetting(viz, spacecraftName=model.scObject.ModelTag,
                                                    showGenericStoragePanel=True)
 
     def configure_initial_conditions(self):
@@ -294,9 +293,9 @@ class scenario_StationKeepingFormationFlying(BSKSim, BSKScenario):
         FswModels = self.get_FswModel()
 
         # Set the sampling time
-        self.samplingTime = macros.sec2nano(10)
+        self.samplingTime = macros.sec2nano(10)  # [ns]
 
-        # Log the barycentre's position and velocity
+        # Log the barycenter's position and velocity
         if relativeNavigation:
             self.chiefTransLog = self.relativeNavigationModule.transOutMsg.recorder(self.samplingTime)
             self.AddModelToTask(self.relativeNavigationTaskName, self.chiefTransLog)
@@ -310,29 +309,23 @@ class scenario_StationKeepingFormationFlying(BSKSim, BSKScenario):
             self.AddModelToTask(DynModels[spacecraft].taskName, self.snTransLog[spacecraft])
             self.AddModelToTask(DynModels[spacecraft].taskName, self.snAttLog[spacecraft])
 
-            # log the reference messages
+            # Sample after FSW on the shared task so standby leaves no gaps in the plots.
             self.attRefLog.append(FswModels[spacecraft].attRefMsg.recorder(self.samplingTime))
-            self.AddModelToTask(DynModels[spacecraft].taskName, self.attRefLog[spacecraft])
-
-            # log the attitude error messages
             self.attErrorLog.append(FswModels[spacecraft].attGuidMsg.recorder(self.samplingTime))
-            self.AddModelToTask(DynModels[spacecraft].taskName, self.attErrorLog[spacecraft])
-
-            # log the RW torque messages
             self.rwMotorLog.append(
                 FswModels[spacecraft].rwMotorTorque.rwMotorTorqueOutMsg.recorder(self.samplingTime))
-            self.AddModelToTask(DynModels[spacecraft].taskName, self.rwMotorLog[spacecraft])
+            self.AddModelToTask(self.thrusterTaskName, self.attRefLog[spacecraft])
+            self.AddModelToTask(self.thrusterTaskName, self.attErrorLog[spacecraft])
+            self.AddModelToTask(self.thrusterTaskName, self.rwMotorLog[spacecraft])
 
             # log the RW wheel speed information
             self.rwSpeedLog.append(DynModels[spacecraft].rwStateEffector.rwSpeedOutMsg.recorder(self.samplingTime))
             self.AddModelToTask(DynModels[spacecraft].taskName, self.rwSpeedLog[spacecraft])
 
-            # log addition RW information (power, etc)
+            # Record the applied wheel torques.
             for item in range(DynModels[spacecraft].numRW):
                 self.rwLogs[spacecraft].append(DynModels[spacecraft].rwStateEffector.rwOutMsgs[item].recorder(self.samplingTime))
-                self.rwPowerLogs[spacecraft].append(DynModels[spacecraft].rwPowerList[item].nodePowerOutMsg.recorder(self.samplingTime))
                 self.AddModelToTask(DynModels[spacecraft].taskName, self.rwLogs[spacecraft][item])
-                self.AddModelToTask(DynModels[spacecraft].taskName, self.rwPowerLogs[spacecraft][item])
 
             # log the remaining power modules
             self.spLog.append(DynModels[spacecraft].solarPanel.nodePowerOutMsg.recorder(self.samplingTime))
@@ -342,14 +335,12 @@ class scenario_StationKeepingFormationFlying(BSKSim, BSKScenario):
             self.AddModelToTask(DynModels[spacecraft].taskName, self.psLog[spacecraft])
             self.AddModelToTask(DynModels[spacecraft].taskName, self.pmLog[spacecraft])
 
-            # log fuel information
-            self.fuelLog.append(DynModels[spacecraft].fuelTankStateEffector.fuelTankOutMsg.recorder(self.samplingTime))
-            self.AddModelToTask(DynModels[spacecraft].taskName, self.fuelLog[spacecraft])
-
-            # log thruster information
-            for item in range(DynModels[spacecraft].numThr):
-                self.thrLogs[spacecraft].append(DynModels[spacecraft].thrusterDynamicEffector.thrusterOutMsgs[item].recorder(self.samplingTime))
-                self.AddModelToTask(DynModels[spacecraft].taskName, self.thrLogs[spacecraft][item])
+            # Sample fuel and applied force after every 0.2 s dynamics step.
+            model = DynModels[spacecraft]
+            self.fuelLog.append(model.fuelTankStateEffector.fuelTankOutMsg.recorder())
+            self.thrustLog.append(model.thrusterDynamicEffector.logger("forceExternal_B"))
+            self.AddModelToTask(model.taskName, self.fuelLog[spacecraft])
+            self.AddModelToTask(model.taskName, self.thrustLog[spacecraft])
 
     def pull_outputs(self, showPlots, relativeNavigation, spacecraftIndex):
         # Process outputs
@@ -369,24 +360,17 @@ class scenario_StationKeepingFormationFlying(BSKSim, BSKScenario):
         dataOmegaRN_N = self.attRefLog[spacecraftIndex].omega_RN_N
         dataFuelMass = self.fuelLog[spacecraftIndex].fuelMass
 
-        # Save RW information
-        dataRW = []
-        dataRWPower = []
-        for item in range(DynModels[spacecraftIndex].numRW):
-            dataRW.append(self.rwLogs[spacecraftIndex][item].u_current)
-            dataRWPower.append(self.rwPowerLogs[spacecraftIndex][item].netPower)
+        dataRW = [log.u_current for log in self.rwLogs[spacecraftIndex]]
 
-        # Save thrusters information
-        dataThrust = []
-        dataThrustPercentage = []
-        for item in range(DynModels[spacecraftIndex].numThr):
-            dataThrust.append(self.thrLogs[spacecraftIndex][item].thrustForce_B)
-            dataThrustPercentage.append(self.thrLogs[spacecraftIndex][item].thrustFactor)
+        # Each spacecraft has one nozzle, so the force magnitude is its thrust.
+        thrust = self.thrustLog[spacecraftIndex]
+        thrustTime = thrust.times() * macros.NANO2MIN
+        maxThrust = DynModels[spacecraftIndex].thrusterDynamicEffector.thrusterData[0].MaxThrust
+        thrustFraction = np.linalg.norm(thrust.forceExternal_B, axis=1) / maxThrust
 
         # Save power info
         supplyData = self.spLog[spacecraftIndex].netPower
         sinkData = self.psLog[spacecraftIndex].netPower
-        storageData = self.pmLog[spacecraftIndex].storageLevel
         netData = self.pmLog[spacecraftIndex].currentNetPower
 
         # Retrieve the time info
@@ -404,11 +388,8 @@ class scenario_StationKeepingFormationFlying(BSKSim, BSKScenario):
         dataOmegaRN_B = np.array(dataOmegaRN_B)
 
         # Extract position and velocity information for all spacecraft
-        r_BN_N = []
-        v_BN_N = []
-        for i in range(self.numberSpacecraft):
-            r_BN_N.append(self.snTransLog[i].r_BN_N)
-            v_BN_N.append(self.snTransLog[i].v_BN_N)
+        r_BN_N = [log.r_BN_N for log in self.snTransLog]
+        v_BN_N = [log.v_BN_N for log in self.snTransLog]
 
         # Extract position and velocity information of the chief
         if relativeNavigation:
@@ -418,18 +399,12 @@ class scenario_StationKeepingFormationFlying(BSKSim, BSKScenario):
             dataChiefPosition = r_BN_N[0]
             dataChiefVelocity = v_BN_N[0]
 
-        # Compute the relative position in the Hill frame
+        # Spacecraft 0 is a deputy only when the barycenter is the chief.
+        firstDeputy = 0 if relativeNavigation else 1
         dr = []
-        if relativeNavigation:
-            for i in range(self.numberSpacecraft):
-                rd = np.array([orbitalMotion.rv2hill(dataChiefPosition[item], dataChiefVelocity[item], r_BN_N[i][item],
-                                                     v_BN_N[i][item])[0] for item in range(simLength)])
-                dr.append(rd)
-        else:
-            for i in range(1, self.numberSpacecraft):
-                rd = np.array([orbitalMotion.rv2hill(dataChiefPosition[item], dataChiefVelocity[item], r_BN_N[i][item],
-                                                     v_BN_N[i][item])[0] for item in range(simLength)])
-                dr.append(rd)
+        for i in range(firstDeputy, self.numberSpacecraft):
+            states = zip(dataChiefPosition, dataChiefVelocity, r_BN_N[i], v_BN_N[i])
+            dr.append(np.array([orbitalMotion.rv2hill(rc, vc, rd, vd)[0] for rc, vc, rd, vd in states]))
 
         # Compute the orbital element differences between the spacecraft and the chief
         oed = np.empty((simLength, 6))
@@ -467,11 +442,11 @@ class scenario_StationKeepingFormationFlying(BSKSim, BSKScenario):
         plt.plot_rw_motor_torque(timeLineSetMin, dataUsReq, dataRW, DynModels[spacecraftIndex].numRW, 7)
         plt.plot_rw_speeds(timeLineSetMin, dataOmegaRW, DynModels[spacecraftIndex].numRW, 8)
         plt.plot_orbits(r_BN_N, self.numberSpacecraft, 9)
-        plt.plot_relative_orbits(dr, len(dr), 10)
+        plt.plot_relative_orbits(dr, self.numberSpacecraft, 10, firstDeputy=firstDeputy)
         plt.plot_orbital_element_differences(timeLineSetSec / T, oed, 11)
         plt.plot_power(timeLineSetMin, netData, supplyData, sinkData, 12)
-        plt.plot_fuel(timeLineSetMin, dataFuelMass, 13)
-        plt.plot_thrust_percentage(timeLineSetMin, dataThrustPercentage, DynModels[spacecraftIndex].numThr, 14)
+        plt.plot_fuel(thrustTime, dataFuelMass, 13)
+        plt.plot_thrust_percentage(thrustTime, [thrustFraction], 1, 14)
 
         figureList = {}
         if showPlots:
@@ -490,7 +465,11 @@ class scenario_StationKeepingFormationFlying(BSKSim, BSKScenario):
 
 
 def runScenario(scenario, relativeNavigation):
-    # Get the environment model
+    """Run the two pointing modes with spacecraft 0 or the barycenter as chief.
+
+    :param scenario: Configured three-spacecraft simulation.
+    :param relativeNavigation: Use the formation barycenter as chief.
+    """
     EnvModel = scenario.get_EnvModel()
 
     # Configure initial FSW attitude modes
@@ -543,14 +522,12 @@ def runScenario(scenario, relativeNavigation):
 
 
 def run(showPlots, numberSpacecraft, relativeNavigation):
-    """
-    The scenarios can be run with the followings setups parameters:
+    """Run the station-keeping example.
 
-    Args:
-        showPlots (bool): Determines if the script should display plots
-        numberSpacecraft (int): Number of spacecraft in the simulation
-        relativeNavigation (bool): Determines if the formation's chief is the barycenter or the zeroth index spacecraft
-
+    :param showPlots: Display the figures.
+    :param numberSpacecraft: Use three spacecraft for the configured formation.
+    :param relativeNavigation: Use the barycenter as chief if true and spacecraft 0 otherwise.
+    :return: A dictionary of figures when running without display, otherwise an empty dictionary.
     """
 
     # Configure a scenario in the base simulation

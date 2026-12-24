@@ -16,8 +16,6 @@
 #  OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
 #
 
-import itertools
-
 import numpy as np
 from Basilisk.architecture import messaging
 from Basilisk.fswAlgorithms import (
@@ -28,12 +26,23 @@ from Basilisk.fswAlgorithms import (
     rwMotorTorque,
     spacecraftReconfig,
 )
-from Basilisk.utilities import deprecated, fswSetupThrusters
 from Basilisk.utilities import macros as mc
 
 
 class BSKFswModels:
-    """Defines the FSW class"""
+    """Configure pointing and station keeping for one spacecraft.
+
+    In each pointing mode, ``trackingErrorTask`` computes the attitude error
+    before ``mrpFeedbackRWsTask`` commands the reaction wheels.
+    Standby disables both tasks and suspends station keeping.
+    :ref:`scenario_StationKeepingMultiSat` schedules the thrusters separately
+    so they keep updating in standby.
+
+    :param SimBase: MultiSat simulation.
+    :param fswRate: Flight software update period [s].
+    :param spacecraftIndex: Index of this spacecraft in the formation.
+    """
+
     def __init__(self, SimBase, fswRate, spacecraftIndex):
         # define empty class variables
         self.spacecraftIndex = spacecraftIndex
@@ -114,8 +123,6 @@ class BSKFswModels:
         # Create events to be called for triggering GN&C maneuvers
         SimBase.fswProc[spacecraftIndex].disableAllTasks()
 
-        # The standby event should not be active while the station keeping mode is also active. Standby mode disables
-        # attitude control and therefore the attitude cannot be corrected for orbital correction burns.
         SimBase.createNewEvent(
             "initiateStandby_" + str(spacecraftIndex),
             self.processTasksTimeStep,
@@ -189,12 +196,14 @@ class BSKFswModels:
             ),
         )
 
+        # Standby disables attitude control, so the spacecraft cannot align for a new burn.
         SimBase.createNewEvent(
             "initiateStationKeeping_" + str(spacecraftIndex),
             self.processTasksTimeStep,
             True,
             conditionFunction=lambda self: (
                 self.FSWModels[spacecraftIndex].stationKeeping == "ON"
+                and self.FSWModels[spacecraftIndex].modeRequest != "standby"
             ),
             actionFunction=lambda self: (
                 self.enableTask(f"spacecraftReconfigTask{spacecraftIndex}"),
@@ -292,23 +301,18 @@ class BSKFswModels:
         self.mrpFeedbackRWs.guidInMsg.subscribeTo(self.attGuidMsg)
 
     def SetRWConfigMsg(self, SimBase):
+        """Use the reaction wheel configuration from this spacecraft's dynamics.
+
+        :param SimBase: MultiSat simulation.
         """
-        Imports the RWs configuration information.
-        """
-        # Configure RW pyramid exactly as it is in the Dynamics (i.e. FSW with perfect knowledge)
-        # the same msg is used here for both spacecraft
         self.fswRwConfigMsg = SimBase.DynModels[self.spacecraftIndex].rwFactory.getConfigMessage()
 
     def SetThrustersConfigMsg(self, SimBase):
+        """Use the nozzle positions, directions and thrust limits from dynamics.
+
+        :param SimBase: MultiSat simulation.
         """
-        Imports the thrusters configuration information.
-        """
-        fswSetupThrusters.clearSetup()
-        for key, th in SimBase.DynModels[self.spacecraftIndex].thrusterFactory.thrusterList.items():
-            loc_B_tmp = list(itertools.chain.from_iterable(th.thrLoc_B))
-            dir_B_tmp = list(itertools.chain.from_iterable(th.thrDir_B))
-            fswSetupThrusters.create(loc_B_tmp, dir_B_tmp, th.MaxThrust)
-        self.fswThrusterConfigMsg = fswSetupThrusters.writeConfigMessage()
+        self.fswThrusterConfigMsg = SimBase.DynModels[self.spacecraftIndex].thrusterFactory.getConfigMessage()
 
     def SetRWMotorTorque(self):
         """
@@ -352,13 +356,10 @@ class BSKFswModels:
             self.spacecraftReconfig.onTimeOutMsg)
 
     def zeroGateWayMsgs(self):
-        """Zero all FSW gateway message payloads"""
+        """Clear attitude commands while allowing an accepted burn to finish."""
         self.attRefMsg.write(messaging.AttRefMsgPayload())
         self.attGuidMsg.write(messaging.AttGuidMsgPayload())
-
-        # Zero all actuator commands
         self.rwMotorTorque.rwMotorTorqueOutMsg.write(messaging.ArrayMotorTorqueMsgPayload())
-        self.spacecraftReconfig.onTimeOutMsg.write(messaging.THRArrayOnTimeCmdMsgPayload())
 
         # If CMGs are present in the configuration:
         # self.cmgCmdMsg.write(messaging.CMGCmdMsgPayload())
