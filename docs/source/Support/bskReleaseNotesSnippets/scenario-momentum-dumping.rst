@@ -1,0 +1,2 @@
+- Fixed :ref:`scenarioMomentumDumping` to start desaturation at 10 s, apply commands before the next dynamics step and allocate impulses about the spacecraft center of mass. The example now uses Earth-only point-mass gravity, plots the net wheel momentum without integer truncation and shows the two firings 100 s apart.
+- Fixed :ref:`scenarioMomentumDumpingMuJoCo` to fire at 10 s and 110 s, allocate impulses about the modeled center of mass and hold thrust constant throughout each 10 ms dynamics step.

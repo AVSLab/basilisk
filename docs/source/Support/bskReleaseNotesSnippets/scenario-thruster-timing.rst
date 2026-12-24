@@ -1,0 +1,8 @@
+- Fixed the command order in :ref:`scenarioAttitudeFeedback2T_TH` and :ref:`scenarioAttitudeFeedback2T_stateEffTH` so short thruster pulses take effect at their requested times.
+- :ref:`scenarioBasicOrbitStream` now requests one step of thrust at a time and accepts ``x`` immediately, even while paused. Vizard shows thrust and motion from the same step. The semimajor axis plot now uses elapsed time.
+- Fixed burn timing in :ref:`scenarioOrbitManeuverTH` and accounted for the thruster response when centering the circularization impulse on apogee.
+- MultiSat scenarios using :ref:`BSK_MultiSatDynamics` must schedule thruster sets explicitly to read commands or publish nozzle telemetry.
+- :ref:`scenario_StationKeepingMultiSat` runs all thruster sets and Vizard in one shared 1 Hz task after flight software. Standby suspends new maneuvers while accepted burns finish and nozzle telemetry continues.
+- The :ref:`scenario_StationKeepingMultiSat` plots show applied thrust and fuel mass at 5 Hz, current guidance and the correct deputy numbers in the Hill frame.
+- Reduced the dynamics step in :ref:`scenario_StationKeepingMultiSat` and :ref:`scenarioFormationReconfig` to improve burn impulse accuracy.
+- The ``run()`` function in :ref:`scenarioFormationReconfig` now returns the figure dictionary directly. Callers that unpacked the seven-item tuple should assign the result to a single variable.
