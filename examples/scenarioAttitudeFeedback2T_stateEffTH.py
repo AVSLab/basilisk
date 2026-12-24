@@ -20,21 +20,27 @@ r"""
 Overview
 --------
 
-This scenario is an exact replica of :ref:`scenarioAttitudeFeedback2T_TH`. The only difference lies in the fact that
-this scenario uses the :ref:`thrusterStateEffector` module instead of :ref:`thrusterDynamicEffector`. The performance
-and results should be nearly identical to the original scenario, with the small difference that the thrusters do not
-have an on-off behavior, but instead behave like a first-order filter. For more information on the scenario setup, see
-:ref:`scenarioAttitudeFeedback2T_TH`.
+This example uses the two tasks and control law from :ref:`scenarioAttitudeFeedback2T_TH`.
+At each 0.5 s control tick, navigation uses the latest completed spacecraft state.
+Flight software runs first so :ref:`thrusterStateEffector` reads each command at its
+write time, after the spacecraft has completed the preceding step.
 
-To show that the :ref:`thrusterStateEffector` thruster module works with variable time step integrators, this scenario
-uses an RKF78 integrator instead of the usual RK4.
+The state effector models a first-order response with a 1 s time
+constant. It averages the force over each 0.1 s dynamics step, including
+pulses shorter than the step. The RKF78 integrator uses this force when
+advancing the spacecraft. The last plot samples the instantaneous force
+at each control tick, just before the new command takes effect.
 
 Illustration of Simulation Results
 ----------------------------------
 
 ::
 
-    show_plots = True, useDVThrusters = False
+    run(show_plots=True, useDVThrusters=False)
+
+The eight normally off attitude thrusters control all three axes.
+Compare the last two plots. A short pulse begins to open a nozzle,
+and the force decays gradually after the command ends.
 
 .. image:: /_images/Scenarios/scenarioAttitudeFeedback2T_stateEffTH10.svg
    :align: center
@@ -57,7 +63,13 @@ Illustration of Simulation Results
 
 ::
 
-    show_plots = True, useDVThrusters = True
+    run(show_plots=True, useDVThrusters=True)
+
+The six normally on delta-v thrusters control only the x and y axes.
+The first two 2 s requests hold the nozzles on during startup. Later
+0.55 s requests also cover a full 0.5 s control period. Each new
+command replaces the previous one. The force approaches 22 N per
+nozzle between reductions in thrust.
 
 .. image:: /_images/Scenarios/scenarioAttitudeFeedback2T_stateEffTH11.svg
    :align: center
@@ -82,9 +94,8 @@ Illustration of Simulation Results
 #
 # Basilisk Scenario Script and Integrated Test
 #
-# Purpose:  Integrated test of the spacecraft(), extForceTorque, simpleNav(), thrusterDynamicEffector() and
-#           mrpFeedback() modules.  Illustrates a 6-DOV spacecraft detumbling in orbit, while using thrusters
-#           to do the attitude control actuation.
+# Purpose:  Integrated test of the spacecraft(), extForceTorque, simpleNav(), thrusterStateEffector() and
+#           mrpFeedback() modules. Illustrates how thrusters detumble a spacecraft in orbit.
 # Author: João Vaz Carneiro
 # Creation Date:  July 27, 2022
 #
@@ -93,9 +104,6 @@ import os
 
 import matplotlib.pyplot as plt
 import numpy as np
-# The path to the location of Basilisk
-# Used to get the location of supporting data.
-from Basilisk import __path__
 # import message declarations
 from Basilisk.architecture import messaging
 from Basilisk.fswAlgorithms import attTrackingError
@@ -112,7 +120,6 @@ from Basilisk.simulation import svIntegrators
 from Basilisk.simulation import thrusterStateEffector
 # import general simulation support files
 from Basilisk.utilities import SimulationBaseClass
-from Basilisk.utilities import fswSetupThrusters
 from Basilisk.utilities import macros
 from Basilisk.utilities import orbitalMotion
 from Basilisk.utilities import simIncludeGravBody
@@ -121,7 +128,6 @@ from Basilisk.utilities import simIncludeThruster
 from Basilisk.utilities import vizSupport
 from Basilisk.utilities import simHelpers
 
-bskPath = __path__[0]
 fileName = os.path.basename(os.path.splitext(__file__)[0])
 
 
@@ -154,7 +160,7 @@ def plot_requested_torque(timeDataFSW, dataLr):
     """Plot the commanded attitude control torque."""
     plt.figure(3)
     for idx in range(3):
-        plt.plot(timeDataFSW, dataLr[:, idx],
+        plt.step(timeDataFSW, dataLr[:, idx], where="post",
                  color=simHelpers.getLineColor(idx, 3),
                  label='$L_{r,' + str(idx) + '}$')
     plt.legend(loc='lower right')
@@ -163,49 +169,47 @@ def plot_requested_torque(timeDataFSW, dataLr):
 
 
 def plot_thrForce(timeDataFSW, dataMap, numTh):
-    """Plot the Thruster force values."""
+    """Plot the requested change in thrust from each nozzle's base state."""
     plt.figure(4)
     for idx in range(numTh):
-        plt.plot(timeDataFSW, dataMap[:, idx],
+        plt.step(timeDataFSW, dataMap[:, idx], where="post",
                  color=simHelpers.getLineColor(idx, numTh),
-                 label=r'$thrForce_{' + str(idx) + r'}$')
-    plt.legend(loc='lower right')
+                 label=f"TH{idx + 1}")
+    plt.legend(ncol=4, loc="best")
     plt.xlabel('Time [min]')
-    plt.ylabel('Force requested [N]')
+    plt.ylabel(r'Requested $\Delta F$ [N]')
 
 
 def plot_OnTimeRequest(timeDataFSW, dataSchm, numTh):
     """Plot the thruster on time requests."""
     plt.figure(5)
     for idx in range(numTh):
-        plt.plot(timeDataFSW, dataSchm[:, idx],
+        plt.step(timeDataFSW, dataSchm[:, idx], where="post",
                  color=simHelpers.getLineColor(idx, numTh),
-                 label=r'$OnTimeRequest_{' + str(idx) + r'}$')
-    plt.legend(loc='lower right')
+                 label=f"TH{idx + 1}")
+    plt.legend(ncol=4, loc="best")
     plt.xlabel('Time [min]')
-    plt.ylabel('OnTimeRequest [sec]')
+    plt.ylabel('Requested on-time [s]')
 
 
 def plot_trueThrForce(timeDataFSW, dataMap, numTh):
-    """Plot the Thruster force values."""
+    """Plot the instantaneous nozzle forces."""
     plt.figure(6)
     for idx in range(numTh):
         plt.plot(timeDataFSW, dataMap[:, idx],
                  color=simHelpers.getLineColor(idx, numTh),
-                 label=r'$thrForce_{' + str(idx) + r'}$')
-    plt.legend(loc='lower right')
+                 label=f"TH{idx + 1}")
+    plt.legend(ncol=4, loc="best")
     plt.xlabel('Time [min]')
-    plt.ylabel('Force implemented[N]')
+    plt.ylabel('Nozzle thrust [N]')
 
 
 def run(show_plots, useDVThrusters):
-    """
-    The scenarios can be run with the followings setups parameters:
+    """Run attitude control with pulsed thrusters.
 
-    Args:
-        show_plots (bool): Determines if the script should display plots
-        useDVThrusters (bool): Use 6 DV thrusters instead of the default 8 ACS thrusters.
-
+    :param show_plots: Display the figures.
+    :param useDVThrusters: Use six normally on DV thrusters in place of eight normally off ACS thrusters.
+    :return: The figure dictionary.
     """
 
     # Create simulation variable names
@@ -224,13 +228,14 @@ def run(show_plots, useDVThrusters):
     #
     #  create the simulation process
     #
-    dynProcess = scSim.CreateNewProcess(dynProcessName)
-    fswProcess = scSim.CreateNewProcess(fswProcessName)
+    # Publish the command before the thruster reads it at the same tick.
+    dynProcess = scSim.CreateNewProcess(dynProcessName, 1)
+    fswProcess = scSim.CreateNewProcess(fswProcessName, 2)
 
     # create the dynamics task and specify the integration update time
-    simTimeStep = macros.sec2nano(0.1)
+    simTimeStep = macros.sec2nano(0.1)  # [ns]
     dynProcess.addTask(scSim.CreateNewTask(dynTaskName, simTimeStep))
-    fswTimeStep = macros.sec2nano(0.5)
+    fswTimeStep = macros.sec2nano(0.5)  # [ns]
     fswProcess.addTask(scSim.CreateNewTask(fswTaskName, fswTimeStep))
 
     #
@@ -274,139 +279,35 @@ def run(show_plots, useDVThrusters):
     # velocity navigation message
     sNavObject = simpleNav.SimpleNav()
     sNavObject.ModelTag = "SimpleNavigation"
-    scSim.AddModelToTask(dynTaskName, sNavObject)
+    scSim.AddModelToTask(fswTaskName, sNavObject)
 
-    # create arrays for thrusters' locations and directions
+    # Each row pairs a body-frame position [m] with a thrust direction [-].
     if useDVThrusters:
-
-        location = [
-            [
-                0,
-                0.95,
-                -1.1
-            ],
-            [
-                0.8227241335952166,
-                0.4750000000000003,
-                -1.1
-            ],
-            [
-                0.8227241335952168,
-                -0.47499999999999976,
-                -1.1
-            ],
-            [
-                0,
-                -0.95,
-                -1.1
-            ],
-            [
-                -0.8227241335952165,
-                -0.4750000000000004,
-                -1.1
-            ],
-            [
-                -0.822724133595217,
-                0.4749999999999993,
-                -1.1
-            ]
+        # Six parallel nozzles on a hexagon of radius 0.95 m.
+        thrusterType = 'MOOG_Monarc_22_6'
+        nozzles = [
+            ([0, 0.95, -1.1], [0.0, 0.0, 1.0]),
+            ([0.8227241335952166, 0.4750000000000003, -1.1], [0.0, 0.0, 1.0]),
+            ([0.8227241335952168, -0.47499999999999976, -1.1], [0.0, 0.0, 1.0]),
+            ([0, -0.95, -1.1], [0.0, 0.0, 1.0]),
+            ([-0.8227241335952165, -0.4750000000000004, -1.1], [0.0, 0.0, 1.0]),
+            ([-0.822724133595217, 0.4749999999999993, -1.1], [0.0, 0.0, 1.0]),
         ]
-
-        direction = [[0.0, 0.0, 1.0],
-                     [0.0, 0.0, 1.0],
-                     [0.0, 0.0, 1.0],
-                     [0.0, 0.0, 1.0],
-                     [0.0, 0.0, 1.0],
-                     [0.0, 0.0, 1.0]]
     else:
-
-        location = [
-            [
-                3.874945160902288e-2,
-                -1.206182747348013,
-                0.85245
-            ],
-            [
-                3.874945160902288e-2,
-                -1.206182747348013,
-                -0.85245
-            ],
-            [
-                -3.8749451609022656e-2,
-                -1.206182747348013,
-                0.85245
-            ],
-            [
-                -3.8749451609022656e-2,
-                -1.206182747348013,
-                -0.85245
-            ],
-            [
-                -3.874945160902288e-2,
-                1.206182747348013,
-                0.85245
-            ],
-            [
-                -3.874945160902288e-2,
-                1.206182747348013,
-                -0.85245
-            ],
-            [
-                3.8749451609022656e-2,
-                1.206182747348013,
-                0.85245
-            ],
-            [
-                3.8749451609022656e-2,
-                1.206182747348013,
-                -0.85245
-            ]
+        # Four pairs of attitude thrusters above and below the body xy-plane.
+        thrusterType = 'MOOG_Monarc_1'
+        nozzles = [
+            ([0.03874945160902288, -1.206182747348013, 0.85245], [-0.7071067811865476, 0.7071067811865475, 0.0]),
+            ([0.03874945160902288, -1.206182747348013, -0.85245], [-0.7071067811865476, 0.7071067811865475, 0.0]),
+            ([-0.038749451609022656, -1.206182747348013, 0.85245], [0.7071067811865475, 0.7071067811865476, 0.0]),
+            ([-0.038749451609022656, -1.206182747348013, -0.85245], [0.7071067811865475, 0.7071067811865476, 0.0]),
+            ([-0.03874945160902288, 1.206182747348013, 0.85245], [0.7071067811865476, -0.7071067811865475, 0.0]),
+            ([-0.03874945160902288, 1.206182747348013, -0.85245], [0.7071067811865476, -0.7071067811865475, 0.0]),
+            ([0.038749451609022656, 1.206182747348013, 0.85245], [-0.7071067811865475, -0.7071067811865476, 0.0]),
+            ([0.038749451609022656, 1.206182747348013, -0.85245], [-0.7071067811865475, -0.7071067811865476, 0.0]),
         ]
 
-        direction = [
-            [
-                -0.7071067811865476,
-                0.7071067811865475,
-                0.0
-            ],
-            [
-                -0.7071067811865476,
-                0.7071067811865475,
-                0.0
-            ],
-            [
-                0.7071067811865475,
-                0.7071067811865476,
-                0.0
-            ],
-            [
-                0.7071067811865475,
-                0.7071067811865476,
-                0.0
-            ],
-            [
-                0.7071067811865476,
-                -0.7071067811865475,
-                0.0
-            ],
-            [
-                0.7071067811865476,
-                -0.7071067811865475,
-                0.0
-            ],
-            [
-                -0.7071067811865475,
-                -0.7071067811865476,
-                0.0
-            ],
-            [
-                -0.7071067811865475,
-                -0.7071067811865476,
-                0.0
-            ]
-        ]
-
-    # create the set of thruster in the dynamics task
+    # Create the thruster set in the dynamics task.
     thrusterSet = thrusterStateEffector.ThrusterStateEffector()
     scSim.AddModelToTask(dynTaskName, thrusterSet)
 
@@ -417,12 +318,8 @@ def run(show_plots, useDVThrusters):
     # Make a fresh thruster factory instance, this is critical to run multiple times
     thFactory = simIncludeThruster.thrusterFactory()
 
-    # create the thruster devices by specifying the thruster type and its location and direction
-    for pos_B, dir_B in zip(location, direction):
-        if useDVThrusters:
-            thFactory.create('MOOG_Monarc_22_6', pos_B, dir_B, cutoffFrequency=1.)
-        else:
-            thFactory.create('MOOG_Monarc_1', pos_B, dir_B, cutoffFrequency=1.)
+    for pos_B, dir_B in nozzles:
+        thFactory.create(thrusterType, pos_B, dir_B, cutoffFrequency=1.0)  # [1/s]
 
     # get number of thruster devices
     numTh = thFactory.getNumOfDevices()
@@ -475,7 +372,7 @@ def run(show_plots, useDVThrusters):
     thrFiringSchmittObj = thrFiringSchmitt.thrFiringSchmitt()
     thrFiringSchmittObj.ModelTag = "thrFiringSchmitt"
     scSim.AddModelToTask(fswTaskName, thrFiringSchmittObj)
-    thrFiringSchmittObj.thrMinFireTime = 0.002
+    thrFiringSchmittObj.thrMinFireTime = 0.002  # [s]
     thrFiringSchmittObj.level_on = .75
     thrFiringSchmittObj.level_off = .25
     if useDVThrusters:
@@ -485,27 +382,17 @@ def run(show_plots, useDVThrusters):
     #   Setup data logging before the simulation is initialized
     #
 
-    numDataPoints = 100
-    samplingTime = simHelpers.samplingTime(simulationTime, fswTimeStep, numDataPoints)
-    mrpTorqueLog = mrpControl.cmdTorqueOutMsg.recorder(samplingTime)
-    attErrorLog = attError.attGuidOutMsg.recorder(samplingTime)
-    snTransLog = sNavObject.transOutMsg.recorder(samplingTime)
-    snAttLog = sNavObject.attOutMsg.recorder(samplingTime)
-    thrMapLog = thrForceMappingObj.thrForceCmdOutMsg.recorder(samplingTime)
-    thrTrigLog = thrFiringSchmittObj.onTimeOutMsg.recorder(samplingTime)
-    scSim.AddModelToTask(fswTaskName, mrpTorqueLog)
-    scSim.AddModelToTask(fswTaskName, attErrorLog)
-    scSim.AddModelToTask(fswTaskName, snTransLog)
-    scSim.AddModelToTask(fswTaskName, snAttLog)
-    scSim.AddModelToTask(fswTaskName, thrMapLog)
-    scSim.AddModelToTask(fswTaskName, thrTrigLog)
+    mrpTorqueLog = mrpControl.cmdTorqueOutMsg.recorder()
+    attErrorLog = attError.attGuidOutMsg.recorder()
+    thrMapLog = thrForceMappingObj.thrForceCmdOutMsg.recorder()
+    thrTrigLog = thrFiringSchmittObj.onTimeOutMsg.recorder()
+    for log in (mrpTorqueLog, attErrorLog, thrMapLog, thrTrigLog):
+        scSim.AddModelToTask(fswTaskName, log)
 
-    thrForceLog = []
-    for i in range(numTh):
-        thrForceLog.append(thrusterSet.thrusterOutMsgs[i].recorder(samplingTime))
-        scSim.AddModelToTask(fswTaskName, thrForceLog[i])
+    thrForceLog = [msg.recorder(fswTimeStep) for msg in thrusterSet.thrusterOutMsgs]
+    for log in thrForceLog:
+        scSim.AddModelToTask(dynTaskName, log)
 
-    #
     # create FSW simulation messages
     #
 
@@ -515,22 +402,7 @@ def run(show_plots, useDVThrusters):
     vehicleConfigOut = messaging.VehicleConfigMsgPayload(ISCPntB_B=I)
     vcMsg = messaging.VehicleConfigMsg().write(vehicleConfigOut)
 
-    # create the FSW Thruster configuration message
-    if useDVThrusters:
-        maxThrust = 22
-    else:
-        maxThrust = 1
-
-    # A `clearSetup()` should be called first to clear out any pre-existing devices from an
-    # earlier simulation run.  Next, the `maxThrust` value should be specified and used in the macro `create()`,
-    # together with the locations and directions, and looped through a for cycle to consider all the thrusters.
-    # The support macro `writeConfigMessage()` creates the required thrusters flight configuration message.
-    fswSetupThrusters.clearSetup()
-    for pos_B, dir_B in zip(location, direction):
-        fswSetupThrusters.create(pos_B, dir_B, maxThrust)
-    fswThrConfigMsg = fswSetupThrusters.writeConfigMessage()
-    # an alternate method to pull un-modifed SIM Thruster configuration and create the corresponding FSW
-    # configuration message is:
+    # Use the same nozzle geometry and maximum thrust in FSW and dynamics.
     fswThrConfigMsg = thFactory.getConfigMessage()
 
     #   set initial Spacecraft States
@@ -588,46 +460,22 @@ def run(show_plots, useDVThrusters):
     dataLr = mrpTorqueLog.torqueRequestBody
     dataSigmaBR = attErrorLog.sigma_BR
     dataOmegaBR = attErrorLog.omega_BR_B
-    dataMap = thrMapLog.thrForce
-    dataSchm = thrTrigLog.OnTimeRequest
+    dataMap = thrMapLog.thrForce[:, :numTh]
+    dataSchm = thrTrigLog.OnTimeRequest[:, :numTh]
+    dataThrust = np.column_stack([log.thrustForce for log in thrForceLog])
 
-    dataThrust = []
-    for i in range(numTh):
-        dataThrust.append(np.array(thrForceLog[i].thrustForce))
-    dataThrust = np.stack(np.transpose(dataThrust))
-
-    np.set_printoptions(precision=16)
-
-    #
     #   plot the results
     #
     timeDataFSW = attErrorLog.times() * macros.NANO2MIN
     plt.close("all")  # clears out plots from earlier test runs
 
-    plot_requested_torque(timeDataFSW, dataLr)
-    figureList = {}
-    pltName = fileName + "1" + str(int(useDVThrusters))
-    figureList[pltName] = plt.figure(1)
-
-    plot_rate_error(timeDataFSW, dataOmegaBR)
-    pltName = fileName + "2" + str(int(useDVThrusters))
-    figureList[pltName] = plt.figure(2)
-
     plot_attitude_error(timeDataFSW, dataSigmaBR)
-    pltName = fileName + "3" + str(int(useDVThrusters))
-    figureList[pltName] = plt.figure(3)
-
+    plot_rate_error(timeDataFSW, dataOmegaBR)
+    plot_requested_torque(timeDataFSW, dataLr)
     plot_thrForce(timeDataFSW, dataMap, numTh)
-    pltName = fileName + "4" + str(int(useDVThrusters))
-    figureList[pltName] = plt.figure(4)
-
     plot_OnTimeRequest(timeDataFSW, dataSchm, numTh)
-    pltName = fileName + "5" + str(int(useDVThrusters))
-    figureList[pltName] = plt.figure(5)
-
     plot_trueThrForce(timeDataFSW, dataThrust, numTh)
-    pltName = fileName + "6" + str(int(useDVThrusters))
-    figureList[pltName] = plt.figure(6)
+    figureList = {f"{fileName}{i}{int(useDVThrusters)}": plt.figure(i) for i in range(1, 7)}
 
     if show_plots:
         plt.show()
