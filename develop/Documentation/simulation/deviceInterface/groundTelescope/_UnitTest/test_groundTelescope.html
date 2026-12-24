@@ -1,0 +1,465 @@
+
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../../../../../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>test_groundTelescope &mdash; Basilisk 2.14.0b0
+ documentation</title>
+      <link rel="stylesheet" type="text/css" href="../../../../../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../../../../../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../../../../../_static/graphviz.css?v=4ae1632d" />
+      <link rel="stylesheet" type="text/css" href="../../../../../_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" type="text/css" href="../../../../../_static/css/custom.css?v=76b26ab1" />
+
+  
+      <script src="../../../../../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../../../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../../../../../_static/documentation_options.js?v=28616e24"></script>
+      <script src="../../../../../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../../../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script src="../../../../../_static/clipboard.min.js?v=a7894cd8"></script>
+      <script src="../../../../../_static/copybutton.js?v=3cd7d658"></script>
+      <script src="../../../../../_static/js/sidebar.js?v=d885a88b"></script>
+      <script src="../../../../../_static/js/image-viewer.js?v=2f0cd447"></script>
+      <script src="../../../../../_static/js/sticky-tables.js?v=230b6c4d"></script>
+    <script src="../../../../../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../../../../../genindex.html" />
+    <link rel="search" title="Search" href="../../../../../search.html" />
+    <link rel="next" title="C++ Module: hingedBodyLinearProfiler" href="../../hingedBodyLinearProfiler/hingedBodyLinearProfiler.html" />
+    <link rel="prev" title="_UnitTest" href="index.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search"  style="background: #CFB87C" >
+  
+
+          
+          
+          <a href="../../../../../index.html">
+            
+              <img src="../../../../../_static/Basilisk-Logo.png" class="logo" alt="Logo"/>
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../../../../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+  
+  <span class="beta-label bsk-logo-beta" role="img"
+        aria-label="Beta documentation for the upcoming Basilisk release"
+        title="Documentation for the upcoming Basilisk release">BETA</span>
+  
+  <nav class="bsk-version-switcher" aria-label="Documentation version">
+    <a href="https://avslab.github.io/basilisk/"
+       >Latest stable</a>
+    <a href="https://avslab.github.io/basilisk/develop/"
+       aria-current="true">Beta</a>
+  </nav>
+
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Basilisk:</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../../../../../Install.html">Install</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../../Build.html">Building from Source</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../../Learn.html">Learning Basilisk</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../../Support.html">Support</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="../../../../index.html">Documentation</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="../../../../architecture/index.html">architecture</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../fswAlgorithms/index.html">fswAlgorithms</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../moduleTemplates/index.html">moduleTemplates</a></li>
+<li class="toctree-l2 current"><a class="reference internal" href="../../../index.html">simulation</a><ul class="current">
+<li class="toctree-l3"><a class="reference internal" href="../../../communication/index.html">communication</a></li>
+<li class="toctree-l3 current"><a class="reference internal" href="../../index.html">deviceInterface</a><ul class="current">
+<li class="toctree-l4"><a class="reference internal" href="../../arrayMotorTorqueToSingleActuators/arrayMotorTorqueToSingleActuators.html">arrayMotorTorqueToSingleActuators</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../cmdTorqueBodyToTorqueAtSite/cmdTorqueBodyToTorqueAtSite.html">cmdTorqueBodyToTorqueAtSite</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../encoder/encoder.html">encoder</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../facetedSpacecraftModel/facetedSpacecraftModel.html">facetedSpacecraftModel</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../facetedSpacecraftProjectedArea/facetedSpacecraftProjectedArea.html">facetedSpacecraftProjectedArea</a></li>
+<li class="toctree-l4 current"><a class="reference internal" href="../groundTelescope.html">groundTelescope</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../hingedBodyLinearProfiler/hingedBodyLinearProfiler.html">hingedBodyLinearProfiler</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../jointArrayRefProfiler/jointArrayRefProfiler.html">jointArrayRefProfiler</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../motorVoltageInterface/motorVoltageInterface.html">motorVoltageInterface</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../prescribedLinearTranslation/prescribedLinearTranslation.html">prescribedLinearTranslation</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../prescribedRotation1DOF/prescribedRotation1DOF.html">prescribedRotation1DOF</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../saturationSingleActuator/saturationSingleActuator.html">saturationSingleActuator</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../scalarJointStatesToRWSpeed/scalarJointStatesToRWSpeed.html">scalarJointStatesToRWSpeed</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../stepperMotor/stepperMotor.html">stepperMotor</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../tempMeasurement/tempMeasurement.html">tempMeasurement</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="../../../dynamics/index.html">dynamics</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../environment/index.html">environment</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../forceTorque/index.html">forceTorque</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../mujocoDynamics/index.html">mujocoDynamics</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../navigation/index.html">navigation</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../onboardDataHandling/index.html">onboardDataHandling</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../power/index.html">power</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../sensors/index.html">sensors</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../simSynch/simSynch.html">simSynch</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../thermal/index.html">thermal</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../vizard/index.html">vizard</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../utilities/index.html">utilities</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../../supportData.html">Support Data Files</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../../ExternalSites.html">External Sites</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">BSK_SDK:</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../../../../Extensions/overview.html">About Extensions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../../Extensions/installing.html">Installing Basilisk Extensions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../../Extensions/writing.html">Quick Start: Writing a Basilisk Extension</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">BSK_RL:</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference external" href="https://avslab.github.io/bsk_rl/">Documentation</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Vizard:</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../../../../Vizard/Vizard.html">About Vizard</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../../Vizard/VizardDownload.html">Download</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../../Vizard/buildFromSource/index.html">Building from Source</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../../Vizard/VizardReleaseNotes.html">Release Notes</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../../Vizard/VizardGUI.html">User Guide</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../../Vizard/vizardAdvanced/index.html">Advanced Features</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../../Vizard/vizardGallery.html">Video Gallery</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu"  style="background: #CFB87C" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../../../../index.html">Basilisk</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content style-external-links">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../../../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../../../../index.html">Documentation</a></li>
+          <li class="breadcrumb-item"><a href="../../../index.html">simulation</a></li>
+          <li class="breadcrumb-item"><a href="../../index.html">deviceInterface</a></li>
+          <li class="breadcrumb-item"><a href="../groundTelescope.html"><span class="module-type-label module-type-cpp">C++</span> Module: groundTelescope</a></li>
+          <li class="breadcrumb-item"><a href="index.html">_UnitTest</a></li>
+      <li class="breadcrumb-item active">test_groundTelescope</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../../../../../_sources/Documentation/simulation/deviceInterface/groundTelescope/_UnitTest/test_groundTelescope.rst.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="test-groundtelescope">
+<span id="id1"></span><h1>test_groundTelescope<a class="headerlink" href="#test-groundtelescope" title="Link to this heading"></a></h1>
+<div class="toctree-wrapper compound">
+</div>
+<p id="module-test_groundTelescope">Validate continuous tracking, explicit connections, and availability gating.</p>
+<dl class="py function">
+<dt class="sig sig-object py" id="test_groundTelescope.advance">
+<span class="sig-prename descclassname"><span class="pre">test_groundTelescope.</span></span><span class="sig-name descname"><span class="pre">advance</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">model</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">access</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">visibility</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">start</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">stop</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../../../../_modules/test_groundTelescope.html#advance"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#test_groundTelescope.advance" title="Link to this definition"></a></dt>
+<dd><p>Advance through fresh samples spaced by 50 ms.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="test_groundTelescope.make_model">
+<span class="sig-prename descclassname"><span class="pre">test_groundTelescope.</span></span><span class="sig-name descname"><span class="pre">make_model</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../../../../../_modules/test_groundTelescope.html#make_model"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#test_groundTelescope.make_model" title="Link to this definition"></a></dt>
+<dd><p>Return a connected, reset mount and retained input writers.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="test_groundTelescope.test_analytic_slew">
+<span class="sig-prename descclassname"><span class="pre">test_groundTelescope.</span></span><span class="sig-name descname"><span class="pre">test_analytic_slew</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">distance</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">expected</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../../../../_modules/test_groundTelescope.html#test_analytic_slew"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#test_groundTelescope.test_analytic_slew" title="Link to this definition"></a></dt>
+<dd><p>Check the kinematic slew-time lower bound against displacement divided by rate.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="test_groundTelescope.test_axis_pair_length">
+<span class="sig-prename descclassname"><span class="pre">test_groundTelescope.</span></span><span class="sig-name descname"><span class="pre">test_axis_pair_length</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">setter</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">values</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../../../../_modules/test_groundTelescope.html#test_axis_pair_length"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#test_groundTelescope.test_axis_pair_length" title="Link to this definition"></a></dt>
+<dd><p>Reject wrong-length sequences at the Python boundary before reset.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="test_groundTelescope.test_configuration">
+<span class="sig-prename descclassname"><span class="pre">test_groundTelescope.</span></span><span class="sig-name descname"><span class="pre">test_configuration</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">setter</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">value</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../../../../_modules/test_groundTelescope.html#test_configuration"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#test_groundTelescope.test_configuration" title="Link to this definition"></a></dt>
+<dd><p>Reject invalid configuration at reset and on a subsequent update.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="test_groundTelescope.test_configuration_accessors">
+<span class="sig-prename descclassname"><span class="pre">test_groundTelescope.</span></span><span class="sig-name descname"><span class="pre">test_configuration_accessors</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../../../../../_modules/test_groundTelescope.html#test_configuration_accessors"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#test_groundTelescope.test_configuration_accessors" title="Link to this definition"></a></dt>
+<dd><p>Set the mount configuration and verify that axis getters return snapshots.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="test_groundTelescope.test_continuous_tracking">
+<span class="sig-prename descclassname"><span class="pre">test_groundTelescope.</span></span><span class="sig-name descname"><span class="pre">test_continuous_tracking</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../../../../../_modules/test_groundTelescope.html#test_continuous_tracking"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#test_groundTelescope.test_continuous_tracking" title="Link to this definition"></a></dt>
+<dd><p>Follow one moving target for 120 s while respecting axis speed limits.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="test_groundTelescope.test_delayed_two_axis_target">
+<span class="sig-prename descclassname"><span class="pre">test_groundTelescope.</span></span><span class="sig-name descname"><span class="pre">test_delayed_two_axis_target</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../../../../../_modules/test_groundTelescope.html#test_delayed_two_axis_target"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#test_groundTelescope.test_delayed_two_axis_target" title="Link to this definition"></a></dt>
+<dd><p>Follow both moving axes using a still-valid sample from half a second ago.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="test_groundTelescope.test_disconnect_reconnect_reset">
+<span class="sig-prename descclassname"><span class="pre">test_groundTelescope.</span></span><span class="sig-name descname"><span class="pre">test_disconnect_reconnect_reset</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../../../../../_modules/test_groundTelescope.html#test_disconnect_reconnect_reset"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#test_groundTelescope.test_disconnect_reconnect_reset" title="Link to this definition"></a></dt>
+<dd><p>Detach old inputs, connect another target, and preserve that wiring on reset.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="test_groundTelescope.test_disconnected_mount">
+<span class="sig-prename descclassname"><span class="pre">test_groundTelescope.</span></span><span class="sig-name descname"><span class="pre">test_disconnected_mount</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../../../../../_modules/test_groundTelescope.html#test_disconnected_mount"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#test_groundTelescope.test_disconnected_mount" title="Link to this definition"></a></dt>
+<dd><p>Without a target, hold position for arbitrarily long simulation times.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="test_groundTelescope.test_helper_keywords">
+<span class="sig-prename descclassname"><span class="pre">test_groundTelescope.</span></span><span class="sig-name descname"><span class="pre">test_helper_keywords</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../../../../../_modules/test_groundTelescope.html#test_helper_keywords"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#test_groundTelescope.test_helper_keywords" title="Link to this definition"></a></dt>
+<dd><p>Use the native helper names and keyword arguments from Python.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="test_groundTelescope.test_independent_axis_settings">
+<span class="sig-prename descclassname"><span class="pre">test_groundTelescope.</span></span><span class="sig-name descname"><span class="pre">test_independent_axis_settings</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../../../../../_modules/test_groundTelescope.html#test_independent_axis_settings"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#test_groundTelescope.test_independent_axis_settings" title="Link to this definition"></a></dt>
+<dd><p>Follow a moving target with saturated azimuth and proportional elevation.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="test_groundTelescope.test_independent_message_age">
+<span class="sig-prename descclassname"><span class="pre">test_groundTelescope.</span></span><span class="sig-name descname"><span class="pre">test_independent_message_age</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">older</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../../../../_modules/test_groundTelescope.html#test_independent_message_age"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#test_groundTelescope.test_independent_message_age" title="Link to this definition"></a></dt>
+<dd><p>Accept the exact age limit and hold one nanosecond beyond it.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="test_groundTelescope.test_input_recovery">
+<span class="sig-prename descclassname"><span class="pre">test_groundTelescope.</span></span><span class="sig-name descname"><span class="pre">test_input_recovery</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">unavailable</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../../../../_modules/test_groundTelescope.html#test_input_recovery"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#test_groundTelescope.test_input_recovery" title="Link to this definition"></a></dt>
+<dd><p>Bad timestamps or unwritten messages cause waiting without losing the target.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="test_groundTelescope.test_invalid_slew_duration">
+<span class="sig-prename descclassname"><span class="pre">test_groundTelescope.</span></span><span class="sig-name descname"><span class="pre">test_invalid_slew_duration</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">distance</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">max_rate</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../../../../_modules/test_groundTelescope.html#test_invalid_slew_duration"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#test_groundTelescope.test_invalid_slew_duration" title="Link to this definition"></a></dt>
+<dd><p>Report invalid slew arguments through the standard Basilisk exception.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="test_groundTelescope.test_large_step_crosses_proportional_boundary">
+<span class="sig-prename descclassname"><span class="pre">test_groundTelescope.</span></span><span class="sig-name descname"><span class="pre">test_large_step_crosses_proportional_boundary</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../../../../../_modules/test_groundTelescope.html#test_large_step_crosses_proportional_boundary"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#test_groundTelescope.test_large_step_crosses_proportional_boundary" title="Link to this definition"></a></dt>
+<dd><p>A coarse update agrees with fine updates across the saturation boundary.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="test_groundTelescope.test_live_links_in_scheduler">
+<span class="sig-prename descclassname"><span class="pre">test_groundTelescope.</span></span><span class="sig-name descname"><span class="pre">test_live_links_in_scheduler</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../../../../../_modules/test_groundTelescope.html#test_live_links_in_scheduler"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#test_groundTelescope.test_live_links_in_scheduler" title="Link to this definition"></a></dt>
+<dd><p>Exercise no inputs, linking, switching, partial unlinking, and relinking in a task.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="test_groundTelescope.test_message_age_boundary_preserves_motion">
+<span class="sig-prename descclassname"><span class="pre">test_groundTelescope.</span></span><span class="sig-name descname"><span class="pre">test_message_age_boundary_preserves_motion</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">older</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">max_age_ns</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">written_ns</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../../../../_modules/test_groundTelescope.html#test_message_age_boundary_preserves_motion"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#test_groundTelescope.test_message_age_boundary_preserves_motion" title="Link to this definition"></a></dt>
+<dd><p>Keep slewing at the inclusive input age limit and hold one nanosecond later.</p>
+<p>Exercise each reader independently, including ages for which consecutive
+nanosecond counts round to the same floating-point value.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="test_groundTelescope.test_mount_diagnostics_are_read_only">
+<span class="sig-prename descclassname"><span class="pre">test_groundTelescope.</span></span><span class="sig-name descname"><span class="pre">test_mount_diagnostics_are_read_only</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../../../../../_modules/test_groundTelescope.html#test_mount_diagnostics_are_read_only"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#test_groundTelescope.test_mount_diagnostics_are_read_only" title="Link to this definition"></a></dt>
+<dd><p>Only the native mount may update its state and tracking diagnostics.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="test_groundTelescope.test_mount_travel_bounds_and_recovery">
+<span class="sig-prename descclassname"><span class="pre">test_groundTelescope.</span></span><span class="sig-name descname"><span class="pre">test_mount_travel_bounds_and_recovery</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">axis</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">side</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../../../../_modules/test_groundTelescope.html#test_mount_travel_bounds_and_recovery"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#test_groundTelescope.test_mount_travel_bounds_and_recovery" title="Link to this definition"></a></dt>
+<dd><p>Enforce both hard stops through native messages and allow inward recovery.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="test_groundTelescope.test_nanosecond_step_at_large_epoch">
+<span class="sig-prename descclassname"><span class="pre">test_groundTelescope.</span></span><span class="sig-name descname"><span class="pre">test_nanosecond_step_at_large_epoch</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../../../../../_modules/test_groundTelescope.html#test_nanosecond_step_at_large_epoch"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#test_groundTelescope.test_nanosecond_step_at_large_epoch" title="Link to this definition"></a></dt>
+<dd><p>Preserve a one-nanosecond interval even when absolute seconds round together.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="test_groundTelescope.test_native_source_address_reuse_is_prevented">
+<span class="sig-prename descclassname"><span class="pre">test_groundTelescope.</span></span><span class="sig-name descname"><span class="pre">test_native_source_address_reuse_is_prevented</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">release_method</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../../../../_modules/test_groundTelescope.html#test_native_source_address_reuse_is_prevented"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#test_groundTelescope.test_native_source_address_reuse_is_prevented" title="Link to this definition"></a></dt>
+<dd><p>Keep a borrowed output’s native producer alive until its replacement is sampled.</p>
+<p>A <code class="docutils literal notranslate"><span class="pre">GroundLocation</span></code> owns its access messages; retaining only a borrowed
+message proxy cannot prevent the producer’s storage from being reused.
+Verify retention without depending on the allocator to reuse an address,
+then check that switching producers does not apply elapsed time to the
+replacement target. Both updates and resets must release unlinked producers.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="test_groundTelescope.test_no_retroactive_motion">
+<span class="sig-prename descclassname"><span class="pre">test_groundTelescope.</span></span><span class="sig-name descname"><span class="pre">test_no_retroactive_motion</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../../../../../_modules/test_groundTelescope.html#test_no_retroactive_motion"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#test_groundTelescope.test_no_retroactive_motion" title="Link to this definition"></a></dt>
+<dd><p>Never apply new target motion over preceding disconnected or blocked time.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="test_groundTelescope.test_partial_connection">
+<span class="sig-prename descclassname"><span class="pre">test_groundTelescope.</span></span><span class="sig-name descname"><span class="pre">test_partial_connection</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">port</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">reason</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../../../../_modules/test_groundTelescope.html#test_partial_connection"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#test_groundTelescope.test_partial_connection" title="Link to this definition"></a></dt>
+<dd><p>Unlinking either input holds position without reading the missing reader.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="test_groundTelescope.test_proportional_approach">
+<span class="sig-prename descclassname"><span class="pre">test_groundTelescope.</span></span><span class="sig-name descname"><span class="pre">test_proportional_approach</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">angle</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../../../../_modules/test_groundTelescope.html#test_proportional_approach"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#test_groundTelescope.test_proportional_approach" title="Link to this definition"></a></dt>
+<dd><p>Match the stationary analytic solution and approach without overshooting.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="test_groundTelescope.test_rate_limit_leaves_no_catchup_margin">
+<span class="sig-prename descclassname"><span class="pre">test_groundTelescope.</span></span><span class="sig-name descname"><span class="pre">test_rate_limit_leaves_no_catchup_margin</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../../../../../_modules/test_groundTelescope.html#test_rate_limit_leaves_no_catchup_margin"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#test_groundTelescope.test_rate_limit_leaves_no_catchup_margin" title="Link to this definition"></a></dt>
+<dd><p>A target already moving at the axis limit cannot be caught from behind.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="test_groundTelescope.test_rate_only_motion">
+<span class="sig-prename descclassname"><span class="pre">test_groundTelescope.</span></span><span class="sig-name descname"><span class="pre">test_rate_only_motion</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../../../../../_modules/test_groundTelescope.html#test_rate_only_motion"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#test_groundTelescope.test_rate_only_motion" title="Link to this definition"></a></dt>
+<dd><p>Reverse rates immediately and reach a stationary target without overshoot.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="test_groundTelescope.test_resubscribe_without_unlink">
+<span class="sig-prename descclassname"><span class="pre">test_groundTelescope.</span></span><span class="sig-name descname"><span class="pre">test_resubscribe_without_unlink</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">port</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../../../../_modules/test_groundTelescope.html#test_resubscribe_without_unlink"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#test_groundTelescope.test_resubscribe_without_unlink" title="Link to this definition"></a></dt>
+<dd><p>Detect a new writer on the same reader even with identical writer IDs/times.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="test_groundTelescope.test_runtime_travel_limits">
+<span class="sig-prename descclassname"><span class="pre">test_groundTelescope.</span></span><span class="sig-name descname"><span class="pre">test_runtime_travel_limits</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">axis</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">side</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">visible</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../../../../_modules/test_groundTelescope.html#test_runtime_travel_limits"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#test_groundTelescope.test_runtime_travel_limits" title="Link to this definition"></a></dt>
+<dd><p>Reject limits that exclude the current position and allow a retry at the same time.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="test_groundTelescope.test_same_source_subscription_does_not_interrupt">
+<span class="sig-prename descclassname"><span class="pre">test_groundTelescope.</span></span><span class="sig-name descname"><span class="pre">test_same_source_subscription_does_not_interrupt</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../../../../../_modules/test_groundTelescope.html#test_same_source_subscription_does_not_interrupt"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#test_groundTelescope.test_same_source_subscription_does_not_interrupt" title="Link to this definition"></a></dt>
+<dd><p>Re-subscribing to the same writer is not treated as a target change.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="test_groundTelescope.test_scheduler">
+<span class="sig-prename descclassname"><span class="pre">test_groundTelescope.</span></span><span class="sig-name descname"><span class="pre">test_scheduler</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../../../../../_modules/test_groundTelescope.html#test_scheduler"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#test_groundTelescope.test_scheduler" title="Link to this definition"></a></dt>
+<dd><p>Run a preconnected mount and native output recorder in a Basilisk task.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="test_groundTelescope.test_small_angle_pointing_accuracy">
+<span class="sig-prename descclassname"><span class="pre">test_groundTelescope.</span></span><span class="sig-name descname"><span class="pre">test_small_angle_pointing_accuracy</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">initial_angles</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">target_angles</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">expected_error</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">expected_status</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../../../../_modules/test_groundTelescope.html#test_small_angle_pointing_accuracy"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#test_groundTelescope.test_small_angle_pointing_accuracy" title="Link to this definition"></a></dt>
+<dd><p>Resolve small sky errors and exact alignment without losing wide-angle accuracy.</p>
+<p>Horizon cases isolate each axis. Zenith cases check that large azimuth
+differences represent small sky separations, while antipodal directions
+retain a half-turn separation.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="test_groundTelescope.test_source_address_reuse_is_prevented">
+<span class="sig-prename descclassname"><span class="pre">test_groundTelescope.</span></span><span class="sig-name descname"><span class="pre">test_source_address_reuse_is_prevented</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">port</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../../../../_modules/test_groundTelescope.html#test_source_address_reuse_is_prevented"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#test_groundTelescope.test_source_address_reuse_is_prevented" title="Link to this definition"></a></dt>
+<dd><p>Retain the previous writer until a switch is observed, preventing address reuse.</p>
+<p>Release all caller references after unlinking. A live writer cannot have its
+storage reused by the replacement, so this check is independent of allocator
+behavior. The old writer must be released after the next update.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="test_groundTelescope.test_target_rate_feedforward">
+<span class="sig-prename descclassname"><span class="pre">test_groundTelescope.</span></span><span class="sig-name descname"><span class="pre">test_target_rate_feedforward</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">rate</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../../../../_modules/test_groundTelescope.html#test_target_rate_feedforward"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#test_groundTelescope.test_target_rate_feedforward" title="Link to this definition"></a></dt>
+<dd><p>An aligned moving target needs no persistent proportional pointing lag.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="test_groundTelescope.test_tracking_thresholds">
+<span class="sig-prename descclassname"><span class="pre">test_groundTelescope.</span></span><span class="sig-name descname"><span class="pre">test_tracking_thresholds</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">threshold</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">offset</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../../../../_modules/test_groundTelescope.html#test_tracking_thresholds"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#test_groundTelescope.test_tracking_thresholds" title="Link to this definition"></a></dt>
+<dd><p>Each tolerance independently accepts equality and rejects excess error.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="test_groundTelescope.test_untrackable_geometry">
+<span class="sig-prename descclassname"><span class="pre">test_groundTelescope.</span></span><span class="sig-name descname"><span class="pre">test_untrackable_geometry</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">azimuth</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">elevation</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">rate</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">reason</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../../../../_modules/test_groundTelescope.html#test_untrackable_geometry"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#test_groundTelescope.test_untrackable_geometry" title="Link to this definition"></a></dt>
+<dd><p>Recover from mount constraints once valid geometry becomes available.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="test_groundTelescope.test_wait_and_resume">
+<span class="sig-prename descclassname"><span class="pre">test_groundTelescope.</span></span><span class="sig-name descname"><span class="pre">test_wait_and_resume</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">gate</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">reason</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../../../../_modules/test_groundTelescope.html#test_wait_and_resume"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#test_groundTelescope.test_wait_and_resume" title="Link to this definition"></a></dt>
+<dd><p>Hold while blocked, resume automatically, and repeat after tracking loss.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="test_groundTelescope.test_wrap">
+<span class="sig-prename descclassname"><span class="pre">test_groundTelescope.</span></span><span class="sig-name descname"><span class="pre">test_wrap</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../../../../../_modules/test_groundTelescope.html#test_wrap"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#test_groundTelescope.test_wrap" title="Link to this definition"></a></dt>
+<dd><p>Follow a moving target across the azimuth seam on a permitted branch.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="test_groundTelescope.test_wrapped_azimuth_at_stop">
+<span class="sig-prename descclassname"><span class="pre">test_groundTelescope.</span></span><span class="sig-name descname"><span class="pre">test_wrapped_azimuth_at_stop</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">side</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">stop_deg</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">target_deg</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../../../../_modules/test_groundTelescope.html#test_wrapped_azimuth_at_stop"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#test_groundTelescope.test_wrapped_azimuth_at_stop" title="Link to this definition"></a></dt>
+<dd><p>Keep an aligned mount at its stop even when a second azimuth is reachable.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="test_groundTelescope.test_wrapped_azimuth_beyond_stop">
+<span class="sig-prename descclassname"><span class="pre">test_groundTelescope.</span></span><span class="sig-name descname"><span class="pre">test_wrapped_azimuth_beyond_stop</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">side</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../../../../_modules/test_groundTelescope.html#test_wrapped_azimuth_beyond_stop"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#test_groundTelescope.test_wrapped_azimuth_beyond_stop" title="Link to this definition"></a></dt>
+<dd><p>Reject a real overrun unless the next equivalent angle is reachable.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="test_groundTelescope.write_inputs">
+<span class="sig-prename descclassname"><span class="pre">test_groundTelescope.</span></span><span class="sig-name descname"><span class="pre">write_inputs</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">access</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">visibility</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">now</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">azimuth</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">elevation</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.4</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">visible</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">has_access</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">az_rate</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">el_rate</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.0</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../../../../_modules/test_groundTelescope.html#write_inputs"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#test_groundTelescope.write_inputs" title="Link to this definition"></a></dt>
+<dd><p>Publish geometry [rad, rad/s] and an optical gate at simulation time [s].</p>
+</dd></dl>
+
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="index.html" class="btn btn-neutral float-left" title="_UnitTest" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="../../hingedBodyLinearProfiler/hingedBodyLinearProfiler.html" class="btn btn-neutral float-right" title="C++ Module: hingedBodyLinearProfiler" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2026, Autonomous Vehicle Systems (AVS) Laboratory.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(false);
+      });
+  </script> 
+
+</body>
+</html>

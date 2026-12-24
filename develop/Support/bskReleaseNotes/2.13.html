@@ -1,0 +1,960 @@
+
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Version 2.13 Release Notes &mdash; Basilisk 2.14.0b0
+ documentation</title>
+      <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../../_static/graphviz.css?v=4ae1632d" />
+      <link rel="stylesheet" type="text/css" href="../../_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" type="text/css" href="../../_static/css/custom.css?v=76b26ab1" />
+
+  
+      <script src="../../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../../_static/documentation_options.js?v=28616e24"></script>
+      <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
+      <script src="../../_static/copybutton.js?v=3cd7d658"></script>
+      <script>window.MathJax = {"svg": {"fontCache": "global"}}</script>
+      <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
+      <script src="../../_static/js/sidebar.js?v=d885a88b"></script>
+      <script src="../../_static/js/image-viewer.js?v=2f0cd447"></script>
+      <script src="../../_static/js/sticky-tables.js?v=230b6c4d"></script>
+    <script src="../../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../../genindex.html" />
+    <link rel="search" title="Search" href="../../search.html" />
+    <link rel="next" title="Version 2.12 Release Notes" href="2.12.html" />
+    <link rel="prev" title="Version 2.14 Release Notes" href="2.14.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search"  style="background: #CFB87C" >
+  
+
+          
+          
+          <a href="../../index.html">
+            
+              <img src="../../_static/Basilisk-Logo.png" class="logo" alt="Logo"/>
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+  
+  <span class="beta-label bsk-logo-beta" role="img"
+        aria-label="Beta documentation for the upcoming Basilisk release"
+        title="Documentation for the upcoming Basilisk release">BETA</span>
+  
+  <nav class="bsk-version-switcher" aria-label="Documentation version">
+    <a href="https://avslab.github.io/basilisk/"
+       >Latest stable</a>
+    <a href="https://avslab.github.io/basilisk/develop/"
+       aria-current="true">Beta</a>
+  </nav>
+
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Basilisk:</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../../Install.html">Install</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../Build.html">Building from Source</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../Learn.html">Learning Basilisk</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="../../Support.html">Support</a><ul class="current">
+<li class="toctree-l2 current"><a class="reference internal" href="../bskReleaseNotes.html">Basilisk Release Notes</a><ul class="current">
+<li class="toctree-l3"><a class="reference internal" href="2.14.html">2.14</a></li>
+<li class="toctree-l3 current"><a class="current reference internal" href="#">2.13</a></li>
+<li class="toctree-l3"><a class="reference internal" href="2.12.html">2.12</a></li>
+<li class="toctree-l3"><a class="reference internal" href="2.11.html">2.11</a></li>
+<li class="toctree-l3"><a class="reference internal" href="2.10.html">2.10</a></li>
+<li class="toctree-l3"><a class="reference internal" href="2.9.html">2.9</a></li>
+<li class="toctree-l3"><a class="reference internal" href="2.8.html">2.8</a></li>
+<li class="toctree-l3"><a class="reference internal" href="2.7.html">2.7</a></li>
+<li class="toctree-l3"><a class="reference internal" href="2.6.html">2.6</a></li>
+<li class="toctree-l3"><a class="reference internal" href="2.5.html">2.5</a></li>
+<li class="toctree-l3"><a class="reference internal" href="2.4.html">2.4</a></li>
+<li class="toctree-l3"><a class="reference internal" href="2.3.html">2.3</a></li>
+<li class="toctree-l3"><a class="reference internal" href="2.2.html">2.2</a></li>
+<li class="toctree-l3"><a class="reference internal" href="2.1.html">2.1</a></li>
+<li class="toctree-l3"><a class="reference internal" href="2.0.html">2.0</a></li>
+<li class="toctree-l3"><a class="reference internal" href="1.x-and-earlier.html">Version 1.x and earlier</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../bskKnownIssues.html">Basilisk Known Issues</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../User.html">User Information</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../Developer.html">Developer Information</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../Documentation/index.html">Documentation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../supportData.html">Support Data Files</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../ExternalSites.html">External Sites</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">BSK_SDK:</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../Extensions/overview.html">About Extensions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../Extensions/installing.html">Installing Basilisk Extensions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../Extensions/writing.html">Quick Start: Writing a Basilisk Extension</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">BSK_RL:</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference external" href="https://avslab.github.io/bsk_rl/">Documentation</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Vizard:</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../Vizard/Vizard.html">About Vizard</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../Vizard/VizardDownload.html">Download</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../Vizard/buildFromSource/index.html">Building from Source</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../Vizard/VizardReleaseNotes.html">Release Notes</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../Vizard/VizardGUI.html">User Guide</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../Vizard/vizardAdvanced/index.html">Advanced Features</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../Vizard/vizardGallery.html">Video Gallery</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu"  style="background: #CFB87C" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../index.html">Basilisk</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content style-external-links">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../../Support.html">Support</a></li>
+          <li class="breadcrumb-item"><a href="../bskReleaseNotes.html">Basilisk Release Notes</a></li>
+      <li class="breadcrumb-item active">Version 2.13 Release Notes</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../../_sources/Support/bskReleaseNotes/2.13.rst.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="version-2-13-release-notes">
+<h1>Version 2.13 Release Notes<a class="headerlink" href="#version-2-13-release-notes" title="Link to this heading"></a></h1>
+<span id="version-release"></span><section id="version-2-13-0-december-21-2026">
+<span id="bsk-release-2-13-0"></span><h2>Version 2.13.0 (December 21, 2026)<a class="headerlink" href="#version-2-13-0-december-21-2026" title="Link to this heading"></a></h2>
+<section id="compatibility-and-migration">
+<h3>Compatibility and migration<a class="headerlink" href="#compatibility-and-migration" title="Link to this heading"></a></h3>
+<section id="build-requirements-and-native-extensions">
+<h4>Build requirements and native extensions<a class="headerlink" href="#build-requirements-and-native-extensions" title="Link to this heading"></a></h4>
+<ul class="simple">
+<li><p>Rebuild compiled extensions and the BSK-SDK against the Basilisk 2.13 headers, SDK extension ABI
+version 3, and Eigen 5.0.1. The new ABI covers changes to dynamics, integrators, output messages,
+and simulation threads. OpenCV uses the same Eigen version.</p></li>
+<li><p>Source builds now require Conan 2.4.0 or newer. Vizard and optical navigation builds use C++
+Protobuf 6.33.5. Optical navigation also uses OpenCV 4.14.0. Install Python Protobuf 6.33.5 or
+newer. CMake refreshes the Protobuf compiler on dependency upgrades. The Vizard message schema is
+unchanged.</p></li>
+<li><p>Basilisk now supports standard CPython 3.9 through 3.15. Both <code class="docutils literal notranslate"><span class="pre">conanfile.py</span></code> and CMake enforce
+the Python range in <code class="docutils literal notranslate"><span class="pre">pyproject.toml</span></code>. Python 3.15 requires NumPy 2.5.2 or newer and uses Numba
+0.68 for examples and development. For Python 3.12 through 3.14, install Numba 0.67 or newer. The
+updated dependency ranges retain support for older interpreters.</p></li>
+<li><p>The <code class="docutils literal notranslate"><span class="pre">ArchitectureUtilities</span></code> library now requires a C11-capable compiler. The pure-C
+<a class="reference internal" href="../../Documentation/architecture/utilities/linearAlgebra.html#linearalgebra"><span class="std std-ref">linearAlgebra</span></a> API is unchanged. Rectangular and overlapping operations, comparisons,
+inverses, and root and spectral calculations now handle boundary cases more reliably. Inverse
+routines may reject nearly singular matrices (#1646).</p></li>
+<li><p>Enabled strict compiler diagnostics by default for Basilisk C and C++ sources through Conan and
+CMake. Use <code class="docutils literal notranslate"><span class="pre">--strictWarnings</span> <span class="pre">False</span></code>, Conan’s <code class="docutils literal notranslate"><span class="pre">-o</span> <span class="pre">&quot;&amp;:strictWarnings=False&quot;</span></code>, or CMake’s
+<code class="docutils literal notranslate"><span class="pre">-DBSK_STRICT_WARNINGS=OFF</span></code> to disable the additional diagnostics. See
+<a class="reference internal" href="../../Build/installBuild.html#strictcompilerwarnings"><span class="std std-ref">Strict Compiler Warnings</span></a>.</p></li>
+<li><p>For Rust builds on macOS, install the selected toolchain’s <code class="docutils literal notranslate"><span class="pre">llvm-tools-preview</span></code> component as
+described in <a class="reference internal" href="../../Build/installOnMacOS.html#installmacos"><span class="std std-ref">Setup On macOS</span></a>. CI and wheel builds now check that <code class="docutils literal notranslate"><span class="pre">rust-objcopy</span></code> can load
+<code class="docutils literal notranslate"><span class="pre">libLLVM.dylib</span></code> and strip debug information (#1654).</p></li>
+</ul>
+</section>
+<section id="state-registration-and-integration">
+<h4>State registration and integration<a class="headerlink" href="#state-registration-and-integration" title="Link to this heading"></a></h4>
+<ul class="simple">
+<li><p>Replace <code class="docutils literal notranslate"><span class="pre">StateVector</span></code>, <code class="docutils literal notranslate"><span class="pre">ExtendedStateVector</span></code>, standalone or derived <code class="docutils literal notranslate"><span class="pre">StateData</span></code> objects,
+state arithmetic, and mutable error-control flags with registered states and their views. Use
+<code class="docutils literal notranslate"><span class="pre">stateView()</span></code> and <code class="docutils literal notranslate"><span class="pre">derivativeView()</span></code> for borrowed read-only access. The deprecated
+<code class="docutils literal notranslate"><span class="pre">getStateReference()</span></code> and <code class="docutils literal notranslate"><span class="pre">getStateDerivReference()</span></code> aliases will be removed after September
+30, 2027.</p></li>
+<li><p>Call <code class="docutils literal notranslate"><span class="pre">finalizeStates()</span></code> on a standalone <code class="docutils literal notranslate"><span class="pre">DynParamManager</span></code> after declaring states and before
+integration. Subsequent declarations reuse states by name with fixed shapes and noise
+connections. Setup errors can leave partial changes in place after reset. Python retains
+<code class="docutils literal notranslate"><span class="pre">registerState(nRow,</span> <span class="pre">nCol,</span> <span class="pre">stateName)</span></code> and adds <code class="docutils literal notranslate"><span class="pre">registerStateSpec(stateName,</span> <span class="pre">spec)</span></code>. Keep
+the owning dynamics object or scene alive while using embedded managers and states obtained in
+callbacks.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">DynamicObject</span></code> now owns its integrator. In C++, replace assignments to <code class="docutils literal notranslate"><span class="pre">integrator</span></code> with
+<code class="docutils literal notranslate"><span class="pre">setIntegrator()</span></code> and pass <code class="docutils literal notranslate"><span class="pre">std::make_unique</span></code>, a moved
+<code class="docutils literal notranslate"><span class="pre">std::unique_ptr&lt;StateVecIntegrator&gt;</span></code>, or a raw pointer. Python supports both
+<code class="docutils literal notranslate"><span class="pre">setIntegrator(method)</span></code> and <code class="docutils literal notranslate"><span class="pre">integrator</span> <span class="pre">=</span> <span class="pre">method</span></code>, including explicitly disowned new objects.
+Both interfaces consume new integrators even on rejection. Reinstalling the active method is
+safe. After replacement, reacquire borrowed references because the old method is destroyed. See
+<a class="reference internal" href="../../Learn/makingModules/advancedTopics/creatingDynObject.html#creatingdynobject"><span class="std std-ref">Creating DynamicObject Basilisk Modules</span></a> (#282).</p></li>
+<li><p>C++ callers can replace direct <code class="docutils literal notranslate"><span class="pre">DynamicObject::integrator</span></code> reads with <code class="docutils literal notranslate"><span class="pre">getIntegrator()</span></code>,
+<code class="docutils literal notranslate"><span class="pre">isDynamicsSynced</span></code> reads with <code class="docutils literal notranslate"><span class="pre">getIntegrationOwner()</span> <span class="pre">!=</span> <span class="pre">nullptr</span></code>, and mutable
+<code class="docutils literal notranslate"><span class="pre">StateVecIntegrator::dynPtrs</span></code> access with the read-only <code class="docutils literal notranslate"><span class="pre">getDynamics()</span></code> view.</p></li>
+<li><p>Call <code class="docutils literal notranslate"><span class="pre">syncDynamicsIntegration()</span></code> through the owning Python primary object. It retains
+secondaries, and destruction of either object removes the native link. Surviving secondaries can
+integrate independently. Repeating a connection is harmless. Null, self, nested, and
+competing-primary connections raise <code class="docutils literal notranslate"><span class="pre">BasiliskError</span></code>. See
+<a class="reference internal" href="../../Learn/bskPrinciples/bskPrinciples-9.html#bsksynchronizeddynamicslifetime"><span class="std std-ref">Lifetime of Synchronized Objects</span></a>.</p></li>
+<li><p>Simulation workers now own their threads and join them before releasing state or changing process
+assignments, including on failure. C++ code accessing <code class="docutils literal notranslate"><span class="pre">threadList</span></code> or <code class="docutils literal notranslate"><span class="pre">threadContext</span></code> must
+use the new owning types. These internal fields are no longer exposed in Python. See
+<a class="reference internal" href="../../Learn/bskPrinciples/bskPrinciples-13.html#bskthreadownership"><span class="std std-ref">Reinitialization, ownership, and shutdown</span></a>.</p></li>
+<li><p>C++ callers should configure MuJoCo attitude integration with
+<code class="docutils literal notranslate"><span class="pre">setHighOrderAttitudeIntegration()</span></code> before reset. Python retains the
+<code class="docutils literal notranslate"><span class="pre">highOrderAttitudeIntegration</span></code> property.</p></li>
+<li><p>Review seeded results before updating regression baselines. Stochastic methods that need only
+Wiener increments no longer draw unused auxiliary Gaussian values.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">GaussMarkov::deriveSecondarySeed()</span></code> avoids collisions for 64-bit inputs and normalizes
+secondary seeds to 32 bits, changing sequences on platforms with a 64-bit
+<code class="docutils literal notranslate"><span class="pre">std::minstd_rand::result_type</span></code>. Primary seeding is unchanged. Raw engine sequences now agree
+across standard libraries, but sampled noise and fault events can still differ (#1460, #1560).</p></li>
+</ul>
+</section>
+<section id="spacecraft-effectors-and-gravity">
+<h4>Spacecraft, effectors, and gravity<a class="headerlink" href="#spacecraft-effectors-and-gravity" title="Link to this heading"></a></h4>
+<ul class="simple">
+<li><p>Removed the deprecated <code class="docutils literal notranslate"><span class="pre">spacecraftSystem</span></code> module, including <code class="docutils literal notranslate"><span class="pre">SpacecraftSystem</span></code>,
+<code class="docutils literal notranslate"><span class="pre">SpacecraftUnit</span></code>, and <code class="docutils literal notranslate"><span class="pre">DockingData</span></code>, after its one-year deprecation period. Use
+<a class="reference internal" href="../../Documentation/simulation/dynamics/spacecraft/spacecraft.html#spacecraft"><span class="std std-ref">C++ Module: spacecraft</span></a> with <a class="reference internal" href="../../Documentation/simulation/dynamics/constraintEffector/constraintDynamicEffector.html#constraintdynamiceffector"><span class="std std-ref">C++ Module: constraintDynamicEffector</span></a> to connect spacecraft. See
+<a class="reference internal" href="../../examples/scenarioConstrainedDynamics.html#scenarioconstraineddynamics"><span class="std std-ref">scenarioConstrainedDynamics</span></a>.</p></li>
+<li><p>Remove uses of <code class="docutils literal notranslate"><span class="pre">StateEffector.receiveMotherSpacecraftData()</span></code>, <code class="docutils literal notranslate"><span class="pre">r_BP_P</span></code>, <code class="docutils literal notranslate"><span class="pre">dcm_BP</span></code>, and
+<code class="docutils literal notranslate"><span class="pre">StateEffector.parentSpacecraftName</span></code>. Remove calls and overrides of
+<code class="docutils literal notranslate"><span class="pre">prependSpacecraftNameToStates()</span></code> and assignments to <code class="docutils literal notranslate"><span class="pre">nameOfSpacecraftAttachedTo</span></code> in state
+and gravity effectors. Use configured state and property names directly. Prescribed-motion
+attachments still use the names set by <code class="docutils literal notranslate"><span class="pre">addStateEffector()</span></code>. Vizard’s <code class="docutils literal notranslate"><span class="pre">parentSpacecraftName</span></code>
+is unchanged.</p></li>
+<li><p>Two-axis spinning-body default state and property names separate the axis and instance numbers
+with <code class="docutils literal notranslate"><span class="pre">_</span></code> to prevent collisions with single-axis effectors. Use each effector’s public name
+fields when accessing these records.</p></li>
+<li><p><a class="reference internal" href="../../Documentation/simulation/dynamics/spacecraft/spacecraft.html#spacecraft"><span class="std std-ref">Spacecraft</span></a> energy and inertial states now use the accepted spacecraft time.
+Write each linked planet ephemeris before the first positive step. Direct calls to
+<code class="docutils literal notranslate"><span class="pre">computeEnergyMomentum(time)</span></code> ignore <code class="docutils literal notranslate"><span class="pre">time</span></code>. C++ overrides of
+<code class="docutils literal notranslate"><span class="pre">computeEnergyMomentum(double)</span></code> run only on direct calls. Move per-step diagnostics to
+<code class="docutils literal notranslate"><span class="pre">runAcceptedStateCallbacks()</span></code>. See <a class="reference internal" href="../../Documentation/simulation/dynamics/spacecraft/spacecraft.html#spacecraft-ephemeris-timing"><span class="std std-ref">Integration Time and Output Time</span></a> (#1684).</p></li>
+<li><p>Spacecraft reset applies the attitude reference and available
+<a class="reference internal" href="../../Documentation/simulation/dynamics/prescribedMotion/prescribedMotionStateEffector.html#prescribedmotionstateeffector"><span class="std std-ref">prescribed-motion commands</span></a> before converting the
+center-of-mass state to the hub state. A written translation reference sets the hub position and
+velocity directly. Prescribed positions and rates propagate from the write time. Attitude takes
+effect on receipt. Inputs ignore repeated timestamps. Between runs, use
+<code class="docutils literal notranslate"><span class="pre">msg.write(payload,</span> <span class="pre">scSim.TotalSim.CurrentNanos)</span></code>. For same-tick telemetry, schedule the
+effector after its publisher as in <a class="reference internal" href="../../examples/scenarioDeployingSolarArrays.html#scenariodeployingsolararrays"><span class="std std-ref">scenarioDeployingSolarArrays</span></a>.</p></li>
+<li><p>Schedule <a class="reference internal" href="../../Documentation/simulation/dynamics/Thrusters/thrusterStateEffector/thrusterStateEffector.html#thrusterstateeffector"><span class="std std-ref">C++ Module: thrusterStateEffector</span></a> to read each command. Disabling its task stops new reads
+while accepted pulses continue. Commands read at their write tick take effect from that tick
+regardless of task priority. Pulse boundaries preserve the integration schedule and stochastic
+noise sequence. Reduce the spacecraft task period to check
+<a class="reference internal" href="../../Documentation/simulation/dynamics/Thrusters/thrusterStateEffector/thrusterStateEffector.html#thrusteraveraginglimits"><span class="std std-ref">pointing, displacement and flexible-mode accuracy</span></a>.</p></li>
+<li><p>Both thruster models wait for matching hub and external mount poses after spacecraft reset.
+Supply the initial pose before the first burn and update it at the spacecraft rate. Provide
+<code class="docutils literal notranslate"><span class="pre">v_BN_N</span></code> for the same point as <code class="docutils literal notranslate"><span class="pre">r_BN_N</span></code>. The first match updates instantaneous loads and flow
+without changing the completed step’s impulse or propellant use.</p></li>
+<li><p><a class="reference internal" href="../../Documentation/simulation/dynamics/gravityEffector/sphericalHarmonicsGravityModel.html#sphericalharmonicsgravitymodel"><span class="std std-ref">C++ Module: sphericalHarmonicsGravityModel</span></a> keeps the reference radius from the coefficient file. Set
+<code class="docutils literal notranslate"><span class="pre">spherHarm.radEquator</span></code> to override it. Set <code class="docutils literal notranslate"><span class="pre">GravBodyData.mu</span></code> to a finite, positive value for
+consistent orbital gravity and gravity-gradient torque. To use the file’s gravitational
+parameter, set <code class="docutils literal notranslate"><span class="pre">planet.mu</span> <span class="pre">=</span> <span class="pre">planet.spherHarm.muBody</span></code> after loading the file and before
+initialization (#1631).</p></li>
+<li><p><a class="reference internal" href="../../Documentation/simulation/dynamics/gravityEffector/polyhedralGravityModel.html#polyhedralgravitymodel"><span class="std std-ref">C++ Module: polyhedralGravityModel</span></a> now returns specific potential energy approaching <code class="docutils literal notranslate"><span class="pre">-mu/r</span></code>. Remove
+any compensating negation. Spacecraft energy uses body-fixed positions at the output epoch.
+Custom C++ gravity models must accept body-fixed inputs for potential evaluation, and callers of
+<code class="docutils literal notranslate"><span class="pre">updateEnergyContributions()</span></code> must supply the evaluation time in nanoseconds (#1689).</p></li>
+<li><p>Give each <a class="reference internal" href="../../Documentation/simulation/mujocoDynamics/NBodyGravity/NBodyGravity.html#nbodygravity"><span class="std std-ref">C++ Module: NBodyGravity</span></a> source its own initialized gravity model. For built-in models,
+match <code class="docutils literal notranslate"><span class="pre">muBody</span></code> to the body’s <code class="docutils literal notranslate"><span class="pre">mu</span></code>. Call <code class="docutils literal notranslate"><span class="pre">body.initBody(gravity.moduleID)</span></code> for a standalone
+factory body. Write linked ephemerides before the first evaluation, including direct acceleration
+queries. Invalid configurations raise <code class="docutils literal notranslate"><span class="pre">BasiliskError</span></code> (#1754). Rebuild external C++ gravity
+models for the new virtual <code class="docutils literal notranslate"><span class="pre">GravityModel::matchesBodyMu()</span></code> method. Models that copy the body’s
+gravitational parameter can override it to check consistency.</p></li>
+<li><p>Remove direct access to the now private <code class="docutils literal notranslate"><span class="pre">SpiceInterface.spiceBuffer</span></code> and <code class="docutils literal notranslate"><span class="pre">charBufferSize</span></code>
+fields. SPICE scratch buffers are released even on failure.
+<code class="docutils literal notranslate"><span class="pre">SpiceInterface.getCurrentTimeString()</span></code> raises <code class="docutils literal notranslate"><span class="pre">BasiliskError</span></code> for formats that leave too
+little output space, including five- and six-character formats.</p></li>
+</ul>
+</section>
+<section id="orbital-calculations-and-data-formats">
+<h4>Orbital calculations and data formats<a class="headerlink" href="#orbital-calculations-and-data-formats" title="Link to this heading"></a></h4>
+<ul class="simple">
+<li><p>Element inputs to <code class="docutils literal notranslate"><span class="pre">orbitalMotion</span></code> now require inclinations between 0 and 180 degrees
+(inclusive), expressed in radians. Existing methods, NumPy scalar outputs, and legacy conventions
+remain available alongside optional checked APIs. See <a class="reference internal" href="../User/orbitalMotionMigration.html#orbitalmotionmigration"><span class="std std-ref">Orbital Motion Compatibility</span></a> for
+validation rules and limitations.</p></li>
+<li><p>The C <code class="docutils literal notranslate"><span class="pre">atmosphericDrag()</span></code> diagnostic no longer reads past the position vector. For nonpositive
+altitude, C reports the error and returns a NaN vector. Python raises <code class="docutils literal notranslate"><span class="pre">ValueError</span></code> (#1620).</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">RigidBodyKinematicsNumba</span></code> now provides Python wrappers with Numba overloads in place of public
+dispatcher objects. Python and Numba still accept lists, tuples, and noncontiguous PRV arrays.
+See <a class="reference internal" href="../../Learn/makingModules/numbaModules.html#numbamodules-rbkn"><span class="std std-ref">RigidBodyKinematicsNumba</span></a> for compiled calls. Both provide <code class="docutils literal notranslate"><span class="pre">MRPshadow()</span></code>, and Rust gains
+additional attitude bindings.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">astroFunctions.JulianDate</span></code> counts fractional days from midnight. Pass <code class="docutils literal notranslate"><span class="pre">day</span> <span class="pre">+</span> <span class="pre">0.5</span></code> for noon.
+Any unmasked nonfinite or out-of-month day raises <code class="docutils literal notranslate"><span class="pre">ValueError</span></code> for the entire input. Complex
+day arrays raise <code class="docutils literal notranslate"><span class="pre">TypeError</span></code>. <code class="docutils literal notranslate"><span class="pre">GregorianDate</span></code> and <code class="docutils literal notranslate"><span class="pre">exactGregorianDate</span></code> now handle month and
+year boundaries and Gregorian century leap years consistently (#1702).</p></li>
+<li><p><a class="reference internal" href="../../Documentation/utilities/tleHandling.html#tlehandling"><span class="std std-ref">tleHandling</span></a> accepts only blank, <code class="docutils literal notranslate"><span class="pre">0</span></code>, or <code class="docutils literal notranslate"><span class="pre">2</span></code> ephemeris types for SGP4. Type <code class="docutils literal notranslate"><span class="pre">4</span></code>
+(SGP4-XP) and other unsupported types raise <code class="docutils literal notranslate"><span class="pre">ValueError</span></code>. Use
+<code class="docutils literal notranslate"><span class="pre">satTle2elem(path,</span> <span class="pre">on_error=&quot;skip&quot;)</span></code> to skip complete sets with validation or conversion errors
+and print warnings. The default <code class="docutils literal notranslate"><span class="pre">on_error=&quot;raise&quot;</span></code> stops at the first error. Both modes raise
+if every attempted set fails. File-level errors such as orphaned element lines still reject the
+file. Prefix an intentional element-like title with <code class="docutils literal notranslate"><span class="pre">0</span></code> followed by a space (#1676).</p></li>
+</ul>
+</section>
+<section id="flight-software-messaging-and-visualization">
+<h4>Flight software, messaging, and visualization<a class="headerlink" href="#flight-software-messaging-and-visualization" title="Link to this heading"></a></h4>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">LambertProblemMsgPayload.solverMethod</span></code> is now an <code class="docutils literal notranslate"><span class="pre">int</span></code>. Validate it before explicitly
+casting it to <code class="docutils literal notranslate"><span class="pre">SolverMethod</span></code> in C++. <a class="reference internal" href="../../Documentation/fswAlgorithms/orbitControl/lambertSolver/lambertSolver.html#lambertsolver"><span class="std std-ref">C++ Module: lambertSolver</span></a> accepts <code class="docutils literal notranslate"><span class="pre">IZZO</span></code> (0, default) and
+<code class="docutils literal notranslate"><span class="pre">GOODING</span></code> (1). Unknown values raise <code class="docutils literal notranslate"><span class="pre">BasiliskError</span></code>. A corrected request can proceed without
+a reset.</p></li>
+<li><p><a class="reference internal" href="../../Documentation/fswAlgorithms/formationFlying/spacecraftReconfig/spacecraftReconfig.html#spacecraftreconfig"><span class="std std-ref">C Module: spacecraftReconfig</span></a> now interprets the first target as a normalized semimajor-axis
+difference and accounts for its mean-anomaly drift. Divide targets supplied in meters by the
+chief’s semimajor axis in meters. Rebuild native clients that allocate
+<code class="docutils literal notranslate"><span class="pre">spacecraftReconfigConfig</span></code> for its new epoch field. Ignition uses fractional half-burn
+durations and integer time since the first planning update. All three burns can fire exactly at
+the start of the window. The planner handles gaps over 104 days and replans after missed windows
+(#1718).</p></li>
+<li><p>C++ callers of <a class="reference internal" href="../../Documentation/fswAlgorithms/attGuidance/constrainedAttitudeManeuver/constrainedAttitudeManeuver.html#constrainedattitudemaneuver"><span class="std std-ref">C++ Module: constrainedAttitudeManeuver</span></a> should use <code class="docutils literal notranslate"><span class="pre">NodeList::list.data()</span></code> when
+passing its entries as a raw pointer. <code class="docutils literal notranslate"><span class="pre">list</span></code> is now a <code class="docutils literal notranslate"><span class="pre">std::vector&lt;Node*&gt;</span></code>. Indexed access
+and Python list methods are unchanged.</p></li>
+<li><p><a class="reference internal" href="../../Documentation/fswAlgorithms/attGuidance/opNavPoint/opNavPoint.html#opnavpoint"><span class="std std-ref">C Module: opNavPoint</span></a> now rotates the camera-frame axis into body components for <code class="docutils literal notranslate"><span class="pre">sigma_BR</span></code> using
+<code class="docutils literal notranslate"><span class="pre">sigma_CB</span></code> from <code class="docutils literal notranslate"><span class="pre">cameraConfigInMsg</span></code>, including at 180 degrees. Replace <code class="docutils literal notranslate"><span class="pre">eHat180_B</span></code> with
+<code class="docutils literal notranslate"><span class="pre">eHat180_C</span></code> and <code class="docutils literal notranslate"><span class="pre">currentHeading_N</span></code> with <code class="docutils literal notranslate"><span class="pre">savedR_BN_N</span></code>. <code class="docutils literal notranslate"><span class="pre">opNavMnvrVec</span></code> now uses body
+components. The module keeps valid headings at time zero and uses new observations immediately,
+including at the timeout boundary. With <code class="docutils literal notranslate"><span class="pre">timeOut=0</span></code>, each valid image is used for one update
+(#1657).</p></li>
+<li><p>Give each new observation a strictly increasing write timestamp. <a class="reference internal" href="../../Documentation/fswAlgorithms/imageProcessing/pixelLineConverter/pixelLineConverter.html#pixellineconverter"><span class="std std-ref">C Module: pixelLineConverter</span></a>,
+<a class="reference internal" href="../../Documentation/fswAlgorithms/imageProcessing/horizonOpNav/horizonOpNav.html#horizonopnav"><span class="std std-ref">C Module: horizonOpNav</span></a>, <a class="reference internal" href="../../Documentation/fswAlgorithms/opticalNavigation/faultDetection/faultDetection.html#faultdetection"><span class="std std-ref">C Module: faultDetection</span></a>, and <a class="reference internal" href="../../Documentation/fswAlgorithms/attGuidance/opNavPoint/opNavPoint.html#opnavpoint"><span class="std std-ref">C Module: opNavPoint</span></a> defer future writes and consume
+each measurement once. The converters and fault detection preserve their last output and
+timestamp between writes. Fault detection uses only fresh, valid inputs. Positive guidance
+timeouts start at the image write time, including on the first read.</p></li>
+<li><p>Schedule ground and spacecraft publishers before antennas, then run <a class="reference internal" href="../../Documentation/simulation/communication/linkBudget/linkBudget.html#linkbudget"><span class="std std-ref">C++ Module: linkBudget</span></a>. It waits
+for written inputs and a ground position for atmospheric links. After reset it rebuilds the
+atmosphere for the actual station altitude. <a class="reference internal" href="../../Documentation/simulation/communication/simpleAntenna/simpleAntenna.html#simpleantenna"><span class="std std-ref">C++ Module: simpleAntenna</span></a> forwards the ground surface
+normal. See <a class="reference internal" href="../../Documentation/simulation/communication/linkBudget/linkBudget.html#linkbudget-initialization"><span class="std std-ref">Initialization and Execution Order</span></a> for changes to reset outputs and initialization
+error timing (#1671).</p></li>
+<li><p>Renamed <code class="docutils literal notranslate"><span class="pre">dummy</span></code> to <code class="docutils literal notranslate"><span class="pre">updateCounter</span></code> and <code class="docutils literal notranslate"><span class="pre">dumVector</span></code> to <code class="docutils literal notranslate"><span class="pre">sampleConfigVector</span></code> in
+<a class="reference internal" href="../../Documentation/moduleTemplates/cModuleTemplate/cModuleTemplate.html#cmoduletemplate"><span class="std std-ref">C Module: cModuleTemplate</span></a> and <a class="reference internal" href="../../Documentation/moduleTemplates/cppModuleTemplate/cppModuleTemplate.html#cppmoduletemplate"><span class="std std-ref">C++ Module: cppModuleTemplate</span></a> to clarify runtime state versus
+configuration. Update assignments, logger field names, and C++ calls to <code class="docutils literal notranslate"><span class="pre">setUpdateCounter()</span></code>,
+<code class="docutils literal notranslate"><span class="pre">getUpdateCounter()</span></code>, <code class="docutils literal notranslate"><span class="pre">setSampleConfigVector()</span></code>, and <code class="docutils literal notranslate"><span class="pre">getSampleConfigVector()</span></code>. The old
+names are no longer available. Reset behavior and sample calculations are unchanged.</p></li>
+<li><p>Configure output redirection before connecting readers or recorders. Keep the modules alive and
+use standalone gateways for redirected feedback. Native ownership cycles remain unsupported and
+undetected. Redirecting to a borrowed message of unknown ownership, including a raw
+pointer-vector copy or slice, raises <code class="docutils literal notranslate"><span class="pre">ReferenceError</span></code>. Use the original module output, a
+standalone message, or an entry from <code class="docutils literal notranslate"><span class="pre">list(module.outputMsgs)</span></code>.</p></li>
+<li><p>Periodic Vizard instrument camera screenshots are now off by default for live sessions,
+broadcasts, and newly saved replays. Set <code class="docutils literal notranslate"><span class="pre">viz.saveCameraImagesInVizard</span> <span class="pre">=</span> <span class="pre">True</span></code> before
+simulation initialization to restore the previous behavior. DirectComm image requests still
+follow each camera’s <a class="reference internal" href="../../Documentation/simulation/vizard/vizInterface/vizInterface.html#vizardcameracadence"><span class="std std-ref">renderRate</span></a>.</p></li>
+</ul>
+</section>
+</section>
+<section id="build-installation-and-ci">
+<h3>Build, installation, and CI<a class="headerlink" href="#build-installation-and-ci" title="Link to this heading"></a></h3>
+<section id="source-builds-and-developer-tools">
+<h4>Source builds and developer tools<a class="headerlink" href="#source-builds-and-developer-tools" title="Link to this heading"></a></h4>
+<ul class="simple">
+<li><p>Reduced routine Conan, CMake, and Cargo output while retaining diagnostics and failure status.
+Use <code class="docutils literal notranslate"><span class="pre">python3</span> <span class="pre">conanfile.py</span> <span class="pre">--verbose</span></code> for detailed logs. See <a class="reference internal" href="../../Build/installBuild.html#buildoutput"><span class="std std-ref">Build Output</span></a>.</p></li>
+<li><p>Ninja and Makefile builds now export <code class="docutils literal notranslate"><span class="pre">compile_commands.json</span></code> by default. Point clangd to the
+build directory as described in <a class="reference internal" href="../../Build/installBuildConan.html#clangdsetup"><span class="std std-ref">Configuring clangd</span></a>. Xcode and Visual Studio lack this export.
+Setting <code class="docutils literal notranslate"><span class="pre">exportCompileCommands=False</span></code> also removes any existing database in the selected build
+directory (#1598).</p></li>
+<li><p>Incremental native builds now refresh <code class="docutils literal notranslate"><span class="pre">Basilisk.getBuildInfo()</span></code> when
+<code class="docutils literal notranslate"><span class="pre">docs/source/bskVersion.txt</span></code> changes, including in existing build trees with an old
+Conan-cached version (#1570).</p></li>
+<li><p>Release builds use the toolchain’s default optimization flags without an additional <code class="docutils literal notranslate"><span class="pre">-O2</span></code>
+override.</p></li>
+<li><p>Fixed Ninja Multi-Config dependencies on C message interfaces and Visual Studio 2026
+solution-wide clean failures. Native clean operations preserve configured C message sources.</p></li>
+<li><p>Rust-enabled CMake builds now reconfigure correctly even when cached Corrosion files retain their
+original timestamps.</p></li>
+<li><p>Updated zlib to 1.3.2 and libpng to 1.6.58 for optical navigation. Resolving the common zlib
+dependency of CFITSIO and Protobuf once removes duplicate archive entries and a macOS linker
+warning (#1737).</p></li>
+<li><p>Upgraded the optional MuJoCo dependency from 3.11.0 to 3.17.0. macOS builds refresh the framework
+path after upgrades so headers and linked libraries match.</p></li>
+<li><p>Reduced native binding startup overhead, especially after macOS rebuilds, by grouping message,
+core FSW, core simulation, MuJoCo, and OpenCV bindings into separate libraries. Python imports,
+message recorders, optional build features, and per-module compilation are preserved.</p></li>
+<li><p>Avoided a macOS pipe-buffer deadlock during editable-install and wheel source discovery by
+passing Git attribute queries as bounded command-line argument batches, preserving existing
+packaging dependency ranges and Git export rules.</p></li>
+</ul>
+</section>
+<section id="wheels-and-release-workflows">
+<h4>Wheels and release workflows<a class="headerlink" href="#wheels-and-release-workflows" title="Link to this heading"></a></h4>
+<ul class="simple">
+<li><p>Conan retries and source backups now honor <code class="docutils literal notranslate"><span class="pre">CONAN_HOME</span></code> for Linux wheels and source
+distribution tests. TLS and source checksums remain verified. The release workflow can recover
+tested artifacts without moving a tag (#1649).</p></li>
+<li><p>Container builds free runner disk space before Docker setup and can rebuild an existing release
+tag after verifying the image version and multi-architecture manifest.</p></li>
+<li><p>Wheel workflows now resolve stable Rust once per run and share the exact toolchain across core
+and opNav builds, preventing packaging failures caused by runner toolchain drift.</p></li>
+<li><p>Windows optional wheels accept compatible MSVC v14 updates while checking the ABI, type layouts,
+and architecture. When shared runtime DLLs differ, the core must provide an equal or newer
+release runtime. The manual workflow can validate existing nightly artifacts.</p></li>
+<li><p>Wheel installation checks now run on CPython 3.15. Native message bindings target the NumPy 1.24
+C API to retain compatibility with NumPy 1.24.4 on older Python versions.</p></li>
+</ul>
+</section>
+</section>
+<section id="simulation-framework-and-module-development">
+<h3>Simulation framework and module development<a class="headerlink" href="#simulation-framework-and-module-development" title="Link to this heading"></a></h3>
+<section id="state-storage-and-numerical-integration">
+<h4>State storage and numerical integration<a class="headerlink" href="#state-storage-and-numerical-integration" title="Link to this heading"></a></h4>
+<ul class="simple">
+<li><p>State, derivative, and diffusion values now occupy contiguous buffers allocated once after
+registration. Resets update values in place. <code class="docutils literal notranslate"><span class="pre">DynParamManager::getStateRegistry()</span></code> gives C++
+callers access to <code class="docutils literal notranslate"><span class="pre">StateRegistry</span></code>, <code class="docutils literal notranslate"><span class="pre">StateBuffers</span></code>, <code class="docutils literal notranslate"><span class="pre">StateBufferKind</span></code>, and
+<code class="docutils literal notranslate"><span class="pre">StateBufferSegment</span></code>. Typed views access storage directly. Setters accept both contiguous
+inputs and strided matrix blocks.</p></li>
+<li><p>Fixed and adaptive Runge–Kutta methods reuse preallocated storage across a synchronized group and
+reduce copies in Euclidean state updates. Compiler optimizations such as fused multiply-add can
+change rounding. Compare numerical results with accuracy tolerances.</p></li>
+<li><p>Adaptive Runge-Kutta tolerances can be configured with the compatibility <code class="docutils literal notranslate"><span class="pre">relTol</span></code> and
+<code class="docutils literal notranslate"><span class="pre">absTol</span></code> properties or with <code class="docutils literal notranslate"><span class="pre">setRelativeTolerance()</span></code> and <code class="docutils literal notranslate"><span class="pre">setAbsoluteTolerance()</span></code>.</p></li>
+<li><p><a class="reference internal" href="../../examples/scenarioVariableTimeStepIntegrators.html#scenariovariabletimestepintegrators"><span class="std std-ref">scenarioVariableTimeStepIntegrators</span></a> now compares RKF45 and RKF78 with Kepler’s equation on
+an eccentric orbit. The task period caps the step size. Check the tolerances for your orbit
+before using the defaults.</p></li>
+<li><p>The new <a class="reference internal" href="../../Learn/makingModules/advancedTopics/integratorArchitecture.html#integratorarchitecture"><span class="std std-ref">Dynamics state and integrator architecture</span></a> guide explains registration, state ownership, integration
+workspaces, shared noise, MuJoCo update policies, and Python bindings. Allocation tests cover C
+and C++ on macOS and ELF platforms. MSVC coverage is limited to C++ operators and Eigen’s runtime
+guard.</p></li>
+<li><p>Corrected rotation conversions and composition near identity, half-turns, and Euler singularities
+in C, Python, Numba, and the corresponding Rust bindings. PRV rate maps handle zero attitude, and
+angles wrap across multiple revolutions. See <a class="reference internal" href="../../Documentation/architecture/utilities/rigidBodyKinematics.html#rbknumericallimits"><span class="std std-ref">Numerical scope and representation limits</span></a> (#1610, #1611).</p></li>
+<li><p>The C <code class="docutils literal notranslate"><span class="pre">ukfLUBckSlv()</span></code> utility now solves correctly when the first nonzero component of the
+pivoted right-hand side has magnitude below one (#1644).</p></li>
+</ul>
+</section>
+<section id="messages-bindings-and-object-lifetimes">
+<h4>Messages, bindings, and object lifetimes<a class="headerlink" href="#messages-bindings-and-object-lifetimes" title="Link to this heading"></a></h4>
+<ul class="simple">
+<li><p>Added <a class="reference internal" href="../Developer/CodingGuidlines.html#bskmessagetimechecks"><span class="std std-ref">C and C++ message timestamp checks</span></a> for inclusive age limits,
+timeouts, new writes, and synchronization (#1751).</p></li>
+<li><p>Rust <code class="docutils literal notranslate"><span class="pre">MsgReader</span></code> ports now report <code class="docutils literal notranslate"><span class="pre">is_written</span></code>, <code class="docutils literal notranslate"><span class="pre">time_written</span></code> in nanoseconds, and
+<code class="docutils literal notranslate"><span class="pre">module_id</span></code> for the subscribed source (#1573).</p></li>
+<li><p>Dynamically allocated outputs now use private <code class="docutils literal notranslate"><span class="pre">std::unique_ptr</span></code> storage while preserving public
+vectors, indexing, subscriptions, and recorders. The C++ <code class="docutils literal notranslate"><span class="pre">addOwnedMessage()</span></code> helper in
+<code class="docutils literal notranslate"><span class="pre">architecture/messaging/ownedMessage.h</span></code> creates a message and its borrowed view together and
+rolls back a failed insertion. See <a class="reference internal" href="../../Learn/makingModules/cppModules/cppModules-1.html#bskoutputmessageownership"><span class="std std-ref">Vector of Output Messages</span></a> and
+<a class="reference internal" href="../../Learn/makingModules/cppModules/cppModules-3.html#bskoutputmessagecreation"><span class="std std-ref">Vector of Input/Output Messages</span></a>.</p></li>
+<li><p>Native readers and their copies retain standalone Python messages until unsubscribe, replacement,
+or destruction. This covers spacecraft and planet inputs, SPICE conversion, formation and
+small-body navigation, storage, transmitters, downlinks, mapping, antennas, articulated facets,
+thruster mounts, and Vizard camera configuration. See <a class="reference internal" href="../../Learn/makingModules/cppModules/cppModules-4.html#bskmoduleinputmessagelifetime"><span class="std std-ref">Retaining Sources in Configuration Methods</span></a> for
+remaining ownership requirements.</p></li>
+<li><p>Python assignment now redirects C++ outputs correctly, restoring shared OpNav circles
+measurements. Redirected outputs, readers, and recorders retain gateway storage and source
+owners, including through message vectors, iterators, and temporary MuJoCo proxies. Deleted
+owners raise <code class="docutils literal notranslate"><span class="pre">ReferenceError</span></code>. Native copies and moves take independent snapshots (#1226).</p></li>
+<li><p>Python assignments to one- and two-dimensional C arrays now check sizes and conversions before
+modifying the destination. They reject null struct elements, oversized sequences, and ragged
+rows, release temporary references on failure, and zero-pad shorter rectangular inputs (#1699).</p></li>
+<li><p>Fixed import-order-dependent SWIG iterator crashes and vector conversion errors affecting storage
+messages, <a class="reference internal" href="../../Documentation/simulation/onboardDataHandling/instrument/simpleInstrument/simpleInstrument.html#simpleinstrument"><span class="std std-ref">C++ Module: simpleInstrument</span></a>, <code class="docutils literal notranslate"><span class="pre">zeroWindModel.VectorDouble</span></code>, <a class="reference internal" href="../../Documentation/simulation/communication/linkBudget/linkBudget.html#linkbudget"><span class="std std-ref">C++ Module: linkBudget</span></a> tables,
+<a class="reference internal" href="../../Documentation/simulation/deviceInterface/jointArrayRefProfiler/jointArrayRefProfiler.html#jointarrayrefprofiler"><span class="std std-ref">C++ Module: jointArrayRefProfiler</span></a> with <a class="reference internal" href="../../Documentation/fswAlgorithms/effectorInterfaces/hingedJointArrayMotor/hingedJointArrayMotor.html#hingedjointarraymotor"><span class="std std-ref">C++ Module: hingedJointArrayMotor</span></a>, and <code class="docutils literal notranslate"><span class="pre">DoubleVector</span></code> and
+<code class="docutils literal notranslate"><span class="pre">MultiArray</span></code> inputs shared by <code class="docutils literal notranslate"><span class="pre">svIntegrators</span></code>, gravity, and MuJoCo.</p></li>
+<li><p><a class="reference internal" href="../../Documentation/architecture/utilities/bskLogging.html#bsklogging"><span class="std std-ref">bskLogging</span></a> now preserves long UTF-8 messages in Python exceptions. On Windows, fatal
+errors from C modules propagate to Python as <code class="docutils literal notranslate"><span class="pre">BasiliskError</span></code>.</p></li>
+</ul>
+</section>
+<section id="module-development-and-simulation-setup">
+<h4>Module development and simulation setup<a class="headerlink" href="#module-development-and-simulation-setup" title="Link to this heading"></a></h4>
+<ul class="simple">
+<li><p><a class="reference internal" href="../../Documentation/utilities/makeDraftModule.html#makedraftmodule"><span class="std std-ref">makeDraftModule</span></a> now handles nested paths and test imports, preserves the working
+directory, and stages drafts before replacing existing files. Generated smoke tests verify
+scheduled execution, output publication, and recording and write timestamps. Add numerical
+payload checks when implementing the algorithm (#281).</p></li>
+<li><p>The C and C++ module templates now include runnable examples, a standard documentation outline,
+and explanations of configuration, reset, and update behavior. See <a class="reference internal" href="../../Learn/makingModules/makingModules-3.html#makingmodules-3"><span class="std std-ref">Module RST Documentation</span></a> for RST
+guidance.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">SimThreadExecution::requestStop()</span></code> wakes idle workers once. <code class="docutils literal notranslate"><span class="pre">killThread()</span></code> remains an alias.
+The pool signals every worker before joining any of them. The <a class="reference internal" href="../../Learn/bskPrinciples/bskPrinciples-13.html#bskprinciples-13"><span class="std std-ref">Advanced: Multithreaded Simulations</span></a> tutorial
+covers process assignments, reinitialization, and shutdown.</p></li>
+<li><p>Added <a class="reference internal" href="../../Learn/bskPrinciples/bskPrinciples-multiSim.html#bskprinciples-multisim"><span class="std std-ref">Advanced: Naming Effector States</span></a> and a runnable example explaining constructor-generated
+effector state names, object and Python-process lifetimes, and custom names for repeatable
+lookups across simulation builds (#288).</p></li>
+<li><p>Support-data imports no longer query GitHub. Only a repository file download triggers the
+release-tag lookup.</p></li>
+<li><p>On Python 3.15, <code class="docutils literal notranslate"><span class="pre">SimulationBaseClass</span></code> defers importing Matplotlib until plotting is needed.
+Earlier Python versions still import it at startup.</p></li>
+</ul>
+</section>
+</section>
+<section id="spacecraft-dynamics-and-effectors">
+<h3>Spacecraft dynamics and effectors<a class="headerlink" href="#spacecraft-dynamics-and-effectors" title="Link to this heading"></a></h3>
+<section id="spacecraft-state-and-articulated-bodies">
+<h4>Spacecraft state and articulated bodies<a class="headerlink" href="#spacecraft-state-and-articulated-bodies" title="Link to this heading"></a></h4>
+<ul class="simple">
+<li><p><a class="reference internal" href="../../Documentation/simulation/dynamics/spacecraft/spacecraft.html#spacecraft"><span class="std std-ref">C++ Module: spacecraft</span></a> now evaluates mass properties and hinged-panel kinematics more efficiently.
+Energy and accumulated delta-v account for prescribed motion. <code class="docutils literal notranslate"><span class="pre">nonConservativeAccelpntB_B</span></code> and
+<code class="docutils literal notranslate"><span class="pre">omegaDot_BN_B</span></code> are zero until computed, including in <code class="docutils literal notranslate"><span class="pre">pointMassTranslationalOnly</span></code> mode.</p></li>
+<li><p><a class="reference internal" href="../../Documentation/simulation/dynamics/constraintEffector/constraintDynamicEffector.html#constraintdynamiceffector"><span class="std std-ref">C++ Module: constraintDynamicEffector</span></a> stops applying forces and torques when commanded off and rejects
+unsupported parent types before computing loads (#1393). Its telemetry reports the load on the
+second attachment at the accepted spacecraft time.</p></li>
+<li><p>You can now attach <a class="reference internal" href="../../Documentation/simulation/dynamics/LinearSpringMassDamper/linearSpringMassDamper.html#linearspringmassdamper"><span class="std std-ref">C++ Module: linearSpringMassDamper</span></a> to a prescribed motion state effector (#1596).</p></li>
+<li><p><a class="reference internal" href="../../examples/scenarioThrusterArm.html#scenariothrusterarm"><span class="std std-ref">scenarioThrusterArm</span></a>, <a class="reference internal" href="../../examples/scenarioRoboticGrappling.html#scenarioroboticgrappling"><span class="std std-ref">scenarioRoboticGrappling</span></a>, and <a class="reference internal" href="../../examples/scenarioAerobrake.html#scenarioaerobrake"><span class="std std-ref">scenarioAerobrake</span></a>
+demonstrate supported parent and child effector combinations.
+<a class="reference internal" href="../../examples/scenarioBranchingVerification.html#scenariobranchingverification"><span class="std std-ref">scenarioBranchingVerification</span></a> checks the branched equations against integrator order and
+impulse–momentum relations.</p></li>
+<li><p><a class="reference internal" href="../../examples/scenarioRotTransArrayDeployment.html#scenariorottransarraydeployment"><span class="std std-ref">scenarioRotTransArrayDeployment</span></a> demonstrates prescribed solar array rotation and
+translation. Unequal deployment rates and heavier panels show the spacecraft hub’s response
+(#1554).</p></li>
+</ul>
+</section>
+<section id="wheels-motors-and-fuel-tanks">
+<h4>Wheels, motors, and fuel tanks<a class="headerlink" href="#wheels-motors-and-fuel-tanks" title="Link to this heading"></a></h4>
+<ul class="simple">
+<li><p><a class="reference internal" href="../../Documentation/simulation/dynamics/reactionWheels/reactionWheelStateEffector.html#reactionwheelstateeffector"><span class="std std-ref">C++ Module: reactionWheelStateEffector</span></a> can include mass, center of mass, inertia, energy, and momentum
+for balanced and simple-jitter wheels with axisymmetric inertia. Enable
+<code class="docutils literal notranslate"><span class="pre">includeWheelMassProperties</span></code> and adjust hub properties to avoid double-counting. Default
+accounting is unchanged. Initialization checks spin inertia for all wheels and mass, transverse
+inertia, and imbalance for fully coupled wheels (#600).</p></li>
+<li><p>Reaction wheels reuse derivative buffers, and empty wheel and thruster effectors can run without
+zero-sized states. Configured <code class="docutils literal notranslate"><span class="pre">ReactionWheelStateEffector</span></code> and <code class="docutils literal notranslate"><span class="pre">VSCMGStateEffector</span></code> instances
+raise <code class="docutils literal notranslate"><span class="pre">BasiliskError</span></code> if device states are missing during updates or output writes (#1706).
+Python configuration elements accessed by indexing or <code class="docutils literal notranslate"><span class="pre">getVSCMGAt()</span></code> retain the owning VSCMG
+effector.</p></li>
+<li><p><a class="reference internal" href="../../Documentation/simulation/deviceInterface/stepperMotor/stepperMotor.html#steppermotor"><span class="std std-ref">C++ Module: stepperMotor</span></a> measures elapsed time from the step start, including after a nonzero reset.
+Late updates stop at the target. A zero-step command finishes the active step, cancels the
+remaining steps, and holds the resulting angle.</p></li>
+<li><p><a class="reference internal" href="../../Documentation/simulation/dynamics/FuelTank/fuelTank.html#fueltank"><span class="std std-ref">C++ Module: fuelTank</span></a> now retains Python thruster effectors and fuel-slosh particles supplied to
+<code class="docutils literal notranslate"><span class="pre">addThrusterSet()</span></code> and <code class="docutils literal notranslate"><span class="pre">pushFuelSloshParticle()</span></code>, preventing dangling connections when local
+Python references disappear. Null connections and dynamic-thruster connections without a tank
+model raise <code class="docutils literal notranslate"><span class="pre">BasiliskError</span></code>. Existing valid Python calls and C++ borrowed ownership are
+unchanged.</p></li>
+</ul>
+</section>
+<section id="thruster-commands-loads-and-propellant-use">
+<h4>Thruster commands, loads, and propellant use<a class="headerlink" href="#thruster-commands-loads-and-propellant-use" title="Link to this heading"></a></h4>
+<ul class="simple">
+<li><p><a class="reference internal" href="../../Documentation/simulation/deviceInterface/stepperMotor/stepperMotor.html#steppermotor"><span class="std std-ref">C++ Module: stepperMotor</span></a>, <a class="reference internal" href="../../Documentation/simulation/dynamics/Thrusters/thrusterDynamicEffector/thrusterDynamicEffector.html#thrusterdynamiceffector"><span class="std std-ref">C++ Module: thrusterDynamicEffector</span></a>, <a class="reference internal" href="../../Documentation/simulation/dynamics/Thrusters/thrusterStateEffector/thrusterStateEffector.html#thrusterstateeffector"><span class="std std-ref">C++ Module: thrusterStateEffector</span></a>,
+<a class="reference internal" href="../../Documentation/simulation/mujocoDynamics/thrOnTimeToForce/thrOnTimeToForce.html#throntimetoforce"><span class="std std-ref">C++ Module: thrOnTimeToForce</span></a>, and <a class="reference internal" href="../../Documentation/fswAlgorithms/effectorInterfaces/thrMomentumDumping/thrMomentumDumping.html#thrmomentumdumping"><span class="std std-ref">C Module: thrMomentumDumping</span></a> wait until the command write time. The
+stepper motor and state effector distinguish commands one nanosecond apart. The on-time converter
+uses integer timestamp differences (#1751).</p></li>
+<li><p><a class="reference internal" href="../../Documentation/simulation/dynamics/Thrusters/thrusterStateEffector/thrusterStateEffector.html#thrusterstateeffector"><span class="std std-ref">C++ Module: thrusterStateEffector</span></a> solves the first-order response analytically. The average thrust
+factor over each spacecraft step drives force, torque, and propellant use, including for short
+pulses. Telemetry reports instantaneous endpoint values. Resetting a faster thruster task
+preserves impulse already delivered. The firing counter uses the idle threshold without
+discarding residual thrust (#1753).</p></li>
+<li><p><a class="reference internal" href="../../Documentation/simulation/dynamics/Thrusters/thrusterDynamicEffector/thrusterDynamicEffector.html#thrusterdynamiceffector"><span class="std std-ref">C++ Module: thrusterDynamicEffector</span></a> now applies consistent ramp and blowdown factors to loads and tank
+depletion. Starts and cutoffs at step boundaries affect the correct interval for either task
+priority. When thrust and specific impulse reach zero together, flow stops after the final ramp
+segment.</p></li>
+<li><p>With matching mount poses at reset, both models include initial propellant flow when converting
+center-of-mass velocity to hub velocity for an offset tank. A written hub translation reference
+still takes precedence (#1752).</p></li>
+<li><p>Disconnecting <code class="docutils literal notranslate"><span class="pre">cmdsInMsg</span></code> cancels the active request on the next thruster update. A write at
+the disconnect tick is accepted. Older commands cannot restart firing. Both models clear stale
+external nozzle messages on spacecraft reset without disconnecting subscribers. Nozzle telemetry
+uses the latest matched mount pose.</p></li>
+<li><p>With <code class="docutils literal notranslate"><span class="pre">updateOnly</span> <span class="pre">=</span> <span class="pre">False</span></code>, both thruster models account for
+<a class="reference internal" href="../../Documentation/simulation/dynamics/Thrusters/thrusterStateEffector/thrusterStateEffector.html#thrusterexpelledmomentum"><span class="std std-ref">momentum carried by the exhaust</span></a> using the corrected reaction
+signs, mount velocity, nozzle offset, and circular exit geometry.</p></li>
+</ul>
+</section>
+</section>
+<section id="environment-gravity-and-ephemerides">
+<h3>Environment, gravity, and ephemerides<a class="headerlink" href="#environment-gravity-and-ephemerides" title="Link to this heading"></a></h3>
+<section id="gravity-models-and-field-evaluation">
+<h4>Gravity models and field evaluation<a class="headerlink" href="#gravity-models-and-field-evaluation" title="Link to this heading"></a></h4>
+<ul class="simple">
+<li><p><a class="reference internal" href="../../Documentation/simulation/dynamics/_GeneralModuleFiles/gravityEffector.html#gravityeffector"><span class="std std-ref">C++ Module: gravityEffector</span></a> advances planet orientation by a rotation, avoiding distortion of the
+gravity field between ephemeris writes. <code class="docutils literal notranslate"><span class="pre">J20002Pfix</span></code> and <code class="docutils literal notranslate"><span class="pre">J20002Pfix_dot</span></code> now store the
+documented <span class="math notranslate nohighlight">\([PN]\)</span> and <span class="math notranslate nohighlight">\([\dot{PN}]\)</span> matrices. Fixed Runge–Kutta stages subtract
+integer nanosecond timestamps to preserve accuracy at multi-year epochs (#1750).</p></li>
+<li><p>Fixed <a class="reference internal" href="../../Documentation/simulation/dynamics/_GeneralModuleFiles/gravityEffector.html#gravityeffector"><span class="std std-ref">C++ Module: gravityEffector</span></a> to subtract the acceleration at the central body when computing
+third-body perturbations. This corrects spacecraft trajectories for perturbing bodies with
+odd-degree spherical harmonics or asymmetric mass distributions (#1755).</p></li>
+<li><p><a class="reference internal" href="../../Documentation/simulation/dynamics/gravityEffector/polyhedralGravityModel.html#polyhedralgravitymodel"><span class="std std-ref">C++ Module: polyhedralGravityModel</span></a> uses signed volume to normalize fields for non-star-shaped bodies
+(#1681). Supply a closed, outward-oriented mesh with one-based vertex indices and two distinct
+facets per edge (#1744). Initialization rejects nonfinite or nonpositive volume and rebuilds
+cached dyads on retry. Uninitialized models, changed mesh dimensions, and invalid indices now
+raise <code class="docutils literal notranslate"><span class="pre">BasiliskError</span></code> during evaluation.</p></li>
+<li><p>Fixed <a class="reference internal" href="../../Documentation/simulation/dynamics/gravityEffector/sphericalHarmonicsGravityModel.html#sphericalharmonicsgravitymodel"><span class="std std-ref">C++ Module: sphericalHarmonicsGravityModel</span></a> coefficient-table validation and evaluation bounds
+(#1682), replacing crashes from excessive degrees or incomplete tables with initialization errors
+or <code class="docutils literal notranslate"><span class="pre">BasiliskError</span></code>. Reinitialization now rebuilds recurrence caches, supporting degree changes
+and retries after a rejected configuration.</p></li>
+<li><p>Point masses with a zero gravitational parameter now return zero acceleration and potential at
+their own position, including when a disabled source coincides with the central body.</p></li>
+</ul>
+</section>
+<section id="orbital-elements-and-ephemerides">
+<h4>Orbital elements and ephemerides<a class="headerlink" href="#orbital-elements-and-ephemerides" title="Link to this heading"></a></h4>
+<ul class="simple">
+<li><p>Added <a class="reference internal" href="../../Documentation/utilities/ommHandling.html#ommhandling"><span class="std std-ref">ommHandling</span></a> to convert CCSDS Orbit Mean-Elements Messages (OMM) to osculating
+elements from CelesTrak XML, JSON, CSV, and KVN. It supports standalone and NDM-wrapped XML with
+or without namespaces, multiline CSV fields, and the <code class="docutils literal notranslate"><span class="pre">SGP/SGP4</span></code> label. It checks field
+placement, CSV row widths, and ambiguous duplicate fields (#1314, #1669, #1673). Catalog numbers
+through <code class="docutils literal notranslate"><span class="pre">999999999</span></code> can include a leading plus sign and leading zeros. Records without
+identifiers remain distinct. Missing catalog numbers and international designators stay empty,
+and supplied <code class="docutils literal notranslate"><span class="pre">UNKNOWN</span></code> designators are preserved. The documentation explains unscaled
+mean-motion derivatives and the TLE coefficient convention. See <a class="reference internal" href="../../examples/scenarioOrbitFromOmm.html#scenarioorbitfromomm"><span class="std std-ref">scenarioOrbitFromOmm</span></a> for
+spacecraft initialization with bundled data and plots of orbit, altitude, and speed.</p></li>
+<li><p><a class="reference internal" href="../../Documentation/utilities/tleHandling.html#tlehandling"><span class="std std-ref">tleHandling</span></a> reads blank international designators with <code class="docutils literal notranslate"><span class="pre">launchDate=None</span></code>. It preserves
+3LE names and 2LE titles starting with <code class="docutils literal notranslate"><span class="pre">1</span></code> or <code class="docutils literal notranslate"><span class="pre">2</span></code> and accepts trailing blank lines (#1676).</p></li>
+<li><p>Corrected the GCRS to J2000 frame bias in <code class="docutils literal notranslate"><span class="pre">tleHandling.frame_bias()</span></code> (#1621).</p></li>
+<li><p>Improved convergence and stability in C and Python <code class="docutils literal notranslate"><span class="pre">orbitalMotion</span></code> routines for Kepler solves,
+orbital conversions, and singular or degenerate inputs. Corrected related controller, ephemeris,
+and <a class="reference internal" href="../../Documentation/simulation/environment/eclipse/eclipse.html#eclipse"><span class="std std-ref">C++ Module: eclipse</span></a> calculations (#1629).</p></li>
+<li><p><a class="reference internal" href="../../Documentation/architecture/utilities/keplerianOrbit.html#keplerianorbit"><span class="std std-ref">keplerianOrbit</span></a> now reports consistent characteristic energy, signed flight-path angles,
+rates, and <code class="docutils literal notranslate"><span class="pre">oe().rmag</span></code> after construction, <code class="docutils literal notranslate"><span class="pre">set_a()</span></code>, or <code class="docutils literal notranslate"><span class="pre">set_mu()</span></code>. Its anomalies follow
+<code class="docutils literal notranslate"><span class="pre">orbitalMotion.f2E()</span></code> and <code class="docutils literal notranslate"><span class="pre">E2M()</span></code> without extra normalization (#1609).</p></li>
+<li><p>Fixed the missing short-period longitude term in the C and Python mean/osculating element
+mappings, including legacy paths, for both conversion directions. Added independent regression
+tests and <a class="reference internal" href="../User/orbitalMotionMigration.html#meanoscshortperiodcorrection"><span class="std std-ref">Mean/osculating short-period longitude correction</span></a> documentation (#1728).</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">astroFunctions.RV2OE</span></code> recovers orbital angles at 90 and 270 degrees and clamps inverse-cosine
+arguments against roundoff (#1695). For radial motion it computes the semimajor axis from
+specific orbital energy and returns unit eccentricity.</p></li>
+<li><p>Corrected the quadratic time terms in <code class="docutils literal notranslate"><span class="pre">astroFunctions.ephemeridesMeeus</span></code> and fractional
+equation-of-center coefficients in <code class="docutils literal notranslate"><span class="pre">computeCOE</span></code>. Uranus and Neptune now share the other
+planets’ J2000.0 mean ecliptic and equinox.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">astroFunctions.rotationMatrix</span></code> now returns a length-preserving z-axis rotation.</p></li>
+<li><p><a class="reference internal" href="../../Documentation/fswAlgorithms/transDetermination/chebyPosEphem/chebyPosEphem.html#chebyposephem"><span class="std std-ref">C Module: chebyPosEphem</span></a> evaluates the nearest interval endpoint in gaps and outside coverage. Reset
+clears obsolete velocity coefficients when fits or coefficient counts change (#1685, #1687).</p></li>
+<li><p><a class="reference internal" href="../../Documentation/simulation/environment/spiceInterface/spiceInterface.html#spiceinterface"><span class="std std-ref">C++ Module: spiceInterface</span></a> derives GPS time from atomic time, avoids <code class="docutils literal notranslate"><span class="pre">GPSSeconds</span></code> overflow after GPS
+week 3550, and warns and returns zero GPS time for starts before the GPS epoch. UTC Julian dates
+are no longer rounded to 1e-7 day and follow SPICE’s midnight convention during an inserted leap
+second (#1612).</p></li>
+<li><p><a class="reference internal" href="../../Documentation/simulation/environment/spiceInterface/spiceInterface.html#spiceinterface"><span class="std std-ref">C++ Module: spiceInterface</span></a> preserves fractional seconds near minute boundaries. Position and
+orientation reconstruction support knot intervals longer than 104.25 days. Ambiguous half-turns
+trigger exact SPICE orientation and rate queries. Invalid epochs and missing coverage during
+fallback raise <code class="docutils literal notranslate"><span class="pre">BasiliskError</span></code> (#1686, #1688).</p></li>
+</ul>
+</section>
+<section id="atmosphere-magnetic-fields-and-radiation">
+<h4>Atmosphere, magnetic fields, and radiation<a class="headerlink" href="#atmosphere-magnetic-fields-and-radiation" title="Link to this heading"></a></h4>
+<ul class="simple">
+<li><p>Added <code class="docutils literal notranslate"><span class="pre">setExtrapolateScStateToStepMidpoint()</span></code> and <code class="docutils literal notranslate"><span class="pre">getExtrapolateScStateToStepMidpoint()</span></code> to
+<a class="reference internal" href="../../Documentation/simulation/environment/_GeneralModuleFiles/atmosphereBase.html#atmospherebase"><span class="std std-ref">C++ Module: atmosphereBase</span></a> (including <a class="reference internal" href="../../Documentation/simulation/environment/MsisAtmosphere/msisAtmosphere.html#msisatmosphere"><span class="std std-ref">C++ Module: msisAtmosphere</span></a>, <a class="reference internal" href="../../Documentation/simulation/environment/ExponentialAtmosphere/exponentialAtmosphere.html#exponentialatmosphere"><span class="std std-ref">C++ Module: exponentialAtmosphere</span></a>, and
+<a class="reference internal" href="../../Documentation/simulation/environment/TabularAtmosphere/tabularAtmosphere.html#tabularatmosphere"><span class="std std-ref">C++ Module: tabularAtmosphere</span></a>), <a class="reference internal" href="../../Documentation/simulation/environment/_GeneralModuleFiles/windBase.html#windbase"><span class="std std-ref">C++ Module: windBase</span></a>, <a class="reference internal" href="../../Documentation/simulation/environment/_GeneralModuleFiles/magneticFieldBase.html#magneticfieldbase"><span class="std std-ref">C++ Module: magneticFieldBase</span></a>, <a class="reference internal" href="../../Documentation/simulation/environment/eclipse/eclipse.html#eclipse"><span class="std std-ref">C++ Module: eclipse</span></a>, and
+<a class="reference internal" href="../../Documentation/simulation/environment/solarFlux/solarFlux.html#solarflux"><span class="std std-ref">C++ Module: solarFlux</span></a>. This opt-in setting advances spacecraft and celestial body geometry to the
+middle of the next integration interval. Run the module before the spacecraft at the same period.
+Extrapolation starts only when two spacecraft write times establish an interval matching the
+module period. At startup, planet geometry follows the spacecraft epoch. Stale or mismatched
+inputs disable extrapolation for the entire group.</p></li>
+<li><p><a class="reference internal" href="../../Documentation/simulation/environment/_GeneralModuleFiles/atmosphereBase.html#atmospherebase"><span class="std std-ref">C++ Module: atmosphereBase</span></a> supports oblate-planet altitude through <code class="docutils literal notranslate"><span class="pre">setPlanetPolarRadius()</span></code> and
+<code class="docutils literal notranslate"><span class="pre">getPlanetPolarRadius()</span></code>. <a class="reference internal" href="../../Documentation/simulation/environment/MsisAtmosphere/msisAtmosphere.html#msisatmosphere"><span class="std std-ref">C++ Module: msisAtmosphere</span></a> also uses the ellipsoid for latitude and adds
+<code class="docutils literal notranslate"><span class="pre">setUseApparentSolarTime()</span></code>, <code class="docutils literal notranslate"><span class="pre">getUseApparentSolarTime()</span></code>, <code class="docutils literal notranslate"><span class="pre">setUseApHistory()</span></code>, and
+<code class="docutils literal notranslate"><span class="pre">getUseApHistory()</span></code>. The three-hour Ap history includes the NRLMSISE-00 magnetic activity term
+that depends on universal time and longitude (#1638). Defaults remain spherical geometry, mean
+solar time, and daily Ap.</p></li>
+<li><p><a class="reference internal" href="../../Documentation/simulation/environment/MsisAtmosphere/msisAtmosphere.html#msisatmosphere"><span class="std std-ref">C++ Module: msisAtmosphere</span></a>, <a class="reference internal" href="../../Documentation/simulation/environment/_GeneralModuleFiles/windBase.html#windbase"><span class="std std-ref">C++ Module: windBase</span></a>, <a class="reference internal" href="../../Documentation/simulation/environment/_GeneralModuleFiles/magneticFieldBase.html#magneticfieldbase"><span class="std std-ref">C++ Module: magneticFieldBase</span></a>, and <a class="reference internal" href="../../Documentation/simulation/environment/magneticFieldWMM/magneticFieldWMM.html#magneticfieldwmm"><span class="std std-ref">C++ Module: magneticFieldWMM</span></a> use
+<code class="docutils literal notranslate"><span class="pre">architecture/utilities/utcTime.h</span></code> to convert epochs as UTC independently of local daylight
+saving time. <a class="reference internal" href="../../Documentation/simulation/environment/MsisAtmosphere/msisAtmosphere.html#msisatmosphere"><span class="std std-ref">C++ Module: msisAtmosphere</span></a> rebuilds its epoch on every reset (#1697).</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">readAtmTable</span></code> retains the surface row of the Venus, Uranus, Titan, and Jupiter GRAM tables and
+rejects Boolean or nonfinite samples with <code class="docutils literal notranslate"><span class="pre">ValueError</span></code>. <a class="reference internal" href="../../Documentation/simulation/environment/TabularAtmosphere/tabularAtmosphere.html#tabularatmosphere"><span class="std std-ref">C++ Module: tabularAtmosphere</span></a> returns the
+final sample at its tabulated altitude. Corrected oblate-planet altitude at the upper boundary
+and at the poles in <code class="docutils literal notranslate"><span class="pre">PCPF2LLA()</span></code> (#1698).</p></li>
+<li><p>Fixed <a class="reference internal" href="../../Documentation/simulation/environment/magneticFieldWMM/magneticFieldWMM.html#magneticfieldwmm"><span class="std std-ref">C++ Module: magneticFieldWMM</span></a> coefficient-file parsing to reject incomplete records and invalid
+degree/order indices, including integers outside the supported range, before writing
+coefficients. Load failures now stop initialization instead of silently producing an incorrect
+magnetic field (#1691).</p></li>
+<li><p><a class="reference internal" href="../../Documentation/simulation/environment/dentonFluxModel/dentonFluxModel.html#dentonfluxmodel"><span class="std std-ref">C++ Module: dentonFluxModel</span></a> interpolates correctly at whole hours and across local midnight, checks
+electron and ion data files, and supports 1 through 50 output energies (#1692, #1693, #1694).</p></li>
+<li><p>The C <code class="docutils literal notranslate"><span class="pre">debyeLength()</span></code> utility now stays within its table from 2,000 through 30,000 km. NaN
+altitudes produce an error diagnostic and return NaN (#1581).</p></li>
+<li><p><a class="reference internal" href="../../Documentation/simulation/environment/eclipse/eclipse.html#eclipse"><span class="std std-ref">C++ Module: eclipse</span></a> and <code class="docutils literal notranslate"><span class="pre">PlanetRadiationBase</span></code> now return the visible fraction of the Sun during
+annular eclipses (#1615).</p></li>
+<li><p><a class="reference internal" href="../../Documentation/simulation/environment/albedo/albedo.html#albedo"><span class="std std-ref">C++ Module: albedo</span></a> and <a class="reference internal" href="../../Documentation/simulation/environment/earthRadiationModel/earthRadiationModel.html#earthradiationmodel"><span class="std std-ref">C++ Module: earthRadiationModel</span></a> correctly center grids with odd row or column
+counts, including both polar caps (#1701).</p></li>
+<li><p><a class="reference internal" href="../../Documentation/simulation/dynamics/facetSRPDynamicEffector/facetSRPDynamicEffector.html#facetsrpdynamiceffector"><span class="std std-ref">C++ Module: facetSRPDynamicEffector</span></a> now uses the same <code class="docutils literal notranslate"><span class="pre">SOLAR_FLUX_EARTH</span></code> as
+<a class="reference internal" href="../../Documentation/simulation/dynamics/RadiationPressure/radiationPressure.html#radiationpressure"><span class="std std-ref">C++ Module: radiationPressure</span></a>, 1361 W/m<sup>2</sup> at 1 AU. This reduces the facet force by about 0.5%.</p></li>
+</ul>
+</section>
+<section id="ground-access-and-visibility">
+<h4>Ground access and visibility<a class="headerlink" href="#ground-access-and-visibility" title="Link to this heading"></a></h4>
+<ul class="simple">
+<li><p><a class="reference internal" href="../../Documentation/simulation/environment/groundLocation/groundLocation.html#groundlocation"><span class="std std-ref">C++ Module: groundLocation</span></a>, <a class="reference internal" href="../../Documentation/simulation/environment/stripLocation/stripLocation.html#striplocation"><span class="std std-ref">C++ Module: stripLocation</span></a>, and <a class="reference internal" href="../../Documentation/simulation/environment/groundMapping/groundMapping.html#groundmapping"><span class="std std-ref">C++ Module: groundMapping</span></a> use consistent inertial
+components for planet rotation and guard azimuth and angular rates at zenith. Ground locations
+and mapping points also account for planet translation. These changes correct <code class="docutils literal notranslate"><span class="pre">v_BL_L</span></code>,
+<code class="docutils literal notranslate"><span class="pre">range_dot</span></code>, <code class="docutils literal notranslate"><span class="pre">az_dot</span></code>, and <code class="docutils literal notranslate"><span class="pre">el_dot</span></code> (#1605, #1606).</p></li>
+<li><p><a class="reference internal" href="../../Documentation/simulation/environment/groundMapping/groundMapping.html#groundmapping"><span class="std std-ref">C++ Module: groundMapping</span></a> computes the local south-east-zenith frame at each point and publishes
+<code class="docutils literal notranslate"><span class="pre">rHat_LP_N</span></code>. <a class="reference internal" href="../../Documentation/simulation/environment/stripLocation/stripLocation.html#striplocation"><span class="std std-ref">C++ Module: stripLocation</span></a> publishes <code class="docutils literal notranslate"><span class="pre">v_BL_L</span></code>, accounts for local frame rotation, and
+stops the target at the strip endpoint (#1607).</p></li>
+<li><p><a class="reference internal" href="../../Documentation/simulation/environment/spacecraftLocation/spacecraftLocation.html#spacecraftlocation"><span class="std std-ref">C++ Module: spacecraftLocation</span></a> adds optional viewing-angle and specular-glare limits. Sun and viewing
+directions originate at the configured body-fixed point. Viewing angles are available without Sun
+input, and initialization rejects NaN glare thresholds (#864).</p></li>
+<li><p>Added <a class="reference internal" href="../../Documentation/simulation/environment/groundOpticalVisibility/groundOpticalVisibility.html#groundopticalvisibility"><span class="std std-ref">C++ Module: groundOpticalVisibility</span></a> with Python bindings and configurable limits for station
+darkness, Sun separation, and target illumination. It checks input ages in nanoseconds and
+resolves small angular offsets near zenith, nadir, alignment, and opposition.</p></li>
+<li><p>Added <a class="reference internal" href="../../Documentation/simulation/deviceInterface/groundTelescope/groundTelescope.html#groundtelescope"><span class="std std-ref">C++ Module: groundTelescope</span></a> with Python bindings, continuous azimuth and elevation tracking,
+rate and travel limits, and automatic hold and resume. The mount checks input freshness and
+selects the nearest reachable azimuth. It rejects new limits that exclude the current position.
+<a class="reference internal" href="../../examples/scenarioGroundTelescope.html#scenariogroundtelescope"><span class="std std-ref">scenarioGroundTelescope</span></a> demonstrates tracking during an optical visibility window (#1731).</p></li>
+</ul>
+</section>
+</section>
+<section id="sensors-and-flight-software">
+<h3>Sensors and flight software<a class="headerlink" href="#sensors-and-flight-software" title="Link to this heading"></a></h3>
+<section id="guidance-maneuvers-and-control">
+<h4>Guidance, maneuvers, and control<a class="headerlink" href="#guidance-maneuvers-and-control" title="Link to this heading"></a></h4>
+<ul class="simple">
+<li><p>Added the <a class="reference internal" href="../../Documentation/fswAlgorithms/transGuidance/arcLineHoldRef/arcLineHoldRef.html#arclineholdref"><span class="std std-ref">Python Module: arcLineHoldRef</span></a> guidance module to generate inertial position, velocity, and
+acceleration references for an arc-to-line-to-hold maneuver.</p></li>
+<li><p>Fixed <a class="reference internal" href="../../Documentation/fswAlgorithms/attGuidance/celestialTwoBodyPoint/celestialTwoBodyPoint.html#celestialtwobodypoint"><span class="std std-ref">C Module: celestialTwoBodyPoint</span></a> reference angular acceleration by removing dot products that
+mixed component frames. Added finite-difference regression tests and corrected the documented
+derivative equations (#1618).</p></li>
+<li><p>Added opt-in prograde and retrograde mean-longitude equinoctial averaging to
+<a class="reference internal" href="../../Documentation/fswAlgorithms/formationFlying/formationBarycenter/formationBarycenter.html#formationbarycenter"><span class="std std-ref">C++ Module: formationBarycenter</span></a> for circular and equatorial elliptic formations. Existing Cartesian
+and default classical-element results remain unchanged (#1656).</p></li>
+<li><p><a class="reference internal" href="../../examples/scenarioFormationReconfig.html#scenarioformationreconfig"><span class="std std-ref">scenarioFormationReconfig</span></a> plots all six relative orbital element errors, samples attitude
+error after guidance, and avoids recording unwritten burn commands.</p></li>
+<li><p>Fixed <a class="reference internal" href="../../Documentation/fswAlgorithms/attGuidance/waypointReference/waypointReference.html#waypointreference"><span class="std std-ref">C++ Module: waypointReference</span></a> to restart waypoint playback after repeated initialization and
+release file streams safely during reset and destruction (#1690).</p></li>
+<li><p><a class="reference internal" href="../../Documentation/fswAlgorithms/attGuidance/constrainedAttitudeManeuver/constrainedAttitudeManeuver.html#constrainedattitudemaneuver"><span class="std std-ref">C++ Module: constrainedAttitudeManeuver</span></a> validates planner inputs, cones, and grid refinement
+(<code class="docutils literal notranslate"><span class="pre">2</span> <span class="pre">&lt;=</span> <span class="pre">N</span> <span class="pre">&lt;=</span> <span class="pre">20</span></code>). Both searches report incomplete paths. Replanning discards stale references.
+Fits start at reset, preserve endpoint rates across MRP shadow changes, and reject possible extra
+turns. The worked example explains how to check cone clearance between waypoints (#1703, #1704).</p></li>
+<li><p>Use <code class="docutils literal notranslate"><span class="pre">costFcnType</span> <span class="pre">=</span> <span class="pre">0</span></code> and <code class="docutils literal notranslate"><span class="pre">useShortestPath</span> <span class="pre">=</span> <span class="pre">True</span></code> to minimize accumulated MRP edge distance
+on the generated graph. The default heuristic is unchanged. Search storage grows dynamically, and
+<code class="docutils literal notranslate"><span class="pre">expandedNodeCount</span></code> reports search work. Minimum effort and continuous cone clearance still
+require separate checks. <a class="reference internal" href="../../examples/scenarioAttitudeConstrainedManeuver.html#scenarioattitudeconstrainedmaneuver"><span class="std std-ref">scenarioAttitudeConstrainedManeuver</span></a> compares the two heuristics
+from an alternate start (#1726).</p></li>
+<li><p><a class="reference internal" href="../../Documentation/architecture/utilities/BSpline.html#bspline"><span class="std std-ref">BSpline</span></a> enforces final-acceleration constraints, checks timing and weighted fits, and
+evaluates short final knot spans correctly (#1563). Planner refits require finite attitudes. Only
+standalone <code class="docutils literal notranslate"><span class="pre">BSpline.approximate()</span></code> permits missing coordinates at zero-weight interior points
+with explicit times. Python <code class="docutils literal notranslate"><span class="pre">NodeList</span></code> retains appended Python-owned nodes and rejects copies
+of grid-backed paths. Eigen bindings accept empty column vectors and preserve empty NumPy matrix
+shapes.</p></li>
+<li><p><a class="reference internal" href="../../Documentation/fswAlgorithms/effectorInterfaces/thrForceMapping/thrForceMapping.html#thrforcemapping"><span class="std std-ref">C Module: thrForceMapping</span></a> computes <code class="docutils literal notranslate"><span class="pre">outTorqAngErr</span></code> and the <code class="docutils literal notranslate"><span class="pre">angErrThresh</span></code> scaling decision in
+body components, independent of control-axis order. Reset issues a <code class="docutils literal notranslate"><span class="pre">BSK_WARNING</span></code> for
+nonorthogonal <code class="docutils literal notranslate"><span class="pre">controlAxes_B</span></code> (#1658). A constrained fallback prevents positive off-pulsing
+commands by minimizing controlled torque error, then force norm. The guide explains clipping,
+off-pulsing compensation, saturation, and center-of-mass updates.</p></li>
+<li><p><a class="reference internal" href="../../Documentation/fswAlgorithms/effectorInterfaces/thrMomentumDumping/thrMomentumDumping.html#thrmomentumdumping"><span class="std std-ref">C Module: thrMomentumDumping</span></a> and <a class="reference internal" href="../../Documentation/fswAlgorithms/attDetermination/InertialUKF/inertialUKF.html#inertialukf"><span class="std std-ref">C Module: inertialUKF</span></a> recognize first writes at time zero. Momentum
+dumping can fire on the first subsequent control interval and counts each interval once (#1751).</p></li>
+</ul>
+</section>
+<section id="lambert-transfers">
+<h4>Lambert transfers<a class="headerlink" href="#lambert-transfers" title="Link to this heading"></a></h4>
+<ul class="simple">
+<li><p>Added explicit prograde/retrograde transfer selection to <a class="reference internal" href="../../Documentation/fswAlgorithms/orbitControl/lambertSolver/lambertSolver.html#lambertsolver"><span class="std std-ref">C++ Module: lambertSolver</span></a> through
+<code class="docutils literal notranslate"><span class="pre">LambertProblemMsgPayload.transferDirection</span></code> and to <a class="reference internal" href="../../Documentation/fswAlgorithms/orbitControl/lambertPlanner/lambertPlanner.html#lambertplanner"><span class="std std-ref">C++ Module: lambertPlanner</span></a> through
+<code class="docutils literal notranslate"><span class="pre">setTransferDirection</span></code>. The zero/default value preserves prograde behavior. Polar ties account
+for floating-point cancellation, and unknown direction integers are rejected before enum
+conversion (#1652).</p></li>
+<li><p>Corrected the Gooding multi-revolution initial guesses and minimum-time search. Both methods
+handle coalesced roots at the minimum transfer time (#1651). The corrected Izzo zero-revolution
+starter reduces unnecessary iterations and <a class="reference internal" href="../../Documentation/fswAlgorithms/orbitControl/lambertValidator/lambertValidator.html#lambertvalidator"><span class="std std-ref">C++ Module: lambertValidator</span></a> rejections near the parabolic
+boundary.</p></li>
+<li><p><a class="reference internal" href="../../Documentation/fswAlgorithms/orbitControl/lambertSolver/lambertSolver.html#lambertsolver"><span class="std std-ref">C++ Module: lambertSolver</span></a> requires finite positive flight time and gravity, finite nonzero endpoint
+vectors, and an alignment threshold strictly between 0 and 90 degrees. Invalid numeric inputs
+raise <code class="docutils literal notranslate"><span class="pre">BasiliskError</span></code>. Parallel or antiparallel endpoints invalidate only the current request.
+Validation avoids spurious <code class="docutils literal notranslate"><span class="pre">FE_INVALID</span></code> flags. Failed branches return zero velocities with
+cleared validity flags.</p></li>
+</ul>
+</section>
+<section id="sensors-navigation-and-estimation">
+<h4>Sensors, navigation, and estimation<a class="headerlink" href="#sensors-navigation-and-estimation" title="Link to this heading"></a></h4>
+<ul class="simple">
+<li><p><a class="reference internal" href="../../Documentation/simulation/sensors/imuSensor/imuSensor.html#imusensor"><span class="std std-ref">C++ Module: imuSensor</span></a> computes <code class="docutils literal notranslate"><span class="pre">DVFramePlatform</span></code> from <code class="docutils literal notranslate"><span class="pre">TotalAccumDV_CN_N</span></code> and the change in sensor
+velocity relative to the center of mass. Attitude changes no longer rotate prior accumulated
+delta-v into the measurement. The first update after reset returns a zero message (#1619).</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">sensorThermal</span></code> uses the CODATA Stefan–Boltzmann constant for radiative heat loss (#1741).</p></li>
+<li><p><a class="reference internal" href="../../Documentation/simulation/sensors/hingedRigidBodyMotorSensor/hingedRigidBodyMotorSensor.html#hingedrigidbodymotorsensor"><span class="std std-ref">C++ Module: hingedRigidBodyMotorSensor</span></a> supports zero noise.</p></li>
+<li><p>The <a class="reference internal" href="../../Documentation/fswAlgorithms/sensorInterfaces/TAMSensorData/tamComm.html#tamcomm"><span class="std std-ref">C Module: tamComm</span></a> summary now identifies the sensor-frame input and body-frame output.</p></li>
+<li><p><a class="reference internal" href="../../Documentation/fswAlgorithms/smallBodyNavigation/smallBodyNavEKF/smallBodyNavEKF.html#smallbodynavekf"><span class="std std-ref">C++ Module: smallBodyNavEKF</span></a> waits for complete inputs, checks each measurement time, defers future
+samples, and skips repeated epochs. It retains predicted covariance across missed corrections,
+rejects intervals over <span class="math notranslate nohighlight">\(2^{53}\)</span> nanoseconds, and passes through asteroid states and
+spacecraft accumulated delta-v. Invalid dimensions raise <code class="docutils literal notranslate"><span class="pre">BasiliskError</span></code>.
+<code class="docutils literal notranslate"><span class="pre">scenarioSmallBodyNav</span></code> supplies the correct 12-element initial state.</p></li>
+<li><p><a class="reference internal" href="../../Documentation/fswAlgorithms/attDetermination/InertialUKF/inertialUKF.html#inertialukf"><span class="std std-ref">C Module: inertialUKF</span></a> accepts initial star tracker samples at payload time zero and waits for both
+write and measurement times, including at reset. It compares and subtracts integer timestamps.
+Direct calls to <code class="docutils literal notranslate"><span class="pre">inertialUKFTimeUpdate()</span></code> reject invalid times. The filter checks
+<code class="docutils literal notranslate"><span class="pre">maxTimeJump</span></code> safely without a logger.</p></li>
+<li><p><a class="reference internal" href="../../Documentation/simulation/sensors/camera/camera.html#camera"><span class="std std-ref">C++ Module: camera</span></a>, <a class="reference internal" href="../../Documentation/fswAlgorithms/imageProcessing/houghCircles/houghCircles.html#houghcircles"><span class="std std-ref">C++ Module: houghCircles</span></a>, <a class="reference internal" href="../../Documentation/fswAlgorithms/imageProcessing/limbFinding/limbFinding.html#limbfinding"><span class="std std-ref">C++ Module: limbFinding</span></a> and <a class="reference internal" href="../../Documentation/fswAlgorithms/imageProcessing/centerRadiusCNN/centerRadiusCNN.html#centerradiuscnn"><span class="std std-ref">C++ Module: centerRadiusCNN</span></a> wait for both
+the image write time and the capture time before decoding an image.</p></li>
+<li><p><a class="reference internal" href="../../Documentation/fswAlgorithms/imageProcessing/pixelLineConverter/pixelLineConverter.html#pixellineconverter"><span class="std std-ref">C Module: pixelLineConverter</span></a> maps the geometric image center to the boresight for odd and even
+dimensions (#1717).</p></li>
+<li><p><a class="reference internal" href="../../Documentation/fswAlgorithms/attDetermination/headingSuKF/headingSuKF.html#headingsukf"><span class="std std-ref">C Module: headingSuKF</span></a> uses the body-to-camera rotation for <code class="docutils literal notranslate"><span class="pre">r_BN_C</span></code> and no longer overruns its
+covariance buffer.</p></li>
+<li><p>Fixed <code class="docutils literal notranslate"><span class="pre">pixelLineBiasUKF</span></code> residual storage to hold all six measurements without overwriting
+adjacent fields, clear all residuals on updates without a measurement, and publish the filter
+state’s time of validity in the navigation output (#1707).</p></li>
+<li><p><a class="reference internal" href="../../Documentation/fswAlgorithms/imageProcessing/horizonOpNav/horizonOpNav.html#horizonopnav"><span class="std std-ref">C Module: horizonOpNav</span></a> uses the configured target when the limb message has planet ID zero.
+Unsupported planet identifiers now raise <code class="docutils literal notranslate"><span class="pre">BasiliskError</span></code> in this module,
+<code class="docutils literal notranslate"><span class="pre">pixelLineConverter</span></code>, <code class="docutils literal notranslate"><span class="pre">pixelLineBiasUKF</span></code>, and <code class="docutils literal notranslate"><span class="pre">relativeODuKF</span></code>.</p></li>
+</ul>
+</section>
+<section id="communications-and-storage">
+<h4>Communications and storage<a class="headerlink" href="#communications-and-storage" title="Link to this heading"></a></h4>
+<ul class="simple">
+<li><p><a class="reference internal" href="../../Documentation/simulation/communication/linkBudget/linkBudget.html#linkbudget"><span class="std std-ref">C++ Module: linkBudget</span></a> uses the ground ray invariant for slant attenuation and integrates to 100 km on
+a finite exponential grid. Midpoint sampling and splits at atmospheric formula boundaries improve
+accuracy near absorption lines. A sea-level grid now uses 931 cells instead of 70,979. A
+reproducible fine-grid comparison checks attenuation and the unchanged 0.0872 sine threshold
+(#1632).</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">SimpleTransmitter</span></code> and <code class="docutils literal notranslate"><span class="pre">SpaceToGroundTransmitter</span></code> publish zero baud and an empty partition
+name when storage is unavailable. Reset, calling <code class="docutils literal notranslate"><span class="pre">addStorageUnitToTransmitter()</span></code>, or losing or
+changing the selected source discards partial packets. Commanding the device off pauses progress.
+A packet resumes if the same source and partition still have data and required access is
+available. Suspending the task counts the gap in the next interval. Any connected ground station
+can provide access (#1705).</p></li>
+</ul>
+</section>
+</section>
+<section id="mujoco-and-stochastic-integration">
+<h3>MuJoCo and stochastic integration<a class="headerlink" href="#mujoco-and-stochastic-integration" title="Link to this heading"></a></h3>
+<ul class="simple">
+<li><p><a class="reference internal" href="../../Documentation/simulation/mujocoDynamics/_GeneralModuleFiles/MJScene.html#mjscene"><span class="std std-ref">MJScene</span></a> now stores joint states separately, uses quaternion update policies, and checks
+the state layout during recompilation. <code class="docutils literal notranslate"><span class="pre">getEvaluationTime()</span></code> exposes signed stage times in
+seconds. Synchronized scenes publish outputs before accepted-state callbacks. Independent scenes
+can reuse those kinematics with <code class="docutils literal notranslate"><span class="pre">extraEoMCall</span> <span class="pre">=</span> <span class="pre">True</span></code>.</p></li>
+<li><p><a class="reference internal" href="../../Documentation/simulation/mujocoDynamics/_GeneralModuleFiles/MJSite.html#mjsite"><span class="std std-ref">MJSite</span></a> now zeroes fields it cannot supply, including center-of-mass states and accumulated
+delta-v.</p></li>
+<li><p><a class="reference internal" href="../../Documentation/simulation/mujocoDynamics/_GeneralModuleFiles/MJScene.html#mjscene"><span class="std std-ref">MJScene</span></a> compiles pending changes before XML export and reports write failures.</p></li>
+<li><p><a class="reference internal" href="../../Documentation/simulation/mujocoDynamics/NBodyGravity/NBodyGravity.html#nbodygravity"><span class="std std-ref">C++ Module: NBodyGravity</span></a> samples each source once per update for all targets and follows source
+translation and rotation between ephemeris writes.</p></li>
+<li><p>Stochastic integrators use preallocated workspaces and preserve the order of each state’s
+increments for shared noise. Declare noise counts through <code class="docutils literal notranslate"><span class="pre">StateSpec</span></code>. The registration-time
+<code class="docutils literal notranslate"><span class="pre">StateData.setNumNoiseSources()</span></code> interface is deprecated. Euler–Maruyama and RKMil reduce
+temporary data movement for Euclidean updates.</p></li>
+<li><p>Spacecraft gravity and <code class="docutils literal notranslate"><span class="pre">ExtPulsedTorque</span></code> now handle SOSRI stages before time zero (#1684).</p></li>
+<li><p>New MuJoCo examples demonstrate hinged-panel dynamics and an orbital burn in
+<a class="reference internal" href="../../examples/mujoco/scenarioHingedRigidBodyMuJoCo.html#scenariohingedrigidbodymujoco"><span class="std std-ref">scenarioHingedRigidBodyMuJoCo</span></a>, flexible-panel attitude control in
+<a class="reference internal" href="../../examples/mujoco/scenarioFlexiblePanelMuJoCo.html#scenarioflexiblepanelmujoco"><span class="std std-ref">scenarioFlexiblePanelMuJoCo</span></a>, and thruster-based momentum dumping in
+<a class="reference internal" href="../../examples/mujoco/scenarioMomentumDumpingMuJoCo.html#scenariomomentumdumpingmujoco"><span class="std std-ref">scenarioMomentumDumpingMuJoCo</span></a> (#1564).</p></li>
+<li><p>Added <a class="reference internal" href="../../Documentation/simulation/deviceInterface/cmdTorqueBodyToTorqueAtSite/cmdTorqueBodyToTorqueAtSite.html#cmdtorquebodytotorqueatsite"><span class="std std-ref">Python Module: cmdTorqueBodyToTorqueAtSite</span></a>, a Python module that converts a <code class="docutils literal notranslate"><span class="pre">CmdTorqueBodyMsg</span></code>
+into a <code class="docutils literal notranslate"><span class="pre">TorqueAtSiteMsg</span></code> with an optional constant body-to-site rotation.</p></li>
+<li><p><a class="reference internal" href="../../examples/mujoco/scenarioThrArmControl.html#scenariothrarmcontrol"><span class="std std-ref">scenarioThrArmControl</span></a> now uses configuration-driven MuJoCo dynamics and flight software
+for regulation. <a class="reference internal" href="../../examples/mujoco/scenarioThrArmTracking.html#scenariothrarmtracking"><span class="std std-ref">scenarioThrArmTracking</span></a> demonstrates position and attitude tracking with
+articulated thruster arms (#1608).</p></li>
+</ul>
+</section>
+<section id="visualization-and-data-handling">
+<h3>Visualization and data handling<a class="headerlink" href="#visualization-and-data-handling" title="Link to this heading"></a></h3>
+<section id="vizard-sessions-and-recordings">
+<h4>Vizard sessions and recordings<a class="headerlink" href="#vizard-sessions-and-recordings" title="Link to this heading"></a></h4>
+<ul class="simple">
+<li><p><a class="reference internal" href="../../Documentation/simulation/vizard/vizInterface/vizInterface.html#vizinterface"><span class="std std-ref">C++ Module: vizInterface</span></a> limits two-way startup through the first acknowledged scene and each headless
+request to 30 seconds by default. Configure <code class="docutils literal notranslate"><span class="pre">startupTimeoutMs</span></code> and <code class="docutils literal notranslate"><span class="pre">headlessTimeoutMs</span></code> before
+initialization. A live disconnect ends the wait, while a connected viewer can still pause
+indefinitely after startup. Vizard 2.4.1 reports incompatible scenes. See
+<a class="reference internal" href="../../Vizard/vizardAdvanced/vizardLiveComm.html#vizardlivescenecompatibility"><span class="std std-ref">Reusing a Live Scene</span></a> before reusing a viewer.</p></li>
+<li><p>DirectComm now supports deferred startup and validates replies and user-input protobufs. A failed
+image request preserves the last frame. Headless recordings include complete frame data, and a
+failed startup preserves existing files. Reset or failure releases sockets. Reset restarts scene
+initialization and clears images and input without disconnecting subscribers.</p></li>
+<li><p>The nine OpNav scenarios support <code class="docutils literal notranslate"><span class="pre">saveFile</span></code> and <code class="docutils literal notranslate"><span class="pre">liveStream</span></code> independently. Use
+<code class="docutils literal notranslate"><span class="pre">saveFile=True</span></code> to replace the shared recording. The examples use the SPICE start epoch, launch
+Unity in batch mode for <code class="docutils literal notranslate"><span class="pre">-noDisplay</span></code>, and keep the interactive window for <code class="docutils literal notranslate"><span class="pre">-directComm</span></code>.
+Fixed duplicate camera requests and viewer cleanup on failure (#1759). <code class="docutils literal notranslate"><span class="pre">run_all_test.py</span></code> runs
+the live Vizard OpNav scenarios after the parallel tests pass, with a 300-second limit for the
+entire live phase.</p></li>
+<li><p><a class="reference internal" href="../../Documentation/simulation/vizard/dataFileToViz/dataFileToViz.html#datafiletoviz"><span class="std std-ref">C++ Module: dataFileToViz</span></a> now assigns the correct thruster and reaction-wheel geometry and limits to
+each spacecraft. It handles spacecraft without thrusters and validates cluster counts before
+changing the configuration. The multi-spacecraft examples show the required inputs (#1696,
+#1700).</p></li>
+<li><p>Simulation message graphs show per-spacecraft subscriptions in <a class="reference internal" href="../../Documentation/simulation/vizard/vizInterface/vizInterface.html#vizinterface"><span class="std std-ref">C++ Module: vizInterface</span></a>.</p></li>
+<li><p>The <a class="reference internal" href="../../Vizard/vizardAdvanced/vizardSettings.html#vizardsizemultipliers"><span class="std std-ref">model size multipliers</span></a> guide explains how to override saved
+scales and double factory sizes in Planet View and Solar System View.</p></li>
+</ul>
+</section>
+<section id="cameras-and-images">
+<h4>Cameras and images<a class="headerlink" href="#cameras-and-images" title="Link to this heading"></a></h4>
+<ul class="simple">
+<li><p>Headless sessions require a registered camera. Unwritten configurations and zero <code class="docutils literal notranslate"><span class="pre">renderRate</span></code>
+values now pause image requests safely. Headless mode skips unnecessary scene serialization
+between exposures after startup (#1737). Copy image bytes before the producer replaces them.
+Recorders retain messages only.</p></li>
+<li><p><a class="reference internal" href="../../examples/scenarioCameraDemo.html#scenariocamerademo"><span class="std std-ref">scenarioCameraDemo</span></a> images a nearby satellite in color, monochrome, and depth in meters,
+with adjustable noise, blur, and bloom. It records request times and settings, limits frame
+waits, and reports incomplete captures and unusable depth without renumbering frames (#1745).</p></li>
+<li><p><a class="reference internal" href="../../examples/scenarioMovingCamera.html#scenariomovingcamera"><span class="std std-ref">scenarioMovingCamera</span></a> shows two moving, message-driven camera platforms on a spacecraft
+with fixed prescribed attitude. The example displays camera frustums in Vizard and includes
+offline pose and wiring tests. Use this approach to move a camera without a camera pose-input
+port (#1309).</p></li>
+</ul>
+</section>
+<section id="monte-carlo-campaigns">
+<h4>Monte Carlo campaigns<a class="headerlink" href="#monte-carlo-campaigns" title="Link to this heading"></a></h4>
+<ul class="simple">
+<li><p>Monte Carlo campaigns reuse a process pool and recycle workers after eight simulations by
+default. Configure <code class="docutils literal notranslate"><span class="pre">setMaxTasksPerChild()</span></code> and <code class="docutils literal notranslate"><span class="pre">setRetentionQueueSize()</span></code> to control worker
+lifetime and queue capacity. Runs no longer pause for a second after queuing data. The controller
+waits for the writer to finish, raises <code class="docutils literal notranslate"><span class="pre">RuntimeError</span></code> on writer failure, and cleans up
+resources even during initial-condition reruns (#1663).</p></li>
+</ul>
+</section>
+</section>
+<section id="documentation-examples-and-validation">
+<h3>Documentation, examples, and validation<a class="headerlink" href="#documentation-examples-and-validation" title="Link to this heading"></a></h3>
+<ul class="simple">
+<li><p>Added <a class="reference internal" href="../User/accuracyComparison.html#accuracycomparison"><span class="std std-ref">Accuracy Comparison with GMAT and Orekit</span></a> to compare orbit propagation with GMAT and Orekit across LEO,
+Sun-synchronous, Molniya, GTO, and GEO cases. It covers gravity through degree and order 70,
+third bodies, solar radiation pressure, and drag. Orekit comparisons include a fixed and a
+spinning box spacecraft. Scripts in <code class="docutils literal notranslate"><span class="pre">benchmarks/accuracyComparison</span></code> generate reference
+ephemerides, validate case metadata and checksums, and compare atmosphere samples before
+propagation (#1456).</p></li>
+<li><p>Expanded <a class="reference internal" href="../../Learn.html#learningbasilisk"><span class="std std-ref">Learning Basilisk</span></a> and the
+<a class="reference internal" href="../../Documentation/index.html#folder-documentation"><span class="std std-ref">module catalog</span></a> with guidance on finding modules by message payload,
+checking message compatibility, and locating example usage (#1743).</p></li>
+<li><p>The documentation sidebar links the latest stable and beta versions and groups example scripts by
+topic. It expands the current scenario’s category automatically.</p></li>
+<li><p>Release notes and known issues now have version-series pages with preserved bookmarks. Contribute
+known issues as individual RST files in <code class="docutils literal notranslate"><span class="pre">docs/source/Support/bskKnownIssuesSnippets</span></code>. Update
+pending entries in place and add new entries for changes to published issues. Include issues
+affecting tagged versions and limitations shipping in the next release. Issues introduced and
+resolved entirely in one beta cycle need only the applicable release notes. Sphinx compiles both
+collections and rejects full builds that omit nonempty collections.</p></li>
+<li><p>Updated <a class="reference internal" href="../Developer/bskSdkReleaseGuide.html#bsksdkreleaseguide"><span class="std std-ref">BSK-SDK Release Guide</span></a> with beta and release workflows, the single-command
+<code class="docutils literal notranslate"><span class="pre">--refresh-example</span></code> version update, and nightly source verification.</p></li>
+<li><p>Fixed documentation build failures when C/C++ source folders share a name, such as <code class="docutils literal notranslate"><span class="pre">_UnitTest</span></code>,
+by keeping their Doxygen projects separate (#1737).</p></li>
+<li><p>Corrected two left-handed gimbal frames that prevented the <code class="docutils literal notranslate"><span class="pre">vscmg</span></code> benchmark in
+<code class="docutils literal notranslate"><span class="pre">benchmarks/dynamics/benchmark_state_effectors.py</span></code> from initializing (#1587).</p></li>
+<li><p>Python tests reuse a writable checkout-local Matplotlib cache and respect <code class="docutils literal notranslate"><span class="pre">MPLCONFIGDIR</span></code>.</p></li>
+<li><p><a class="reference internal" href="../Developer/usageMetrics.html#usagemetrics"><span class="std std-ref">Usage Metrics</span></a> now shows a daily total and trend plot of recorded requests for known
+Basilisk <code class="docutils literal notranslate"><span class="pre">.whl</span></code> files. The page excludes identified mirrors and explains coverage dates and
+counting limits.</p></li>
+</ul>
+</section>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="2.14.html" class="btn btn-neutral float-left" title="Version 2.14 Release Notes" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="2.12.html" class="btn btn-neutral float-right" title="Version 2.12 Release Notes" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2026, Autonomous Vehicle Systems (AVS) Laboratory.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(false);
+      });
+  </script> 
+
+</body>
+</html>

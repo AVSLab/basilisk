@@ -1,0 +1,10 @@
+.. _messageAge:
+
+messageAge
+==========
+
+.. bsk-module-guide-end::
+
+.. doxygenfile:: messageAge.h
+   :project: architecture/utilities
+

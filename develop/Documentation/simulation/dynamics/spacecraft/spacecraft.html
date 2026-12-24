@@ -1,0 +1,1106 @@
+
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../../../../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>C++ Module: spacecraft &mdash; Basilisk 2.14.0b0
+ documentation</title>
+      <link rel="stylesheet" type="text/css" href="../../../../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../../../../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../../../../_static/graphviz.css?v=4ae1632d" />
+      <link rel="stylesheet" type="text/css" href="../../../../_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" type="text/css" href="../../../../_static/css/custom.css?v=76b26ab1" />
+
+  
+      <script src="../../../../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../../../../_static/documentation_options.js?v=28616e24"></script>
+      <script src="../../../../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script src="../../../../_static/clipboard.min.js?v=a7894cd8"></script>
+      <script src="../../../../_static/copybutton.js?v=3cd7d658"></script>
+      <script>window.MathJax = {"svg": {"fontCache": "global"}}</script>
+      <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
+      <script src="../../../../_static/js/sidebar.js?v=d885a88b"></script>
+      <script src="../../../../_static/js/image-viewer.js?v=2f0cd447"></script>
+      <script src="../../../../_static/js/sticky-tables.js?v=230b6c4d"></script>
+    <script src="../../../../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../../../../genindex.html" />
+    <link rel="search" title="Search" href="../../../../search.html" />
+    <link rel="next" title="_UnitTest" href="_UnitTest/index.html" />
+    <link rel="prev" title="reactionWheelSupport" href="../reactionWheels/reactionWheelSupport.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search"  style="background: #CFB87C" >
+  
+
+          
+          
+          <a href="../../../../index.html">
+            
+              <img src="../../../../_static/Basilisk-Logo.png" class="logo" alt="Logo"/>
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../../../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+  
+  <span class="beta-label bsk-logo-beta" role="img"
+        aria-label="Beta documentation for the upcoming Basilisk release"
+        title="Documentation for the upcoming Basilisk release">BETA</span>
+  
+  <nav class="bsk-version-switcher" aria-label="Documentation version">
+    <a href="https://avslab.github.io/basilisk/"
+       >Latest stable</a>
+    <a href="https://avslab.github.io/basilisk/develop/"
+       aria-current="true">Beta</a>
+  </nav>
+
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Basilisk:</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../../../../Install.html">Install</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../Build.html">Building from Source</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../Learn.html">Learning Basilisk</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../Support.html">Support</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="../../../index.html">Documentation</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="../../../architecture/index.html">architecture</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../fswAlgorithms/index.html">fswAlgorithms</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../moduleTemplates/index.html">moduleTemplates</a></li>
+<li class="toctree-l2 current"><a class="reference internal" href="../../index.html">simulation</a><ul class="current">
+<li class="toctree-l3"><a class="reference internal" href="../../communication/index.html">communication</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../deviceInterface/index.html">deviceInterface</a></li>
+<li class="toctree-l3 current"><a class="reference internal" href="../index.html">dynamics</a><ul class="current">
+<li class="toctree-l4"><a class="reference internal" href="../_GeneralModuleFiles/index.html">_GeneralModuleFiles</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../constraintEffector/constraintDynamicEffector.html">constraintDynamicEffector</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../dragEffector/dragDynamicEffector.html">dragDynamicEffector</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../dualHingedRigidBodies/dualHingedRigidBodyStateEffector.html">dualHingedRigidBodyStateEffector</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../DynOutput/index.html">DynOutput</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../extForceTorque/extForceTorque.html">extForceTorque</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../ExtPulsedTorque/ExtPulsedTorque.html">ExtPulsedTorque</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../facetDragEffector/facetDragDynamicEffector.html">facetDragDynamicEffector</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../facetedSRPEffector/facetedSRPEffector.html">facetedSRPEffector</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../facetSRPDynamicEffector/facetSRPDynamicEffector.html">facetSRPDynamicEffector</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../FuelTank/fuelTank.html">fuelTank</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../GravityGradientEffector/GravityGradientEffector.html">GravityGradientEffector</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../hingedRigidBodyMotor/hingedRigidBodyMotor.html">hingedRigidBodyMotor</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../HingedRigidBodies/hingedRigidBodyStateEffector.html">hingedRigidBodyStateEffector</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../igbmNoiseStateEffector/igbmNoiseStateEffector.html">igbmNoiseStateEffector</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../Integrators/index.html">Integrators</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../LinearSpringMassDamper/linearSpringMassDamper.html">linearSpringMassDamper</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../linearTranslationalBodies/index.html">linearTranslationalBodies</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../meanRevertingNoiseStateEffector/meanRevertingNoiseStateEffector.html">meanRevertingNoiseStateEffector</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../msmForceTorque/msmForceTorque.html">msmForceTorque</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../MtbEffector/MtbEffector.html">MtbEffector</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../NHingedRigidBodies/nHingedRigidBodyStateEffector.html">nHingedRigidBodyStateEffector</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../gravityEffector/polyhedralGravityModel.html">polyhedralGravityModel</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../prescribedMotion/prescribedMotionStateEffector.html">prescribedMotionStateEffector</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../RadiationPressure/radiationPressure.html">radiationPressure</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../reactionWheels/reactionWheelStateEffector.html">reactionWheelStateEffector</a></li>
+<li class="toctree-l4 current"><a class="current reference internal" href="#">spacecraft</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../sphericalPendulum/sphericalPendulum.html">sphericalPendulum</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../spinningBodies/index.html">spinningBodies</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../stateArchitecture/index.html">stateArchitecture</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../Thrusters/index.html">Thrusters</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../VSCMGs/vscmgStateEffector.html">vscmgStateEffector</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="../../environment/index.html">environment</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../forceTorque/index.html">forceTorque</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../mujocoDynamics/index.html">mujocoDynamics</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../navigation/index.html">navigation</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../onboardDataHandling/index.html">onboardDataHandling</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../power/index.html">power</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../sensors/index.html">sensors</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../simSynch/simSynch.html">simSynch</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../thermal/index.html">thermal</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../vizard/index.html">vizard</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../../utilities/index.html">utilities</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../supportData.html">Support Data Files</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../ExternalSites.html">External Sites</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">BSK_SDK:</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../../../Extensions/overview.html">About Extensions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../Extensions/installing.html">Installing Basilisk Extensions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../Extensions/writing.html">Quick Start: Writing a Basilisk Extension</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">BSK_RL:</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference external" href="https://avslab.github.io/bsk_rl/">Documentation</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Vizard:</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../../../Vizard/Vizard.html">About Vizard</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../Vizard/VizardDownload.html">Download</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../Vizard/buildFromSource/index.html">Building from Source</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../Vizard/VizardReleaseNotes.html">Release Notes</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../Vizard/VizardGUI.html">User Guide</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../Vizard/vizardAdvanced/index.html">Advanced Features</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../Vizard/vizardGallery.html">Video Gallery</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu"  style="background: #CFB87C" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../../../index.html">Basilisk</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content style-external-links">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../../../index.html">Documentation</a></li>
+          <li class="breadcrumb-item"><a href="../../index.html">simulation</a></li>
+          <li class="breadcrumb-item"><a href="../index.html">dynamics</a></li>
+      <li class="breadcrumb-item active"><span class="module-type-label module-type-cpp">C++</span> Module: spacecraft</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../../../../_sources/Documentation/simulation/dynamics/spacecraft/spacecraft.rst.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="c-module-spacecraft">
+<span id="spacecraft"></span><h1><span class="module-type-label module-type-cpp">C++</span> Module: spacecraft<a class="headerlink" href="#c-module-spacecraft" title="Link to this heading"></a></h1>
+<aside class="bsk-module-auxiliary sidebar">
+<p class="sidebar-title">Auxiliary Files</p>
+<ul class="simple">
+<li><p><a class="reference internal" href="_UnitTest/index.html"><span class="doc">Unit tests</span></a></p></li>
+</ul>
+<p><strong>Example usage</strong></p>
+<ul class="bsk-module-examples simple">
+<li><p><a class="reference internal" href="../../../../examples/scenarioAerobrake.html">scenario<wbr>Aerobrake</a></p></li>
+<li><p><a class="reference internal" href="../../../../examples/scenarioAerocapture.html">scenario<wbr>Aerocapture</a></p></li>
+<li><p><a class="reference internal" href="../../../../examples/scenarioAlbedo.html">scenario<wbr>Albedo</a></p></li>
+</ul>
+</aside>
+<div class="toctree-wrapper compound">
+</div>
+<section id="executive-summary">
+<h2>Executive Summary<a class="headerlink" href="#executive-summary" title="Link to this heading"></a></h2>
+<p>The spacecraft integrates the translation and rotation of a rigid hub and
+its attached devices. A <a class="reference internal" href="../_GeneralModuleFiles/stateEffector.html#stateeffector"><span class="std std-ref">C++ Module: stateEffector</span></a> such as a <a class="reference internal" href="../reactionWheels/reactionWheelStateEffector.html#reactionwheelstateeffector"><span class="std std-ref">C++ Module: reactionWheelStateEffector</span></a>
+adds states that evolve with the hub. A <a class="reference internal" href="../_GeneralModuleFiles/dynamicEffector.html#dynamiceffector"><span class="std std-ref">C++ Module: dynamicEffector</span></a> such as a
+<a class="reference internal" href="../Thrusters/thrusterDynamicEffector/thrusterDynamicEffector.html#thrusterdynamiceffector"><span class="std std-ref">C++ Module: thrusterDynamicEffector</span></a> supplies forces and torques. For simple orbit
+propagation, the spacecraft can also integrate translation alone.</p>
+<p>See the
+<a class="reference download internal" download="" href="../../../../_downloads/81bfd0c18e31f88a7ed6bc7bc9ffb929/Basilisk-SPACECRAFT-20170808.pdf"><code class="xref download docutils literal notranslate"><span class="pre">PDF</span> <span class="pre">Description</span></code></a>
+for the equations and validation tests, and
+<a class="reference external" href="http://hanspeterschaub.info/Papers/grads/CodyAllard.pdf">Dr. Cody Allard’s dissertation</a>
+for the coupled dynamics formulation.</p>
+</section>
+<section id="message-connection-descriptions">
+<h2>Message Connection Descriptions<a class="headerlink" href="#message-connection-descriptions" title="Link to this heading"></a></h2>
+<div align="center" class="align-center"><div class="graphviz"><object data="../../../../_images/graphviz-a57c255ca42279306140a644c32bacb2cee60ab2.svg" type="image/svg+xml" class="graphviz">
+<p class="warning">spacecraft module input and output messages</p></object></div>
+</div>
+<table class="docutils align-default" id="id1">
+<caption><span class="caption-text">Module I/O Messages</span><a class="headerlink" href="#id1" title="Link to this table"></a></caption>
+<colgroup>
+<col style="width: 25.0%" />
+<col style="width: 25.0%" />
+<col style="width: 50.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Msg Variable Name</p></th>
+<th class="head"><p>Msg Type</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>scStateOutMsg</p></td>
+<td><p><a class="reference internal" href="../../../architecture/msgPayloadDefC/SCStatesMsgPayload.html#scstatesmsgpayload"><span class="std std-ref">SCStatesMsgPayload</span></a></p></td>
+<td><p>Inertial state of the hub and spacecraft center of mass.</p></td>
+</tr>
+<tr class="row-odd"><td><p>scMassOutMsg</p></td>
+<td><p><a class="reference internal" href="../../../architecture/msgPayloadDefC/SCMassPropsMsgPayload.html#scmasspropsmsgpayload"><span class="std std-ref">SCMassPropsMsgPayload</span></a></p></td>
+<td><p>Spacecraft mass, center of mass offset and inertia about the hub origin.</p></td>
+</tr>
+<tr class="row-even"><td><p>attRefInMsg</p></td>
+<td><p><a class="reference internal" href="../../../architecture/msgPayloadDefC/AttRefMsgPayload.html#attrefmsgpayload"><span class="std std-ref">AttRefMsgPayload</span></a></p></td>
+<td><p>(Optional) Prescribed hub attitude and angular velocity.</p></td>
+</tr>
+<tr class="row-odd"><td><p>transRefInMsg</p></td>
+<td><p><a class="reference internal" href="../../../architecture/msgPayloadDefC/TransRefMsgPayload.html#transrefmsgpayload"><span class="std std-ref">TransRefMsgPayload</span></a></p></td>
+<td><p>(Optional) Hub position and velocity relative to the integration origin, in inertial axes.</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="user-guide">
+<h2>User Guide<a class="headerlink" href="#user-guide" title="Link to this heading"></a></h2>
+<section id="setting-up-the-hub">
+<h3>Setting Up the Hub<a class="headerlink" href="#setting-up-the-hub" title="Link to this heading"></a></h3>
+<p>The hub origin <span class="math notranslate nohighlight">\(B\)</span>, the hub center of mass <span class="math notranslate nohighlight">\(B_c\)</span> and the center of mass
+of the entire spacecraft <span class="math notranslate nohighlight">\(C\)</span> can be different points. Set the hub inertia
+about <span class="math notranslate nohighlight">\(B_c\)</span> and specify the initial position and velocity of <span class="math notranslate nohighlight">\(C\)</span>.
+The hub starts at rest with its body axes aligned with the inertial axes.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">Basilisk.simulation</span><span class="w"> </span><span class="kn">import</span> <span class="n">spacecraft</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">Basilisk.utilities</span><span class="w"> </span><span class="kn">import</span> <span class="n">SimulationBaseClass</span><span class="p">,</span> <span class="n">macros</span>
+
+<span class="n">scSim</span> <span class="o">=</span> <span class="n">SimulationBaseClass</span><span class="o">.</span><span class="n">SimBaseClass</span><span class="p">()</span>
+<span class="n">period</span> <span class="o">=</span> <span class="mf">0.01</span>  <span class="c1"># [s]</span>
+<span class="n">process</span> <span class="o">=</span> <span class="n">scSim</span><span class="o">.</span><span class="n">CreateNewProcess</span><span class="p">(</span><span class="s2">"process"</span><span class="p">)</span>
+<span class="n">process</span><span class="o">.</span><span class="n">addTask</span><span class="p">(</span><span class="n">scSim</span><span class="o">.</span><span class="n">CreateNewTask</span><span class="p">(</span><span class="s2">"dynamics"</span><span class="p">,</span> <span class="n">macros</span><span class="o">.</span><span class="n">sec2nano</span><span class="p">(</span><span class="n">period</span><span class="p">)))</span>
+<span class="n">scObject</span> <span class="o">=</span> <span class="n">spacecraft</span><span class="o">.</span><span class="n">Spacecraft</span><span class="p">()</span>
+<span class="n">scObject</span><span class="o">.</span><span class="n">hub</span><span class="o">.</span><span class="n">mHub</span> <span class="o">=</span> <span class="mf">100.0</span>  <span class="c1"># [kg]</span>
+<span class="n">scObject</span><span class="o">.</span><span class="n">hub</span><span class="o">.</span><span class="n">IHubPntBc_B</span> <span class="o">=</span> <span class="p">[[</span><span class="mf">80.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">],</span>  <span class="c1"># [kg m^2]</span>
+                            <span class="p">[</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">60.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">],</span>
+                            <span class="p">[</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="mf">50.0</span><span class="p">]]</span>
+<span class="n">scObject</span><span class="o">.</span><span class="n">hub</span><span class="o">.</span><span class="n">r_BcB_B</span> <span class="o">=</span> <span class="p">[</span><span class="mf">0.1</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">]</span>  <span class="c1"># [m]</span>
+<span class="n">scObject</span><span class="o">.</span><span class="n">hub</span><span class="o">.</span><span class="n">r_CN_NInit</span> <span class="o">=</span> <span class="p">[</span><span class="mf">7000000.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">]</span>  <span class="c1"># [m]</span>
+<span class="n">scObject</span><span class="o">.</span><span class="n">hub</span><span class="o">.</span><span class="n">v_CN_NInit</span> <span class="o">=</span> <span class="p">[</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">]</span>  <span class="c1"># [m/s]</span>
+<span class="n">scSim</span><span class="o">.</span><span class="n">AddModelToTask</span><span class="p">(</span><span class="s2">"dynamics"</span><span class="p">,</span> <span class="n">scObject</span><span class="p">,</span> <span class="mi">3</span><span class="p">)</span>
+
+<span class="n">scSim</span><span class="o">.</span><span class="n">InitializeSimulation</span><span class="p">()</span>
+<span class="n">scSim</span><span class="o">.</span><span class="n">ConfigureStopTime</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>  <span class="c1"># [ns] inspect the initial state</span>
+<span class="n">scSim</span><span class="o">.</span><span class="n">ExecuteSimulation</span><span class="p">()</span>
+<span class="n">state</span> <span class="o">=</span> <span class="n">scObject</span><span class="o">.</span><span class="n">scStateOutMsg</span><span class="o">.</span><span class="n">read</span><span class="p">()</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">state</span><span class="o">.</span><span class="n">r_BN_N</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">state</span><span class="o">.</span><span class="n">r_CN_N</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span>  <span class="c1"># [m] hub origin and center of mass</span>
+</pre></div>
+</div>
+<p>With no other bodies attached, the hub origin starts at X = 6,999,999.9 m and
+the center of mass at X = 7,000,000 m. The positive offset places the center
+of mass 0.1 m ahead of the hub origin.</p>
+</section>
+<section id="prescribing-hub-motion">
+<h3>Prescribing Hub Motion<a class="headerlink" href="#prescribing-hub-motion" title="Link to this heading"></a></h3>
+<p>To prescribe hub motion, connect either or both optional references before
+initialization using <code class="docutils literal notranslate"><span class="pre">scObject.attRefInMsg.subscribeTo(attitudeMsg)</span></code> and
+<code class="docutils literal notranslate"><span class="pre">scObject.transRefInMsg.subscribeTo(translationMsg)</span></code>.
+The attitude reference gives the hub attitude in <code class="docutils literal notranslate"><span class="pre">sigma_RN</span></code> and its angular
+velocity in inertial axes in <code class="docutils literal notranslate"><span class="pre">omega_RN_N</span></code>. At reset, the spacecraft applies
+any written <code class="docutils literal notranslate"><span class="pre">attRefInMsg</span></code> and initial
+<a class="reference internal" href="../prescribedMotion/prescribedMotionStateEffector.html#prescribedmotionstateeffector"><span class="std std-ref">prescribed-motion commands</span></a> before converting
+the center-of-mass state to the hub state. A written <code class="docutils literal notranslate"><span class="pre">transRefInMsg</span></code> specifies
+point <span class="math notranslate nohighlight">\(B\)</span> directly and takes precedence over that conversion. Until a reference
+is written, the spacecraft keeps the corresponding configured or integrated state.</p>
+<p>With a central gravity body, express both the initial state of <span class="math notranslate nohighlight">\(C\)</span> and
+the <code class="docutils literal notranslate"><span class="pre">transRefInMsg</span></code> fields <code class="docutils literal notranslate"><span class="pre">r_RN_N</span></code> and <code class="docutils literal notranslate"><span class="pre">v_RN_N</span></code> for <span class="math notranslate nohighlight">\(B\)</span> <strong>relative to
+the central body</strong>, in inertial axes. The spacecraft adds the central body’s
+position and velocity when publishing <code class="docutils literal notranslate"><span class="pre">scStateOutMsg</span></code>. For example, if the
+body moves at 100 m/s along +Y and the reference specifies 7,300 m/s along
++Y, the published hub velocity is 7,400 m/s along +Y.</p>
+</section>
+<section id="initial-flow-from-an-offset-tank">
+<span id="spacecraft-initial-mount-flow"></span><h3>Initial Flow from an Offset Tank<a class="headerlink" href="#initial-flow-from-an-offset-tank" title="Link to this heading"></a></h3>
+<p>As an offset tank drains, the center of mass <span class="math notranslate nohighlight">\(C\)</span> moves relative to
+the hub origin <span class="math notranslate nohighlight">\(B\)</span>. If a nozzle is already firing at reset, supply
+its mount pose with the reset timestamp before the first step advances
+time. An attached <a class="reference internal" href="../prescribedMotion/prescribedMotionStateEffector.html#prescribedmotionstateeffector"><span class="std std-ref">C++ Module: prescribedMotionStateEffector</span></a> can publish this
+pose during spacecraft initialization.</p>
+<p>When the first matching pose enables flow at the reset epoch, the spacecraft
+adjusts the hub velocity to preserve <code class="docutils literal notranslate"><span class="pre">hub.v_CN_NInit</span></code> without accumulating
+delta-v. The correction includes the share of the nozzle flow drawn from
+slosh particles. An independent change in the tank leak rate at the same
+tick still changes the motion of <span class="math notranslate nohighlight">\(C\)</span> relative to <span class="math notranslate nohighlight">\(B\)</span>.
+A written <code class="docutils literal notranslate"><span class="pre">transRefInMsg</span></code> still sets the velocity of <span class="math notranslate nohighlight">\(B\)</span>
+directly. If the first match occurs after time advances, the new flow
+changes the velocity of <span class="math notranslate nohighlight">\(C\)</span> relative to <span class="math notranslate nohighlight">\(B\)</span> without changing the
+hub velocity or consuming propellant for the elapsed interval.</p>
+</section>
+<section id="configuration-parameters">
+<h3>Configuration Parameters<a class="headerlink" href="#configuration-parameters" title="Link to this heading"></a></h3>
+<p>Set the mass, inertia, offset and initial states on <code class="docutils literal notranslate"><span class="pre">scObject.hub</span></code>.
+For translation alone, set <code class="docutils literal notranslate"><span class="pre">scObject.pointMassTranslationalOnly</span> <span class="pre">=</span> <span class="pre">True</span></code> and
+use a zero hub offset. This mode requires positive hub mass and supports dynamic
+effectors that apply forces. It excludes state effectors and attitude references.</p>
+<table class="docutils align-default" id="id2">
+<caption><span class="caption-text">Spacecraft Parameters</span><a class="headerlink" href="#id2" title="Link to this table"></a></caption>
+<colgroup>
+<col style="width: 25.0%" />
+<col style="width: 20.0%" />
+<col style="width: 55.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Variable</p></th>
+<th class="head"><p>Type</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">r_CN_NInit</span></code></p></td>
+<td><p>double[3]</p></td>
+<td><p>Initial position of <span class="math notranslate nohighlight">\(C\)</span> in inertial axes [m]</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">v_CN_NInit</span></code></p></td>
+<td><p>double[3]</p></td>
+<td><p>Initial velocity of <span class="math notranslate nohighlight">\(C\)</span> in inertial axes [m/s]</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">sigma_BNInit</span></code></p></td>
+<td><p>double[3]</p></td>
+<td><p>Initial hub attitude relative to the inertial frame, expressed as MRPs</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">omega_BN_BInit</span></code></p></td>
+<td><p>double[3]</p></td>
+<td><p>Initial hub angular velocity relative to the inertial frame, in body axes [rad/s]</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">mHub</span></code></p></td>
+<td><p>double</p></td>
+<td><p>Hub mass [kg]</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">IHubPntBc_B</span></code></p></td>
+<td><p>double[3][3]</p></td>
+<td><p>Hub inertia about <span class="math notranslate nohighlight">\(B_c\)</span> in body axes [kg m²]</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">r_BcB_B</span></code></p></td>
+<td><p>double[3]</p></td>
+<td><p>Vector from <span class="math notranslate nohighlight">\(B\)</span> to <span class="math notranslate nohighlight">\(B_c\)</span> in body axes [m]</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">pointMassTranslationalOnly</span></code></p></td>
+<td><p>bool</p></td>
+<td><p>Spacecraft flag for translation-only propagation</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="integration-time-and-output-time">
+<span id="spacecraft-ephemeris-timing"></span><h3>Integration Time and Output Time<a class="headerlink" href="#integration-time-and-output-time" title="Link to this heading"></a></h3>
+<p>During one spacecraft update, an integrator can evaluate the equations of motion
+several times, even out of chronological order. For example, in the first 1 s
+step from time zero, SOSRI evaluates gravity at about −0.042 s. Gravity uses the
+planet positions and orientations at that stage time. When the step succeeds,
+the spacecraft publishes the state at 1 s. This is the <strong>accepted time</strong>.</p>
+</section>
+<section id="initializing-planet-ephemerides">
+<h3>Initializing Planet Ephemerides<a class="headerlink" href="#initializing-planet-ephemerides" title="Link to this heading"></a></h3>
+<p>Write every linked planet ephemeris before the first step that advances time.
+Scheduling the ephemeris publisher before the spacecraft lets both run at time
+zero. If a sample is missing at reset, the spacecraft defers its initial
+derivatives. A zero-duration update applies written hub references and refreshes
+the derivatives once all samples are available, including replacements with the
+same timestamp.</p>
+<ul class="simple">
+<li><p>While the central body’s position is unknown, the spacecraft defers <code class="docutils literal notranslate"><span class="pre">scStateOutMsg</span></code>
+and articulated inertial states. You can still read <code class="docutils literal notranslate"><span class="pre">scMassOutMsg</span></code> and relative
+joint states.</p></li>
+<li><p>If only a perturbing body’s sample is missing, the spacecraft can publish its
+inertial state. Advancing time with any required sample missing raises <code class="docutils literal notranslate"><span class="pre">BasiliskError</span></code>.</p></li>
+</ul>
+</section>
+<section id="scheduling-synchronized-spacecraft-and-effectors">
+<h3>Scheduling Synchronized Spacecraft and Effectors<a class="headerlink" href="#scheduling-synchronized-spacecraft-and-effectors" title="Link to this heading"></a></h3>
+<p>For coupled spacecraft, call <code class="docutils literal notranslate"><span class="pre">primary.syncDynamicsIntegration(secondary)</span></code>.
+The primary advances both spacecraft. If the secondary runs between primary
+steps, it republishes its last accepted state and mass properties with their
+original timestamp, even if a shared gravity body has since been updated.</p>
+<p>Schedule articulated effectors at the parent spacecraft’s rate. Their inertial
+outputs follow the accepted pose and timestamp, including prescribed motion.
+For a <a class="reference internal" href="../constraintEffector/constraintDynamicEffector.html#constraintdynamiceffector"><span class="std std-ref">C++ Module: constraintDynamicEffector</span></a>, run both spacecraft before the effector
+so its output reflects both accepted endpoints. The synchronized group refreshes
+both endpoints before evaluating initial loads and at each integration stage.</p>
+</section>
+</section>
+<section id="advanced-usage-and-implementation-details">
+<h2>Advanced Usage and Implementation Details<a class="headerlink" href="#advanced-usage-and-implementation-details" title="Link to this heading"></a></h2>
+<section id="hub-dynamics-and-validation">
+<h3>Hub Dynamics and Validation<a class="headerlink" href="#hub-dynamics-and-validation" title="Link to this heading"></a></h3>
+<p>The spacecraft implements <a class="reference internal" href="../_GeneralModuleFiles/dynamicObject.html#dynamicobject"><span class="std std-ref">C++ Module: dynamicObject</span></a>. In six-degree-of-freedom mode,
+a hub with no state effectors and zero center-of-mass offset uses the rigid-body
+equations directly, including gravity and dynamic-effector loads. Adding a state
+effector or offsetting <span class="math notranslate nohighlight">\(B\)</span> from <span class="math notranslate nohighlight">\(B_c\)</span> invokes the general
+backsubstitution formulation for coupled translation and rotation.</p>
+<p>Before registering states, the spacecraft checks for finite initial states,
+hub offset and inertia entries, and a finite positive mass. Invalid settings
+raise <code class="docutils literal notranslate"><span class="pre">BasiliskError</span></code>. Six-degree-of-freedom dynamics require a valid inertia
+tensor. Translation-only mode accepts a zero or singular inertia tensor and
+still publishes it in <code class="docutils literal notranslate"><span class="pre">scMassOutMsg</span></code>. Every component of <code class="docutils literal notranslate"><span class="pre">r_BcB_B</span></code> must then
+be exactly zero. Dynamic effectors see the fixed initial attitude and angular
+rate from <code class="docutils literal notranslate"><span class="pre">sigma_BNInit</span></code> and <code class="docutils literal notranslate"><span class="pre">omega_BN_BInit</span></code>. Only their forces contribute
+to the motion.</p>
+</section>
+<section id="time-and-loads-at-an-integration-stage">
+<h3>Time and Loads at an Integration Stage<a class="headerlink" href="#time-and-loads-at-an-integration-stage" title="Link to this heading"></a></h3>
+<p>Effectors can read two representations of the evaluation time from <code class="docutils literal notranslate"><span class="pre">systemTime</span></code>.</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">systemTime[1]</span></code> holds signed stage time in seconds, including negative stages.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">systemTime[0]</span></code> holds nanoseconds as a double. At reset and on zero-duration
+updates the source is the current integer scheduler tick. Fixed Runge–Kutta
+stages use the tick at or immediately before the stage when representable,
+including for custom coefficients. Otherwise the spacecraft rounds signed
+stage seconds to the nearest nanosecond.</p></li>
+</ul>
+<p>At long mission times a double cannot distinguish adjacent nanoseconds.
+Gravity uses the integer tick directly at reset, on zero-duration updates and
+at fixed Runge–Kutta stages when available. It subtracts the ephemeris write
+tick before converting the interval to seconds. Otherwise it uses signed
+stage seconds. Output timestamps retain the accepted integer tick.</p>
+<p>State-effector reaction loads start at zero until the spacecraft has evaluated
+derivatives with a complete gravity sample. Hinge reactions use the accepted
+hub angular velocity, including any attitude reference, and the hinge
+acceleration from the last dynamics evaluation.</p>
+</section>
+<section id="computing-energy-and-momentum">
+<span id="spacecraft-energy-queries"></span><h3>Computing Energy and Momentum<a class="headerlink" href="#computing-energy-and-momentum" title="Link to this heading"></a></h3>
+<p>In six-degree-of-freedom mode the spacecraft computes energy and momentum after
+applying prescribed motion. The orbital energy <code class="docutils literal notranslate"><span class="pre">totOrbEnergy</span></code> includes the
+spacecraft mass times the specific gravitational potential. Both the spacecraft
+state and the gravity field correspond to the accepted time.</p>
+<p>A direct call to <code class="docutils literal notranslate"><span class="pre">scObject.computeEnergyMomentum(time)</span></code> recomputes these values
+using the accepted configuration and rates, including any prescribed-motion
+commands already read at that tick. The <code class="docutils literal notranslate"><span class="pre">time</span></code> argument in seconds is retained
+for compatibility and ignored.</p>
+<p>On a zero-duration update with a missing ephemeris, <code class="docutils literal notranslate"><span class="pre">totOrbEnergy</span></code> and
+<code class="docutils literal notranslate"><span class="pre">orbPotentialEnergyContr</span></code> are <code class="docutils literal notranslate"><span class="pre">NaN</span></code>. An advance rejected for a missing ephemeris
+leaves stored diagnostics intact. Direct queries raise <code class="docutils literal notranslate"><span class="pre">BasiliskError</span></code> when an ephemeris is
+missing or <code class="docutils literal notranslate"><span class="pre">pointMassTranslationalOnly</span></code> is enabled.</p>
+<p>In C++ subclasses, override <code class="docutils literal notranslate"><span class="pre">runAcceptedStateCallbacks()</span></code> for per-step
+diagnostics. All members of a synchronized group publish their accepted
+states before the first callback runs. An override of
+<code class="docutils literal notranslate"><span class="pre">computeEnergyMomentum(double)</span></code> runs only for direct calls.</p>
+<hr class="docutils" />
+<dl class="cpp class">
+<dt class="sig sig-object cpp" id="_CPPv410Spacecraft">
+<span id="_CPPv310Spacecraft"></span><span id="_CPPv210Spacecraft"></span><span id="Spacecraft"></span><span class="target" id="class_spacecraft"></span><span class="k"><span class="pre">class</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">Spacecraft</span></span></span><span class="w"> </span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="k"><span class="pre">public</span></span><span class="w"> </span><a class="reference internal" href="../_GeneralModuleFiles/dynamicObject.html#_CPPv413DynamicObject" title="DynamicObject"><span class="n"><span class="pre">DynamicObject</span></span></a><a class="headerlink" href="#_CPPv410Spacecraft" title="Link to this definition"></a><br /></dt>
+<dd><div class="docutils container">
+<em>#include &lt;spacecraft.h&gt;</em></div>
+<p>spacecraft dynamic effector </p>
+<div class="breathe-sectiondef docutils container">
+<p class="breathe-sectiondef-title rubric" id="breathe-section-title-public-functions">Public Functions</p>
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4N10Spacecraft10SpacecraftEv">
+<span id="_CPPv3N10Spacecraft10SpacecraftEv"></span><span id="_CPPv2N10Spacecraft10SpacecraftEv"></span><span id="Spacecraft::Spacecraft"></span><span class="target" id="class_spacecraft_1a93c3e7d6d270c6efd9bec0f9229e688a"></span><span class="sig-name descname"><span class="n"><span class="pre">Spacecraft</span></span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv4N10Spacecraft10SpacecraftEv" title="Link to this definition"></a><br /></dt>
+<dd><p>Constructor. </p>
+<p>This is the constructor, setting variables to default values </p>
+</dd></dl>
+
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4N10SpacecraftD0Ev">
+<span id="_CPPv3N10SpacecraftD0Ev"></span><span id="_CPPv2N10SpacecraftD0Ev"></span><span id="Spacecraft::~Spacecraft"></span><span class="target" id="class_spacecraft_1ac0e87c9c8fae261371f401895e428f96"></span><span class="sig-name descname"><span class="n"><span class="pre">~Spacecraft</span></span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv4N10SpacecraftD0Ev" title="Link to this definition"></a><br /></dt>
+<dd><p>Destructor. </p>
+<p>This is the destructor, nothing to report here </p>
+</dd></dl>
+
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4N10Spacecraft21computeEnergyMomentumEd">
+<span id="_CPPv3N10Spacecraft21computeEnergyMomentumEd"></span><span id="_CPPv2N10Spacecraft21computeEnergyMomentumEd"></span><span id="Spacecraft::computeEnergyMomentum__double"></span><span class="target" id="class_spacecraft_1ab51b7d9516525ac7155bd0053a5586c6"></span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">computeEnergyMomentum</span></span></span><span class="sig-paren">(</span><span class="kt"><span class="pre">double</span></span><span class="w"> </span><span class="n sig-param"><span class="pre">time</span></span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv4N10Spacecraft21computeEnergyMomentumEd" title="Link to this definition"></a><br /></dt>
+<dd><p>Compute orbital and rotational energy and angular momentum from the accepted spacecraft state. </p>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>The gravitational potential uses the same accepted epoch as the hub and state effectors. </p>
+</div>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>time</strong> – Simulation time [s]. Retained for compatibility and ignored. </p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4N10Spacecraft17updateSCMassPropsEd">
+<span id="_CPPv3N10Spacecraft17updateSCMassPropsEd"></span><span id="_CPPv2N10Spacecraft17updateSCMassPropsEd"></span><span id="Spacecraft::updateSCMassProps__double"></span><span class="target" id="class_spacecraft_1abcfb214fd2cafa7456286e263df0f1f2"></span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">updateSCMassProps</span></span></span><span class="sig-paren">(</span><span class="kt"><span class="pre">double</span></span><span class="w"> </span><span class="n sig-param"><span class="pre">time</span></span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv4N10Spacecraft17updateSCMassPropsEd" title="Link to this definition"></a><br /></dt>
+<dd><p>This method computes the total mass properties of the s/c. </p>
+<p>This method is used to update the mass properties of the entire spacecraft using contributions from stateEffectors </p>
+</dd></dl>
+
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4N10Spacecraft33calcForceTorqueFromStateEffectorsEdN5Eigen8Vector3dE">
+<span id="_CPPv3N10Spacecraft33calcForceTorqueFromStateEffectorsEdN5Eigen8Vector3dE"></span><span id="_CPPv2N10Spacecraft33calcForceTorqueFromStateEffectorsEdN5Eigen8Vector3dE"></span><span id="Spacecraft::calcForceTorqueFromStateEffectors__double.Eigen::Vector3d"></span><span class="target" id="class_spacecraft_1a928a60547dbcb8747c4ffb9b959390f3"></span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">calcForceTorqueFromStateEffectors</span></span></span><span class="sig-paren">(</span><span class="kt"><span class="pre">double</span></span><span class="w"> </span><span class="n sig-param"><span class="pre">time</span></span>, <a class="reference internal" href="../../mujocoDynamics/_GeneralModuleFiles/MJSpec.html#_CPPv45Eigen" title="Eigen"><span class="n"><span class="pre">Eigen</span></span></a><span class="p"><span class="pre">::</span></span><span class="n"><span class="pre">Vector3d</span></span><span class="w"> </span><span class="n sig-param"><span class="pre">omega_BN_B</span></span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv4N10Spacecraft33calcForceTorqueFromStateEffectorsEdN5Eigen8Vector3dE" title="Link to this definition"></a><br /></dt>
+<dd><p>This method computes the force and torque from the stateEffectors. </p>
+<p>Update state-effector reaction loads using the last evaluated derivatives.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>time</strong> – Accepted spacecraft time [s]. </p></li>
+<li><p><strong>omega_BN_B</strong> – Hub angular velocity relative to the inertial frame, expressed in body coordinates [rad/s]. </p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4N10Spacecraft5ResetE8uint64_t">
+<span id="_CPPv3N10Spacecraft5ResetE8uint64_t"></span><span id="_CPPv2N10Spacecraft5ResetE8uint64_t"></span><span id="Spacecraft::Reset__uint64_t"></span><span class="target" id="class_spacecraft_1a3ce76026a7a2b9e2ff055a356b89c43f"></span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">Reset</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">uint64_t</span></span><span class="w"> </span><span class="n sig-param"><span class="pre">CurrentSimNanos</span></span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv4N10Spacecraft5ResetE8uint64_t" title="Link to this definition"></a><br /></dt>
+<dd><p>This method is used to reset the module. </p>
+</dd></dl>
+
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4N10Spacecraft24writeOutputStateMessagesE8uint64_t">
+<span id="_CPPv3N10Spacecraft24writeOutputStateMessagesE8uint64_t"></span><span id="_CPPv2N10Spacecraft24writeOutputStateMessagesE8uint64_t"></span><span id="Spacecraft::writeOutputStateMessages__uint64_t"></span><span class="target" id="class_spacecraft_1abbd07242efc017d284d26e4706904045"></span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">writeOutputStateMessages</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">uint64_t</span></span><span class="w"> </span><span class="n sig-param"><span class="pre">clockTime</span></span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv4N10Spacecraft24writeOutputStateMessagesE8uint64_t" title="Link to this definition"></a><br /></dt>
+<dd><p>Method to write all of the class output messages. </p>
+<p>This is the method where the messages of the state of vehicle are written </p>
+</dd></dl>
+
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4N10Spacecraft11UpdateStateE8uint64_t">
+<span id="_CPPv3N10Spacecraft11UpdateStateE8uint64_t"></span><span id="_CPPv2N10Spacecraft11UpdateStateE8uint64_t"></span><span id="Spacecraft::UpdateState__uint64_t"></span><span class="target" id="class_spacecraft_1abcae3ee68bd5e93f0e5940031b284064"></span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">UpdateState</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">uint64_t</span></span><span class="w"> </span><span class="n sig-param"><span class="pre">CurrentSimNanos</span></span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv4N10Spacecraft11UpdateStateE8uint64_t" title="Link to this definition"></a><br /></dt>
+<dd><p>Runtime hook back into Basilisk arch. </p>
+<p>This method is a part of sysModel and is used to integrate the state and update the state in the messaging system </p>
+</dd></dl>
+
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4N10Spacecraft12linkInStatesER15DynParamManager">
+<span id="_CPPv3N10Spacecraft12linkInStatesER15DynParamManager"></span><span id="_CPPv2N10Spacecraft12linkInStatesER15DynParamManager"></span><span id="Spacecraft::linkInStates__DynParamManagerR"></span><span class="target" id="class_spacecraft_1a0128fd0c1e6e846a6ef3dc3da092bafc"></span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">linkInStates</span></span></span><span class="sig-paren">(</span><a class="reference internal" href="../_GeneralModuleFiles/dynParamManager.html#_CPPv415DynParamManager" title="DynParamManager"><span class="n"><span class="pre">DynParamManager</span></span></a><span class="w"> </span><span class="p"><span class="pre">&amp;</span></span><span class="n sig-param"><span class="pre">statesIn</span></span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv4N10Spacecraft12linkInStatesER15DynParamManager" title="Link to this definition"></a><br /></dt>
+<dd><p>Method to get access to the hub’s states. </p>
+<p>This method allows the spacecraft to have access to the current state of the hub for MRP switching, writing messages, and calculating energy and momentum </p>
+</dd></dl>
+
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4N10Spacecraft17equationsOfMotionEdd">
+<span id="_CPPv3N10Spacecraft17equationsOfMotionEdd"></span><span id="_CPPv2N10Spacecraft17equationsOfMotionEdd"></span><span id="Spacecraft::equationsOfMotion__double.double"></span><span class="target" id="class_spacecraft_1a92a08390765d30462807161656a9785b"></span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">equationsOfMotion</span></span></span><span class="sig-paren">(</span><span class="kt"><span class="pre">double</span></span><span class="w"> </span><span class="n sig-param"><span class="pre">integTimeSeconds</span></span>, <span class="kt"><span class="pre">double</span></span><span class="w"> </span><span class="n sig-param"><span class="pre">timeStep</span></span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv4N10Spacecraft17equationsOfMotionEdd" title="Link to this definition"></a><br /></dt>
+<dd><p>This method computes the equations of motion for the whole system. </p>
+<p>This method is solving Xdot = F(X,t) for the system. The hub needs to calculate its derivatives, along with all of the stateEffectors. The hub also has gravity and dynamicEffectors acting on it and these relationships are controlled in this method. At the end of this method all of the states will have their corresponding state derivatives set in the dynParam Manager thus solving for Xdot </p>
+</dd></dl>
+
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4N10Spacecraft26equationsOfMotionDiffusionEdd">
+<span id="_CPPv3N10Spacecraft26equationsOfMotionDiffusionEdd"></span><span id="_CPPv2N10Spacecraft26equationsOfMotionDiffusionEdd"></span><span id="Spacecraft::equationsOfMotionDiffusion__double.double"></span><span class="target" id="class_spacecraft_1abefda13391309b9860e23503a28956c9"></span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">equationsOfMotionDiffusion</span></span></span><span class="sig-paren">(</span><span class="kt"><span class="pre">double</span></span><span class="w"> </span><span class="n sig-param"><span class="pre">integTimeSeconds</span></span>, <span class="kt"><span class="pre">double</span></span><span class="w"> </span><span class="n sig-param"><span class="pre">timeStep</span></span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv4N10Spacecraft26equationsOfMotionDiffusionEdd" title="Link to this definition"></a><br /></dt>
+<dd><p>This method computes the diffusion equations of motion for the whole system. </p>
+</dd></dl>
+
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4N10Spacecraft16addStateEffectorEP13StateEffector">
+<span id="_CPPv3N10Spacecraft16addStateEffectorEP13StateEffector"></span><span id="_CPPv2N10Spacecraft16addStateEffectorEP13StateEffector"></span><span id="Spacecraft::addStateEffector__StateEffectorP"></span><span class="target" id="class_spacecraft_1a075d7ad4c47a3391dfc5593282b6119a"></span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">addStateEffector</span></span></span><span class="sig-paren">(</span><a class="reference internal" href="../_GeneralModuleFiles/stateEffector.html#_CPPv413StateEffector" title="StateEffector"><span class="n"><span class="pre">StateEffector</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n sig-param"><span class="pre">newSateEffector</span></span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv4N10Spacecraft16addStateEffectorEP13StateEffector" title="Link to this definition"></a><br /></dt>
+<dd><p>Attaches a stateEffector to the system. </p>
+<p>This method attaches a stateEffector to the dynamicObject </p>
+</dd></dl>
+
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4N10Spacecraft18addDynamicEffectorEP15DynamicEffector">
+<span id="_CPPv3N10Spacecraft18addDynamicEffectorEP15DynamicEffector"></span><span id="_CPPv2N10Spacecraft18addDynamicEffectorEP15DynamicEffector"></span><span id="Spacecraft::addDynamicEffector__DynamicEffectorP"></span><span class="target" id="class_spacecraft_1a40b0af2b1ba9da6b85834cbbde9ebea6"></span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">addDynamicEffector</span></span></span><span class="sig-paren">(</span><a class="reference internal" href="../_GeneralModuleFiles/dynamicEffector.html#_CPPv415DynamicEffector" title="DynamicEffector"><span class="n"><span class="pre">DynamicEffector</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n sig-param"><span class="pre">newDynamicEffector</span></span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv4N10Spacecraft18addDynamicEffectorEP15DynamicEffector" title="Link to this definition"></a><br /></dt>
+<dd><p>Attaches a dynamicEffector. </p>
+<p>This method attaches a dynamicEffector to the dynamicObject </p>
+</dd></dl>
+
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4N10Spacecraft14preIntegrationE8uint64_t">
+<span id="_CPPv3N10Spacecraft14preIntegrationE8uint64_t"></span><span id="_CPPv2N10Spacecraft14preIntegrationE8uint64_t"></span><span id="Spacecraft::preIntegration__uint64_t"></span><span class="target" id="class_spacecraft_1ab7c63ae60ea46ac5babf9e43abfa237e"></span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">preIntegration</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">uint64_t</span></span><span class="w"> </span><span class="n sig-param"><span class="pre">callTimeNanos</span></span><span class="sig-paren">)</span><span class="w"> </span><span class="k"><span class="pre">final</span></span><a class="headerlink" href="#_CPPv4N10Spacecraft14preIntegrationE8uint64_t" title="Link to this definition"></a><br /></dt>
+<dd><p>method to perform pre-integration steps </p>
+<p>Prepare the spacecraft state after the group has sampled its inputs.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>integrateToThisTimeNanos</strong> – [ns] Requested end of the step. </p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4N10Spacecraft15postIntegrationE8uint64_t">
+<span id="_CPPv3N10Spacecraft15postIntegrationE8uint64_t"></span><span id="_CPPv2N10Spacecraft15postIntegrationE8uint64_t"></span><span id="Spacecraft::postIntegration__uint64_t"></span><span class="target" id="class_spacecraft_1aab9187c0e3f47abd30c2852787365127"></span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">postIntegration</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">uint64_t</span></span><span class="w"> </span><span class="n sig-param"><span class="pre">callTimeNanos</span></span><span class="sig-paren">)</span><span class="w"> </span><span class="k"><span class="pre">final</span></span><a class="headerlink" href="#_CPPv4N10Spacecraft15postIntegrationE8uint64_t" title="Link to this definition"></a><br /></dt>
+<dd><p>method to perform post-integration steps </p>
+<p>Perform post-integration steps </p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>integrateToThisTimeNanos</strong> – Time to integrate to </p>
+</dd>
+</dl>
+</dd></dl>
+
+</div>
+<div class="breathe-sectiondef docutils container">
+<p class="breathe-sectiondef-title rubric" id="breathe-section-title-public-members">Public Members</p>
+<dl class="cpp var">
+<dt class="sig sig-object cpp" id="_CPPv4N10Spacecraft19sysTimePropertyNameE">
+<span id="_CPPv3N10Spacecraft19sysTimePropertyNameE"></span><span id="_CPPv2N10Spacecraft19sysTimePropertyNameE"></span><span id="Spacecraft::sysTimePropertyName__ss"></span><span class="target" id="class_spacecraft_1a52e4a7145ca537e82b534d259124a1cd"></span><span class="n"><span class="pre">std</span></span><span class="p"><span class="pre">::</span></span><span class="n"><span class="pre">string</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">sysTimePropertyName</span></span></span><a class="headerlink" href="#_CPPv4N10Spacecraft19sysTimePropertyNameE" title="Link to this definition"></a><br /></dt>
+<dd><p>Name of the system time property. </p>
+</dd></dl>
+
+<dl class="cpp var">
+<dt class="sig sig-object cpp" id="_CPPv4N10Spacecraft11attRefInMsgE">
+<span id="_CPPv3N10Spacecraft11attRefInMsgE"></span><span id="_CPPv2N10Spacecraft11attRefInMsgE"></span><span id="Spacecraft::attRefInMsg__ReadFunctor:AttRefMsgPayload:"></span><span class="target" id="class_spacecraft_1a92ba594d1d04678dccb4bd4180cb0dee"></span><a class="reference internal" href="../../../architecture/messaging/messaging.html#_CPPv4I0E11ReadFunctor" title="ReadFunctor"><span class="n"><span class="pre">ReadFunctor</span></span></a><span class="p"><span class="pre">&lt;</span></span><a class="reference internal" href="../../../architecture/msgPayloadDefC/AttRefMsgPayload.html#_CPPv416AttRefMsgPayload" title="AttRefMsgPayload"><span class="n"><span class="pre">AttRefMsgPayload</span></span></a><span class="p"><span class="pre">&gt;</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">attRefInMsg</span></span></span><a class="headerlink" href="#_CPPv4N10Spacecraft11attRefInMsgE" title="Link to this definition"></a><br /></dt>
+<dd><p>(optional) reference attitude input message name </p>
+</dd></dl>
+
+<dl class="cpp var">
+<dt class="sig sig-object cpp" id="_CPPv4N10Spacecraft13transRefInMsgE">
+<span id="_CPPv3N10Spacecraft13transRefInMsgE"></span><span id="_CPPv2N10Spacecraft13transRefInMsgE"></span><span id="Spacecraft::transRefInMsg__ReadFunctor:TransRefMsgPayload:"></span><span class="target" id="class_spacecraft_1a42bfb24710e5e54a82018dca565c3a7a"></span><a class="reference internal" href="../../../architecture/messaging/messaging.html#_CPPv4I0E11ReadFunctor" title="ReadFunctor"><span class="n"><span class="pre">ReadFunctor</span></span></a><span class="p"><span class="pre">&lt;</span></span><a class="reference internal" href="../../../architecture/msgPayloadDefC/TransRefMsgPayload.html#_CPPv418TransRefMsgPayload" title="TransRefMsgPayload"><span class="n"><span class="pre">TransRefMsgPayload</span></span></a><span class="p"><span class="pre">&gt;</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">transRefInMsg</span></span></span><a class="headerlink" href="#_CPPv4N10Spacecraft13transRefInMsgE" title="Link to this definition"></a><br /></dt>
+<dd><p>(optional) reference translation input message name </p>
+</dd></dl>
+
+<dl class="cpp var">
+<dt class="sig sig-object cpp" id="_CPPv4N10Spacecraft12totOrbEnergyE">
+<span id="_CPPv3N10Spacecraft12totOrbEnergyE"></span><span id="_CPPv2N10Spacecraft12totOrbEnergyE"></span><span id="Spacecraft::totOrbEnergy__double"></span><span class="target" id="class_spacecraft_1a43bf4cffed66187ede684bfceb143e1b"></span><span class="kt"><span class="pre">double</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">totOrbEnergy</span></span></span><a class="headerlink" href="#_CPPv4N10Spacecraft12totOrbEnergyE" title="Link to this definition"></a><br /></dt>
+<dd><p>[J] Total orbital energy. </p>
+</dd></dl>
+
+<dl class="cpp var">
+<dt class="sig sig-object cpp" id="_CPPv4N10Spacecraft12totRotEnergyE">
+<span id="_CPPv3N10Spacecraft12totRotEnergyE"></span><span id="_CPPv2N10Spacecraft12totRotEnergyE"></span><span id="Spacecraft::totRotEnergy__double"></span><span class="target" id="class_spacecraft_1a9e358898d9bd2057cc562df4366dcb23"></span><span class="kt"><span class="pre">double</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">totRotEnergy</span></span></span><a class="headerlink" href="#_CPPv4N10Spacecraft12totRotEnergyE" title="Link to this definition"></a><br /></dt>
+<dd><p>[J] Total rotational energy </p>
+</dd></dl>
+
+<dl class="cpp var">
+<dt class="sig sig-object cpp" id="_CPPv4N10Spacecraft14rotEnergyContrE">
+<span id="_CPPv3N10Spacecraft14rotEnergyContrE"></span><span id="_CPPv2N10Spacecraft14rotEnergyContrE"></span><span id="Spacecraft::rotEnergyContr__double"></span><span class="target" id="class_spacecraft_1a9efd229cdf0e515cb1d91c2f872fe859"></span><span class="kt"><span class="pre">double</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">rotEnergyContr</span></span></span><a class="headerlink" href="#_CPPv4N10Spacecraft14rotEnergyContrE" title="Link to this definition"></a><br /></dt>
+<dd><p>[J] Contribution of stateEffector to total rotational energy </p>
+</dd></dl>
+
+<dl class="cpp var">
+<dt class="sig sig-object cpp" id="_CPPv4N10Spacecraft23orbPotentialEnergyContrE">
+<span id="_CPPv3N10Spacecraft23orbPotentialEnergyContrE"></span><span id="_CPPv2N10Spacecraft23orbPotentialEnergyContrE"></span><span id="Spacecraft::orbPotentialEnergyContr__double"></span><span class="target" id="class_spacecraft_1a97ca84dd14a9bba7aff4c9afcb06e59c"></span><span class="kt"><span class="pre">double</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">orbPotentialEnergyContr</span></span></span><a class="headerlink" href="#_CPPv4N10Spacecraft23orbPotentialEnergyContrE" title="Link to this definition"></a><br /></dt>
+<dd><p>[m^2/s^2] Specific orbital potential. </p>
+</dd></dl>
+
+<dl class="cpp var">
+<dt class="sig sig-object cpp" id="_CPPv4N10Spacecraft20backSubContributionsE">
+<span id="_CPPv3N10Spacecraft20backSubContributionsE"></span><span id="_CPPv2N10Spacecraft20backSubContributionsE"></span><span id="Spacecraft::backSubContributions__BackSubMatrices"></span><span class="target" id="class_spacecraft_1a8f80ead6314dd52194ee72418187f4ad"></span><a class="reference internal" href="../_GeneralModuleFiles/stateEffector.html#_CPPv415BackSubMatrices" title="BackSubMatrices"><span class="n"><span class="pre">BackSubMatrices</span></span></a><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">backSubContributions</span></span></span><a class="headerlink" href="#_CPPv4N10Spacecraft20backSubContributionsE" title="Link to this definition"></a><br /></dt>
+<dd><p>class variable </p>
+</dd></dl>
+
+<dl class="cpp var">
+<dt class="sig sig-object cpp" id="_CPPv4N10Spacecraft18sumForceExternal_NE">
+<span id="_CPPv3N10Spacecraft18sumForceExternal_NE"></span><span id="_CPPv2N10Spacecraft18sumForceExternal_NE"></span><span id="Spacecraft::sumForceExternal_N__Eigen::Vector3d"></span><span class="target" id="class_spacecraft_1ade6a699a8be7d2ffb2f2f35d58cd8056"></span><a class="reference internal" href="../../mujocoDynamics/_GeneralModuleFiles/MJSpec.html#_CPPv45Eigen" title="Eigen"><span class="n"><span class="pre">Eigen</span></span></a><span class="p"><span class="pre">::</span></span><span class="n"><span class="pre">Vector3d</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">sumForceExternal_N</span></span></span><a class="headerlink" href="#_CPPv4N10Spacecraft18sumForceExternal_NE" title="Link to this definition"></a><br /></dt>
+<dd><p>[N] Sum of forces given in the inertial frame </p>
+</dd></dl>
+
+<dl class="cpp var">
+<dt class="sig sig-object cpp" id="_CPPv4N10Spacecraft18sumForceExternal_BE">
+<span id="_CPPv3N10Spacecraft18sumForceExternal_BE"></span><span id="_CPPv2N10Spacecraft18sumForceExternal_BE"></span><span id="Spacecraft::sumForceExternal_B__Eigen::Vector3d"></span><span class="target" id="class_spacecraft_1ae6648e0069c33bb766cb30988a7fffbb"></span><a class="reference internal" href="../../mujocoDynamics/_GeneralModuleFiles/MJSpec.html#_CPPv45Eigen" title="Eigen"><span class="n"><span class="pre">Eigen</span></span></a><span class="p"><span class="pre">::</span></span><span class="n"><span class="pre">Vector3d</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">sumForceExternal_B</span></span></span><a class="headerlink" href="#_CPPv4N10Spacecraft18sumForceExternal_BE" title="Link to this definition"></a><br /></dt>
+<dd><p>[N] Sum of forces given in the body frame </p>
+</dd></dl>
+
+<dl class="cpp var">
+<dt class="sig sig-object cpp" id="_CPPv4N10Spacecraft15sumTorquePntB_BE">
+<span id="_CPPv3N10Spacecraft15sumTorquePntB_BE"></span><span id="_CPPv2N10Spacecraft15sumTorquePntB_BE"></span><span id="Spacecraft::sumTorquePntB_B__Eigen::Vector3d"></span><span class="target" id="class_spacecraft_1af724193f9c8beb47b6dbfe892cceef2f"></span><a class="reference internal" href="../../mujocoDynamics/_GeneralModuleFiles/MJSpec.html#_CPPv45Eigen" title="Eigen"><span class="n"><span class="pre">Eigen</span></span></a><span class="p"><span class="pre">::</span></span><span class="n"><span class="pre">Vector3d</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">sumTorquePntB_B</span></span></span><a class="headerlink" href="#_CPPv4N10Spacecraft15sumTorquePntB_BE" title="Link to this definition"></a><br /></dt>
+<dd><p>[N-m] Total torque about point B in B frame components </p>
+</dd></dl>
+
+<dl class="cpp var">
+<dt class="sig sig-object cpp" id="_CPPv4N10Spacecraft12dvAccum_CN_BE">
+<span id="_CPPv3N10Spacecraft12dvAccum_CN_BE"></span><span id="_CPPv2N10Spacecraft12dvAccum_CN_BE"></span><span id="Spacecraft::dvAccum_CN_B__Eigen::Vector3d"></span><span class="target" id="class_spacecraft_1adf6f33831060a77550c82e58f03758e6"></span><a class="reference internal" href="../../mujocoDynamics/_GeneralModuleFiles/MJSpec.html#_CPPv45Eigen" title="Eigen"><span class="n"><span class="pre">Eigen</span></span></a><span class="p"><span class="pre">::</span></span><span class="n"><span class="pre">Vector3d</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">dvAccum_CN_B</span></span></span><a class="headerlink" href="#_CPPv4N10Spacecraft12dvAccum_CN_BE" title="Link to this definition"></a><br /></dt>
+<dd><p>[m/s] Accumulated delta-v of center of mass relative to inertial frame in body frame coordinates </p>
+</dd></dl>
+
+<dl class="cpp var">
+<dt class="sig sig-object cpp" id="_CPPv4N10Spacecraft12dvAccum_BN_BE">
+<span id="_CPPv3N10Spacecraft12dvAccum_BN_BE"></span><span id="_CPPv2N10Spacecraft12dvAccum_BN_BE"></span><span id="Spacecraft::dvAccum_BN_B__Eigen::Vector3d"></span><span class="target" id="class_spacecraft_1a52a55e41c02a99108d31e80fc30d15d1"></span><a class="reference internal" href="../../mujocoDynamics/_GeneralModuleFiles/MJSpec.html#_CPPv45Eigen" title="Eigen"><span class="n"><span class="pre">Eigen</span></span></a><span class="p"><span class="pre">::</span></span><span class="n"><span class="pre">Vector3d</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">dvAccum_BN_B</span></span></span><a class="headerlink" href="#_CPPv4N10Spacecraft12dvAccum_BN_BE" title="Link to this definition"></a><br /></dt>
+<dd><p>[m/s] accumulated delta-v of body frame relative to inertial frame in body frame coordinates </p>
+</dd></dl>
+
+<dl class="cpp var">
+<dt class="sig sig-object cpp" id="_CPPv4N10Spacecraft12dvAccum_CN_NE">
+<span id="_CPPv3N10Spacecraft12dvAccum_CN_NE"></span><span id="_CPPv2N10Spacecraft12dvAccum_CN_NE"></span><span id="Spacecraft::dvAccum_CN_N__Eigen::Vector3d"></span><span class="target" id="class_spacecraft_1ad52946a5aa48f0e6c1b19f01d8a3c0da"></span><a class="reference internal" href="../../mujocoDynamics/_GeneralModuleFiles/MJSpec.html#_CPPv45Eigen" title="Eigen"><span class="n"><span class="pre">Eigen</span></span></a><span class="p"><span class="pre">::</span></span><span class="n"><span class="pre">Vector3d</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">dvAccum_CN_N</span></span></span><a class="headerlink" href="#_CPPv4N10Spacecraft12dvAccum_CN_NE" title="Link to this definition"></a><br /></dt>
+<dd><p>[m/s] accumulated delta-v of center of mass relative to inertial frame in inertial frame coordinates </p>
+</dd></dl>
+
+<dl class="cpp var">
+<dt class="sig sig-object cpp" id="_CPPv4N10Spacecraft26nonConservativeAccelpntB_BE">
+<span id="_CPPv3N10Spacecraft26nonConservativeAccelpntB_BE"></span><span id="_CPPv2N10Spacecraft26nonConservativeAccelpntB_BE"></span><span id="Spacecraft::nonConservativeAccelpntB_B__Eigen::Vector3d"></span><span class="target" id="class_spacecraft_1ac056bf8c133de42d5cddad2e12fd4e43"></span><a class="reference internal" href="../../mujocoDynamics/_GeneralModuleFiles/MJSpec.html#_CPPv45Eigen" title="Eigen"><span class="n"><span class="pre">Eigen</span></span></a><span class="p"><span class="pre">::</span></span><span class="n"><span class="pre">Vector3d</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">nonConservativeAccelpntB_B</span></span></span><a class="headerlink" href="#_CPPv4N10Spacecraft26nonConservativeAccelpntB_BE" title="Link to this definition"></a><br /></dt>
+<dd><p>[m/s/s] Current spacecraft body acceleration in the B frame </p>
+</dd></dl>
+
+<dl class="cpp var">
+<dt class="sig sig-object cpp" id="_CPPv4N10Spacecraft13omegaDot_BN_BE">
+<span id="_CPPv3N10Spacecraft13omegaDot_BN_BE"></span><span id="_CPPv2N10Spacecraft13omegaDot_BN_BE"></span><span id="Spacecraft::omegaDot_BN_B__Eigen::Vector3d"></span><span class="target" id="class_spacecraft_1a12ccb1833b06ce68822c902c3e66de1d"></span><a class="reference internal" href="../../mujocoDynamics/_GeneralModuleFiles/MJSpec.html#_CPPv45Eigen" title="Eigen"><span class="n"><span class="pre">Eigen</span></span></a><span class="p"><span class="pre">::</span></span><span class="n"><span class="pre">Vector3d</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">omegaDot_BN_B</span></span></span><a class="headerlink" href="#_CPPv4N10Spacecraft13omegaDot_BN_BE" title="Link to this definition"></a><br /></dt>
+<dd><p>[rad/s/s] angular acceleration of body wrt to N in body frame </p>
+</dd></dl>
+
+<dl class="cpp var">
+<dt class="sig sig-object cpp" id="_CPPv4N10Spacecraft18totOrbAngMomPntN_NE">
+<span id="_CPPv3N10Spacecraft18totOrbAngMomPntN_NE"></span><span id="_CPPv2N10Spacecraft18totOrbAngMomPntN_NE"></span><span id="Spacecraft::totOrbAngMomPntN_N__Eigen::Vector3d"></span><span class="target" id="class_spacecraft_1a93c2f806cbbb8fd66049e9d151ff01cf"></span><a class="reference internal" href="../../mujocoDynamics/_GeneralModuleFiles/MJSpec.html#_CPPv45Eigen" title="Eigen"><span class="n"><span class="pre">Eigen</span></span></a><span class="p"><span class="pre">::</span></span><span class="n"><span class="pre">Vector3d</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">totOrbAngMomPntN_N</span></span></span><a class="headerlink" href="#_CPPv4N10Spacecraft18totOrbAngMomPntN_NE" title="Link to this definition"></a><br /></dt>
+<dd><p>[kg m^2/s] Total orbital angular momentum about N in N frame compenents </p>
+</dd></dl>
+
+<dl class="cpp var">
+<dt class="sig sig-object cpp" id="_CPPv4N10Spacecraft18totRotAngMomPntC_NE">
+<span id="_CPPv3N10Spacecraft18totRotAngMomPntC_NE"></span><span id="_CPPv2N10Spacecraft18totRotAngMomPntC_NE"></span><span id="Spacecraft::totRotAngMomPntC_N__Eigen::Vector3d"></span><span class="target" id="class_spacecraft_1ac97ca80348d82c4a3c3df82ec852928b"></span><a class="reference internal" href="../../mujocoDynamics/_GeneralModuleFiles/MJSpec.html#_CPPv45Eigen" title="Eigen"><span class="n"><span class="pre">Eigen</span></span></a><span class="p"><span class="pre">::</span></span><span class="n"><span class="pre">Vector3d</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">totRotAngMomPntC_N</span></span></span><a class="headerlink" href="#_CPPv4N10Spacecraft18totRotAngMomPntC_NE" title="Link to this definition"></a><br /></dt>
+<dd><p>[kg m^2/s] Total rotational angular momentum about C in N frame compenents </p>
+</dd></dl>
+
+<dl class="cpp var">
+<dt class="sig sig-object cpp" id="_CPPv4N10Spacecraft20rotAngMomPntCContr_BE">
+<span id="_CPPv3N10Spacecraft20rotAngMomPntCContr_BE"></span><span id="_CPPv2N10Spacecraft20rotAngMomPntCContr_BE"></span><span id="Spacecraft::rotAngMomPntCContr_B__Eigen::Vector3d"></span><span class="target" id="class_spacecraft_1a7b5c83744cf4bb9b57b1a05f0fef4c1e"></span><a class="reference internal" href="../../mujocoDynamics/_GeneralModuleFiles/MJSpec.html#_CPPv45Eigen" title="Eigen"><span class="n"><span class="pre">Eigen</span></span></a><span class="p"><span class="pre">::</span></span><span class="n"><span class="pre">Vector3d</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">rotAngMomPntCContr_B</span></span></span><a class="headerlink" href="#_CPPv4N10Spacecraft20rotAngMomPntCContr_BE" title="Link to this definition"></a><br /></dt>
+<dd><p>[kg m^2/s] Contribution of stateEffector to total rotational angular mom. </p>
+</dd></dl>
+
+<dl class="cpp var">
+<dt class="sig sig-object cpp" id="_CPPv4N10Spacecraft3hubE">
+<span id="_CPPv3N10Spacecraft3hubE"></span><span id="_CPPv2N10Spacecraft3hubE"></span><span id="Spacecraft::hub__HubEffector"></span><span class="target" id="class_spacecraft_1a8e79040a4017adbd83932f7dfb45b2ea"></span><a class="reference internal" href="../_GeneralModuleFiles/hubEffector.html#_CPPv411HubEffector" title="HubEffector"><span class="n"><span class="pre">HubEffector</span></span></a><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">hub</span></span></span><a class="headerlink" href="#_CPPv4N10Spacecraft3hubE" title="Link to this definition"></a><br /></dt>
+<dd><p>The spacecraft plus needs access to the spacecraft hub. </p>
+</dd></dl>
+
+<dl class="cpp var">
+<dt class="sig sig-object cpp" id="_CPPv4N10Spacecraft9gravFieldE">
+<span id="_CPPv3N10Spacecraft9gravFieldE"></span><span id="_CPPv2N10Spacecraft9gravFieldE"></span><span id="Spacecraft::gravField__GravityEffector"></span><span class="target" id="class_spacecraft_1a799d5a5eca86ce46626dd2c8007d631e"></span><a class="reference internal" href="../_GeneralModuleFiles/gravityEffector.html#_CPPv415GravityEffector" title="GravityEffector"><span class="n"><span class="pre">GravityEffector</span></span></a><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">gravField</span></span></span><a class="headerlink" href="#_CPPv4N10Spacecraft9gravFieldE" title="Link to this definition"></a><br /></dt>
+<dd><p>Gravity effector for gravitational field experienced by spacecraft. </p>
+</dd></dl>
+
+<dl class="cpp var">
+<dt class="sig sig-object cpp" id="_CPPv4N10Spacecraft26pointMassTranslationalOnlyE">
+<span id="_CPPv3N10Spacecraft26pointMassTranslationalOnlyE"></span><span id="_CPPv2N10Spacecraft26pointMassTranslationalOnlyE"></span><span id="Spacecraft::pointMassTranslationalOnly__b"></span><span class="target" id="class_spacecraft_1aa7d7e8c119f46769e25c19c461c9f167"></span><span class="kt"><span class="pre">bool</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">pointMassTranslationalOnly</span></span></span><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="k"><span class="pre">false</span></span><a class="headerlink" href="#_CPPv4N10Spacecraft26pointMassTranslationalOnlyE" title="Link to this definition"></a><br /></dt>
+<dd><p>– If true, integrate only translational point-mass dynamics </p>
+</dd></dl>
+
+<dl class="cpp var">
+<dt class="sig sig-object cpp" id="_CPPv4N10Spacecraft9bskLoggerE">
+<span id="_CPPv3N10Spacecraft9bskLoggerE"></span><span id="_CPPv2N10Spacecraft9bskLoggerE"></span><span id="Spacecraft::bskLogger__BSKLogger"></span><span class="target" id="class_spacecraft_1a2375155970da51ed795935f13473d1b9"></span><span class="n"><span class="pre">BSKLogger</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">bskLogger</span></span></span><a class="headerlink" href="#_CPPv4N10Spacecraft9bskLoggerE" title="Link to this definition"></a><br /></dt>
+<dd><p>BSK Logging. </p>
+</dd></dl>
+
+<dl class="cpp var">
+<dt class="sig sig-object cpp" id="_CPPv4N10Spacecraft13scStateOutMsgE">
+<span id="_CPPv3N10Spacecraft13scStateOutMsgE"></span><span id="_CPPv2N10Spacecraft13scStateOutMsgE"></span><span id="Spacecraft::scStateOutMsg__Message:SCStatesMsgPayload:"></span><span class="target" id="class_spacecraft_1a55745cd6d8da59f9b061d3b25be7cfb5"></span><a class="reference internal" href="../../../architecture/messaging/messaging.html#_CPPv4I0E7Message" title="Message"><span class="n"><span class="pre">Message</span></span></a><span class="p"><span class="pre">&lt;</span></span><a class="reference internal" href="../../../architecture/msgPayloadDefC/SCStatesMsgPayload.html#_CPPv418SCStatesMsgPayload" title="SCStatesMsgPayload"><span class="n"><span class="pre">SCStatesMsgPayload</span></span></a><span class="p"><span class="pre">&gt;</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">scStateOutMsg</span></span></span><a class="headerlink" href="#_CPPv4N10Spacecraft13scStateOutMsgE" title="Link to this definition"></a><br /></dt>
+<dd><p>spacecraft state output message </p>
+</dd></dl>
+
+<dl class="cpp var">
+<dt class="sig sig-object cpp" id="_CPPv4N10Spacecraft12scMassOutMsgE">
+<span id="_CPPv3N10Spacecraft12scMassOutMsgE"></span><span id="_CPPv2N10Spacecraft12scMassOutMsgE"></span><span id="Spacecraft::scMassOutMsg__Message:SCMassPropsMsgPayload:"></span><span class="target" id="class_spacecraft_1a47090e8cc94c59416af05cf0ff1c1201"></span><a class="reference internal" href="../../../architecture/messaging/messaging.html#_CPPv4I0E7Message" title="Message"><span class="n"><span class="pre">Message</span></span></a><span class="p"><span class="pre">&lt;</span></span><a class="reference internal" href="../../../architecture/msgPayloadDefC/SCMassPropsMsgPayload.html#_CPPv421SCMassPropsMsgPayload" title="SCMassPropsMsgPayload"><span class="n"><span class="pre">SCMassPropsMsgPayload</span></span></a><span class="p"><span class="pre">&gt;</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">scMassOutMsg</span></span></span><a class="headerlink" href="#_CPPv4N10Spacecraft12scMassOutMsgE" title="Link to this definition"></a><br /></dt>
+<dd><p>spacecraft mass properties output message </p>
+</dd></dl>
+
+</div>
+<div class="breathe-sectiondef docutils container">
+<p class="breathe-sectiondef-title rubric" id="breathe-section-title-private-functions">Private Functions</p>
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4I0EN10Spacecraft21assignStateParamNamesEv4Type">
+<span id="_CPPv3I0EN10Spacecraft21assignStateParamNamesE4Type"></span><span id="_CPPv2I0EN10Spacecraft21assignStateParamNamesE4Type"></span><span class="k"><span class="pre">template</span></span><span class="p"><span class="pre">&lt;</span></span><span class="k"><span class="pre">typename</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">Type</span></span></span><span class="p"><span class="pre">&gt;</span></span><br /><span class="target" id="class_spacecraft_1aff31092ed16a0bdb4cd28946018cbee2"></span><span class="k"><span class="pre">inline</span></span><span class="w"> </span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">assignStateParamNames</span></span></span><span class="sig-paren">(</span><a class="reference internal" href="#_CPPv4I0EN10Spacecraft21assignStateParamNamesEv4Type" title="Spacecraft::assignStateParamNames::Type"><span class="n"><span class="pre">Type</span></span></a><span class="w"> </span><span class="n sig-param"><span class="pre">effector</span></span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv4I0EN10Spacecraft21assignStateParamNamesEv4Type" title="Link to this definition"></a><br /></dt>
+<dd><p>Assign the state engine state and parameter names to an effector </p>
+</dd></dl>
+
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4N10Spacecraft16registerDynamicsEv">
+<span id="_CPPv3N10Spacecraft16registerDynamicsEv"></span><span id="_CPPv2N10Spacecraft16registerDynamicsEv"></span><span id="Spacecraft::registerDynamics"></span><span class="target" id="class_spacecraft_1a0d353da51abb2c0b3c874402d03291be"></span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">registerDynamics</span></span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv4N10Spacecraft16registerDynamicsEv" title="Link to this definition"></a><br /></dt>
+<dd><p>Register and link dynamics during Reset. </p>
+<p>This method is used to initialize the simulation by registering all of the states, linking the dynamicEffectors, stateEffectors, and the hub, initialize gravity, and initialize the sim with the initial conditions specified in python for the simulation </p>
+</dd></dl>
+
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4N10Spacecraft12sumMassPropsEv">
+<span id="_CPPv3N10Spacecraft12sumMassPropsEv"></span><span id="_CPPv2N10Spacecraft12sumMassPropsEv"></span><span id="Spacecraft::sumMassProps"></span><span class="target" id="class_spacecraft_1a2368cab589bb0cc9965012de5585686f"></span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">sumMassProps</span></span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv4N10Spacecraft12sumMassPropsEv" title="Link to this definition"></a><br /></dt>
+<dd><p>Sum stored contributions so diagnostics leave pending joint locks untouched. </p>
+</dd></dl>
+
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4N10Spacecraft23resolveInitialMountFlowEb">
+<span id="_CPPv3N10Spacecraft23resolveInitialMountFlowEb"></span><span id="_CPPv2N10Spacecraft23resolveInitialMountFlowEb"></span><span id="Spacecraft::resolveInitialMountFlow__b"></span><span class="target" id="class_spacecraft_1a5a4a1fc19c3091095e8dcc4fb789547a"></span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">resolveInitialMountFlow</span></span></span><span class="sig-paren">(</span><span class="kt"><span class="pre">bool</span></span><span class="w"> </span><span class="n sig-param"><span class="pre">publishPoses</span></span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv4N10Spacecraft23resolveInitialMountFlowEb" title="Link to this definition"></a><br /></dt>
+<dd><p>Include newly available nozzle flow in the initial hub velocity before measuring delta-v. </p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>publishPoses</strong> – Publish the first inertial poses of the hub and its attached bodies. </p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4N10Spacecraft34computeAcceptedStateEnergyMomentumEv">
+<span id="_CPPv3N10Spacecraft34computeAcceptedStateEnergyMomentumEv"></span><span id="_CPPv2N10Spacecraft34computeAcceptedStateEnergyMomentumEv"></span><span id="Spacecraft::computeAcceptedStateEnergyMomentum"></span><span class="target" id="class_spacecraft_1aca41297260f2dfc6759386337dfaae5a"></span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">computeAcceptedStateEnergyMomentum</span></span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv4N10Spacecraft34computeAcceptedStateEnergyMomentumEv" title="Link to this definition"></a><br /></dt>
+<dd><p>Compute energy and momentum at the accepted spacecraft epoch. </p>
+</dd></dl>
+
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4N10Spacecraft27updateAcceptedInertialStateEv">
+<span id="_CPPv3N10Spacecraft27updateAcceptedInertialStateEv"></span><span id="_CPPv2N10Spacecraft27updateAcceptedInertialStateEv"></span><span id="Spacecraft::updateAcceptedInertialState"></span><span class="target" id="class_spacecraft_1a8a2d027c864a2697e014b0ee9317ab90"></span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">updateAcceptedInertialState</span></span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv4N10Spacecraft27updateAcceptedInertialStateEv" title="Link to this definition"></a><br /></dt>
+<dd><p>Refresh the hub and articulated poses at the accepted epoch. </p>
+</dd></dl>
+
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4N10Spacecraft22publishIntegratedStateE8uint64_t">
+<span id="_CPPv3N10Spacecraft22publishIntegratedStateE8uint64_t"></span><span id="_CPPv2N10Spacecraft22publishIntegratedStateE8uint64_t"></span><span id="Spacecraft::publishIntegratedState__uint64_t"></span><span class="target" id="class_spacecraft_1a2df59d41a6e538e707652b23b58cbb55"></span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">publishIntegratedState</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">uint64_t</span></span><span class="w"> </span><span class="n sig-param"><span class="pre">tick</span></span><span class="sig-paren">)</span><span class="w"> </span><span class="k"><span class="pre">final</span></span><a class="headerlink" href="#_CPPv4N10Spacecraft22publishIntegratedStateE8uint64_t" title="Link to this definition"></a><br /></dt>
+<dd></dd></dl>
+
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4N10Spacecraft26writeAcceptedStateMessagesEv">
+<span id="_CPPv3N10Spacecraft26writeAcceptedStateMessagesEv"></span><span id="_CPPv2N10Spacecraft26writeAcceptedStateMessagesEv"></span><span id="Spacecraft::writeAcceptedStateMessages"></span><span class="target" id="class_spacecraft_1a3411e84b6fc1103b674dc292fc4ee3d4"></span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">writeAcceptedStateMessages</span></span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv4N10Spacecraft26writeAcceptedStateMessagesEv" title="Link to this definition"></a><br /></dt>
+<dd></dd></dl>
+
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4N10Spacecraft24prepareIntegrationInputsE8uint64_t">
+<span id="_CPPv3N10Spacecraft24prepareIntegrationInputsE8uint64_t"></span><span id="_CPPv2N10Spacecraft24prepareIntegrationInputsE8uint64_t"></span><span id="Spacecraft::prepareIntegrationInputs__uint64_t"></span><span class="target" id="class_spacecraft_1aa559bbef92c6b303b7f87bf7e0029c3b"></span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">prepareIntegrationInputs</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">uint64_t</span></span><span class="w"> </span><span class="n sig-param"><span class="pre">callTimeNanos</span></span><span class="sig-paren">)</span><span class="w"> </span><span class="k"><span class="pre">final</span></span><a class="headerlink" href="#_CPPv4N10Spacecraft24prepareIntegrationInputsE8uint64_t" title="Link to this definition"></a><br /></dt>
+<dd></dd></dl>
+
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4N10Spacecraft23validateIntegratedStateEv">
+<span id="_CPPv3N10Spacecraft23validateIntegratedStateEv"></span><span id="_CPPv2N10Spacecraft23validateIntegratedStateEv"></span><span id="Spacecraft::validateIntegratedState"></span><span class="target" id="class_spacecraft_1a295d532e32be4da1301d3c73998c1883"></span><span class="k"><span class="pre">inline</span></span><span class="w"> </span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">validateIntegratedState</span></span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><span class="w"> </span><span class="k"><span class="pre">final</span></span><a class="headerlink" href="#_CPPv4N10Spacecraft23validateIntegratedStateEv" title="Link to this definition"></a><br /></dt>
+<dd></dd></dl>
+
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4N10Spacecraft25refreshInitialDerivativesEv">
+<span id="_CPPv3N10Spacecraft25refreshInitialDerivativesEv"></span><span id="_CPPv2N10Spacecraft25refreshInitialDerivativesEv"></span><span id="Spacecraft::refreshInitialDerivatives"></span><span class="target" id="class_spacecraft_1ad405b009570b452dd548a5f05e53e8d8"></span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">refreshInitialDerivatives</span></span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><span class="w"> </span><span class="k"><span class="pre">final</span></span><a class="headerlink" href="#_CPPv4N10Spacecraft25refreshInitialDerivativesEv" title="Link to this definition"></a><br /></dt>
+<dd></dd></dl>
+
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4N10Spacecraft16updateSystemTimeEd">
+<span id="_CPPv3N10Spacecraft16updateSystemTimeEd"></span><span id="_CPPv2N10Spacecraft16updateSystemTimeEd"></span><span id="Spacecraft::updateSystemTime__double"></span><span class="target" id="class_spacecraft_1a45122e8de815ed76d163d446479534d0"></span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">updateSystemTime</span></span></span><span class="sig-paren">(</span><span class="kt"><span class="pre">double</span></span><span class="w"> </span><span class="n sig-param"><span class="pre">stageTime</span></span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv4N10Spacecraft16updateSystemTimeEd" title="Link to this definition"></a><br /></dt>
+<dd><p>Store the signed stage time in the spacecraft system-time property. </p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>stageTime</strong> – Absolute simulation time of the integrator stage [s]. </p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4N10Spacecraft26prepareConstraintEndpointsEd">
+<span id="_CPPv3N10Spacecraft26prepareConstraintEndpointsEd"></span><span id="_CPPv2N10Spacecraft26prepareConstraintEndpointsEd"></span><span id="Spacecraft::prepareConstraintEndpoints__double"></span><span class="target" id="class_spacecraft_1a6a2918204fa5652991cc3966af23ef1b"></span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">prepareConstraintEndpoints</span></span></span><span class="sig-paren">(</span><span class="kt"><span class="pre">double</span></span><span class="w"> </span><span class="n sig-param"><span class="pre">time</span></span><span class="sig-paren">)</span><span class="w"> </span><span class="k"><span class="pre">final</span></span><a class="headerlink" href="#_CPPv4N10Spacecraft26prepareConstraintEndpointsEd" title="Link to this definition"></a><br /></dt>
+<dd></dd></dl>
+
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4N10Spacecraft27refreshArticulatedEndpointsEd">
+<span id="_CPPv3N10Spacecraft27refreshArticulatedEndpointsEd"></span><span id="_CPPv2N10Spacecraft27refreshArticulatedEndpointsEd"></span><span id="Spacecraft::refreshArticulatedEndpoints__double"></span><span class="target" id="class_spacecraft_1affd63ba780f3ff175377274ae5c697b1"></span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">refreshArticulatedEndpoints</span></span></span><span class="sig-paren">(</span><span class="kt"><span class="pre">double</span></span><span class="w"> </span><span class="n sig-param"><span class="pre">time</span></span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv4N10Spacecraft27refreshArticulatedEndpointsEd" title="Link to this definition"></a><br /></dt>
+<dd></dd></dl>
+
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4N10Spacecraft25validateAttitudeReferenceEv">
+<span id="_CPPv3N10Spacecraft25validateAttitudeReferenceEv"></span><span id="_CPPv2N10Spacecraft25validateAttitudeReferenceEv"></span><span id="Spacecraft::validateAttitudeReference"></span><span class="target" id="class_spacecraft_1afa4b6892b2250a3d8ae66389a4b77c92"></span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">validateAttitudeReference</span></span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv4N10Spacecraft25validateAttitudeReferenceEv" title="Link to this definition"></a><br /></dt>
+<dd></dd></dl>
+
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4N10Spacecraft21applyPrescribedMotionEv">
+<span id="_CPPv3N10Spacecraft21applyPrescribedMotionEv"></span><span id="_CPPv2N10Spacecraft21applyPrescribedMotionEv"></span><span id="Spacecraft::applyPrescribedMotion"></span><span class="target" id="class_spacecraft_1a1666ca537268bf99c003726dfc4981b0"></span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">applyPrescribedMotion</span></span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv4N10Spacecraft21applyPrescribedMotionEv" title="Link to this definition"></a><br /></dt>
+<dd><p>Apply written attitude and translation references to the hub. </p>
+</dd></dl>
+
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4NK10Spacecraft18useHubOnlyFastPathEv">
+<span id="_CPPv3NK10Spacecraft18useHubOnlyFastPathEv"></span><span id="_CPPv2NK10Spacecraft18useHubOnlyFastPathEv"></span><span id="Spacecraft::useHubOnlyFastPathC"></span><span class="target" id="class_spacecraft_1a03e335a4fdfdaac6fe8a1fe3ee69dd2d"></span><span class="kt"><span class="pre">bool</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">useHubOnlyFastPath</span></span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><span class="w"> </span><span class="k"><span class="pre">const</span></span><a class="headerlink" href="#_CPPv4NK10Spacecraft18useHubOnlyFastPathEv" title="Link to this definition"></a><br /></dt>
+<dd><p>Return true if direct fixed-mass hub-only equations can be used. </p>
+<p>Return true if the spacecraft can use direct rigid-hub equations instead of the full Backsubstitution path. </p>
+</dd></dl>
+
+</div>
+<div class="breathe-sectiondef docutils container">
+<p class="breathe-sectiondef-title rubric" id="breathe-section-title-private-members">Private Members</p>
+<dl class="cpp var">
+<dt class="sig sig-object cpp" id="_CPPv4N10Spacecraft6statesE">
+<span id="_CPPv3N10Spacecraft6statesE"></span><span id="_CPPv2N10Spacecraft6statesE"></span><span id="Spacecraft::states__std::vector:StateEffectorP:"></span><span class="target" id="class_spacecraft_1a9fa92c6ee0320327eb0713c3f38c9fbf"></span><span class="n"><span class="pre">std</span></span><span class="p"><span class="pre">::</span></span><span class="n"><span class="pre">vector</span></span><span class="p"><span class="pre">&lt;</span></span><a class="reference internal" href="../_GeneralModuleFiles/stateEffector.html#_CPPv413StateEffector" title="StateEffector"><span class="n"><span class="pre">StateEffector</span></span></a><span class="p"><span class="pre">*</span></span><span class="p"><span class="pre">&gt;</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">states</span></span></span><a class="headerlink" href="#_CPPv4N10Spacecraft6statesE" title="Link to this definition"></a><br /></dt>
+<dd><p>Vector of state effectors attached to dynObject. </p>
+</dd></dl>
+
+<dl class="cpp var">
+<dt class="sig sig-object cpp" id="_CPPv4N10Spacecraft12dynEffectorsE">
+<span id="_CPPv3N10Spacecraft12dynEffectorsE"></span><span id="_CPPv2N10Spacecraft12dynEffectorsE"></span><span id="Spacecraft::dynEffectors__std::vector:DynamicEffectorP:"></span><span class="target" id="class_spacecraft_1a1b7d69d6ada5070853057df6b1041850"></span><span class="n"><span class="pre">std</span></span><span class="p"><span class="pre">::</span></span><span class="n"><span class="pre">vector</span></span><span class="p"><span class="pre">&lt;</span></span><a class="reference internal" href="../_GeneralModuleFiles/dynamicEffector.html#_CPPv415DynamicEffector" title="DynamicEffector"><span class="n"><span class="pre">DynamicEffector</span></span></a><span class="p"><span class="pre">*</span></span><span class="p"><span class="pre">&gt;</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">dynEffectors</span></span></span><a class="headerlink" href="#_CPPv4N10Spacecraft12dynEffectorsE" title="Link to this definition"></a><br /></dt>
+<dd><p>Vector of dynamic effectors attached to dynObject. </p>
+</dd></dl>
+
+<dl class="cpp var">
+<dt class="sig sig-object cpp" id="_CPPv4N10Spacecraft6hubR_NE">
+<span id="_CPPv3N10Spacecraft6hubR_NE"></span><span id="_CPPv2N10Spacecraft6hubR_NE"></span><span id="Spacecraft::hubR_N__StateDataP"></span><span class="target" id="class_spacecraft_1a9d427a9f2767b4cb8770d1deddd0f914"></span><a class="reference internal" href="../_GeneralModuleFiles/stateData.html#_CPPv49StateData" title="StateData"><span class="n"><span class="pre">StateData</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="sig-name descname"><span class="n"><span class="pre">hubR_N</span></span></span><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="k"><span class="pre">nullptr</span></span><a class="headerlink" href="#_CPPv4N10Spacecraft6hubR_NE" title="Link to this definition"></a><br /></dt>
+<dd><p>Hub position state, available after dynamics registration. </p>
+</dd></dl>
+
+<dl class="cpp var">
+<dt class="sig sig-object cpp" id="_CPPv4N10Spacecraft6hubV_NE">
+<span id="_CPPv3N10Spacecraft6hubV_NE"></span><span id="_CPPv2N10Spacecraft6hubV_NE"></span><span id="Spacecraft::hubV_N__StateDataP"></span><span class="target" id="class_spacecraft_1af808d2abf3e9e20a56233df0718aa82b"></span><a class="reference internal" href="../_GeneralModuleFiles/stateData.html#_CPPv49StateData" title="StateData"><span class="n"><span class="pre">StateData</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="sig-name descname"><span class="n"><span class="pre">hubV_N</span></span></span><a class="headerlink" href="#_CPPv4N10Spacecraft6hubV_NE" title="Link to this definition"></a><br /></dt>
+<dd><p>State data access to inertial velocity for the hub. </p>
+</dd></dl>
+
+<dl class="cpp var">
+<dt class="sig sig-object cpp" id="_CPPv4N10Spacecraft13hubOmega_BN_BE">
+<span id="_CPPv3N10Spacecraft13hubOmega_BN_BE"></span><span id="_CPPv2N10Spacecraft13hubOmega_BN_BE"></span><span id="Spacecraft::hubOmega_BN_B__StateDataP"></span><span class="target" id="class_spacecraft_1a6ebfbbef9a3ba38225ab47435ee79dc1"></span><a class="reference internal" href="../_GeneralModuleFiles/stateData.html#_CPPv49StateData" title="StateData"><span class="n"><span class="pre">StateData</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="sig-name descname"><span class="n"><span class="pre">hubOmega_BN_B</span></span></span><a class="headerlink" href="#_CPPv4N10Spacecraft13hubOmega_BN_BE" title="Link to this definition"></a><br /></dt>
+<dd><p>State data access to the attitude rate of the hub. </p>
+</dd></dl>
+
+<dl class="cpp var">
+<dt class="sig sig-object cpp" id="_CPPv4N10Spacecraft8hubSigmaE">
+<span id="_CPPv3N10Spacecraft8hubSigmaE"></span><span id="_CPPv2N10Spacecraft8hubSigmaE"></span><span id="Spacecraft::hubSigma__StateDataP"></span><span class="target" id="class_spacecraft_1a33828ba28a3390b394056f0a743ad180"></span><a class="reference internal" href="../_GeneralModuleFiles/stateData.html#_CPPv49StateData" title="StateData"><span class="n"><span class="pre">StateData</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="sig-name descname"><span class="n"><span class="pre">hubSigma</span></span></span><a class="headerlink" href="#_CPPv4N10Spacecraft8hubSigmaE" title="Link to this definition"></a><br /></dt>
+<dd><p>State data access to sigmaBN for the hub. </p>
+</dd></dl>
+
+<dl class="cpp var">
+<dt class="sig sig-object cpp" id="_CPPv4N10Spacecraft15hubGravVelocityE">
+<span id="_CPPv3N10Spacecraft15hubGravVelocityE"></span><span id="_CPPv2N10Spacecraft15hubGravVelocityE"></span><span id="Spacecraft::hubGravVelocity__StateDataP"></span><span class="target" id="class_spacecraft_1a553aacea9e9c0a6924aa6a0542ddc4d6"></span><a class="reference internal" href="../_GeneralModuleFiles/stateData.html#_CPPv49StateData" title="StateData"><span class="n"><span class="pre">StateData</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="sig-name descname"><span class="n"><span class="pre">hubGravVelocity</span></span></span><a class="headerlink" href="#_CPPv4N10Spacecraft15hubGravVelocityE" title="Link to this definition"></a><br /></dt>
+<dd><p>State data access to the gravity-accumulated DV on the Body frame. </p>
+</dd></dl>
+
+<dl class="cpp var">
+<dt class="sig sig-object cpp" id="_CPPv4N10Spacecraft14BcGravVelocityE">
+<span id="_CPPv3N10Spacecraft14BcGravVelocityE"></span><span id="_CPPv2N10Spacecraft14BcGravVelocityE"></span><span id="Spacecraft::BcGravVelocity__StateDataP"></span><span class="target" id="class_spacecraft_1a406f2d001cf08512f951c5ab4355de5e"></span><a class="reference internal" href="../_GeneralModuleFiles/stateData.html#_CPPv49StateData" title="StateData"><span class="n"><span class="pre">StateData</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="sig-name descname"><span class="n"><span class="pre">BcGravVelocity</span></span></span><a class="headerlink" href="#_CPPv4N10Spacecraft14BcGravVelocityE" title="Link to this definition"></a><br /></dt>
+<dd><p>State data access to the gravity-accumulated DV on point Bc. </p>
+</dd></dl>
+
+<dl class="cpp var">
+<dt class="sig sig-object cpp" id="_CPPv4N10Spacecraft24inertialPositionPropertyE">
+<span id="_CPPv3N10Spacecraft24inertialPositionPropertyE"></span><span id="_CPPv2N10Spacecraft24inertialPositionPropertyE"></span><span id="Spacecraft::inertialPositionProperty__Eigen::MatrixXdP"></span><span class="target" id="class_spacecraft_1aa5c857da36514ce392fbfe73bb2b6107"></span><a class="reference internal" href="../../mujocoDynamics/_GeneralModuleFiles/MJSpec.html#_CPPv45Eigen" title="Eigen"><span class="n"><span class="pre">Eigen</span></span></a><span class="p"><span class="pre">::</span></span><span class="n"><span class="pre">MatrixXd</span></span><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="sig-name descname"><span class="n"><span class="pre">inertialPositionProperty</span></span></span><a class="headerlink" href="#_CPPv4N10Spacecraft24inertialPositionPropertyE" title="Link to this definition"></a><br /></dt>
+<dd><p>[m] r_N inertial position relative to system spice zeroBase/refBase </p>
+</dd></dl>
+
+<dl class="cpp var">
+<dt class="sig sig-object cpp" id="_CPPv4N10Spacecraft24inertialVelocityPropertyE">
+<span id="_CPPv3N10Spacecraft24inertialVelocityPropertyE"></span><span id="_CPPv2N10Spacecraft24inertialVelocityPropertyE"></span><span id="Spacecraft::inertialVelocityProperty__Eigen::MatrixXdP"></span><span class="target" id="class_spacecraft_1a1eaed9615b016ac5f60c6a350fd409f2"></span><a class="reference internal" href="../../mujocoDynamics/_GeneralModuleFiles/MJSpec.html#_CPPv45Eigen" title="Eigen"><span class="n"><span class="pre">Eigen</span></span></a><span class="p"><span class="pre">::</span></span><span class="n"><span class="pre">MatrixXd</span></span><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="sig-name descname"><span class="n"><span class="pre">inertialVelocityProperty</span></span></span><a class="headerlink" href="#_CPPv4N10Spacecraft24inertialVelocityPropertyE" title="Link to this definition"></a><br /></dt>
+<dd><p>[m] v_N inertial velocity relative to system spice zeroBase/refBase </p>
+</dd></dl>
+
+<dl class="cpp var">
+<dt class="sig sig-object cpp" id="_CPPv4N10Spacecraft4m_SCE">
+<span id="_CPPv3N10Spacecraft4m_SCE"></span><span id="_CPPv2N10Spacecraft4m_SCE"></span><span id="Spacecraft::m_SC__Eigen::MatrixXdP"></span><span class="target" id="class_spacecraft_1abef0c782ed2c1c46229020ffa4e21c05"></span><a class="reference internal" href="../../mujocoDynamics/_GeneralModuleFiles/MJSpec.html#_CPPv45Eigen" title="Eigen"><span class="n"><span class="pre">Eigen</span></span></a><span class="p"><span class="pre">::</span></span><span class="n"><span class="pre">MatrixXd</span></span><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="sig-name descname"><span class="n"><span class="pre">m_SC</span></span></span><a class="headerlink" href="#_CPPv4N10Spacecraft4m_SCE" title="Link to this definition"></a><br /></dt>
+<dd><p>[kg] spacecrafts total mass </p>
+</dd></dl>
+
+<dl class="cpp var">
+<dt class="sig sig-object cpp" id="_CPPv4N10Spacecraft7mDot_SCE">
+<span id="_CPPv3N10Spacecraft7mDot_SCE"></span><span id="_CPPv2N10Spacecraft7mDot_SCE"></span><span id="Spacecraft::mDot_SC__Eigen::MatrixXdP"></span><span class="target" id="class_spacecraft_1a5b2bbd977f3fc22d208866c4682c6a69"></span><a class="reference internal" href="../../mujocoDynamics/_GeneralModuleFiles/MJSpec.html#_CPPv45Eigen" title="Eigen"><span class="n"><span class="pre">Eigen</span></span></a><span class="p"><span class="pre">::</span></span><span class="n"><span class="pre">MatrixXd</span></span><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="sig-name descname"><span class="n"><span class="pre">mDot_SC</span></span></span><a class="headerlink" href="#_CPPv4N10Spacecraft7mDot_SCE" title="Link to this definition"></a><br /></dt>
+<dd><p>[kg/s] Time derivative of spacecrafts total mass </p>
+</dd></dl>
+
+<dl class="cpp var">
+<dt class="sig sig-object cpp" id="_CPPv4N10Spacecraft9ISCPntB_BE">
+<span id="_CPPv3N10Spacecraft9ISCPntB_BE"></span><span id="_CPPv2N10Spacecraft9ISCPntB_BE"></span><span id="Spacecraft::ISCPntB_B__Eigen::MatrixXdP"></span><span class="target" id="class_spacecraft_1aa749b48d1113e6fd95064c1977418002"></span><a class="reference internal" href="../../mujocoDynamics/_GeneralModuleFiles/MJSpec.html#_CPPv45Eigen" title="Eigen"><span class="n"><span class="pre">Eigen</span></span></a><span class="p"><span class="pre">::</span></span><span class="n"><span class="pre">MatrixXd</span></span><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="sig-name descname"><span class="n"><span class="pre">ISCPntB_B</span></span></span><a class="headerlink" href="#_CPPv4N10Spacecraft9ISCPntB_BE" title="Link to this definition"></a><br /></dt>
+<dd><p>[kg m^2] Inertia of s/c about point B in B frame components </p>
+</dd></dl>
+
+<dl class="cpp var">
+<dt class="sig sig-object cpp" id="_CPPv4N10Spacecraft3c_BE">
+<span id="_CPPv3N10Spacecraft3c_BE"></span><span id="_CPPv2N10Spacecraft3c_BE"></span><span id="Spacecraft::c_B__Eigen::MatrixXdP"></span><span class="target" id="class_spacecraft_1ac8d832428b8dc81fcc9d6b69793fbf96"></span><a class="reference internal" href="../../mujocoDynamics/_GeneralModuleFiles/MJSpec.html#_CPPv45Eigen" title="Eigen"><span class="n"><span class="pre">Eigen</span></span></a><span class="p"><span class="pre">::</span></span><span class="n"><span class="pre">MatrixXd</span></span><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="sig-name descname"><span class="n"><span class="pre">c_B</span></span></span><a class="headerlink" href="#_CPPv4N10Spacecraft3c_BE" title="Link to this definition"></a><br /></dt>
+<dd><p>[m] Vector from point B to CoM of s/c in B frame components </p>
+</dd></dl>
+
+<dl class="cpp var">
+<dt class="sig sig-object cpp" id="_CPPv4N10Spacecraft8cPrime_BE">
+<span id="_CPPv3N10Spacecraft8cPrime_BE"></span><span id="_CPPv2N10Spacecraft8cPrime_BE"></span><span id="Spacecraft::cPrime_B__Eigen::MatrixXdP"></span><span class="target" id="class_spacecraft_1a7b772b4b1dac85be6118ffcb45af2278"></span><a class="reference internal" href="../../mujocoDynamics/_GeneralModuleFiles/MJSpec.html#_CPPv45Eigen" title="Eigen"><span class="n"><span class="pre">Eigen</span></span></a><span class="p"><span class="pre">::</span></span><span class="n"><span class="pre">MatrixXd</span></span><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="sig-name descname"><span class="n"><span class="pre">cPrime_B</span></span></span><a class="headerlink" href="#_CPPv4N10Spacecraft8cPrime_BE" title="Link to this definition"></a><br /></dt>
+<dd><p>[m/s] Body time derivative of c_B </p>
+</dd></dl>
+
+<dl class="cpp var">
+<dt class="sig sig-object cpp" id="_CPPv4N10Spacecraft6cDot_BE">
+<span id="_CPPv3N10Spacecraft6cDot_BE"></span><span id="_CPPv2N10Spacecraft6cDot_BE"></span><span id="Spacecraft::cDot_B__Eigen::MatrixXdP"></span><span class="target" id="class_spacecraft_1a81b3586e86ebefbba3cb5504a800ea90"></span><a class="reference internal" href="../../mujocoDynamics/_GeneralModuleFiles/MJSpec.html#_CPPv45Eigen" title="Eigen"><span class="n"><span class="pre">Eigen</span></span></a><span class="p"><span class="pre">::</span></span><span class="n"><span class="pre">MatrixXd</span></span><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="sig-name descname"><span class="n"><span class="pre">cDot_B</span></span></span><a class="headerlink" href="#_CPPv4N10Spacecraft6cDot_BE" title="Link to this definition"></a><br /></dt>
+<dd><p>[m/s] Inertial time derivative of c_B </p>
+</dd></dl>
+
+<dl class="cpp var">
+<dt class="sig sig-object cpp" id="_CPPv4N10Spacecraft14ISCPntBPrime_BE">
+<span id="_CPPv3N10Spacecraft14ISCPntBPrime_BE"></span><span id="_CPPv2N10Spacecraft14ISCPntBPrime_BE"></span><span id="Spacecraft::ISCPntBPrime_B__Eigen::MatrixXdP"></span><span class="target" id="class_spacecraft_1a1d5fca1a61ed5993e7e9fe0e81b1e98c"></span><a class="reference internal" href="../../mujocoDynamics/_GeneralModuleFiles/MJSpec.html#_CPPv45Eigen" title="Eigen"><span class="n"><span class="pre">Eigen</span></span></a><span class="p"><span class="pre">::</span></span><span class="n"><span class="pre">MatrixXd</span></span><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="sig-name descname"><span class="n"><span class="pre">ISCPntBPrime_B</span></span></span><a class="headerlink" href="#_CPPv4N10Spacecraft14ISCPntBPrime_BE" title="Link to this definition"></a><br /></dt>
+<dd><p>[kg m^2/s] Body time derivative of ISCPntB_B </p>
+</dd></dl>
+
+<dl class="cpp var">
+<dt class="sig sig-object cpp" id="_CPPv4N10Spacecraft3g_NE">
+<span id="_CPPv3N10Spacecraft3g_NE"></span><span id="_CPPv2N10Spacecraft3g_NE"></span><span id="Spacecraft::g_N__Eigen::MatrixXdP"></span><span class="target" id="class_spacecraft_1ae245476c26bacf2ba3b9b3019476a2e3"></span><a class="reference internal" href="../../mujocoDynamics/_GeneralModuleFiles/MJSpec.html#_CPPv45Eigen" title="Eigen"><span class="n"><span class="pre">Eigen</span></span></a><span class="p"><span class="pre">::</span></span><span class="n"><span class="pre">MatrixXd</span></span><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="sig-name descname"><span class="n"><span class="pre">g_N</span></span></span><a class="headerlink" href="#_CPPv4N10Spacecraft3g_NE" title="Link to this definition"></a><br /></dt>
+<dd><p>[m/s^2] Gravitational acceleration in N frame components </p>
+</dd></dl>
+
+<dl class="cpp var">
+<dt class="sig sig-object cpp" id="_CPPv4N10Spacecraft7sysTimeE">
+<span id="_CPPv3N10Spacecraft7sysTimeE"></span><span id="_CPPv2N10Spacecraft7sysTimeE"></span><span id="Spacecraft::sysTime__Eigen::MatrixXdP"></span><span class="target" id="class_spacecraft_1a19d527315fa687c01d5ef11aa9f37e1e"></span><a class="reference internal" href="../../mujocoDynamics/_GeneralModuleFiles/MJSpec.html#_CPPv45Eigen" title="Eigen"><span class="n"><span class="pre">Eigen</span></span></a><span class="p"><span class="pre">::</span></span><span class="n"><span class="pre">MatrixXd</span></span><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="sig-name descname"><span class="n"><span class="pre">sysTime</span></span></span><a class="headerlink" href="#_CPPv4N10Spacecraft7sysTimeE" title="Link to this definition"></a><br /></dt>
+<dd><p>Integration stage time in rounded nanoseconds and seconds, both signed. </p>
+</dd></dl>
+
+<dl class="cpp var">
+<dt class="sig sig-object cpp" id="_CPPv4N10Spacecraft12mDotDynamicsE">
+<span id="_CPPv3N10Spacecraft12mDotDynamicsE"></span><span id="_CPPv2N10Spacecraft12mDotDynamicsE"></span><span id="Spacecraft::mDotDynamics__double"></span><span class="target" id="class_spacecraft_1aa3714c5bd06d9c6642953206cd34a420"></span><span class="kt"><span class="pre">double</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">mDotDynamics</span></span></span><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="m"><span class="pre">0.0</span></span><a class="headerlink" href="#_CPPv4N10Spacecraft12mDotDynamicsE" title="Link to this definition"></a><br /></dt>
+<dd><p>[kg/s] Aggregate mass rate substituted into generic rate-dependent terms </p>
+</dd></dl>
+
+<dl class="cpp var">
+<dt class="sig sig-object cpp" id="_CPPv4N10Spacecraft24cPrimeEffectorDynamics_BE">
+<span id="_CPPv3N10Spacecraft24cPrimeEffectorDynamics_BE"></span><span id="_CPPv2N10Spacecraft24cPrimeEffectorDynamics_BE"></span><span id="Spacecraft::cPrimeEffectorDynamics_B__Eigen::Vector3d"></span><span class="target" id="class_spacecraft_1afdbb2813d0fac31ab41e53d8333fc714"></span><a class="reference internal" href="../../mujocoDynamics/_GeneralModuleFiles/MJSpec.html#_CPPv45Eigen" title="Eigen"><span class="n"><span class="pre">Eigen</span></span></a><span class="p"><span class="pre">::</span></span><span class="n"><span class="pre">Vector3d</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">cPrimeEffectorDynamics_B</span></span></span><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><a class="reference internal" href="../../mujocoDynamics/_GeneralModuleFiles/MJSpec.html#_CPPv45Eigen" title="Eigen"><span class="n"><span class="pre">Eigen</span></span></a><span class="p"><span class="pre">::</span></span><span class="n"><span class="pre">Vector3d</span></span><span class="p"><span class="pre">::</span></span><span class="n"><span class="pre">Zero</span></span><span class="p"><span class="pre">(</span></span><span class="p"><span class="pre">)</span></span><a class="headerlink" href="#_CPPv4N10Spacecraft24cPrimeEffectorDynamics_BE" title="Link to this definition"></a><br /></dt>
+<dd><p>[m/s] Dynamics effector CoM rate </p>
+</dd></dl>
+
+<dl class="cpp var">
+<dt class="sig sig-object cpp" id="_CPPv4N10Spacecraft22ISCPntBPrimeDynamics_BE">
+<span id="_CPPv3N10Spacecraft22ISCPntBPrimeDynamics_BE"></span><span id="_CPPv2N10Spacecraft22ISCPntBPrimeDynamics_BE"></span><span id="Spacecraft::ISCPntBPrimeDynamics_B__Eigen::Matrix3d"></span><span class="target" id="class_spacecraft_1a7cbff914ee7bbbdabd1b5ef477cb0257"></span><a class="reference internal" href="../../mujocoDynamics/_GeneralModuleFiles/MJSpec.html#_CPPv45Eigen" title="Eigen"><span class="n"><span class="pre">Eigen</span></span></a><span class="p"><span class="pre">::</span></span><span class="n"><span class="pre">Matrix3d</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">ISCPntBPrimeDynamics_B</span></span></span><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><a class="reference internal" href="../../mujocoDynamics/_GeneralModuleFiles/MJSpec.html#_CPPv45Eigen" title="Eigen"><span class="n"><span class="pre">Eigen</span></span></a><span class="p"><span class="pre">::</span></span><span class="n"><span class="pre">Matrix3d</span></span><span class="p"><span class="pre">::</span></span><span class="n"><span class="pre">Zero</span></span><span class="p"><span class="pre">(</span></span><span class="p"><span class="pre">)</span></span><a class="headerlink" href="#_CPPv4N10Spacecraft22ISCPntBPrimeDynamics_BE" title="Link to this definition"></a><br /></dt>
+<dd><p>[kg m^2/s] Dynamics inertia rate </p>
+</dd></dl>
+
+<dl class="cpp var">
+<dt class="sig sig-object cpp" id="_CPPv4N10Spacecraft13oldOmega_BN_BE">
+<span id="_CPPv3N10Spacecraft13oldOmega_BN_BE"></span><span id="_CPPv2N10Spacecraft13oldOmega_BN_BE"></span><span id="Spacecraft::oldOmega_BN_B__Eigen::Vector3d"></span><span class="target" id="class_spacecraft_1a98c4406fc874b8025b707bab8966888a"></span><a class="reference internal" href="../../mujocoDynamics/_GeneralModuleFiles/MJSpec.html#_CPPv45Eigen" title="Eigen"><span class="n"><span class="pre">Eigen</span></span></a><span class="p"><span class="pre">::</span></span><span class="n"><span class="pre">Vector3d</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">oldOmega_BN_B</span></span></span><a class="headerlink" href="#_CPPv4N10Spacecraft13oldOmega_BN_BE" title="Link to this definition"></a><br /></dt>
+<dd><p>[r/s] prior angular rate of B wrt N in the Body frame </p>
+</dd></dl>
+
+<dl class="cpp var">
+<dt class="sig sig-object cpp" id="_CPPv4N10Spacecraft13propName_m_SCE">
+<span id="_CPPv3N10Spacecraft13propName_m_SCE"></span><span id="_CPPv2N10Spacecraft13propName_m_SCE"></span><span id="Spacecraft::propName_m_SC__ss"></span><span class="target" id="class_spacecraft_1ae2b500588c573399745eaec8db05e930"></span><span class="n"><span class="pre">std</span></span><span class="p"><span class="pre">::</span></span><span class="n"><span class="pre">string</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">propName_m_SC</span></span></span><a class="headerlink" href="#_CPPv4N10Spacecraft13propName_m_SCE" title="Link to this definition"></a><br /></dt>
+<dd><p>property name of m_SC </p>
+</dd></dl>
+
+<dl class="cpp var">
+<dt class="sig sig-object cpp" id="_CPPv4N10Spacecraft16propName_mDot_SCE">
+<span id="_CPPv3N10Spacecraft16propName_mDot_SCE"></span><span id="_CPPv2N10Spacecraft16propName_mDot_SCE"></span><span id="Spacecraft::propName_mDot_SC__ss"></span><span class="target" id="class_spacecraft_1a92aae3b37fb485aeda7abade37d7e632"></span><span class="n"><span class="pre">std</span></span><span class="p"><span class="pre">::</span></span><span class="n"><span class="pre">string</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">propName_mDot_SC</span></span></span><a class="headerlink" href="#_CPPv4N10Spacecraft16propName_mDot_SCE" title="Link to this definition"></a><br /></dt>
+<dd><p>property name of mDot_SC </p>
+</dd></dl>
+
+<dl class="cpp var">
+<dt class="sig sig-object cpp" id="_CPPv4N10Spacecraft23propName_centerOfMassSCE">
+<span id="_CPPv3N10Spacecraft23propName_centerOfMassSCE"></span><span id="_CPPv2N10Spacecraft23propName_centerOfMassSCE"></span><span id="Spacecraft::propName_centerOfMassSC__ss"></span><span class="target" id="class_spacecraft_1a4a949fee5dc64395d3056733378fc7ff"></span><span class="n"><span class="pre">std</span></span><span class="p"><span class="pre">::</span></span><span class="n"><span class="pre">string</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">propName_centerOfMassSC</span></span></span><a class="headerlink" href="#_CPPv4N10Spacecraft23propName_centerOfMassSCE" title="Link to this definition"></a><br /></dt>
+<dd><p>property name of centerOfMassSC </p>
+</dd></dl>
+
+<dl class="cpp var">
+<dt class="sig sig-object cpp" id="_CPPv4N10Spacecraft18propName_inertiaSCE">
+<span id="_CPPv3N10Spacecraft18propName_inertiaSCE"></span><span id="_CPPv2N10Spacecraft18propName_inertiaSCE"></span><span id="Spacecraft::propName_inertiaSC__ss"></span><span class="target" id="class_spacecraft_1a0fce161675638cce9ce095cc26f7a993"></span><span class="n"><span class="pre">std</span></span><span class="p"><span class="pre">::</span></span><span class="n"><span class="pre">string</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">propName_inertiaSC</span></span></span><a class="headerlink" href="#_CPPv4N10Spacecraft18propName_inertiaSCE" title="Link to this definition"></a><br /></dt>
+<dd><p>property name of inertiaSC </p>
+</dd></dl>
+
+<dl class="cpp var">
+<dt class="sig sig-object cpp" id="_CPPv4N10Spacecraft23propName_inertiaPrimeSCE">
+<span id="_CPPv3N10Spacecraft23propName_inertiaPrimeSCE"></span><span id="_CPPv2N10Spacecraft23propName_inertiaPrimeSCE"></span><span id="Spacecraft::propName_inertiaPrimeSC__ss"></span><span class="target" id="class_spacecraft_1a901c76f769a2fe7f5b1fac52a3be2d1e"></span><span class="n"><span class="pre">std</span></span><span class="p"><span class="pre">::</span></span><span class="n"><span class="pre">string</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">propName_inertiaPrimeSC</span></span></span><a class="headerlink" href="#_CPPv4N10Spacecraft23propName_inertiaPrimeSCE" title="Link to this definition"></a><br /></dt>
+<dd><p>property name of inertiaPrimeSC </p>
+</dd></dl>
+
+<dl class="cpp var">
+<dt class="sig sig-object cpp" id="_CPPv4N10Spacecraft28propName_centerOfMassPrimeSCE">
+<span id="_CPPv3N10Spacecraft28propName_centerOfMassPrimeSCE"></span><span id="_CPPv2N10Spacecraft28propName_centerOfMassPrimeSCE"></span><span id="Spacecraft::propName_centerOfMassPrimeSC__ss"></span><span class="target" id="class_spacecraft_1ae5b640f24c01740a08ecdbf9360e5c24"></span><span class="n"><span class="pre">std</span></span><span class="p"><span class="pre">::</span></span><span class="n"><span class="pre">string</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">propName_centerOfMassPrimeSC</span></span></span><a class="headerlink" href="#_CPPv4N10Spacecraft28propName_centerOfMassPrimeSCE" title="Link to this definition"></a><br /></dt>
+<dd><p>property name of centerOfMassPrimeSC </p>
+</dd></dl>
+
+<dl class="cpp var">
+<dt class="sig sig-object cpp" id="_CPPv4N10Spacecraft26propName_centerOfMassDotSCE">
+<span id="_CPPv3N10Spacecraft26propName_centerOfMassDotSCE"></span><span id="_CPPv2N10Spacecraft26propName_centerOfMassDotSCE"></span><span id="Spacecraft::propName_centerOfMassDotSC__ss"></span><span class="target" id="class_spacecraft_1aabb40fda96695e620c287877198026a1"></span><span class="n"><span class="pre">std</span></span><span class="p"><span class="pre">::</span></span><span class="n"><span class="pre">string</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">propName_centerOfMassDotSC</span></span></span><a class="headerlink" href="#_CPPv4N10Spacecraft26propName_centerOfMassDotSCE" title="Link to this definition"></a><br /></dt>
+<dd><p>property name of centerOfMassDotSC </p>
+</dd></dl>
+
+<dl class="cpp var">
+<dt class="sig sig-object cpp" id="_CPPv4N10Spacecraft29stateEffectorDerivativesReadyE">
+<span id="_CPPv3N10Spacecraft29stateEffectorDerivativesReadyE"></span><span id="_CPPv2N10Spacecraft29stateEffectorDerivativesReadyE"></span><span id="Spacecraft::stateEffectorDerivativesReady__b"></span><span class="target" id="class_spacecraft_1acffba1cd27ce14050687f4268bdfb277"></span><span class="kt"><span class="pre">bool</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">stateEffectorDerivativesReady</span></span></span><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="k"><span class="pre">false</span></span><a class="headerlink" href="#_CPPv4N10Spacecraft29stateEffectorDerivativesReadyE" title="Link to this definition"></a><br /></dt>
+<dd><p>The last dynamics evaluation computed state-effector derivatives. </p>
+</dd></dl>
+
+<dl class="cpp var">
+<dt class="sig sig-object cpp" id="_CPPv4N10Spacecraft22initialVelocityChangedE">
+<span id="_CPPv3N10Spacecraft22initialVelocityChangedE"></span><span id="_CPPv2N10Spacecraft22initialVelocityChangedE"></span><span id="Spacecraft::initialVelocityChanged__b"></span><span class="target" id="class_spacecraft_1a5a98735a630b22d1c01b72b408f17385"></span><span class="kt"><span class="pre">bool</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">initialVelocityChanged</span></span></span><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="k"><span class="pre">false</span></span><a class="headerlink" href="#_CPPv4N10Spacecraft22initialVelocityChangedE" title="Link to this definition"></a><br /></dt>
+<dd><p>Republish articulated poses after correcting the hub velocity. </p>
+</dd></dl>
+
+</div>
+</dd></dl>
+
+</section>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="../reactionWheels/reactionWheelSupport.html" class="btn btn-neutral float-left" title="reactionWheelSupport" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="_UnitTest/index.html" class="btn btn-neutral float-right" title="_UnitTest" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2026, Autonomous Vehicle Systems (AVS) Laboratory.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(false);
+      });
+  </script> 
+
+</body>
+</html>

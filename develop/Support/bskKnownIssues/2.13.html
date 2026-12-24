@@ -1,0 +1,1232 @@
+
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Version 2.13 Known Issues &mdash; Basilisk 2.14.0b0
+ documentation</title>
+      <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../../_static/graphviz.css?v=4ae1632d" />
+      <link rel="stylesheet" type="text/css" href="../../_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" type="text/css" href="../../_static/css/custom.css?v=76b26ab1" />
+
+  
+      <script src="../../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../../_static/documentation_options.js?v=28616e24"></script>
+      <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
+      <script src="../../_static/copybutton.js?v=3cd7d658"></script>
+      <script>window.MathJax = {"svg": {"fontCache": "global"}}</script>
+      <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
+      <script src="../../_static/js/sidebar.js?v=d885a88b"></script>
+      <script src="../../_static/js/image-viewer.js?v=2f0cd447"></script>
+      <script src="../../_static/js/sticky-tables.js?v=230b6c4d"></script>
+    <script src="../../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../../genindex.html" />
+    <link rel="search" title="Search" href="../../search.html" />
+    <link rel="next" title="Version 2.12 Known Issues" href="2.12.html" />
+    <link rel="prev" title="Version 2.14 Known Issues" href="2.14.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search"  style="background: #CFB87C" >
+  
+
+          
+          
+          <a href="../../index.html">
+            
+              <img src="../../_static/Basilisk-Logo.png" class="logo" alt="Logo"/>
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+  
+  <span class="beta-label bsk-logo-beta" role="img"
+        aria-label="Beta documentation for the upcoming Basilisk release"
+        title="Documentation for the upcoming Basilisk release">BETA</span>
+  
+  <nav class="bsk-version-switcher" aria-label="Documentation version">
+    <a href="https://avslab.github.io/basilisk/"
+       >Latest stable</a>
+    <a href="https://avslab.github.io/basilisk/develop/"
+       aria-current="true">Beta</a>
+  </nav>
+
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Basilisk:</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../../Install.html">Install</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../Build.html">Building from Source</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../Learn.html">Learning Basilisk</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="../../Support.html">Support</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="../bskReleaseNotes.html">Basilisk Release Notes</a></li>
+<li class="toctree-l2 current"><a class="reference internal" href="../bskKnownIssues.html">Basilisk Known Issues</a><ul class="current">
+<li class="toctree-l3"><a class="reference internal" href="2.14.html">2.14</a></li>
+<li class="toctree-l3 current"><a class="current reference internal" href="#">2.13</a></li>
+<li class="toctree-l3"><a class="reference internal" href="2.12.html">2.12</a></li>
+<li class="toctree-l3"><a class="reference internal" href="2.11.html">2.11</a></li>
+<li class="toctree-l3"><a class="reference internal" href="2.10.html">2.10</a></li>
+<li class="toctree-l3"><a class="reference internal" href="2.9.html">2.9</a></li>
+<li class="toctree-l3"><a class="reference internal" href="2.8.html">2.8</a></li>
+<li class="toctree-l3"><a class="reference internal" href="2.7.html">2.7</a></li>
+<li class="toctree-l3"><a class="reference internal" href="2.6.html">2.6</a></li>
+<li class="toctree-l3"><a class="reference internal" href="2.5.html">2.5</a></li>
+<li class="toctree-l3"><a class="reference internal" href="2.4.html">2.4</a></li>
+<li class="toctree-l3"><a class="reference internal" href="2.3.html">2.3</a></li>
+<li class="toctree-l3"><a class="reference internal" href="2.2.html">2.2</a></li>
+<li class="toctree-l3"><a class="reference internal" href="2.1.html">2.1</a></li>
+<li class="toctree-l3"><a class="reference internal" href="2.0.html">2.0</a></li>
+<li class="toctree-l3"><a class="reference internal" href="1.x-and-earlier.html">Version 1.x and earlier</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../User.html">User Information</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../Developer.html">Developer Information</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../Documentation/index.html">Documentation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../supportData.html">Support Data Files</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../ExternalSites.html">External Sites</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">BSK_SDK:</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../Extensions/overview.html">About Extensions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../Extensions/installing.html">Installing Basilisk Extensions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../Extensions/writing.html">Quick Start: Writing a Basilisk Extension</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">BSK_RL:</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference external" href="https://avslab.github.io/bsk_rl/">Documentation</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Vizard:</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../Vizard/Vizard.html">About Vizard</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../Vizard/VizardDownload.html">Download</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../Vizard/buildFromSource/index.html">Building from Source</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../Vizard/VizardReleaseNotes.html">Release Notes</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../Vizard/VizardGUI.html">User Guide</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../Vizard/vizardAdvanced/index.html">Advanced Features</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../Vizard/vizardGallery.html">Video Gallery</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu"  style="background: #CFB87C" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../index.html">Basilisk</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content style-external-links">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../../Support.html">Support</a></li>
+          <li class="breadcrumb-item"><a href="../bskKnownIssues.html">Basilisk Known Issues</a></li>
+      <li class="breadcrumb-item active">Version 2.13 Known Issues</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../../_sources/Support/bskKnownIssues/2.13.rst.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="version-2-13-known-issues">
+<h1>Version 2.13 Known Issues<a class="headerlink" href="#version-2-13-known-issues" title="Link to this heading"></a></h1>
+<span id="version-release"></span><section id="version-2-13-0-december-21-2026">
+<span id="bsk-known-issues-2-13-0"></span><h2>Version 2.13.0 (December 21, 2026)<a class="headerlink" href="#version-2-13-0-december-21-2026" title="Link to this heading"></a></h2>
+<section id="compatibility-and-migration">
+<h3>Compatibility and migration<a class="headerlink" href="#compatibility-and-migration" title="Link to this heading"></a></h3>
+<section id="build-and-api-changes">
+<h4>Build and API changes<a class="headerlink" href="#build-and-api-changes" title="Link to this heading"></a></h4>
+<ul class="simple">
+<li><p>Builds with Vizard or optical navigation used Protobuf C++ 3.21.12, which is no longer supported
+upstream. They now use Protobuf 6.33.5, with OpenCV 4.14.0 for optical navigation. Source builds
+require Conan 2.4.0 or newer, and the generated visualization bindings require Python Protobuf
+6.33.5 or newer. The Vizard message schema is unchanged. CMake now refreshes the Protobuf
+compiler path when dependencies change, preventing existing build directories from retaining an
+incompatible compiler.</p></li>
+<li><p>Some Apple Silicon Rust toolchains, including 1.99.1, report <code class="docutils literal notranslate"><span class="pre">rust-objcopy</span></code> debug-stripping
+failures because <code class="docutils literal notranslate"><span class="pre">libLLVM.dylib</span></code> is missing from the tool’s library search path (#1654).
+Compilation and tests can still succeed despite these warnings. Rust-enabled macOS CI and wheel
+jobs now install the selected toolchain’s matching <code class="docutils literal notranslate"><span class="pre">llvm-tools-preview</span></code> component and verify
+direct tool execution and debug stripping before building. Local source builds need the same
+component. See <a class="reference internal" href="../../Build/installOnMacOS.html#installmacos"><span class="std std-ref">Setup On macOS</span></a> for installation and verification commands.</p></li>
+<li><p>The deprecated <code class="docutils literal notranslate"><span class="pre">Basilisk.simulation.spacecraftSystem</span></code> module and its supporting effector APIs
+have been removed. Use <a class="reference internal" href="../../Documentation/simulation/dynamics/spacecraft/spacecraft.html#spacecraft"><span class="std std-ref">C++ Module: spacecraft</span></a> with <a class="reference internal" href="../../Documentation/simulation/dynamics/constraintEffector/constraintDynamicEffector.html#constraintdynamiceffector"><span class="std std-ref">C++ Module: constraintDynamicEffector</span></a> as shown in
+<a class="reference internal" href="../../examples/scenarioConstrainedDynamics.html#scenarioconstraineddynamics"><span class="std std-ref">scenarioConstrainedDynamics</span></a>. See the <a class="reference internal" href="../bskReleaseNotes/2.13.html#bsk-release-2-13-0"><span class="std std-ref">2.13.0 release notes</span></a> for
+API changes. Prescribed-motion branches no longer warn about a missing, unused hub-attitude
+state.</p></li>
+<li><p>Two-axis spinning-body default names could collide with single-axis state and property names once
+instance counters reached multiple digits. The two-axis names now separate the axis and instance
+numbers with <code class="docutils literal notranslate"><span class="pre">_</span></code>. Access these records through each effector’s public name fields.</p></li>
+<li><p>Dynamics managers embedded in objects and state handles created in callbacks are borrowed. Keep
+the owning dynamics object or MuJoCo scene alive while using them. After replacing an integrator,
+reacquire the <code class="docutils literal notranslate"><span class="pre">integrator</span></code> property. Python rejects reinstalling an expired integrator after
+replacement or destruction of its owner.</p></li>
+<li><p>The C and C++ module template fields <code class="docutils literal notranslate"><span class="pre">dummy</span></code> and <code class="docutils literal notranslate"><span class="pre">dumVector</span></code> are now named <code class="docutils literal notranslate"><span class="pre">updateCounter</span></code>
+and <code class="docutils literal notranslate"><span class="pre">sampleConfigVector</span></code> (#281). Update Python assignments and logger field names accordingly.
+The C++ accessors are now <code class="docutils literal notranslate"><span class="pre">setUpdateCounter()</span></code>, <code class="docutils literal notranslate"><span class="pre">getUpdateCounter()</span></code>,
+<code class="docutils literal notranslate"><span class="pre">setSampleConfigVector()</span></code>, and <code class="docutils literal notranslate"><span class="pre">getSampleConfigVector()</span></code>. The old names are no longer
+available. <code class="docutils literal notranslate"><span class="pre">Reset()</span></code> still clears the counter and preserves the sample configuration vector,
+which is used for logging examples.</p></li>
+<li><p>SPICE scratch buffers could leak when spacecraft-name validation or allocation raised an
+exception (#282). Fixed-size arrays and an automatically managed time-output buffer now guarantee
+cleanup. The internal <code class="docutils literal notranslate"><span class="pre">SpiceInterface.spiceBuffer</span></code> and <code class="docutils literal notranslate"><span class="pre">charBufferSize</span></code> fields are now
+private. Custom code must remove direct access to them. Standard simulation configuration is
+unchanged. Time-output formats that leave insufficient buffer capacity now raise
+<code class="docutils literal notranslate"><span class="pre">BasiliskError</span></code> before calling SPICE.</p></li>
+</ul>
+</section>
+<section id="numerical-conventions-and-configuration">
+<h4>Numerical conventions and configuration<a class="headerlink" href="#numerical-conventions-and-configuration" title="Link to this heading"></a></h4>
+<ul class="simple">
+<li><p>C and Python orbital utilities could fail to converge or lose accuracy on singular or degenerate
+orbits, including during mean/osculating conversion (#1629). The fixes also cover
+<a class="reference internal" href="../../Documentation/architecture/utilities/keplerianOrbit.html#keplerianorbit"><span class="std std-ref">keplerianOrbit</span></a> characteristic energy and related controller, ephemeris, and eclipse
+calculations. Supply inclinations from 0 to 180 degrees in radians. Invalid calculations can now
+fail explicitly. Existing methods and NumPy scalar outputs remain available. See
+<a class="reference internal" href="../User/orbitalMotionMigration.html#orbitalmotionmigration"><span class="std std-ref">Orbital Motion Compatibility</span></a> for checked APIs and limitations.</p></li>
+<li><p>In Basilisk 2.12.2, <code class="docutils literal notranslate"><span class="pre">astroFunctions.JulianDate</span></code> rounds calendar dates up to noon, and
+<code class="docutils literal notranslate"><span class="pre">GregorianDate</span></code> can return day zero or month 13 near month ends (#1702). Both <code class="docutils literal notranslate"><span class="pre">GregorianDate</span></code>
+and <code class="docutils literal notranslate"><span class="pre">exactGregorianDate</span></code> also count 1900 and 2100 as leap years. All three helpers now use
+Gregorian leap-year rules and count fractional calendar days from midnight. Callers that intended
+noon should pass <code class="docutils literal notranslate"><span class="pre">day</span> <span class="pre">+</span> <span class="pre">0.5</span></code> to <code class="docutils literal notranslate"><span class="pre">JulianDate</span></code>.</p></li>
+<li><p>The spherical harmonics gravity model replaced the coefficient file’s reference radius with the
+gravity body’s <code class="docutils literal notranslate"><span class="pre">radEquator</span></code> during initialization, scaling degree <span class="math notranslate nohighlight">\(n\)</span> by
+<span class="math notranslate nohighlight">\((R_{body}/R_{file})^n\)</span> (#1631). Override the radius on <code class="docutils literal notranslate"><span class="pre">spherHarm</span></code> if needed.
+Initialization requires a finite, positive body <code class="docutils literal notranslate"><span class="pre">mu</span></code> so that gravity and gravity-gradient
+torque use consistent parameters. To use the file value, set
+<code class="docutils literal notranslate"><span class="pre">planet.mu</span> <span class="pre">=</span> <span class="pre">planet.spherHarm.muBody</span></code> after loading and before initialization.</p></li>
+<li><p>In releases 2.6.0 through 2.12.2, <a class="reference internal" href="../../Documentation/simulation/dynamics/gravityEffector/polyhedralGravityModel.html#polyhedralgravitymodel"><span class="std std-ref">C++ Module: polyhedralGravityModel</span></a> returned positive gravitational
+potential, opposite to the specific potential-energy convention of the other gravity models
+(#1689). Spacecraft orbital-energy reporting also passed inertial positions directly to the
+body-fixed polyhedral potential calculation. Consequently, <code class="docutils literal notranslate"><span class="pre">totOrbEnergy</span></code> had the wrong
+potential sign and, for a rotated or rotating body, evaluated the potential at the wrong
+location. The fix returns negative specific potential energy and transforms relative positions
+into each body’s frame at the energy evaluation epoch. Planet translation and orientation use the
+output time rather than the last integrator-stage time. On affected releases, compute the
+specific potential independently as the negative of <code class="docutils literal notranslate"><span class="pre">poly.computePotentialEnergy()</span></code> evaluated
+at the correct body-fixed position. Remove that extra negation after upgrading. This sign
+correction does not change the acceleration. For a uniformly rotating non-axisymmetric body,
+check the Jacobi integral rather than expecting orbital energy alone to be conserved.</p></li>
+<li><p>In Basilisk 1.7.2 through 2.12.2, <a class="reference internal" href="../../Documentation/fswAlgorithms/formationFlying/spacecraftReconfig/spacecraftReconfig.html#spacecraftreconfig"><span class="std std-ref">C Module: spacecraftReconfig</span></a> interpreted the normalized
+semimajor-axis target as meters. Zero targets were unaffected. On those releases, backport the
+conversion and the one-orbit mean-anomaly drift correction for nonzero targets. After upgrading,
+divide any target previously supplied in meters by the chief’s semimajor axis in meters.</p></li>
+<li><p><a class="reference internal" href="../../Documentation/fswAlgorithms/orbitControl/lambertSolver/lambertSolver.html#lambertsolver"><span class="std std-ref">C++ Module: lambertSolver</span></a> previously assumed prograde motion about the input frame’s positive z-axis,
+so retrograde problems could return the opposite transfer with a valid flag (#1652).
+<code class="docutils literal notranslate"><span class="pre">LambertProblemMsgPayload.transferDirection</span></code> now selects <code class="docutils literal notranslate"><span class="pre">PROGRADE</span></code> (the zero/default value)
+or <code class="docutils literal notranslate"><span class="pre">RETROGRADE</span></code> for both algorithms. <a class="reference internal" href="../../Documentation/fswAlgorithms/orbitControl/lambertPlanner/lambertPlanner.html#lambertplanner"><span class="std std-ref">C++ Module: lambertPlanner</span></a> forwards the selection made with
+<code class="docutils literal notranslate"><span class="pre">setTransferDirection</span></code>. Existing callers retain prograde behavior. Retrograde callers must
+select their intended direction explicitly. Polar geometry uses a deterministic short/long
+transfer convention that accounts for floating-point cancellation. Unknown direction values are
+validated as integers before enum conversion, so rejection does not depend on undefined enum
+behavior.</p></li>
+<li><p>In Basilisk 2.10.0 through 2.12.2, <a class="reference internal" href="../../Documentation/simulation/communication/linkBudget/linkBudget.html#linkbudget"><span class="std std-ref">C++ Module: linkBudget</span></a> could classify unwritten antenna messages as
+a space-to-space link during reset, disable atmospheric attenuation, and apply an erroneous
+ground-antenna pointing loss (#1671). Separately, <a class="reference internal" href="../../Documentation/simulation/communication/simpleAntenna/simpleAntenna.html#simpleantenna"><span class="std std-ref">C++ Module: simpleAntenna</span></a> did not forward the ground
+surface normal needed for atmospheric slant paths, so attenuation did not vary with elevation.
+Publishing antenna outputs during reset alone could also cache sea-level conditions before an
+elevated ground station published its position. The modules now forward the surface normal and
+initialize the link on the first update with written antenna inputs and, when atmosphere is
+enabled, a nonzero ground position. Schedule ground and spacecraft producers before antennas, and
+antennas before the link budget. For older versions, explicitly populate the normal and
+initialize the link only after all upstream producers have published their states. See
+<a class="reference internal" href="../../Documentation/simulation/communication/linkBudget/linkBudget.html#linkbudget-initialization"><span class="std std-ref">Initialization and Execution Order</span></a> for compatibility changes to output publication during reset and
+the timing of initialization errors.</p></li>
+</ul>
+</section>
+</section>
+<section id="build-installation-and-ci">
+<h3>Build, installation, and CI<a class="headerlink" href="#build-installation-and-ci" title="Link to this heading"></a></h3>
+<section id="source-builds-and-imports">
+<h4>Source builds and imports<a class="headerlink" href="#source-builds-and-imports" title="Link to this heading"></a></h4>
+<ul class="simple">
+<li><p>In Basilisk 2.12.1, direct <code class="docutils literal notranslate"><span class="pre">conanfile.py</span></code> and CMake builds could accept Python versions outside
+the range declared in package metadata, even though package installation rejected them. Both
+build paths now enforce <code class="docutils literal notranslate"><span class="pre">project.requires-python</span></code> from <code class="docutils literal notranslate"><span class="pre">pyproject.toml</span></code>. For affected
+releases, create a virtual environment with a supported Python version before building and
+installing Basilisk.</p></li>
+<li><p>Incremental native builds could retain an old version in <code class="docutils literal notranslate"><span class="pre">Basilisk.getBuildInfo()</span></code> after
+<code class="docutils literal notranslate"><span class="pre">docs/source/bskVersion.txt</span></code> changed. CMake now tracks that file and reads the current source
+version instead of Conan’s cached version. Running <code class="docutils literal notranslate"><span class="pre">ninja</span> <span class="pre">-j</span> <span class="pre">12</span></code> in an existing build directory
+applies the fix and refreshes the metadata without a clean build.</p></li>
+<li><p>Compilation database export requires Ninja or a Makefile generator (#1598). Xcode and Visual
+Studio do not support export. Clangd does not automatically discover the generated database in
+the default <code class="docutils literal notranslate"><span class="pre">dist3</span></code> build directory. Configure clangd to use the directory containing
+<code class="docutils literal notranslate"><span class="pre">compile_commands.json</span></code>. See <a class="reference internal" href="../../Build/installBuildConan.html#clangdsetup"><span class="std std-ref">Configuring clangd</span></a> for generator selection and the default and
+custom build-directory settings. Disabling export now removes an existing database from the
+selected build directory so clangd cannot keep reading stale compilation commands.</p></li>
+<li><p>Visual Studio 2026 solution-wide clean could fail because the C-message target used an absolute
+path as its solution folder. It now uses a valid relative folder name.</p></li>
+<li><p>Ninja Multi-Config builds could fail on C message interface dependencies. CMake now preserves
+these configured sources across native clean operations and avoids dependencies on other build
+configurations.</p></li>
+<li><p>macOS builds could retain the previous MuJoCo framework after a dependency upgrade, mixing new
+headers with the old library and failing to load the resulting binaries. Framework discovery now
+refreshes during configuration, so an existing build directory follows the selected MuJoCo
+package.</p></li>
+<li><p>Editable installs and wheel builds could hang during Git source discovery on macOS. Packaging now
+avoids the pipe deadlock without requiring dependency downgrades.</p></li>
+<li><p>On macOS, validating many native extensions could delay the first Basilisk import after a build.
+Message, core FSW, core simulation, MuJoCo, and OpenCV bindings now use fewer libraries to reduce
+this overhead. Python imports and recorder APIs are unchanged. Rebuilt libraries still require
+validation, so first imports can remain slower than subsequent runs.</p></li>
+<li><p>In Basilisk 2.12.1, importing the support-data loader checks GitHub for a release tag even when
+local or cached files are available, adding network-dependent startup delays. The lookup is now
+deferred until a repository-hosted file needs downloading. Local files, valid cached files, and
+explicit external download URLs avoid the lookup. Release-tag selection and the fallback to
+<code class="docutils literal notranslate"><span class="pre">develop</span></code> are preserved when a download is required.</p></li>
+</ul>
+</section>
+<section id="packaging-and-release-workflows">
+<h4>Packaging and release workflows<a class="headerlink" href="#packaging-and-release-workflows" title="Link to this heading"></a></h4>
+<ul class="simple">
+<li><p>Linux wheel builds could fail on upstream source-download errors despite an available backup
+because the Conan configuration helper ignored <code class="docutils literal notranslate"><span class="pre">CONAN_HOME</span></code> and wrote settings to an unused
+cache (#1649). The helper now configures the selected cache, retaining TLS and source-checksum
+verification. Source-distribution release validation also runs this helper before installation,
+so an upstream download failure can use the same backup server as wheel builds.</p></li>
+<li><p>Optional wheel packaging could fail when independent runners supplied different Rust and Cargo
+versions. Nightly, release, and optional-wheel test workflows now resolve stable Rust once per
+run and use that exact toolchain for all core and opNav wheel builds, including builds inside
+Linux containers.</p></li>
+<li><p>Windows optional-wheel packaging in Basilisk 2.11.x and 2.12.x can reject core and opNav wheels
+built with different compatible MSVC versions during GitHub runner-image updates. The packager
+now distinguishes MSVC compiler provenance from ABI compatibility while retaining checks for
+architecture, runtime settings, type layouts, and shared runtime DLLs. A differing shared runtime
+is accepted when the core provides an equal or newer release DLL of the same architecture.
+Previously, rebuilding both inputs with a matching toolchain was the workaround. Rerunning
+packaging with the same mismatched inputs did not help.</p></li>
+<li><p>Container builds could exhaust runner disk space. The release workflow now frees space before
+Docker setup and can rebuild an existing tag without moving it.</p></li>
+</ul>
+</section>
+</section>
+<section id="simulation-framework-and-module-development">
+<h3>Simulation framework and module development<a class="headerlink" href="#simulation-framework-and-module-development" title="Link to this heading"></a></h3>
+<section id="ownership-and-simulation-lifetime">
+<h4>Ownership and simulation lifetime<a class="headerlink" href="#ownership-and-simulation-lifetime" title="Link to this heading"></a></h4>
+<ul class="simple">
+<li><p>Passing the active integrator back to <code class="docutils literal notranslate"><span class="pre">setIntegrator()</span></code> could delete it and leave the dynamics
+object with a dangling pointer (#282). The operation is now a no-op, and persistent integrator
+ownership uses <code class="docutils literal notranslate"><span class="pre">std::unique_ptr</span></code>. Python <code class="docutils literal notranslate"><span class="pre">integrator</span></code> attribute assignment now transfers
+ownership through the same setter. Explicitly disowning a newly constructed Python integrator
+before installation remains supported. Custom C++ dynamics classes should replace direct
+raw-pointer assignments to the owning member with
+<code class="docutils literal notranslate"><span class="pre">setIntegrator(std::make_unique&lt;IntegratorType&gt;(this))</span></code> or transfer an existing <code class="docutils literal notranslate"><span class="pre">unique_ptr</span></code>
+with <code class="docutils literal notranslate"><span class="pre">std::move</span></code>. See <a class="reference internal" href="../../Learn/makingModules/advancedTopics/creatingDynObject.html#creatingdynobject"><span class="std std-ref">Creating DynamicObject Basilisk Modules</span></a>.</p></li>
+<li><p>Synchronized dynamics could retain a dangling pointer after a secondary was destroyed, or leave a
+surviving secondary marked as synchronized after its primary was destroyed (#282). Python
+connections now retain their supplied secondary objects, and native destruction removes
+synchronization links in either order. Repeated connections are harmless. Invalid self, nested,
+or competing-primary connections now raise <code class="docutils literal notranslate"><span class="pre">BasiliskError</span></code>. Python calls through borrowed
+primary proxies are rejected before changing connections. Use the owning primary object so
+retention survives temporary aliases. See <a class="reference internal" href="../../Learn/bskPrinciples/bskPrinciples-9.html#bsksynchronizeddynamicslifetime"><span class="std std-ref">Lifetime of Synchronized Objects</span></a>.</p></li>
+<li><p>Resetting simulation threads could clear process assignments while a worker was still using them,
+and shutdown requests used an unsynchronized flag (#282). Worker ownership now guarantees stop
+and join before releasing thread state or changing assignments. <code class="docutils literal notranslate"><span class="pre">requestStop()</span></code> and the
+compatible <code class="docutils literal notranslate"><span class="pre">killThread()</span></code> now wake idle workers on the first stop request. Repeated calls are
+harmless. Pool shutdown signals all workers before joining. See <a class="reference internal" href="../../Learn/bskPrinciples/bskPrinciples-13.html#bskthreadownership"><span class="std std-ref">Reinitialization, ownership, and shutdown</span></a> for
+configuration and C++ migration details.</p></li>
+<li><p>Dynamically allocated output messages now use private <code class="docutils literal notranslate"><span class="pre">std::unique_ptr</span></code> storage, preserving the
+public message-vector interfaces (#282). This fixes missing cleanup in the two-axis spinning-body
+effector, joint controllers, thruster on-time converter, and the nested wheel/thruster outputs of
+<code class="docutils literal notranslate"><span class="pre">DataFileToViz</span></code>. Partially constructed output collections are also cleaned up when allocation
+fails. The shared <code class="docutils literal notranslate"><span class="pre">addOwnedMessage()</span></code> helper rolls back each owner/view insertion if either
+append fails. Earlier module configuration changes are not rolled back. See
+<a class="reference internal" href="../../Learn/makingModules/cppModules/cppModules-1.html#bskoutputmessageownership"><span class="std std-ref">Vector of Output Messages</span></a> for the ownership and reconfiguration contract.</p></li>
+<li><p>Spacecraft-input configuration methods in the atmosphere, magnetic-field, wind, eclipse,
+location, charging, MSM, and formation-barycenter models could retain pointers to standalone
+Python messages after those messages were collected (#282). These methods, along with
+<code class="docutils literal notranslate"><span class="pre">Eclipse.addPlanetToModel()</span></code> and <code class="docutils literal notranslate"><span class="pre">EphemerisConverter.addSpiceInputMsg()</span></code>, now retain each
+source through its native reader and release it on unsubscribe, replacement, or reader
+destruction. The same protection now covers power and data storage, transmitters, downlink
+handling, mapping instruments, simple-antenna and albedo planet inputs, articulated facets,
+thruster attached-body inputs, small-body navigation thruster inputs, and Vizard camera
+configuration messages. Pending and copied readers retain their sources until the last connected
+copy is released. Module-owned outputs still require their producing module to remain alive. See
+<a class="reference internal" href="../../Learn/makingModules/cppModules/cppModules-4.html#bskmoduleinputmessagelifetime"><span class="std std-ref">Retaining Sources in Configuration Methods</span></a>.</p></li>
+<li><p>C++ output redirection could break shared OpNav measurements or lose the owner of a message
+accessed through a vector after subsequent module imports (#1226). The fix shipped in 2.12.2.
+Configure redirection before connecting readers or recorders. Keep modules alive and leave
+output-vector entries intact. Redirect through the original module output or a selection from a
+Python list. Raw pointer-vector copies and slices raise <code class="docutils literal notranslate"><span class="pre">ReferenceError</span></code>. Use standalone
+gateways for feedback. Native ownership cycles remain unsupported and are not detected
+automatically.</p></li>
+</ul>
+</section>
+<section id="python-bindings-and-error-reporting">
+<h4>Python bindings and error reporting<a class="headerlink" href="#python-bindings-and-error-reporting" title="Link to this heading"></a></h4>
+<ul class="simple">
+<li><p>Fixed Python iterator crashes and numeric-vector access errors that depended on module import
+order, including storage-message reads and <a class="reference internal" href="../../Documentation/simulation/communication/linkBudget/linkBudget.html#linkbudget"><span class="std std-ref">C++ Module: linkBudget</span></a> lookup tables. Importing
+<a class="reference internal" href="../../Documentation/fswAlgorithms/effectorInterfaces/hingedJointArrayMotor/hingedJointArrayMotor.html#hingedjointarraymotor"><span class="std std-ref">C++ Module: hingedJointArrayMotor</span></a> could also cause a <code class="docutils literal notranslate"><span class="pre">TypeError</span></code> when indexing joint states from
+<a class="reference internal" href="../../Documentation/simulation/deviceInterface/jointArrayRefProfiler/jointArrayRefProfiler.html#jointarrayrefprofiler"><span class="std std-ref">C++ Module: jointArrayRefProfiler</span></a>. Both modules now use the same vector type as the messaging
+bindings.</p></li>
+<li><p>Importing <code class="docutils literal notranslate"><span class="pre">svIntegrators</span></code> could make shared <code class="docutils literal notranslate"><span class="pre">DoubleVector</span></code> and <code class="docutils literal notranslate"><span class="pre">MultiArray</span></code> inputs fail
+SWIG conversion depending on import and first-use order, including when gravity and MuJoCo tests
+ran together. The integrator bindings now use matching vector type declarations, preserving both
+shared vector objects and Python lists as inputs.</p></li>
+<li><p>In Basilisk 2.12.2 and earlier, failed Python numeric conversions or sequence operations during
+one-dimensional C-array assignment could overwrite the destination, mask the original exception,
+or leak references. Sequences that grew while being read could also exceed the checked array
+bound, including in arrays of wrapped structs. The converters now stop on errors before
+assignment, release acquired references, bound iteration by the validated length, and reject null
+pointer elements. On affected releases, use ordinary lists or tuples within the declared
+capacity, validate numeric elements before assignment, and supply valid wrapped objects for
+struct arrays.</p></li>
+<li><p>In Basilisk 2.12.2 and earlier, assigning malformed or oversized nested sequences to
+two-dimensional C arrays from Python could crash or corrupt memory. Smaller inputs could copy
+uninitialized values, and failed element conversions could still overwrite the destination
+(#1699). The shared SWIG conversion now validates both dimensions and row consistency, propagates
+errors before assignment, and zero-pads smaller rectangular inputs. On affected releases, supply
+fully populated rectangular arrays matching the declared dimensions, with every element
+convertible to the destination type.</p></li>
+<li><p>Windows builds could abort Python when a directly wrapped C function raised <code class="docutils literal notranslate"><span class="pre">BasiliskError</span></code>,
+including invalid planet identifiers passed to <code class="docutils literal notranslate"><span class="pre">pixelLineBiasUKFMeasModel</span></code>. The MSVC exception
+settings now allow these errors to propagate through C calls to the Python exception handler.</p></li>
+<li><p>In Basilisk 2.12.2 and earlier affected releases, <a class="reference internal" href="../../Documentation/architecture/utilities/bskLogging.html#bsklogging"><span class="std std-ref">bskLogging</span></a> could truncate messages
+longer than 254 bytes. Cutting a UTF-8 character in a fatal error could raise
+<code class="docutils literal notranslate"><span class="pre">UnicodeDecodeError</span></code> in Python and hide the original <code class="docutils literal notranslate"><span class="pre">BasiliskError</span></code>. Keep formatted messages
+within 254 bytes on affected releases. The logger now allocates space for the full message.</p></li>
+</ul>
+</section>
+<section id="module-templates-and-interfaces">
+<h4>Module templates and interfaces<a class="headerlink" href="#module-templates-and-interfaces" title="Link to this heading"></a></h4>
+<ul class="simple">
+<li><p>The C and C++ template documentation now explains the implemented calculation, optional inputs,
+reset behavior, and runnable usage (#281). General RST authoring examples previously embedded in
+<a class="reference internal" href="../../Documentation/moduleTemplates/cModuleTemplate/cModuleTemplate.html#cmoduletemplate"><span class="std std-ref">C Module: cModuleTemplate</span></a> are now in <a class="reference internal" href="../../Learn/makingModules/makingModules-3.html#makingmodules-3"><span class="std std-ref">Module RST Documentation</span></a>.</p></li>
+<li><p><a class="reference internal" href="../../Documentation/utilities/makeDraftModule.html#makedraftmodule"><span class="std std-ref">makeDraftModule</span></a> could generate invalid test imports for nested paths or paths without a
+trailing separator, change the caller’s working directory, and delete an existing module before
+rejecting an invalid specification (#281). Generation now normalizes paths, preserves the working
+directory, validates inputs, and stages complete drafts before replacement. Failures raise Python
+exceptions.</p></li>
+<li><p>Draft module tests generated by <a class="reference internal" href="../../Documentation/utilities/makeDraftModule.html#makedraftmodule"><span class="std std-ref">makeDraftModule</span></a> previously reported success without
+checking execution or outputs (#281). Newly generated tests check scheduled call counts, output
+written status, and recording and write timestamps. Existing module tests must be updated
+manually. Regenerating a draft replaces its folder.</p></li>
+<li><p>Rust input <code class="docutils literal notranslate"><span class="pre">MsgReader</span></code> ports exposed <code class="docutils literal notranslate"><span class="pre">is_linked</span></code> but not whether the subscribed source had
+been written, when it was written, or which module wrote it (#1573). Readers now provide
+<code class="docutils literal notranslate"><span class="pre">is_written</span></code>, <code class="docutils literal notranslate"><span class="pre">time_written</span></code> in nanoseconds, and <code class="docutils literal notranslate"><span class="pre">module_id</span></code>, following the subscribed
+source header. A linked message that has never been published reports unwritten, time zero, and
+an error for the module ID. Output writers do not expose these queries.</p></li>
+</ul>
+</section>
+<section id="numerical-utilities">
+<h4>Numerical utilities<a class="headerlink" href="#numerical-utilities" title="Link to this heading"></a></h4>
+<ul class="simple">
+<li><p>The <a class="reference internal" href="../../Documentation/architecture/utilities/linearAlgebra.html#linearalgebra"><span class="std std-ref">linearAlgebra</span></a> utilities had correctness and memory-safety defects in rectangular
+matrix operations, overlapping-buffer use, comparisons, zero and empty inputs, matrix inverses,
+and root and spectral calculations (#1646). These are corrected while retaining the pure-C
+implementation and public API. Matrices near numerical singularity may now be rejected by inverse
+routines. See the API documentation for the numerical checks, supported dimensions, overlap
+rules, and remaining numerical limits.</p></li>
+<li><p>The C <code class="docutils literal notranslate"><span class="pre">ukfLUBckSlv()</span></code> routine cast the first nonzero entry of the pivoted right-hand side to
+<code class="docutils literal notranslate"><span class="pre">int</span></code>. Magnitudes below one could be mistaken for zero and yield a wrong solution (#1644). The
+test now preserves fractional values. No module calls this function directly, and <code class="docutils literal notranslate"><span class="pre">ukfMatInv()</span></code>
+solves for unit vectors and was unaffected.</p></li>
+<li><p>Rigid-body kinematics conversions and composition could lose identity, small rotations,
+half-turns, or the represented attitude at Euler singularities (#1610, #1611). The fixes preserve
+the rotation, use analytic PRV rate limits at zero, and wrap multiple revolutions. Compare
+rotations when Euler triples differ. Python and Numba retain sequence inputs and noncontiguous
+PRV arrays. Check <a class="reference internal" href="../../Learn/makingModules/numbaModules.html#numbamodules-rbkn"><span class="std std-ref">RigidBodyKinematicsNumba</span></a> for the Numba wrapper interface and
+<a class="reference internal" href="../../Documentation/architecture/utilities/rigidBodyKinematics.html#rbknumericallimits"><span class="std std-ref">Numerical scope and representation limits</span></a> for remaining singularities and floating-point limits.</p></li>
+<li><p>In Basilisk 2.12.2, <code class="docutils literal notranslate"><span class="pre">astroFunctions.rotationMatrix</span></code> overwrites an off-diagonal element and
+leaves a diagonal element at one. This can distort rotated vectors and produces a nonidentity
+matrix at zero angle. The helper now fills the correct diagonal element. The existing
+<code class="docutils literal notranslate"><span class="pre">TisserandPlot</span></code> caller uses only the unaffected first column, so its curves are unchanged.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">BSpline.approximate()</span></code> could ignore the second and third components of the final-acceleration
+constraint by reading uninitialized entries (#1563). All three components now use the correct
+row.</p></li>
+<li><p>In 2.12.2, invalid <a class="reference internal" href="../../Documentation/architecture/utilities/BSpline.html#bspline"><span class="std std-ref">BSpline</span></a> inputs or a very short final knot span can yield an incorrect
+fit, and an empty Python sequence passed to an Eigen vector setter can terminate Python. On that
+release, use finite waypoint coordinates, strictly increasing times starting at zero, and enough
+independent weighted waypoints to determine the fit. Avoid very short final knot spans and empty
+Eigen inputs. The fitters now check their inputs, the evaluator respects the final knot span, and
+the Python bindings handle empty vectors.</p></li>
+</ul>
+</section>
+</section>
+<section id="spacecraft-dynamics-and-effectors">
+<h3>Spacecraft dynamics and effectors<a class="headerlink" href="#spacecraft-dynamics-and-effectors" title="Link to this heading"></a></h3>
+<section id="state-telemetry-and-connections">
+<h4>State, telemetry, and connections<a class="headerlink" href="#state-telemetry-and-connections" title="Link to this heading"></a></h4>
+<ul class="simple">
+<li><p>These timing and telemetry issues were present in Basilisk 2.12.2 (#1684). Some also affected
+earlier releases.</p>
+<ul>
+<li><p>Spacecraft state and energy could describe different times. Write initial ephemerides and
+motion references before initialization. Subscribe directly to the original ephemeris to
+preserve its timestamp. Leave <code class="docutils literal notranslate"><span class="pre">attRefInMsg</span></code> disconnected on translation-only spacecraft.</p></li>
+<li><p>Spacecraft sharing a gravity body or using a central body away from the inertial origin could
+report incorrect gravity-gradient torques. Give each spacecraft its own <code class="docutils literal notranslate"><span class="pre">GravBodyData</span></code> and
+express ephemerides relative to the central body.</p></li>
+<li><p>Spacecraft reset could convert the initial center-of-mass state to the hub state before
+applying the hub attitude reference or a prescribed-motion command. Prescribed-motion telemetry
+could also lag its commands. Publish a fresh command before each effector update. Constraints
+could report spurious loads on articulated bodies. For constraint telemetry, schedule the
+effector once per dynamics tick after both spacecraft.</p></li>
+<li><p>SOSRI stages before zero could give incorrect gravity or stop a run using <code class="docutils literal notranslate"><span class="pre">ExtPulsedTorque</span></code>.
+For additive-noise models, SOSRA avoids the negative stage.</p></li>
+<li><p>Thruster messages could report trial-stage loads. To reconstruct nozzle loads, use the accepted
+thrust factor from the state named by <code class="docutils literal notranslate"><span class="pre">nameOfKappaState</span></code> and the mount geometry. External
+mounts could also apply the wrong initial load or combine poses from different times. For a
+fixed mount, configure the equivalent nozzle location and direction directly in the hub frame.</p></li>
+<li><p>For time-dependent MuJoCo callbacks using SOSRI, start late enough to keep stage times
+nonnegative. At nonnegative stages, publish moving or rotating sources’ ephemerides on the
+scene dynamics task before <a class="reference internal" href="../../Documentation/simulation/mujocoDynamics/NBodyGravity/NBodyGravity.html#nbodygravity"><span class="std std-ref">C++ Module: NBodyGravity</span></a> runs. Read synchronized telemetry on a scheduled
+task after the scene and spacecraft updates.</p></li>
+</ul>
+</li>
+<li><p><a class="reference internal" href="../../Documentation/simulation/dynamics/spacecraft/spacecraft.html#spacecraft"><span class="std std-ref">C++ Module: spacecraft</span></a> did not initialize <code class="docutils literal notranslate"><span class="pre">nonConservativeAccelpntB_B</span></code> and <code class="docutils literal notranslate"><span class="pre">omegaDot_BN_B</span></code> of
+<code class="docutils literal notranslate"><span class="pre">scStateOutMsg</span></code>. They held uninitialized values in the message written before the first
+integration step and, with <code class="docutils literal notranslate"><span class="pre">pointMassTranslationalOnly</span></code>, during the whole simulation. They are
+now zero until computed.</p></li>
+<li><p><a class="reference internal" href="../../Documentation/simulation/dynamics/constraintEffector/constraintDynamicEffector.html#constraintdynamiceffector"><span class="std std-ref">C++ Module: constraintDynamicEffector</span></a> could continue applying loads while commanded off, even though
+its logged force was zero (#1393). Device status now gates the force and torque as well as the
+telemetry.</p></li>
+<li><p>In Basilisk 2.12.2, a scheduled <code class="docutils literal notranslate"><span class="pre">ReactionWheelStateEffector</span></code> or <code class="docutils literal notranslate"><span class="pre">VSCMGStateEffector</span></code> can
+terminate the simulation process if its spacecraft has not registered its device states (#1706).
+Attach the effector to the spacecraft and add the spacecraft to a simulation task before
+initialization. A configured effector now raises <code class="docutils literal notranslate"><span class="pre">BasiliskError</span></code> if its states are missing on
+update.</p></li>
+<li><p>Empty reaction-wheel and thruster effectors can run without registering zero-sized state records.
+Set device counts before registering states. The counts cannot change after successful
+registration.</p></li>
+<li><p>Fuel tanks could keep dangling pointers to thruster effectors and fuel-slosh particles created in
+a local Python scope (#282). <code class="docutils literal notranslate"><span class="pre">addThrusterSet()</span></code> and <code class="docutils literal notranslate"><span class="pre">pushFuelSloshParticle()</span></code> now retain
+their supplied Python objects until the tank is destroyed. Null connections, and dynamic-thruster
+connections made before <code class="docutils literal notranslate"><span class="pre">setTankModel()</span></code>, now raise <code class="docutils literal notranslate"><span class="pre">BasiliskError</span></code>. C++ callers must still
+keep borrowed effectors alive. See <a class="reference internal" href="../../Documentation/simulation/dynamics/FuelTank/fuelTank.html#fueltank"><span class="std std-ref">C++ Module: fuelTank</span></a>.</p></li>
+</ul>
+</section>
+<section id="actuator-timing">
+<h4>Actuator timing<a class="headerlink" href="#actuator-timing" title="Link to this heading"></a></h4>
+<ul class="simple">
+<li><p>In Basilisk 2.12.2, <a class="reference internal" href="../../Documentation/simulation/deviceInterface/stepperMotor/stepperMotor.html#steppermotor"><span class="std std-ref">C++ Module: stepperMotor</span></a> and <a class="reference internal" href="../../Documentation/simulation/dynamics/Thrusters/thrusterStateEffector/thrusterStateEffector.html#thrusterstateeffector"><span class="std std-ref">C++ Module: thrusterStateEffector</span></a> could ignore distinct
+commands because floating-point timestamps lost nanosecond precision. <a class="reference internal" href="../../Documentation/simulation/mujocoDynamics/thrOnTimeToForce/thrOnTimeToForce.html#throntimetoforce"><span class="std std-ref">C++ Module: thrOnTimeToForce</span></a>
+could also miscalculate short pulses at large simulation times. The modules now compare integer
+write times and subtract integer update times before converting elapsed time to seconds (#1751).
+On affected releases, space commands and updates far enough apart to remain distinguishable in
+seconds.</p></li>
+<li><p>In Basilisk 2.12.2, <a class="reference internal" href="../../Documentation/simulation/deviceInterface/stepperMotor/stepperMotor.html#steppermotor"><span class="std std-ref">C++ Module: stepperMotor</span></a>, <a class="reference internal" href="../../Documentation/simulation/dynamics/Thrusters/thrusterDynamicEffector/thrusterDynamicEffector.html#thrusterdynamiceffector"><span class="std std-ref">C++ Module: thrusterDynamicEffector</span></a>,
+<a class="reference internal" href="../../Documentation/simulation/dynamics/Thrusters/thrusterStateEffector/thrusterStateEffector.html#thrusterstateeffector"><span class="std std-ref">C++ Module: thrusterStateEffector</span></a>, <a class="reference internal" href="../../Documentation/simulation/mujocoDynamics/thrOnTimeToForce/thrOnTimeToForce.html#throntimetoforce"><span class="std std-ref">C++ Module: thrOnTimeToForce</span></a> and <a class="reference internal" href="../../Documentation/fswAlgorithms/effectorInterfaces/thrMomentumDumping/thrMomentumDumping.html#thrmomentumdumping"><span class="std std-ref">C Module: thrMomentumDumping</span></a> could act on
+future commands early. Scheduled updates now wait for the command write time (#1751). On affected
+releases, publish each command at its intended execution time.</p></li>
+<li><p>In Basilisk 2.12.2, <a class="reference internal" href="../../Documentation/simulation/deviceInterface/stepperMotor/stepperMotor.html#steppermotor"><span class="std std-ref">C++ Module: stepperMotor</span></a> could overshoot after a nonzero reset or missed step
+boundary. A zero-step command could freeze it mid-step with a nonzero rate (#1751). Start at
+zero, choose an update period that divides the step duration evenly, and issue zero-step commands
+only between steps on that release. The motor now measures time from reset or the step start and
+completes the active step before stopping.</p></li>
+<li><p>In Basilisk 2.12.2, <a class="reference internal" href="../../Documentation/simulation/dynamics/Thrusters/thrusterDynamicEffector/thrusterDynamicEffector.html#thrusterdynamiceffector"><span class="std std-ref">C++ Module: thrusterDynamicEffector</span></a>, <a class="reference internal" href="../../Documentation/simulation/mujocoDynamics/thrOnTimeToForce/thrOnTimeToForce.html#throntimetoforce"><span class="std std-ref">C++ Module: thrOnTimeToForce</span></a> and
+<a class="reference internal" href="../../Documentation/simulation/vizard/vizInterface/vizInterface.html#vizinterface"><span class="std std-ref">C++ Module: vizInterface</span></a> could ignore a first write at <code class="docutils literal notranslate"><span class="pre">UINT64_MAX</span></code> nanoseconds. They now track the
+first read explicitly (#1751). On affected releases, avoid using that timestamp for the first
+write.</p></li>
+</ul>
+</section>
+<section id="thruster-loads-and-flow">
+<h4>Thruster loads and flow<a class="headerlink" href="#thruster-loads-and-flow" title="Link to this heading"></a></h4>
+<ul class="simple">
+<li><p>In 2.12.2, <a class="reference internal" href="../../Documentation/simulation/dynamics/Thrusters/thrusterStateEffector/thrusterStateEffector.html#thrusterstateeffector"><span class="std std-ref">C++ Module: thrusterStateEffector</span></a> could omit the initial flow of an already firing nozzle
+when the spacecraft converted center-of-mass velocity to hub velocity. With an offset tank, the
+reported center-of-mass velocity could then change without elapsed time. The fix includes initial
+flow even when an external mount first publishes its pose during reset (#1752). On affected
+releases, start with zero thrust factors and command the burn after initialization if the startup
+transient is acceptable.</p></li>
+<li><p>In releases 2.1.4 through 2.12.2, <a class="reference internal" href="../../Documentation/simulation/dynamics/Thrusters/thrusterStateEffector/thrusterStateEffector.html#thrusterstateeffector"><span class="std std-ref">C++ Module: thrusterStateEffector</span></a> held force and torque constant
+between spacecraft updates. This could suppress the first step’s impulse during startup or
+overestimate it during shutdown. In 2.4.0 through 2.12.2, propellant flow also used a previous
+integration stage’s thrust factor. Commands could affect the preceding interval if the thruster
+ran before the spacecraft, and a stage at a pulse boundary could extend the firing. The fix
+accounts for each observed command at its write time and uses the analytical average thrust
+factor for force, torque and flow over the spacecraft step (#1753). On affected releases, run the
+spacecraft before the thruster set, reduce the dynamics task period relative to the thruster time
+constant and check convergence of impulse and propellant use.</p></li>
+<li><p>In 2.12.2, <a class="reference internal" href="../../Documentation/simulation/dynamics/Thrusters/thrusterDynamicEffector/thrusterDynamicEffector.html#thrusterdynamiceffector"><span class="std std-ref">C++ Module: thrusterDynamicEffector</span></a> could use the preceding stage’s thrust factor for tank
+depletion. A new command could also change the preceding interval, and a cutoff at a step
+boundary could contribute thrust to the next step. When thrust and specific impulse ramped down
+to zero together, roundoff could leave full flow at shutdown. The fix evaluates thrust and flow
+at the same stage, assigns step-aligned firings to the correct interval and clears flow when the
+ramp finishes (#1753). On affected releases, run the spacecraft before the thruster set, shorten
+the dynamics step and check impulse and fuel use against the commanded duration.</p></li>
+<li><p>In releases 2.1.5 through 2.12.2, <a class="reference internal" href="../../Documentation/simulation/dynamics/Thrusters/thrusterDynamicEffector/thrusterDynamicEffector.html#thrusterdynamiceffector"><span class="std std-ref">C++ Module: thrusterDynamicEffector</span></a> could apply an external nozzle’s
+load at the hub before receiving its first mount pose. It could also combine parent and mount
+poses from different times, producing an incorrect moment arm. Nozzle telemetry could still
+report loads from the previous mount pose. The fix waits for a matching pair, samples both poses
+at spacecraft step boundaries and recomputes nozzle loads at publication (#1753). On affected
+releases, run the spacecraft, mount publisher and thruster set in that order at the same rate.
+Supply the initial pose before firing. For moving mounts, reconstruct instantaneous loads from
+the matched pose and thrust factor.</p></li>
+<li><p>With <code class="docutils literal notranslate"><span class="pre">updateOnly</span> <span class="pre">=</span> <span class="pre">False</span></code>, <a class="reference internal" href="../../Documentation/simulation/dynamics/Thrusters/thrusterDynamicEffector/thrusterDynamicEffector.html#thrusterdynamiceffector"><span class="std std-ref">C++ Module: thrusterDynamicEffector</span></a> (0.1.1 through 2.12.2) and
+<a class="reference internal" href="../../Documentation/simulation/dynamics/Thrusters/thrusterStateEffector/thrusterStateEffector.html#thrusterstateeffector"><span class="std std-ref">C++ Module: thrusterStateEffector</span></a> (2.1.4 through 2.12.2) applied the wrong sign to the force and
+torque from expelled momentum. The torque also used the thrust direction in place of the nozzle
+position and could vary with the choice of body axes. The fix uses the nozzle exit position and
+circular disk moments with a positive outward flow convention. For external mounts, treating the
+whole lever arm as rotating with the nozzle could also produce spurious loads. The fix uses the
+mount origin’s velocity and the arm from that origin to the exit. On affected releases, leave the
+nozzle and tank in update-only mode if neglecting these effects is acceptable.</p></li>
+<li><p>In releases 2.1.4 through 2.12.2, <a class="reference internal" href="../../Documentation/simulation/dynamics/Thrusters/thrusterStateEffector/thrusterStateEffector.html#thrusterstateeffector"><span class="std std-ref">C++ Module: thrusterStateEffector</span></a> could undercount separate firings
+because the thrust factor remained slightly positive after shutdown. The C++ firing counter now
+uses the same idle threshold as the minimum on-time check (#1753). On affected releases, count
+starts from the command history and recorded thrust factors.</p></li>
+</ul>
+</section>
+</section>
+<section id="environment-gravity-and-ephemerides">
+<h3>Environment, gravity, and ephemerides<a class="headerlink" href="#environment-gravity-and-ephemerides" title="Link to this heading"></a></h3>
+<section id="gravity-and-potential-energy">
+<h4>Gravity and potential energy<a class="headerlink" href="#gravity-and-potential-energy" title="Link to this heading"></a></h4>
+<ul class="simple">
+<li><p>The gravity effector advanced the planet orientation of a SPICE-driven planet with a first-order
+update of the matrix elements, which is not orthonormal and distorted even a point-mass field by
+a relative error of order <span class="math notranslate nohighlight">\((\omega\,\Delta t)^2\)</span>. The orientation is now advanced as a
+rotation about the planet angular velocity.</p></li>
+<li><p>In Basilisk 2.12.2 and earlier releases, rounding the spacecraft stage time at multi-year epochs
+could cause gravity to extrapolate a moving or rotating planet even when its ephemeris was
+written at that stage (#1750). Fixed Runge–Kutta stages now subtract the integer ephemeris
+timestamp from the stage tick before converting to seconds. On affected releases, start the
+simulation clock near zero and set the mission epoch separately.</p></li>
+<li><p>In releases 0.1.0 through 2.12.2, <a class="reference internal" href="../../Documentation/simulation/dynamics/_GeneralModuleFiles/gravityEffector.html#gravityeffector"><span class="std std-ref">C++ Module: gravityEffector</span></a> assumed that reversing the displacement
+from a perturbing body reverses its gravitational field (#1755). With a central body selected,
+this can introduce a spurious relative acceleration if the perturbing body has odd-degree
+spherical harmonics or an asymmetric polyhedral shape. The fix subtracts the perturbing body’s
+field evaluated at the central body. On affected releases, use a point-mass model for the
+perturbing body if the required accuracy permits it.</p></li>
+<li><p>In releases 2.2.1 through 2.12.2, <a class="reference internal" href="../../Documentation/simulation/dynamics/gravityEffector/sphericalHarmonicsGravityModel.html#sphericalharmonicsgravitymodel"><span class="std std-ref">C++ Module: sphericalHarmonicsGravityModel</span></a> accepted a <code class="docutils literal notranslate"><span class="pre">maxDeg</span></code>
+larger than its manually configured <code class="docutils literal notranslate"><span class="pre">cBar</span></code> or <code class="docutils literal notranslate"><span class="pre">sBar</span></code> tables, as well as rows with missing
+orders (#1682). Field evaluation could read outside coefficient storage and crash. Changing the
+degree after initialization could also exceed the recurrence storage, and repeated initialization
+appended caches instead of rebuilding them, potentially producing incorrect acceleration.
+Initialization now requires at least <code class="docutils literal notranslate"><span class="pre">maxDeg</span> <span class="pre">+</span> <span class="pre">1</span></code> rows in each table and at least <code class="docutils literal notranslate"><span class="pre">l</span> <span class="pre">+</span> <span class="pre">1</span></code>
+entries in each retained row <code class="docutils literal notranslate"><span class="pre">l</span></code>. It rebuilds all recurrence caches and invalidates failed
+attempts. Field evaluation raises <code class="docutils literal notranslate"><span class="pre">BasiliskError</span></code> for missing initialization, insufficient
+initialized degree, or incomplete coefficient storage. On affected versions, use the file loader
+with a supported degree or validate manual table dimensions, and create a fresh model when
+changing the degree. With the fix, correct rejected inputs and initialize successfully before
+evaluating the field again.</p></li>
+<li><p>In releases 2.1.4 through 2.12.2, polyhedral gravity summed the absolute values of face
+tetrahedral volumes (#1681). For a closed, outward-oriented body that is not star-shaped about
+its center of mass, this overestimates the volume and scales both acceleration and potential by
+the ratio of the true volume to the overestimated volume. For example, the fourteen-cube C-shaped
+body in the issue produces 14/18 of the correct field. The corrected
+<a class="reference internal" href="../../Documentation/simulation/dynamics/gravityEffector/polyhedralGravityModel.html#polyhedralgravitymodel"><span class="std std-ref">C++ Module: polyhedralGravityModel</span></a> sums signed contributions and rejects nonfinite or nonpositive
+totals. Initialization also clears cached facet and edge dyads on each attempt, allowing
+corrected meshes to be retried without retaining invalid or outdated gravity data. Consistently
+inward-oriented meshes must have their facet winding reversed before initialization. On affected
+versions, use a mesh that is star-shaped about its center of mass or upgrade to a version
+containing this fix. The shipped <code class="docutils literal notranslate"><span class="pre">eros007790.tab</span></code> mesh is unaffected by the volume correction.</p></li>
+<li><p>In Basilisk 2.12.2 and earlier affected versions, <a class="reference internal" href="../../Documentation/simulation/dynamics/gravityEffector/polyhedralGravityModel.html#polyhedralgravitymodel"><span class="std std-ref">C++ Module: polyhedralGravityModel</span></a> could read
+outside the vertex table or overrun edge storage on an open mesh (#1744). Validate shape files
+before loading them. Use one-based indices within the vertex table and a closed triangular
+surface with two distinct facets per edge. Initialization now checks both conditions.</p></li>
+<li><p>In Basilisk 2.12.2 and earlier affected releases, evaluating a loaded
+<a class="reference internal" href="../../Documentation/simulation/dynamics/gravityEffector/polyhedralGravityModel.html#polyhedralgravitymodel"><span class="std std-ref">C++ Module: polyhedralGravityModel</span></a> before initialization could crash the simulation. Acceleration and
+potential evaluations now raise <code class="docutils literal notranslate"><span class="pre">BasiliskError</span></code> until initialization succeeds. On affected
+releases, call <code class="docutils literal notranslate"><span class="pre">initializeParameters()</span></code> after loading or changing the mesh and check for
+success before evaluating the model. For a standalone factory body, call
+<code class="docutils literal notranslate"><span class="pre">body.initBody(moduleID)</span></code>.</p></li>
+</ul>
+</section>
+<section id="orbital-elements-tles-and-time">
+<h4>Orbital elements, TLEs, and time<a class="headerlink" href="#orbital-elements-tles-and-time" title="Link to this heading"></a></h4>
+<ul class="simple">
+<li><p><a class="reference internal" href="../../Documentation/architecture/utilities/keplerianOrbit.html#keplerianorbit"><span class="std std-ref">keplerianOrbit</span></a> returned incorrect eccentric and mean anomalies, lost the sign of the
+flight-path angle, and returned zero rates after construction or stale rates after <code class="docutils literal notranslate"><span class="pre">set_a()</span></code>
+(#1609). These outputs are now consistent with the current elliptic orbit. <code class="docutils literal notranslate"><span class="pre">set_mu()</span></code> now
+refreshes the derived state immediately, and <code class="docutils literal notranslate"><span class="pre">oe().rmag</span></code> reports the current radius instead of
+zero. Anomalies follow the <code class="docutils literal notranslate"><span class="pre">orbitalMotion.f2E()</span></code> and <code class="docutils literal notranslate"><span class="pre">E2M()</span></code> conventions without additional
+normalization to the interval from zero to two pi radians.</p></li>
+<li><p>Basilisk 2.12.2 omits a short-period longitude term in <code class="docutils literal notranslate"><span class="pre">clMeanOscMap</span></code> (issue
+<a class="reference external" href="https://github.com/AVSLab/basilisk/issues/1728">1728</a>). This biases the mapped argument of
+periapsis for eccentric orbits and can cause kilometer-scale position errors. The C and Python
+mappings, including checked and legacy paths, now include the term in both directions. Upgrade
+and recompute affected reference results, or apply the correction described in
+<a class="reference internal" href="../User/orbitalMotionMigration.html#meanoscshortperiodcorrection"><span class="std std-ref">Mean/osculating short-period longitude correction</span></a> to an older implementation. Circular inputs are unaffected by
+this omission. The theory’s first-order accuracy and critical-inclination limitations remain.</p></li>
+<li><p>In Basilisk 2.12.2, <code class="docutils literal notranslate"><span class="pre">astroFunctions.RV2OE</span></code> can return zero inclination for polar orbits, or
+zero/360-degree node, periapsis, or anomaly angles when a defining component or dot product is
+exactly zero (#1695). Roundoff in inverse-cosine arguments can also produce nonfinite angles. The
+function now tests the relevant vector magnitudes for undefined angles and clamps each
+inverse-cosine argument to <code class="docutils literal notranslate"><span class="pre">[-1,</span> <span class="pre">1]</span></code>. Its existing zero placeholders for singular angles are
+retained. These placeholders can discard orientation information for circular, equatorial, or
+radial states.</p></li>
+<li><p>In Basilisk 2.12.2, <code class="docutils literal notranslate"><span class="pre">astroFunctions.RV2OE</span></code> can return a zero semimajor axis for bound or
+unbound radial motion because radial orbits have unit eccentricity at every energy. It now uses
+specific orbital energy to compute the semimajor axis. Radial motion in any direction returns
+unit eccentricity even when the cross product is nonzero from roundoff. Angular momentum and
+energy are evaluated with at least double precision, including for integer and mixed-precision
+inputs. Both radial and nonradial states at escape energy within roundoff return <code class="docutils literal notranslate"><span class="pre">a</span> <span class="pre">=</span> <span class="pre">0</span></code> and
+<code class="docutils literal notranslate"><span class="pre">e</span> <span class="pre">=</span> <span class="pre">1</span></code>.</p></li>
+<li><p>In Basilisk 2.12.2, <code class="docutils literal notranslate"><span class="pre">astroFunctions.ephemeridesMeeus</span></code> evaluates the quadratic time coefficients
+for Saturn, Uranus, and Neptune as linear terms. Uranus and Neptune also use angular elements
+referred to the equinox of date, which introduces a frame mismatch with the other planets away
+from J2000.0. Both now use the mean ecliptic and equinox of J2000.0. The quadratic terms are
+corrected, and <code class="docutils literal notranslate"><span class="pre">computeCOE</span></code> now uses the fractional coefficients of the fifth-order equation of
+center in computing true anomaly.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">tleHandling.frame_bias()</span></code> reversed the GCRS to mean J2000 bias rotations and used the wrong
+sign of <span class="math notranslate nohighlight">\(\xi_0\)</span> (#1621). This shifted TLE initial states by about 1.3 m in LEO. The
+corrected TEME to J2000/ICRF conversion also applies to the new <a class="reference internal" href="../../Documentation/utilities/ommHandling.html#ommhandling"><span class="std std-ref">ommHandling</span></a> reader.</p></li>
+<li><p>In versions 2.8.28 through 2.12.2, <a class="reference internal" href="../../Documentation/utilities/tleHandling.html#tlehandling"><span class="std std-ref">tleHandling</span></a> rejected a file if any international
+designator was blank (line 1, columns 10–17), as in CelesTrak analyst objects (#1676). Omit the
+affected sets or backport the reader fix. The corrected reader leaves <code class="docutils literal notranslate"><span class="pre">launchDate=None</span></code>. The
+defaults <code class="docutils literal notranslate"><span class="pre">launchNo=1</span></code> and <code class="docutils literal notranslate"><span class="pre">pol=&quot;A&quot;</span></code> do not identify the actual launch. <a class="reference internal" href="../../Documentation/utilities/ommHandling.html#ommhandling"><span class="std std-ref">ommHandling</span></a>
+first became available during the 2.13 beta.</p></li>
+<li><p>In versions 2.8.28 through 2.12.2, <a class="reference internal" href="../../Documentation/utilities/tleHandling.html#tlehandling"><span class="std std-ref">tleHandling</span></a> <code class="docutils literal notranslate"><span class="pre">satTle2elem()</span></code> converted TLEs with
+ephemeris type 4 (SGP4-XP) using plain SGP4, which can produce incorrect states because those
+sets carry BTERM and AGOM in the B* and second-derivative columns. Unsupported sets now raise
+<code class="docutils literal notranslate"><span class="pre">ValueError</span></code> by default. With <code class="docutils literal notranslate"><span class="pre">on_error=&quot;skip&quot;</span></code>, they are skipped with a printed warning,
+while other readable sets are returned. If every attempted set fails in skip mode, the first
+error is raised. A file containing only otherwise valid type-4 sets raises <code class="docutils literal notranslate"><span class="pre">ValueError</span></code> in
+either mode. With an affected version, check column 63 of line 1 and exclude complete sets unless
+that field is blank, <code class="docutils literal notranslate"><span class="pre">0</span></code> or <code class="docutils literal notranslate"><span class="pre">2</span></code>. Changing a type-4 field to <code class="docutils literal notranslate"><span class="pre">0</span></code> or <code class="docutils literal notranslate"><span class="pre">2</span></code> does not convert
+SGP4-XP data to SGP4.</p></li>
+<li><p>In versions 2.8.28 through 2.12.2, <a class="reference internal" href="../../Documentation/utilities/tleHandling.html#tlehandling"><span class="std std-ref">tleHandling</span></a> could treat 3LE names starting with <code class="docutils literal notranslate"><span class="pre">1</span></code>
+or <code class="docutils literal notranslate"><span class="pre">2</span></code> as element lines and reject the whole file (#1676). Rename those satellites or file
+titles on affected versions. The reader now accepts those prefixes in names and 2LE titles and
+ignores trailing blank lines. It rejects recognizable orphaned elements, even with truncated
+headers or malformed catalog fields. Prefix intentional element-like titles with <code class="docutils literal notranslate"><span class="pre">0</span></code> and a
+space. That prefix is retained in <code class="docutils literal notranslate"><span class="pre">satName</span></code> for satellite names.</p></li>
+<li><p>In versions 2.8.28 through 2.12.2, one bad set could prevent <a class="reference internal" href="../../Documentation/utilities/tleHandling.html#tlehandling"><span class="std std-ref">tleHandling</span></a> from returning
+any valid sets. The default still raises the first error. To recover valid sets, call
+<code class="docutils literal notranslate"><span class="pre">satTle2elem(path,</span> <span class="pre">on_error=&quot;skip&quot;)</span></code>. This skips complete sets with validation or arithmetic
+errors, including epoch overflow and division by zero, and prints warnings. If all attempted sets
+fail, the first error is raised. File-level errors, including orphaned element lines, still
+reject the file.</p></li>
+</ul>
+</section>
+<section id="spice-and-chebyshev-ephemerides">
+<h4>SPICE and Chebyshev ephemerides<a class="headerlink" href="#spice-and-chebyshev-ephemerides" title="Link to this heading"></a></h4>
+<ul class="simple">
+<li><p><a class="reference internal" href="../../Documentation/simulation/environment/spiceInterface/spiceInterface.html#spiceinterface"><span class="std std-ref">C++ Module: spiceInterface</span></a> used elapsed TDB for GPS time, introducing millisecond errors in
+<code class="docutils literal notranslate"><span class="pre">GPSSeconds</span></code> and possible week-boundary errors in <code class="docutils literal notranslate"><span class="pre">GPSWeek</span></code> and <code class="docutils literal notranslate"><span class="pre">GPSRollovers</span></code> (#1612).
+<code class="docutils literal notranslate"><span class="pre">GPSSeconds</span></code> could overflow after GPS week 3550. The corrected calculation uses atomic time and
+returns zero GPS outputs with a warning for starts before the GPS epoch. <code class="docutils literal notranslate"><span class="pre">JulianDateCurrent</span></code> is
+no longer quantized to 1e-7 day. It stays at the following midnight throughout an inserted leap
+second, as in SPICE.</p></li>
+<li><p>In Basilisk 2.12.2, <a class="reference internal" href="../../Documentation/simulation/environment/spiceInterface/spiceInterface.html#spiceinterface"><span class="std std-ref">C++ Module: spiceInterface</span></a> could round seconds just below 60 in a linked
+<code class="docutils literal notranslate"><span class="pre">epochInMsg</span></code> up to 60 and terminate the process during initialization (#1686). On affected
+releases, leave the epoch message unlinked and supply the full fractional seconds in a valid
+<code class="docutils literal notranslate"><span class="pre">UTCCalInit</span></code> string. The fix preserves sub-microsecond input precision at the minute boundary
+and raises a catchable <code class="docutils literal notranslate"><span class="pre">BasiliskError</span></code> when SPICE rejects an epoch.</p></li>
+<li><p>In Basilisk 2.12.x, multi-knot <a class="reference internal" href="../../Documentation/simulation/environment/spiceInterface/spiceInterface.html#spiceinterface"><span class="std std-ref">C++ Module: spiceInterface</span></a> orientation fits could err by up to 180
+degrees when the body turned more than half a revolution across the fit (#1688). Knot spacing
+above about 104.25 days could also produce nonfinite orientation and rate. On affected releases,
+use shorter intervals that keep the angular travel across the entire stencil well below 180
+degrees, or use exact SPICE orientation with coverage at each requested time. The fix supports
+long orientation intervals and uses an exact query when even the local pair is ambiguous.</p></li>
+<li><p>In Basilisk 2.12.x, <a class="reference internal" href="../../Documentation/simulation/environment/spiceInterface/spiceInterface.html#spiceinterface"><span class="std std-ref">C++ Module: spiceInterface</span></a> position reconstruction could return nonfinite position
+and velocity for knot intervals longer than <span class="math notranslate nohighlight">\(2^{53}\)</span> nanoseconds (about 104.25 days). The
+fix uses the configured interval in seconds for each knot query. On affected releases, use a
+shorter position knot interval or exact SPICE position queries.</p></li>
+<li><p>In Basilisk 2.12.2, <a class="reference internal" href="../../Documentation/fswAlgorithms/transDetermination/chebyPosEphem/chebyPosEphem.html#chebyposephem"><span class="std std-ref">C Module: chebyPosEphem</span></a> falls back to record zero when no record covers the
+requested ephemeris time. With multiple records, times after the last interval or in a gap can
+therefore return position and velocity from the wrong endpoint (#1685). The fix selects the
+nearest configured interval endpoint, ignores unused slots, and retains array-order priority for
+overlaps and equal-distance ties. On affected versions, keep requested times within configured
+coverage or load only the intended record into slot zero before resetting and evaluating the
+module.</p></li>
+<li><p>In Basilisk 2.12.2, reconfiguring <a class="reference internal" href="../../Documentation/fswAlgorithms/transDetermination/chebyPosEphem/chebyPosEphem.html#chebyposephem"><span class="std std-ref">C Module: chebyPosEphem</span></a> with a different coefficient count and
+resetting it can retain derivative coefficients from the previous fit, producing incorrect
+velocity while position remains correct (#1687). The fix clears each record’s velocity
+coefficient cache before rebuilding it. On affected versions, create a new module instance or
+explicitly zero every record’s <code class="docutils literal notranslate"><span class="pre">velChebyCoeff</span></code> array before resetting the module.</p></li>
+</ul>
+</section>
+<section id="atmosphere-magnetic-fields-and-radiation">
+<h4>Atmosphere, magnetic fields, and radiation<a class="headerlink" href="#atmosphere-magnetic-fields-and-radiation" title="Link to this heading"></a></h4>
+<ul class="simple">
+<li><p>The atmosphere, wind, magnetic field, eclipse, and solar flux modules can use the previous
+spacecraft state, delaying entry into and exit from shadow by a step. To evaluate geometry at
+mid-step, run the module before the spacecraft at the same period and enable
+<code class="docutils literal notranslate"><span class="pre">setExtrapolateScStateToStepMidpoint(True)</span></code>. Extrapolation is off by default and requires
+matching write intervals.</p></li>
+<li><p>Atmospheric drag still has a second-order step-size error when the atmosphere is sampled once per
+integration step. Reduce the step size to check convergence.</p></li>
+<li><p><a class="reference internal" href="../../Documentation/simulation/environment/MsisAtmosphere/msisAtmosphere.html#msisatmosphere"><span class="std std-ref">C++ Module: msisAtmosphere</span></a> defaults to spherical altitude, mean solar time, and daily Ap, so storm
+responses can follow the daily average. Use <code class="docutils literal notranslate"><span class="pre">setPlanetPolarRadius()</span></code> for oblate geometry,
+<code class="docutils literal notranslate"><span class="pre">setUseApparentSolarTime(True)</span></code> for apparent solar time, and <code class="docutils literal notranslate"><span class="pre">setUseApHistory(True)</span></code> for the
+three-hour Ap history.</p></li>
+<li><p>The use of local <code class="docutils literal notranslate"><span class="pre">mktime</span></code> in <a class="reference internal" href="../../Documentation/simulation/environment/MsisAtmosphere/msisAtmosphere.html#msisatmosphere"><span class="std std-ref">C++ Module: msisAtmosphere</span></a>, <a class="reference internal" href="../../Documentation/simulation/environment/_GeneralModuleFiles/windBase.html#windbase"><span class="std std-ref">C++ Module: windBase</span></a>, <a class="reference internal" href="../../Documentation/simulation/environment/_GeneralModuleFiles/magneticFieldBase.html#magneticfieldbase"><span class="std std-ref">C++ Module: magneticFieldBase</span></a>,
+and <a class="reference internal" href="../../Documentation/simulation/environment/magneticFieldWMM/magneticFieldWMM.html#magneticfieldwmm"><span class="std std-ref">C++ Module: magneticFieldWMM</span></a> could shift local solar time by an hour when a simulation crossed a
+daylight saving transition. Epoch conversion now uses UTC.</p></li>
+<li><p>In Basilisk 2.12.2, <a class="reference internal" href="../../Documentation/simulation/environment/MsisAtmosphere/msisAtmosphere.html#msisatmosphere"><span class="std std-ref">C++ Module: msisAtmosphere</span></a> can change its epoch on repeated initialization when
+<code class="docutils literal notranslate"><span class="pre">epochDoy</span></code> is greater than 31, producing different density and temperature outputs for
+otherwise identical inputs (#1697). Changing the day or reverting to the default epoch can also
+retain the previous month or year. The module now rebuilds the complete default epoch before
+applying <code class="docutils literal notranslate"><span class="pre">epochDoy</span></code>. For affected releases, supply an explicit <code class="docutils literal notranslate"><span class="pre">epochInMsg</span></code>. This path
+already reconstructs the epoch on each reset and retains precedence over <code class="docutils literal notranslate"><span class="pre">epochDoy</span></code>.</p></li>
+<li><p>In Basilisk 2.12.x, <code class="docutils literal notranslate"><span class="pre">readAtmTable</span></code> skipped the surface row in the nominal Venus, Uranus, Titan,
+and Jupiter GRAM CSV files. <a class="reference internal" href="../../Documentation/simulation/environment/TabularAtmosphere/tabularAtmosphere.html#tabularatmosphere"><span class="std std-ref">C++ Module: tabularAtmosphere</span></a> then returned zero density and temperature
+below the first retained row. It also returned zeros exactly at the highest altitude of any
+table. The fix retains the surface row and returns the final row at its altitude (#1698). On
+affected releases, load all numeric rows directly and use the final row’s values when querying
+the exact upper endpoint.</p></li>
+<li><p>In Basilisk 2.12.x, Boolean or nonfinite samples in custom Venus, Uranus, Titan, and Jupiter GRAM
+CSVs could propagate into the model output. On affected releases, check that height, density, and
+temperature contain only finite numbers before loading a profile. The updated readers reject
+these invalid samples (#1698).</p></li>
+<li><p>In Basilisk 2.12.2 and earlier, malformed WMM coefficient records could reuse values from a
+preceding line and silently change the computed magnetic field. Negative degree/order indices
+could write outside coefficient arrays, and oversized integers could wrap into valid indices
+(#1691). The WMM reader now validates integer conversions, parsed fields, and index bounds, and
+failed loads release the partial model and stop initialization. On affected releases, use an
+unmodified official WMM coefficient file and validate any custom file before loading it.</p></li>
+<li><p>The C <code class="docutils literal notranslate"><span class="pre">debyeLength()</span></code> utility could read beyond its lookup arrays for altitudes from 2,000 km
+through 30,000 km, producing undefined results such as NaN (#1581). The interval search now
+includes the final table endpoint and returns the intended constant value of 0.0396 m throughout
+this range. NaN altitudes could also trigger an out-of-bounds read. They now produce an error
+diagnostic and return NaN before interpolation.</p></li>
+<li><p><a class="reference internal" href="../../Documentation/simulation/environment/dentonFluxModel/dentonFluxModel.html#dentonfluxmodel"><span class="std std-ref">C++ Module: dentonFluxModel</span></a> in Basilisk 2.12.2 reads beyond its local-time table between 23 h and 24
+h, producing incorrect electron and ion fluxes and a discontinuity at midnight (#1692). At
+whole-hour local times, it also selects the lower energy bin instead of interpolating in energy
+(#1693). The fixes wrap local time and table lookups at midnight and restore whole-hour energy
+interpolation. Recompute affected flux histories with the corrected module. The model data files
+and configuration are unchanged.</p></li>
+<li><p>In Basilisk 2.12.2, <a class="reference internal" href="../../Documentation/simulation/environment/dentonFluxModel/dentonFluxModel.html#dentonfluxmodel"><span class="std std-ref">C++ Module: dentonFluxModel</span></a> does not check numeric reads from its electron and ion
+data files. Truncated or malformed files can leave table entries uninitialized or retain values
+from an earlier load, producing incorrect fluxes without an error (#1694). Initialization now
+checks every required value, including unused statistics, and raises <code class="docutils literal notranslate"><span class="pre">BasiliskError</span></code> with the
+file path and value number on failure. On affected versions, use complete, unmodified Denton data
+files and replace any damaged copies.</p></li>
+<li><p>In Basilisk 2.12.2, <a class="reference internal" href="../../Documentation/simulation/environment/dentonFluxModel/dentonFluxModel.html#dentonfluxmodel"><span class="std std-ref">C++ Module: dentonFluxModel</span></a> accepts 41 through 50 output energies despite having
+space for only 40 in its internal energy array. These counts cause out-of-bounds accesses and
+incorrect output energies and fluxes. A count of zero also reaches an integer division by zero.
+The internal output-energy array now matches the flux message capacity, and initialization
+rejects counts outside 1 through 50. On affected versions, use 1 through 40 output energies.</p></li>
+<li><p>The <a class="reference internal" href="../../Documentation/simulation/environment/eclipse/eclipse.html#eclipse"><span class="std std-ref">C++ Module: eclipse</span></a> module returned the occulted fraction <span class="math notranslate nohighlight">\((b/a)^2\)</span> of the solar disk
+instead of the visible fraction <span class="math notranslate nohighlight">\(1 - (b/a)^2\)</span> when the disk of the occulting body lies
+entirely inside the solar disk, where <span class="math notranslate nohighlight">\(a\)</span> and <span class="math notranslate nohighlight">\(b\)</span> are the apparent radii of the Sun
+and the body (#1615). The same formula in <code class="docutils literal notranslate"><span class="pre">PlanetRadiationBase</span></code>, used by <a class="reference internal" href="../../Documentation/simulation/environment/albedo/albedo.html#albedo"><span class="std std-ref">C++ Module: albedo</span></a> and
+<a class="reference internal" href="../../Documentation/simulation/environment/earthRadiationModel/earthRadiationModel.html#earthradiationmodel"><span class="std std-ref">C++ Module: earthRadiationModel</span></a>, was also corrected, even though that case is not reached for patches
+on the planet surface.</p></li>
+<li><p>In Basilisk 2.11.x and 2.12.x, <a class="reference internal" href="../../Documentation/simulation/environment/albedo/albedo.html#albedo"><span class="std std-ref">C++ Module: albedo</span></a> and <a class="reference internal" href="../../Documentation/simulation/environment/earthRadiationModel/earthRadiationModel.html#earthradiationmodel"><span class="std std-ref">C++ Module: earthRadiationModel</span></a> shifted grids with an
+odd number of rows half a cell north, omitting polar area and underestimating infrared flux over
+the poles. An odd number of columns shifted map values half a cell east. Earlier <a class="reference internal" href="../../Documentation/simulation/environment/albedo/albedo.html#albedo"><span class="std std-ref">C++ Module: albedo</span></a>
+releases, including 1.8.1 and 2.10.2, left the last latitude or longitude coordinate at zero when
+its count was odd. On affected releases, use even latitude and longitude counts and resample
+odd-sized albedo maps to an even number of rows and columns (#1701).</p></li>
+<li><p>The <a class="reference internal" href="../../Documentation/simulation/dynamics/facetSRPDynamicEffector/facetSRPDynamicEffector.html#facetsrpdynamiceffector"><span class="std std-ref">C++ Module: facetSRPDynamicEffector</span></a> module used a solar flux of 1368 W/m<sup>2</sup> at 1 AU, while
+<a class="reference internal" href="../../Documentation/simulation/dynamics/RadiationPressure/radiationPressure.html#radiationpressure"><span class="std std-ref">C++ Module: radiationPressure</span></a> uses 1361 W/m<sup>2</sup>. Both now use <code class="docutils literal notranslate"><span class="pre">SOLAR_FLUX_EARTH</span></code>.</p></li>
+</ul>
+</section>
+<section id="ground-access-and-visibility">
+<h4>Ground access and visibility<a class="headerlink" href="#ground-access-and-visibility" title="Link to this heading"></a></h4>
+<ul class="simple">
+<li><p><a class="reference internal" href="../../Documentation/simulation/environment/groundLocation/groundLocation.html#groundlocation"><span class="std std-ref">C++ Module: groundLocation</span></a>, <a class="reference internal" href="../../Documentation/simulation/environment/stripLocation/stripLocation.html#striplocation"><span class="std std-ref">C++ Module: stripLocation</span></a>, and <a class="reference internal" href="../../Documentation/simulation/environment/groundMapping/groundMapping.html#groundmapping"><span class="std std-ref">C++ Module: groundMapping</span></a> mixed planet-fixed angular
+velocity with inertial vectors for tilted spin axes (#1605). Ground locations and mapping points
+also omitted planet translation (#1606). The corrected <code class="docutils literal notranslate"><span class="pre">v_BL_L</span></code>, <code class="docutils literal notranslate"><span class="pre">range_dot</span></code>, <code class="docutils literal notranslate"><span class="pre">az_dot</span></code>, and
+<code class="docutils literal notranslate"><span class="pre">el_dot</span></code> account for rotation and translation in a common frame.</p></li>
+<li><p><a class="reference internal" href="../../Documentation/simulation/environment/groundMapping/groundMapping.html#groundmapping"><span class="std std-ref">C++ Module: groundMapping</span></a> used an uninitialized planet-fixed to south-east-zenith (SEZ) rotation,
+corrupting reported relative positions, velocities, azimuths, and rates. It now builds the
+rotation at each point and populates <code class="docutils literal notranslate"><span class="pre">rHat_LP_N</span></code>. <a class="reference internal" href="../../Documentation/simulation/environment/stripLocation/stripLocation.html#striplocation"><span class="std std-ref">C++ Module: stripLocation</span></a> now copies the computed
+SEZ velocity into <code class="docutils literal notranslate"><span class="pre">v_BL_L</span></code>, which previously stayed zero (#1607).</p></li>
+<li><p>The moving <a class="reference internal" href="../../Documentation/simulation/environment/stripLocation/stripLocation.html#striplocation"><span class="std std-ref">C++ Module: stripLocation</span></a> target retained its acquisition velocity after completion. Its
+velocity relative to the planet now falls to zero at the endpoint. The reported <code class="docutils literal notranslate"><span class="pre">v_BL_L</span></code>,
+<code class="docutils literal notranslate"><span class="pre">az_dot</span></code>, and <code class="docutils literal notranslate"><span class="pre">el_dot</span></code> include local frame rotation along the strip. This rotation leaves
+range rate unchanged.</p></li>
+<li><p><a class="reference internal" href="../../Documentation/simulation/environment/groundLocation/groundLocation.html#groundlocation"><span class="std std-ref">C++ Module: groundLocation</span></a> and <a class="reference internal" href="../../Documentation/simulation/environment/groundMapping/groundMapping.html#groundmapping"><span class="std std-ref">C++ Module: groundMapping</span></a> could divide by zero or produce large angular
+rates for a spacecraft directly overhead. All three ground access modules now zero <code class="docutils literal notranslate"><span class="pre">azimuth</span></code>,
+<code class="docutils literal notranslate"><span class="pre">az_dot</span></code>, and <code class="docutils literal notranslate"><span class="pre">el_dot</span></code> at zenith while preserving resolvable offsets. The check accounts for
+both distant-origin quantization and local frame roundoff.</p></li>
+<li><p><a class="reference internal" href="../../Documentation/simulation/environment/spacecraftLocation/spacecraftLocation.html#spacecraftlocation"><span class="std std-ref">C++ Module: spacecraftLocation</span></a> formed its Sun direction from the inertial origin and its viewing
+direction from the primary spacecraft center instead of the configured body-fixed location.
+Illumination and viewing angles for translated or offset locations are corrected in 2.13.0
+(#864). NaN <code class="docutils literal notranslate"><span class="pre">glareThreshold</span></code> values are now rejected during initialization rather than silently
+bypassing glare rejection.</p></li>
+</ul>
+</section>
+</section>
+<section id="sensors-and-flight-software">
+<h3>Sensors and flight software<a class="headerlink" href="#sensors-and-flight-software" title="Link to this heading"></a></h3>
+<section id="guidance-and-maneuvers">
+<h4>Guidance and maneuvers<a class="headerlink" href="#guidance-and-maneuvers" title="Link to this heading"></a></h4>
+<ul class="simple">
+<li><p>The classical orbital-element choice in <a class="reference internal" href="../../Documentation/fswAlgorithms/formationFlying/formationBarycenter/formationBarycenter.html#formationbarycenter"><span class="std std-ref">C++ Module: formationBarycenter</span></a>, including the implementation
+in tagged release 2.12.0, can place a reference far from a compact near-circular formation
+because separately averaged classical angles are singular (#1656). This choice remains unchanged
+for compatibility. Select the new prograde or retrograde mean-longitude equinoctial option for
+supported elliptic formations, or use the existing Cartesian method when a physical center of
+mass is required. Each equinoctial representation excludes one equatorial pole. Non-elliptic
+inputs and undefined circular-mean longitudes are rejected rather than silently falling back.</p></li>
+<li><p><a class="reference internal" href="../../Documentation/fswAlgorithms/attGuidance/celestialTwoBodyPoint/celestialTwoBodyPoint.html#celestialtwobodypoint"><span class="std std-ref">C Module: celestialTwoBodyPoint</span></a> mixed reference-frame angular-rate components with inertial-frame
+basis-vector derivatives when computing <code class="docutils literal notranslate"><span class="pre">domega_RN_N</span></code> (#1618). The resulting angular
+acceleration was incorrect for general reference motion, including the single-body fallback. The
+zero-valued geometric terms are now omitted. The reference attitude and angular rate are
+unchanged.</p></li>
+<li><p>In Basilisk 2.12.2, <a class="reference internal" href="../../Documentation/fswAlgorithms/attGuidance/waypointReference/waypointReference.html#waypointreference"><span class="std std-ref">C++ Module: waypointReference</span></a> retains its end-of-file flag after reinitialization,
+causing subsequent runs to hold an early waypoint instead of advancing through the file (#1690).
+Repeated resets also leak file streams, and destruction before the first file-open attempt can
+dereference an uninitialized pointer. Reset now clears the end-of-file flag and replaces an owned
+file stream. Destruction safely releases that stream. For affected releases, use a fresh,
+successfully initialized module for each run to avoid stale playback state.</p></li>
+<li><p>In Basilisk 2.12.2, <a class="reference internal" href="../../Documentation/fswAlgorithms/attGuidance/constrainedAttitudeManeuver/constrainedAttitudeManeuver.html#constrainedattitudemaneuver"><span class="std std-ref">C++ Module: constrainedAttitudeManeuver</span></a> can overrun fixed arrays or use
+uninitialized endpoints when the grid has no free node (#1703, #1704). On that release, set
+<code class="docutils literal notranslate"><span class="pre">2</span> <span class="pre">&lt;=</span> <span class="pre">N</span> <span class="pre">&lt;=</span> <span class="pre">20</span></code> before each grid build, limit each boresight list to ten entries, and check that
+the grid has distinct, usable endpoints. The planner now validates these limits and reports
+endpoint selection failures before search.</p></li>
+<li><p>In 2.12.2, an incomplete search, stale inputs, or an MRP shadow change can produce a partial,
+nonfinite, or unnecessarily long reference. Resetting after time zero can skip part of the
+maneuver. On that release, start at simulation time zero, supply written inputs, and verify the
+final attitude, endpoint rates, and angular travel before using the reference. The planner now
+checks search completion and fitted motion and times the maneuver from reset. Cone clearance
+between waypoints still requires a separate check, as described in the
+<a class="reference internal" href="../../Documentation/fswAlgorithms/attGuidance/constrainedAttitudeManeuver/constrainedAttitudeManeuver.html#constrainedattitudemaneuver"><span class="std std-ref">C++ Module: constrainedAttitudeManeuver</span></a> User Guide. The default distance heuristic can still select a
+longer grid path. Set <code class="docutils literal notranslate"><span class="pre">costFcnType</span> <span class="pre">=</span> <span class="pre">0</span></code> and <code class="docutils literal notranslate"><span class="pre">useShortestPath</span> <span class="pre">=</span> <span class="pre">True</span></code> to obtain minimum
+accumulated MRP edge distance on the generated graph, at the cost of potentially more node
+expansions (#1726). This option does not minimize fitted control effort or guarantee continuous
+cone clearance.</p></li>
+<li><p>In Basilisk 1.7.2 through 2.12.2, <a class="reference internal" href="../../Documentation/fswAlgorithms/formationFlying/spacecraftReconfig/spacecraftReconfig.html#spacecraftreconfig"><span class="std std-ref">C Module: spacecraftReconfig</span></a> rounded the per-thruster half-burn
+duration down to whole seconds when checking for ignition (#1718). This could delay the command
+and release the burn attitude before the commanded pulse ended. A plan created at simulation time
+zero also ran one task interval late because its clock discarded the first interval. On affected
+releases, remove the integer cast on <code class="docutils literal notranslate"><span class="pre">thrustOnTime</span></code> in all three burn-start checks and change
+their comparisons from <code class="docutils literal notranslate"><span class="pre">&lt;</span></code> to <code class="docutils literal notranslate"><span class="pre">&lt;=</span></code> so a tick exactly at ignition fires on time. Backport the
+clock fix to measure from the integer planning epoch. This also prevents accumulated roundoff
+from delaying ignition after repeated fractional-second updates. In Basilisk 2.8.0 through
+2.12.2, a gap of more than about 104 days between updates could also stall an active plan. On
+those releases, reset the module when reactivating it after such a gap to build a fresh plan from
+the current navigation inputs. On affected releases, also reset before resuming if a scheduled
+burn window has passed. Otherwise the module can command the missed impulse at the wrong orbital
+position.</p></li>
+<li><p>In Basilisk 2.7.0 through 2.12.2, <a class="reference internal" href="../../examples/scenarioFormationReconfig.html#scenarioformationreconfig"><span class="std std-ref">scenarioFormationReconfig</span></a> could repeatedly warn about an
+unwritten thruster command before the first burn. Its attitude-error plot also began with an
+unwritten sample and then showed the previous flight software update. Remove the unused
+thruster-command and attitude-reference recorders and schedule the attitude-error recorder on the
+flight software task after <a class="reference internal" href="../../Documentation/fswAlgorithms/attGuidance/attTrackingError/attTrackingError.html#atttrackingerror"><span class="std std-ref">C Module: attTrackingError</span></a>.</p></li>
+<li><p><a class="reference internal" href="../../Documentation/fswAlgorithms/effectorInterfaces/thrForceMapping/thrForceMapping.html#thrforcemapping"><span class="std std-ref">C Module: thrForceMapping</span></a> compared torques in different frames. Rotating or reordering the control
+axes could therefore change <code class="docutils literal notranslate"><span class="pre">outTorqAngErr</span></code>, the <code class="docutils literal notranslate"><span class="pre">angErrThresh</span></code> scaling decision, and the
+commanded forces (#1658). Both torques now use body components. Use orthogonal control axes.</p></li>
+<li><p><a class="reference internal" href="../../Documentation/fswAlgorithms/effectorInterfaces/thrForceMapping/thrForceMapping.html#thrforcemapping"><span class="std std-ref">C Module: thrForceMapping</span></a> could reverse a thruster’s sign during a second solve and produce positive
+commands while off-pulsing. The fallback now minimizes controlled torque error and then force
+norm over all configured thrusters, without cycling at zero-force boundaries. It clamps
+roundoff-sized positive commands to zero and preserves valid allocations and the existing
+<code class="docutils literal notranslate"><span class="pre">angErrThresh</span></code> policy.</p></li>
+<li><p>In Basilisk 2.12.2, <a class="reference internal" href="../../Documentation/fswAlgorithms/effectorInterfaces/thrMomentumDumping/thrMomentumDumping.html#thrmomentumdumping"><span class="std std-ref">C Module: thrMomentumDumping</span></a> could delay a dump by one control period after an
+initial update at time zero. The first update now starts the control clock at any epoch (#1751).
+On affected releases, allow an extra startup period before requesting a dump.</p></li>
+</ul>
+</section>
+<section id="lambert-transfers">
+<h4>Lambert transfers<a class="headerlink" href="#lambert-transfers" title="Link to this heading"></a></h4>
+<ul class="simple">
+<li><p><a class="reference internal" href="../../Documentation/fswAlgorithms/orbitControl/lambertSolver/lambertSolver.html#lambertsolver"><span class="std std-ref">C++ Module: lambertSolver</span></a> silently returned invalid solutions for unknown <code class="docutils literal notranslate"><span class="pre">solverMethod</span></code> values. The
+message now carries the selection as a raw integer, and values other than <code class="docutils literal notranslate"><span class="pre">IZZO</span></code> (0) or
+<code class="docutils literal notranslate"><span class="pre">GOODING</span></code> (1) raise <code class="docutils literal notranslate"><span class="pre">BasiliskError</span></code> before conversion to the internal enum or publication of
+a new output. Corrected requests recover without resetting the module, and zero-initialized
+messages retain the Izzo default.</p></li>
+<li><p><a class="reference internal" href="../../Documentation/fswAlgorithms/orbitControl/lambertSolver/lambertSolver.html#lambertsolver"><span class="std std-ref">C++ Module: lambertSolver</span></a> could accept invalid times, gravity, or endpoint vectors. Supply finite
+positive flight time and gravity, finite nonzero endpoints, and a finite
+<code class="docutils literal notranslate"><span class="pre">setAlignmentThreshold</span></code> value strictly between 0 and 90 degrees. Invalid inputs raise
+<code class="docutils literal notranslate"><span class="pre">BasiliskError</span></code>. A rejected threshold leaves the previous setting intact. Parallel and
+antiparallel endpoints clear both solution and performance slots for that update. Later valid
+requests can recover without reset. The alignment check avoids spurious <code class="docutils literal notranslate"><span class="pre">FE_INVALID</span></code> on
+Windows.</p></li>
+<li><p>The Izzo method in <a class="reference internal" href="../../Documentation/fswAlgorithms/orbitControl/lambertSolver/lambertSolver.html#lambertsolver"><span class="std std-ref">C++ Module: lambertSolver</span></a> used an incorrect exponent for its intermediate
+zero-revolution starter, producing a negative guess for a positive root. The corrected
+logarithmic interpolation is continuous at both ends of the interval and reduces unnecessary
+safeguarded iterations. Some transfers near the parabolic boundary previously exceeded the
+default <a class="reference internal" href="../../Documentation/fswAlgorithms/orbitControl/lambertValidator/lambertValidator.html#lambertvalidator"><span class="std std-ref">C++ Module: lambertValidator</span></a> iteration limit despite converging to a valid root. The Python
+test reference uses the corrected exponent as well and safely refines starters at the parabolic
+boundary without producing NaN results.</p></li>
+<li><p>The Gooding method in <a class="reference internal" href="../../Documentation/fswAlgorithms/orbitControl/lambertSolver/lambertSolver.html#lambertsolver"><span class="std std-ref">C++ Module: lambertSolver</span></a> could return the same multi-revolution transfer in
+both valid solution slots, losing the other orbit (#1651). The initial guesses now use consistent
+minimum-time data and corrected branch formulas. A safeguarded minimum-time search also prevents
+divergence for transfers close to a full revolution, which could produce nonfinite velocities
+marked valid. Both methods return the coalesced orbit in both slots at the minimum time, within
+floating-point roundoff. Users of older releases can select <code class="docutils literal notranslate"><span class="pre">IZZO</span></code> to avoid the reported
+Gooding duplicate-solution issue.</p></li>
+<li><p><a class="reference internal" href="../../Documentation/fswAlgorithms/orbitControl/lambertSolver/lambertSolver.html#lambertsolver"><span class="std std-ref">C++ Module: lambertSolver</span></a> could mark unconverged roots as valid on short transfers or near the
+multi-revolution minimum time. Both searches now require finite results, a small final step, and
+a small flight-time residual. Failed branches publish zero velocities and clear their validity
+flags. Check each flag before using a result. Requests beyond numerical resolution can still be
+rejected.</p></li>
+</ul>
+</section>
+<section id="sensors-and-navigation-filters">
+<h4>Sensors and navigation filters<a class="headerlink" href="#sensors-and-navigation-filters" title="Link to this heading"></a></h4>
+<ul class="simple">
+<li><p><a class="reference internal" href="../../Documentation/simulation/sensors/imuSensor/imuSensor.html#imusensor"><span class="std std-ref">C++ Module: imuSensor</span></a> rotated all prior accumulated delta-v using the current and previous attitudes.
+Attitude changes could therefore introduce spurious <code class="docutils literal notranslate"><span class="pre">DVFramePlatform</span></code> measurements (#1619). The
+module now differences the inertial <code class="docutils literal notranslate"><span class="pre">TotalAccumDV_CN_N</span></code> from <a class="reference internal" href="../../Documentation/simulation/dynamics/spacecraft/spacecraft.html#spacecraft"><span class="std std-ref">C++ Module: spacecraft</span></a> and accounts for
+sensor velocity relative to the center of mass. Reset clears the previous sample so the next
+output is zero.</p></li>
+<li><p>In Basilisk 2.12.1 and 2.12.2, the <code class="docutils literal notranslate"><span class="pre">sensorThermal</span></code> module overestimates emitted radiative power
+by about 1.59% at a given temperature, surface area, and emissivity. The correction uses the
+CODATA Stefan-Boltzmann constant. See
+<a class="reference external" href="https://github.com/AVSLab/basilisk/issues/1741">issue #1741</a>.</p></li>
+<li><p>The <a class="reference internal" href="../../Documentation/fswAlgorithms/sensorInterfaces/TAMSensorData/tamComm.html#tamcomm"><span class="std std-ref">C Module: tamComm</span></a> summary in the Basilisk 2.12.2 documentation incorrectly names
+<a class="reference internal" href="../../Documentation/architecture/msgPayloadDefC/TAMSensorBodyMsgPayload.html#tamsensorbodymsgpayload"><span class="std std-ref">TAMSensorBodyMsgPayload</span></a> as its input type. The corrected summary identifies
+<a class="reference internal" href="../../Documentation/architecture/msgPayloadDefC/TAMSensorMsgPayload.html#tamsensormsgpayload"><span class="std std-ref">TAMSensorMsgPayload</span></a> as the input through <code class="docutils literal notranslate"><span class="pre">tamInMsg</span></code> and <a class="reference internal" href="../../Documentation/architecture/msgPayloadDefC/TAMSensorBodyMsgPayload.html#tamsensorbodymsgpayload"><span class="std std-ref">TAMSensorBodyMsgPayload</span></a>
+as the output through <code class="docutils literal notranslate"><span class="pre">tamOutMsg</span></code>. The module interface and behavior are unchanged (#1743).</p></li>
+<li><p>A buffer overflow in <a class="reference internal" href="../../Documentation/fswAlgorithms/attDetermination/headingSuKF/headingSuKF.html#headingsukf"><span class="std std-ref">C Module: headingSuKF</span></a> covariance updates and invalid zero-noise sampling in
+<a class="reference internal" href="../../Documentation/simulation/sensors/hingedRigidBodyMotorSensor/hingedRigidBodyMotorSensor.html#hingedrigidbodymotorsensor"><span class="std std-ref">C++ Module: hingedRigidBodyMotorSensor</span></a> are fixed. Both defects affected Debug and Release builds.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">scenarioSmallBodyNav</span></code> supplied an 18-element state to the 12-state <a class="reference internal" href="../../Documentation/fswAlgorithms/smallBodyNavigation/smallBodyNavEKF/smallBodyNavEKF.html#smallbodynavekf"><span class="std std-ref">C++ Module: smallBodyNavEKF</span></a>,
+causing Debug builds to abort. The example now supplies 12 elements. Invalid state and matrix
+dimensions raise <code class="docutils literal notranslate"><span class="pre">BasiliskError</span></code> in Python during reset or update.</p></li>
+<li><p>In Basilisk 2.12.2, <a class="reference internal" href="../../Documentation/fswAlgorithms/smallBodyNavigation/smallBodyNavEKF/smallBodyNavEKF.html#smallbodynavekf"><span class="std std-ref">C++ Module: smallBodyNavEKF</span></a> could start with unwritten inputs, accept early and
+late timestamps whose errors canceled, or correct twice at one epoch (#1751). Initialize all
+inputs, run the three measurement producers together before the filter, and schedule it once per
+epoch. The filter now waits for all required writes, checks each timestamp, and skips repeated
+updates.</p></li>
+<li><p>In Basilisk 2.12.2, <a class="reference internal" href="../../Documentation/fswAlgorithms/smallBodyNavigation/smallBodyNavEKF/smallBodyNavEKF.html#smallbodynavekf"><span class="std std-ref">C++ Module: smallBodyNavEKF</span></a> reused earlier state transitions and discarded
+predicted covariance when a correction was skipped. This could distort the uncertainty and the
+weight of subsequent measurements. The filter now retains each prediction and computes a new
+transition for each interval (#1751). Use the corrected filter for simulations with intermittent
+measurements.</p></li>
+<li><p>In Basilisk 2.12.2, a propagation interval greater than <span class="math notranslate nohighlight">\(2^{53}\)</span> nanoseconds could cause
+<a class="reference internal" href="../../Documentation/fswAlgorithms/smallBodyNavigation/smallBodyNavEKF/smallBodyNavEKF.html#smallbodynavekf"><span class="std std-ref">C++ Module: smallBodyNavEKF</span></a> to publish nonfinite estimates. The filter now rejects such intervals
+before propagation (#1751). On affected releases, use shorter updates from the start of the
+simulation.</p></li>
+<li><p>In Basilisk 2.12.2, future writes could affect <a class="reference internal" href="../../Documentation/fswAlgorithms/smallBodyNavigation/smallBodyNavEKF/smallBodyNavEKF.html#smallbodynavekf"><span class="std std-ref">C++ Module: smallBodyNavEKF</span></a> predictions and navigation
+outputs. The filter now defers those writes and preserves the last usable inputs (#1751). It also
+copies asteroid position and velocity and spacecraft accumulated delta-v to the outputs
+correctly. On affected releases, publish inputs only when due and read these three quantities
+from the original input messages.</p></li>
+<li><p>In Basilisk 2.12.2, <a class="reference internal" href="../../Documentation/fswAlgorithms/effectorInterfaces/thrMomentumDumping/thrMomentumDumping.html#thrmomentumdumping"><span class="std std-ref">C Module: thrMomentumDumping</span></a> and <a class="reference internal" href="../../Documentation/fswAlgorithms/attDetermination/InertialUKF/inertialUKF.html#inertialukf"><span class="std std-ref">C Module: inertialUKF</span></a> could miss the first write
+at time zero. The filter could ignore a zero-time tracker sample written later, discard a future
+sample at reset, or use it early (#1751). On that release, start requests and measurements after
+zero and publish each sample when both its measurement and write times have arrived. The filter
+now waits for both times and accepts the first sample at time zero.</p></li>
+<li><p>In Basilisk 2.12.2, <a class="reference internal" href="../../Documentation/fswAlgorithms/attDetermination/InertialUKF/inertialUKF.html#inertialukf"><span class="std std-ref">C Module: inertialUKF</span></a> could fuse an older tracker sample at initialization or
+lose a short propagation interval when large timestamps rounded to the same value in seconds. The
+filter now compares and subtracts integer timestamps (#1751). On affected releases, use a
+simulation epoch near the start of the observation period.</p></li>
+<li><p>In Basilisk 2.12.2, directly invoking <a class="reference internal" href="../../Documentation/fswAlgorithms/attDetermination/InertialUKF/inertialUKF.html#inertialukf"><span class="std std-ref">C Module: inertialUKF</span></a> without a logger could crash when the
+tracker interval exceeded <code class="docutils literal notranslate"><span class="pre">maxTimeJump</span></code>. The filter now checks for a logger before issuing that
+warning (#1751). On affected releases, supply a logger before calling the filter directly.</p></li>
+</ul>
+</section>
+<section id="optical-navigation">
+<h4>Optical navigation<a class="headerlink" href="#optical-navigation" title="Link to this heading"></a></h4>
+<ul class="simple">
+<li><p><a class="reference internal" href="../../Documentation/fswAlgorithms/attDetermination/headingSuKF/headingSuKF.html#headingsukf"><span class="std std-ref">C Module: headingSuKF</span></a> applied the inverse camera mounting rotation when writing <code class="docutils literal notranslate"><span class="pre">r_BN_C</span></code>,
+producing incorrect camera-frame headings for rotated cameras. It now uses the body-to-camera
+rotation defined by <code class="docutils literal notranslate"><span class="pre">sigma_CB</span></code>.</p></li>
+<li><p><a class="reference internal" href="../../Documentation/fswAlgorithms/attGuidance/opNavPoint/opNavPoint.html#opnavpoint"><span class="std std-ref">C Module: opNavPoint</span></a> used camera components in the body-relative attitude error <code class="docutils literal notranslate"><span class="pre">sigma_BR</span></code>. With a
+rotated camera this could command rotation about the wrong axis (#1657). The module now uses
+<code class="docutils literal notranslate"><span class="pre">sigma_CB</span></code> to transform the axis into body components, including the 180-degree fallback.</p></li>
+<li><p><a class="reference internal" href="../../Documentation/fswAlgorithms/attGuidance/opNavPoint/opNavPoint.html#opnavpoint"><span class="std std-ref">C Module: opNavPoint</span></a> repeatedly interpreted a retained observation using the current attitude and
+could track expired images. It also discarded a heading measured at time zero and missed new
+images at the timeout boundary (#1657, #1751). On affected releases, schedule guidance to read
+each image before timeout. The module now consumes each increasing write timestamp once. A
+positive timeout runs from the write time even on the first read. With <code class="docutils literal notranslate"><span class="pre">timeOut=0</span></code>, each valid
+observation is used for one update.</p></li>
+<li><p><a class="reference internal" href="../../Documentation/fswAlgorithms/imageProcessing/pixelLineConverter/pixelLineConverter.html#pixellineconverter"><span class="std std-ref">C Module: pixelLineConverter</span></a>, <a class="reference internal" href="../../Documentation/fswAlgorithms/imageProcessing/horizonOpNav/horizonOpNav.html#horizonopnav"><span class="std std-ref">C Module: horizonOpNav</span></a>, and <a class="reference internal" href="../../Documentation/fswAlgorithms/opticalNavigation/faultDetection/faultDetection.html#faultdetection"><span class="std std-ref">C Module: faultDetection</span></a> republished retained
+valid measurements with new output timestamps, which could prevent downstream <a class="reference internal" href="../../Documentation/fswAlgorithms/attGuidance/opNavPoint/opNavPoint.html#opnavpoint"><span class="std std-ref">C Module: opNavPoint</span></a>
+timeout. They now consume each input write once, preserve the output and its timestamp between
+writes, and publish invalid output when new inputs provide no usable measurement. This allows
+slower consumers to read valid observations without continually refreshing their age. Fault
+detection checks freshness independently for its primary and secondary inputs. Mode 2 requires
+both to be fresh in the same update.</p></li>
+<li><p>In Basilisk 2.12.2, <a class="reference internal" href="../../Documentation/simulation/sensors/camera/camera.html#camera"><span class="std std-ref">C++ Module: camera</span></a>, <a class="reference internal" href="../../Documentation/fswAlgorithms/imageProcessing/houghCircles/houghCircles.html#houghcircles"><span class="std std-ref">C++ Module: houghCircles</span></a>, <a class="reference internal" href="../../Documentation/fswAlgorithms/imageProcessing/limbFinding/limbFinding.html#limbfinding"><span class="std std-ref">C++ Module: limbFinding</span></a>, and
+<a class="reference internal" href="../../Documentation/fswAlgorithms/imageProcessing/centerRadiusCNN/centerRadiusCNN.html#centerradiuscnn"><span class="std std-ref">C++ Module: centerRadiusCNN</span></a> could process future images early. <a class="reference internal" href="../../Documentation/fswAlgorithms/imageProcessing/pixelLineConverter/pixelLineConverter.html#pixellineconverter"><span class="std std-ref">C Module: pixelLineConverter</span></a>,
+<a class="reference internal" href="../../Documentation/fswAlgorithms/imageProcessing/horizonOpNav/horizonOpNav.html#horizonopnav"><span class="std std-ref">C Module: horizonOpNav</span></a>, and <a class="reference internal" href="../../Documentation/fswAlgorithms/opticalNavigation/faultDetection/faultDetection.html#faultdetection"><span class="std std-ref">C Module: faultDetection</span></a> could then publish premature measurements with the
+current time (#1751). Publish images at capture and measurements when due on that release.
+Decoding now waits for both the write and capture times, and each measurement becomes eligible at
+its own write time.</p></li>
+<li><p>In Basilisk 0.7.2 through 2.12.2, <a class="reference internal" href="../../Documentation/fswAlgorithms/imageProcessing/pixelLineConverter/pixelLineConverter.html#pixellineconverter"><span class="std std-ref">C Module: pixelLineConverter</span></a> adds a half-pixel offset on each
+image axis with an odd pixel count (#1717). On affected releases, subtract 0.5 pixels from the
+measured circle coordinate sent to the converter on each odd axis. Remove this correction after
+upgrading to the fixed version.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">pixelLineBiasUKF</span></code> in Basilisk 2.12.2 and earlier releases stores six post-fit residuals in a
+three-element array, overwriting the navigation output timestamp, <code class="docutils literal notranslate"><span class="pre">maxTimeJump</span></code>, and the cached
+circle timestamp after a measurement update (#1707). The navigation timestamp also remains at the
+reset epoch when no measurement is processed. The fix sizes and clears the entire residual array
+and tags the navigation output with the filter state’s time of validity. Upgrading is required to
+prevent the overwrite. Using the filter output’s <code class="docutils literal notranslate"><span class="pre">timeTag</span></code> only works around the incorrect
+navigation timestamp.</p></li>
+<li><p><a class="reference internal" href="../../Documentation/fswAlgorithms/imageProcessing/horizonOpNav/horizonOpNav.html#horizonopnav"><span class="std std-ref">C Module: horizonOpNav</span></a> could use incorrect or uninitialized planet radii. A zero limb-message planet
+ID now preserves <code class="docutils literal notranslate"><span class="pre">planetTarget</span></code>. A supported nonzero ID updates it before the calculation.
+Unsupported IDs raise <code class="docutils literal notranslate"><span class="pre">BasiliskError</span></code>.</p></li>
+</ul>
+</section>
+<section id="communications-and-storage">
+<h4>Communications and storage<a class="headerlink" href="#communications-and-storage" title="Link to this heading"></a></h4>
+<ul class="simple">
+<li><p><a class="reference internal" href="../../Documentation/simulation/communication/linkBudget/linkBudget.html#linkbudget"><span class="std std-ref">C++ Module: linkBudget</span></a> underestimated slant attenuation by repeatedly applying a ground-to-layer
+refraction ratio. The atmospheric grid also overflowed near 72.4 km for a sea-level station
+(#1632). The correction uses the ground ray invariant at each layer and integrates to 100 km
+using midpoint samples and cells split at temperature and pressure boundaries. The sea-level grid
+uses 931 cells in place of 70,979. The per-layer sine clamp remains 0.0872.</p></li>
+<li><p>In Basilisk 2.12.2, updating <code class="docutils literal notranslate"><span class="pre">SimpleTransmitter</span></code> or <code class="docutils literal notranslate"><span class="pre">SpaceToGroundTransmitter</span></code> without an
+attached storage unit can terminate the simulation process (#1705). On affected versions, attach
+a storage status message with <code class="docutils literal notranslate"><span class="pre">addStorageUnitToTransmitter()</span></code> before the first update. Both
+transmitters now publish zero baud while storage input is unavailable.</p></li>
+</ul>
+</section>
+</section>
+<section id="mujoco-and-stochastic-integration">
+<h3>MuJoCo and stochastic integration<a class="headerlink" href="#mujoco-and-stochastic-integration" title="Link to this heading"></a></h3>
+<ul class="simple">
+<li><p>In Basilisk 2.12.2 and earlier affected releases, <a class="reference internal" href="../../Documentation/simulation/mujocoDynamics/NBodyGravity/NBodyGravity.html#nbodygravity"><span class="std std-ref">C++ Module: NBodyGravity</span></a> could treat a linked but
+unwritten ephemeris as a source at the origin, reversing the force and changing the simulated
+trajectory (#1754). The module now raises <code class="docutils literal notranslate"><span class="pre">BasiliskError</span></code> before publishing forces or returning
+an acceleration from an unwritten input. On affected releases, write an initial sample to each
+selected input before the first gravity evaluation or direct query. Schedule the ephemeris
+publisher before the scene if it supplies the first sample. A linked <code class="docutils literal notranslate"><span class="pre">stateInMsg</span></code> takes
+precedence over the factory body’s <code class="docutils literal notranslate"><span class="pre">planetBodyInMsg</span></code>.</p></li>
+<li><p>In Basilisk 2.12.2 and earlier affected releases, calling
+<code class="docutils literal notranslate"><span class="pre">NBodyGravity.computeAccelerationFromSource()</span></code> without a gravity model could crash the
+simulation. An uninitialized, stale, or shared gravity model could also return an incorrect
+acceleration if its gravitational parameter differed from the body’s. Both cases now raise
+<code class="docutils literal notranslate"><span class="pre">BasiliskError</span></code>. Give each body its own gravity model. After configuring or changing a body,
+call <code class="docutils literal notranslate"><span class="pre">body.initBody(gravity.moduleID)</span></code> for a standalone source or
+<code class="docutils literal notranslate"><span class="pre">gravity.Reset(currentSimNanos)</span></code> for registered sources.</p></li>
+<li><p>In Basilisk 2.12.2 and earlier affected releases, a point mass with zero gravitational parameter
+could produce NaN acceleration and potential at its own position. In <a class="reference internal" href="../../Documentation/simulation/mujocoDynamics/NBodyGravity/NBodyGravity.html#nbodygravity"><span class="std std-ref">C++ Module: NBodyGravity</span></a>, a
+disabled source coincident with the central body could therefore invalidate forces on distant
+targets. Omit the disabled source on affected releases. It now contributes zero acceleration and
+potential at every position.</p></li>
+<li><p>In Basilisk 2.12.2, <a class="reference internal" href="../../Documentation/simulation/mujocoDynamics/_GeneralModuleFiles/MJScene.html#mjscene"><span class="std std-ref">MJScene</span></a> ignored XML writer errors, so a save could appear successful
+without creating a file. On affected releases, check the output file after each export. The
+module now compiles pending edits before export and reports write failures, including invalid
+output paths.</p></li>
+<li><p><a class="reference internal" href="../../Documentation/simulation/mujocoDynamics/_GeneralModuleFiles/MJSite.html#mjsite"><span class="std std-ref">MJSite</span></a> previously left unused <code class="docutils literal notranslate"><span class="pre">stateOutMsg</span></code> fields uninitialized. It now zeroes all
+fields other than site position, velocity, attitude, and angular rate.</p></li>
+</ul>
+</section>
+<section id="visualization-and-data-handling">
+<h3>Visualization and data handling<a class="headerlink" href="#visualization-and-data-handling" title="Link to this heading"></a></h3>
+<section id="vizard-sessions-images-and-recordings">
+<h4>Vizard sessions, images, and recordings<a class="headerlink" href="#vizard-sessions-images-and-recordings" title="Link to this heading"></a></h4>
+<ul>
+<li><p>With Basilisk 2.12.2 and Vizard 2.4.0, reusing a live viewer after changing the number or order
+of spacecraft can silently display incorrect states or cause playback errors (#1759). Restart
+Vizard before switching scenes. Vizard 2.4.1 rejects incompatible updates, and the updated
+<a class="reference internal" href="../../Documentation/simulation/vizard/vizInterface/vizInterface.html#vizinterface"><span class="std std-ref">C++ Module: vizInterface</span></a> reports the reason for two-way connections. See
+<a class="reference internal" href="../../Vizard/vizardAdvanced/vizardLiveComm.html#vizardlivescenecompatibility"><span class="std std-ref">Reusing a Live Scene</span></a>.</p></li>
+<li><p>In Basilisk 2.12.2, <a class="reference internal" href="../../Documentation/simulation/vizard/vizInterface/vizInterface.html#vizinterface"><span class="std std-ref">C++ Module: vizInterface</span></a> could accept malformed DirectComm replies and publish
+invalid user input or image data (#1745). Reconnecting in <code class="docutils literal notranslate"><span class="pre">noDisplay</span></code> mode could also skip
+initial scene updates. On that release, verify the Vizard port and create a fresh interface for
+each session. The corrected module validates reply framing and user-input protobufs before
+publication and restarts scene initialization on <code class="docutils literal notranslate"><span class="pre">Reset</span></code>.</p></li>
+<li><p>Camera and Vizard image buffers are valid only until the producer replaces them. Message
+recorders do not archive image bytes. Save images or copy their bytes while current. In Basilisk
+2.12.2, a failed Vizard image reply could leave the last published image pointing to freed
+memory. Copy each successful frame before advancing on that release. The corrected
+<a class="reference internal" href="../../Documentation/simulation/vizard/vizInterface/vizInterface.html#vizinterface"><span class="std std-ref">C++ Module: vizInterface</span></a> retains the published pixels if the next request fails.</p></li>
+<li><p><a class="reference internal" href="../../Documentation/simulation/vizard/vizInterface/vizInterface.html#vizinterface"><span class="std std-ref">C++ Module: vizInterface</span></a> could divide by zero for an unwritten camera configuration or a zero
+<code class="docutils literal notranslate"><span class="pre">renderRate</span></code> in <code class="docutils literal notranslate"><span class="pre">noDisplay</span></code> or <code class="docutils literal notranslate"><span class="pre">liveStream</span></code> mode
+(<a class="reference external" href="https://github.com/AVSLab/basilisk/issues/1737">#1737</a>). In releases 2.1.5 through 2.12.2,
+write a positive interval for every camera before initialization, including disabled cameras. Use
+<code class="docutils literal notranslate"><span class="pre">isOn</span> <span class="pre">=</span> <span class="pre">0</span></code> to disable image requests. After upgrading, zero cadence safely pauses requests.
+Headless startup still requires Vizard and a registered camera. The first eleven updates after
+time zero exchange scene data even when all cameras are paused. See <a class="reference internal" href="../../Documentation/simulation/vizard/vizInterface/vizInterface.html#vizardcameracadence"><span class="std std-ref">Camera Image Cadence</span></a>.</p></li>
+<li><p>The Basilisk 2.12.2 Vizard settings guide incorrectly gives nanoseconds for the <code class="docutils literal notranslate"><span class="pre">renderRate</span></code>
+argument to <code class="docutils literal notranslate"><span class="pre">vizSupport.createCameraConfigMsg</span></code>. Pass seconds to the helper, for example
+<code class="docutils literal notranslate"><span class="pre">renderRate=10.0</span></code> for ten seconds. The helper converts the interval to nanoseconds for the
+message payload.</p></li>
+<li><p>In 2.12.0 through 2.12.2, the live OpNav test can stall if Vizard 2.4 times out while other
+Python tests are running (#1759). From <code class="docutils literal notranslate"><span class="pre">src</span></code>, run
+<code class="docutils literal notranslate"><span class="pre">pytest</span> <span class="pre">-n</span> <span class="pre">auto</span> <span class="pre">--ignore=tests/test_bskTestOpNav.py</span></code> followed by
+<code class="docutils literal notranslate"><span class="pre">pytest</span> <span class="pre">-n</span> <span class="pre">0</span> <span class="pre">tests/test_bskTestOpNav.py</span></code> to reduce startup contention. The updated
+<code class="docutils literal notranslate"><span class="pre">run_all_test.py</span></code> isolates the live test and limits its pytest process to 300 seconds. The
+updated examples schedule <a class="reference internal" href="../../Documentation/simulation/vizard/vizInterface/vizInterface.html#vizinterface"><span class="std std-ref">C++ Module: vizInterface</span></a> once, launch Vizard after initialization, and close
+their own viewer on success or failure. The module now bounds startup and headless exchanges even
+outside the test runner.</p>
+<p>In 2.12.2, closing Vizard during a <code class="docutils literal notranslate"><span class="pre">liveStream</span></code> exchange can leave Basilisk waiting
+indefinitely for a reply. Keep the viewer open until the simulation finishes on that release. The
+updated module detects disconnects after startup and raises <code class="docutils literal notranslate"><span class="pre">BasiliskError</span></code> without limiting
+pauses while the viewer stays connected.</p>
+<p>In 2.12.2, a failed Vizard startup can overwrite an existing recording, and headless recordings
+can omit frame data. Use a new filename and record a separate offline run on that release. The
+corrected module waits for a successful first exchange and writes complete frames.</p>
+<p>In 2.12.2, the OpNav examples also display and record the default Vizard epoch instead of the
+SPICE start time. In the <code class="docutils literal notranslate"><span class="pre">SetVizInterface</span></code> method of <code class="docutils literal notranslate"><span class="pre">BSK_OpNavDynamics.py</span></code>, add
+<code class="docutils literal notranslate"><span class="pre">self.vizInterface.epochInMsg.subscribeTo(self.gravFactory.epochMsg)</span></code> after creating the
+interface. The updated examples include this subscription.</p>
+</li>
+<li><p>In Basilisk 2.12.2, <a class="reference internal" href="../../Documentation/simulation/vizard/dataFileToViz/dataFileToViz.html#datafiletoviz"><span class="std std-ref">C++ Module: dataFileToViz</span></a> can crash when a spacecraft with an empty thruster
+cluster map precedes one with thrusters (#1696). Empty count vectors now retain their spacecraft
+index. Cluster and count vectors must have equal lengths, and counts must be nonnegative. For
+spacecraft without thrusters, pass both an empty cluster vector and an empty count vector.</p></li>
+<li><p>In Basilisk 2.12.2, <a class="reference internal" href="../../Documentation/simulation/vizard/dataFileToViz/dataFileToViz.html#datafiletoviz"><span class="std std-ref">C++ Module: dataFileToViz</span></a> assigns later spacecraft thruster and reaction-wheel
+configuration entries from the beginning of the shared lists (#1700). Positions, directions, and
+limits can therefore be incorrect even though the recorded thrust, wheel speed, and motor torque
+are read correctly. Each spacecraft now uses its own configuration entries. Regenerate affected
+Vizard files with the corrected module.</p></li>
+<li><p>In Basilisk 2.12.2, simulation message graphs omitted subscriptions stored in the per-spacecraft
+data of <a class="reference internal" href="../../Documentation/simulation/vizard/vizInterface/vizInterface.html#vizinterface"><span class="std std-ref">C++ Module: vizInterface</span></a>. The graph now follows those readers and shows the connections used
+to send spacecraft states to Vizard.</p></li>
+<li><p>The Basilisk 2.12.2 API reference incorrectly lists Solar System View for
+<code class="docutils literal notranslate"><span class="pre">spacecraftSizeMultiplier</span></code>. This setting controls spacecraft in Planet View only. Use
+<code class="docutils literal notranslate"><span class="pre">spacecraftHelioViewSizeMultiplier</span></code> for spacecraft in Solar System View. The corrected
+<a class="reference internal" href="../../Vizard/vizardAdvanced/vizardSettings.html#vizardsizemultipliers"><span class="std std-ref">model size multipliers</span></a> documentation gives the factory scales for
+both views.</p></li>
+</ul>
+</section>
+<section id="monte-carlo-archives">
+<h4>Monte Carlo archives<a class="headerlink" href="#monte-carlo-archives" title="Link to this heading"></a></h4>
+<ul class="simple">
+<li><p>In Basilisk 2.12.1, a failed Monte Carlo data writer can leave incomplete combined data frames
+without reporting an error to the caller. Initial-condition runs can also wait indefinitely for
+queued data (#1663). The controller now detects writer exit, raises <code class="docutils literal notranslate"><span class="pre">RuntimeError</span></code>, and cleans
+up its workers and queue manager. Treat partial archives from failed or interrupted campaigns as
+incomplete and rerun after resolving the writer error.</p></li>
+</ul>
+</section>
+</section>
+<section id="documentation-examples-and-validation">
+<h3>Documentation, examples, and validation<a class="headerlink" href="#documentation-examples-and-validation" title="Link to this heading"></a></h3>
+<ul class="simple">
+<li><p>The <code class="docutils literal notranslate"><span class="pre">vscmg</span></code> case in <code class="docutils literal notranslate"><span class="pre">benchmarks/dynamics/benchmark_state_effectors.py</span></code> failed during
+initialization with two or more components because of left-handed gimbal frames (#1587). The
+corrected axes form right-handed frames.</p></li>
+</ul>
+</section>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="2.14.html" class="btn btn-neutral float-left" title="Version 2.14 Known Issues" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="2.12.html" class="btn btn-neutral float-right" title="Version 2.12 Known Issues" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2026, Autonomous Vehicle Systems (AVS) Laboratory.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(false);
+      });
+  </script> 
+
+</body>
+</html>

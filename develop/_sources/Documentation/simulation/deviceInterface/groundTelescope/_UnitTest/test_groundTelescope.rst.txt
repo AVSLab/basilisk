@@ -1,0 +1,15 @@
+.. _test_groundTelescope:
+
+test_groundTelescope
+====================
+
+.. toctree::
+   :maxdepth: 1
+   :caption: Files:
+
+.. bsk-module-guide-end::
+
+.. automodule:: test_groundTelescope
+   :members:
+   :show-inheritance:
+

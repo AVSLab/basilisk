@@ -1,0 +1,954 @@
+
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../../../../../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>C++ Module: thrusterDynamicEffector &mdash; Basilisk 2.14.0b0
+ documentation</title>
+      <link rel="stylesheet" type="text/css" href="../../../../../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../../../../../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../../../../../_static/graphviz.css?v=4ae1632d" />
+      <link rel="stylesheet" type="text/css" href="../../../../../_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" type="text/css" href="../../../../../_static/css/custom.css?v=76b26ab1" />
+
+  
+      <script src="../../../../../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../../../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../../../../../_static/documentation_options.js?v=28616e24"></script>
+      <script src="../../../../../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../../../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script src="../../../../../_static/clipboard.min.js?v=a7894cd8"></script>
+      <script src="../../../../../_static/copybutton.js?v=3cd7d658"></script>
+      <script src="../../../../../_static/js/sidebar.js?v=d885a88b"></script>
+      <script src="../../../../../_static/js/image-viewer.js?v=2f0cd447"></script>
+      <script src="../../../../../_static/js/sticky-tables.js?v=230b6c4d"></script>
+    <script src="../../../../../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../../../../../genindex.html" />
+    <link rel="search" title="Search" href="../../../../../search.html" />
+    <link rel="next" title="_UnitTest" href="_UnitTest/index.html" />
+    <link rel="prev" title="thrusterOutput" href="../thrusterOutput.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search"  style="background: #CFB87C" >
+  
+
+          
+          
+          <a href="../../../../../index.html">
+            
+              <img src="../../../../../_static/Basilisk-Logo.png" class="logo" alt="Logo"/>
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../../../../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+  
+  <span class="beta-label bsk-logo-beta" role="img"
+        aria-label="Beta documentation for the upcoming Basilisk release"
+        title="Documentation for the upcoming Basilisk release">BETA</span>
+  
+  <nav class="bsk-version-switcher" aria-label="Documentation version">
+    <a href="https://avslab.github.io/basilisk/"
+       >Latest stable</a>
+    <a href="https://avslab.github.io/basilisk/develop/"
+       aria-current="true">Beta</a>
+  </nav>
+
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Basilisk:</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../../../../../Install.html">Install</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../../Build.html">Building from Source</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../../Learn.html">Learning Basilisk</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../../Support.html">Support</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="../../../../index.html">Documentation</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="../../../../architecture/index.html">architecture</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../fswAlgorithms/index.html">fswAlgorithms</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../moduleTemplates/index.html">moduleTemplates</a></li>
+<li class="toctree-l2 current"><a class="reference internal" href="../../../index.html">simulation</a><ul class="current">
+<li class="toctree-l3"><a class="reference internal" href="../../../communication/index.html">communication</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../deviceInterface/index.html">deviceInterface</a></li>
+<li class="toctree-l3 current"><a class="reference internal" href="../../index.html">dynamics</a><ul class="current">
+<li class="toctree-l4"><a class="reference internal" href="../../_GeneralModuleFiles/index.html">_GeneralModuleFiles</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../constraintEffector/constraintDynamicEffector.html">constraintDynamicEffector</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../dragEffector/dragDynamicEffector.html">dragDynamicEffector</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../dualHingedRigidBodies/dualHingedRigidBodyStateEffector.html">dualHingedRigidBodyStateEffector</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../DynOutput/index.html">DynOutput</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../extForceTorque/extForceTorque.html">extForceTorque</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../ExtPulsedTorque/ExtPulsedTorque.html">ExtPulsedTorque</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../facetDragEffector/facetDragDynamicEffector.html">facetDragDynamicEffector</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../facetedSRPEffector/facetedSRPEffector.html">facetedSRPEffector</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../facetSRPDynamicEffector/facetSRPDynamicEffector.html">facetSRPDynamicEffector</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../FuelTank/fuelTank.html">fuelTank</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../GravityGradientEffector/GravityGradientEffector.html">GravityGradientEffector</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../hingedRigidBodyMotor/hingedRigidBodyMotor.html">hingedRigidBodyMotor</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../HingedRigidBodies/hingedRigidBodyStateEffector.html">hingedRigidBodyStateEffector</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../igbmNoiseStateEffector/igbmNoiseStateEffector.html">igbmNoiseStateEffector</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../Integrators/index.html">Integrators</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../LinearSpringMassDamper/linearSpringMassDamper.html">linearSpringMassDamper</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../linearTranslationalBodies/index.html">linearTranslationalBodies</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../meanRevertingNoiseStateEffector/meanRevertingNoiseStateEffector.html">meanRevertingNoiseStateEffector</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../msmForceTorque/msmForceTorque.html">msmForceTorque</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../MtbEffector/MtbEffector.html">MtbEffector</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../NHingedRigidBodies/nHingedRigidBodyStateEffector.html">nHingedRigidBodyStateEffector</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../gravityEffector/polyhedralGravityModel.html">polyhedralGravityModel</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../prescribedMotion/prescribedMotionStateEffector.html">prescribedMotionStateEffector</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../RadiationPressure/radiationPressure.html">radiationPressure</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../reactionWheels/reactionWheelStateEffector.html">reactionWheelStateEffector</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../spacecraft/spacecraft.html">spacecraft</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../sphericalPendulum/sphericalPendulum.html">sphericalPendulum</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../spinningBodies/index.html">spinningBodies</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../stateArchitecture/index.html">stateArchitecture</a></li>
+<li class="toctree-l4 current"><a class="reference internal" href="../index.html">Thrusters</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../VSCMGs/vscmgStateEffector.html">vscmgStateEffector</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="../../../environment/index.html">environment</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../forceTorque/index.html">forceTorque</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../mujocoDynamics/index.html">mujocoDynamics</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../navigation/index.html">navigation</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../onboardDataHandling/index.html">onboardDataHandling</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../power/index.html">power</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../sensors/index.html">sensors</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../simSynch/simSynch.html">simSynch</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../thermal/index.html">thermal</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../vizard/index.html">vizard</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../utilities/index.html">utilities</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../../supportData.html">Support Data Files</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../../ExternalSites.html">External Sites</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">BSK_SDK:</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../../../../Extensions/overview.html">About Extensions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../../Extensions/installing.html">Installing Basilisk Extensions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../../Extensions/writing.html">Quick Start: Writing a Basilisk Extension</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">BSK_RL:</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference external" href="https://avslab.github.io/bsk_rl/">Documentation</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Vizard:</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../../../../Vizard/Vizard.html">About Vizard</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../../Vizard/VizardDownload.html">Download</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../../Vizard/buildFromSource/index.html">Building from Source</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../../Vizard/VizardReleaseNotes.html">Release Notes</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../../Vizard/VizardGUI.html">User Guide</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../../Vizard/vizardAdvanced/index.html">Advanced Features</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../../Vizard/vizardGallery.html">Video Gallery</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu"  style="background: #CFB87C" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../../../../index.html">Basilisk</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content style-external-links">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../../../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../../../../index.html">Documentation</a></li>
+          <li class="breadcrumb-item"><a href="../../../index.html">simulation</a></li>
+          <li class="breadcrumb-item"><a href="../../index.html">dynamics</a></li>
+          <li class="breadcrumb-item"><a href="../index.html">Thrusters</a></li>
+      <li class="breadcrumb-item active"><span class="module-type-label module-type-cpp">C++</span> Module: thrusterDynamicEffector</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../../../../../_sources/Documentation/simulation/dynamics/Thrusters/thrusterDynamicEffector/thrusterDynamicEffector.rst.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="c-module-thrusterdynamiceffector">
+<span id="thrusterdynamiceffector"></span><h1><span class="module-type-label module-type-cpp">C++</span> Module: thrusterDynamicEffector<a class="headerlink" href="#c-module-thrusterdynamiceffector" title="Link to this heading"></a></h1>
+<aside class="bsk-module-auxiliary sidebar">
+<p class="sidebar-title">Auxiliary Files</p>
+<ul class="simple">
+<li><p><a class="reference internal" href="_UnitTest/index.html"><span class="doc">Unit tests</span></a></p></li>
+</ul>
+<p><strong>Example usage</strong></p>
+<ul class="bsk-module-examples simple">
+<li><p><a class="reference internal" href="../../../../../examples/scenarioAttitudeFeedback2T_TH.html">scenario<wbr>Attitude<wbr>Feedback2<wbr>T_<wbr>TH</a></p></li>
+<li><p><a class="reference internal" href="../../../../../examples/scenarioBasicOrbitStream.html">scenario<wbr>Basic<wbr>Orbit<wbr>Stream</a></p></li>
+<li><p><a class="reference internal" href="../../../../../examples/scenarioFormationReconfig.html">scenario<wbr>Formation<wbr>Reconfig</a></p></li>
+</ul>
+</aside>
+<div class="toctree-wrapper compound">
+</div>
+<section id="executive-summary">
+<h2>Executive Summary<a class="headerlink" href="#executive-summary" title="Link to this heading"></a></h2>
+<p>Thruster dynamics class used to provide thruster effects on body.  This class is used to hold and operate a set of thrusters that are located
+on the spacecraft.  It contains all of the configuration data for the thruster
+set, reads an array of on-time requests (double precision in seconds).  It is
+intended to be attached to the dynamics plant in the system using the
+DynEffector interface and as such, does not directly write the current force
+or torque into the messaging system.  The nominal interface to dynamics are the
+dynEffectorForce and dynEffectorTorque arrays that are provided by the DynEffector base class.
+There is technically double inheritance here, but both the DynEffector and
+SysModel classes are abstract base classes so there is no risk of diamond.</p>
+<p>The module
+<a class="reference download internal" download="" href="../../../../../_downloads/a7c0e4dcd6c44dd4aeae283391f7fb78/Basilisk-THRUSTERS20170712.pdf"><code class="xref download docutils literal notranslate"><span class="pre">PDF</span> <span class="pre">Description</span></code></a>
+contains further information on this module’s function,
+how to run it, as well as testing.</p>
+<div class="admonition danger">
+<p class="admonition-title">Danger</p>
+<p>This thruster module is not compatible with variable time step integrators.</p>
+</div>
+</section>
+<section id="message-connection-descriptions">
+<h2>Message Connection Descriptions<a class="headerlink" href="#message-connection-descriptions" title="Link to this heading"></a></h2>
+<p>The following table lists all the module input and output messages.  The module msg variable name is set by the
+user from python.  The msg type contains a link to the message structure definition, while the description
+provides information on what this message is used for.</p>
+<div align="center" class="align-center"><div class="graphviz"><object data="../../../../../_images/graphviz-180afdf3717e39a0b869eb2b2fd7cc15d125e127.svg" type="image/svg+xml" class="graphviz">
+<p class="warning">thrusterDynamicEffector module input and output messages</p></object></div>
+</div>
+<table class="docutils align-default" id="id1">
+<caption><span class="caption-text">Module I/O Messages</span><a class="headerlink" href="#id1" title="Link to this table"></a></caption>
+<colgroup>
+<col style="width: 25.0%" />
+<col style="width: 25.0%" />
+<col style="width: 50.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Msg Variable Name</p></th>
+<th class="head"><p>Msg Type</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>cmdsInMsg</p></td>
+<td><p><a class="reference internal" href="../../../../architecture/msgPayloadDefC/THRArrayOnTimeCmdMsgPayload.html#thrarrayontimecmdmsgpayload"><span class="std std-ref">THRArrayOnTimeCmdMsgPayload</span></a></p></td>
+<td><p>(optional) input message with thruster commands. If not connected the thruster commands are set to zero.</p></td>
+</tr>
+<tr class="row-odd"><td><p>thrusterOutMsgs</p></td>
+<td><p><a class="reference internal" href="../../../../architecture/msgPayloadDefCpp/THROutputMsgPayload.html#throutputmsgpayload"><span class="std std-ref">THROutputMsgPayload</span></a></p></td>
+<td><p>output message vector for thruster data.</p></td>
+</tr>
+</tbody>
+</table>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>The dynamic behaviour of this module is governed by the variables inside <a class="reference internal" href="../../_GeneralModuleFiles/THRTimePair.html#thrtimepair"><span class="std std-ref">THRTimePair</span></a>, which determine the on and off-ramp characteristics. The default behaviour is to not have on and off-ramps active. The <code class="docutils literal notranslate"><span class="pre">cutoffFrequency</span></code> variable inside <a class="reference internal" href="../../_GeneralModuleFiles/THRSimConfig.html#thrsimconfig"><span class="std std-ref">THRSimConfig</span></a> has no impact on this module and is instead supposed to be used to determine the dynamic behaviour within <a class="reference internal" href="../thrusterStateEffector/thrusterStateEffector.html#thrusterstateeffector"><span class="std std-ref">C++ Module: thrusterStateEffector</span></a>.</p>
+</div>
+</section>
+<section id="initialization-and-reset">
+<h2>Initialization and Reset<a class="headerlink" href="#initialization-and-reset" title="Link to this heading"></a></h2>
+<p>A linked <code class="docutils literal notranslate"><span class="pre">cmdsInMsg</span></code> supports at most <a class="reference external" href="https://github.com/AVSLab/basilisk/blob/develop/src/architecture/utilities/macroDefinitions.h">MAX_EFF_CNT</a> thrusters.
+Attachment to the hub or a parent state effector, <code class="docutils literal notranslate"><span class="pre">Reset()</span></code>, and command reading validate this limit and raise <code class="docutils literal notranslate"><span class="pre">BasiliskError</span></code> before
+accessing the fixed-size payload. Connecting an input after initialization is checked on the next command read.
+Larger sets remain supported with the input unlinked; input reading supplies zero commands for all thrusters.</p>
+<p>Both attachment paths size the command storage without clearing existing entries. <code class="docutils literal notranslate"><span class="pre">Reset()</span></code> repeats the count
+check, zeros the command storage and total mass-flow output, and preserves the individual thrusters’ operating
+data. Direct calls to <code class="docutils literal notranslate"><span class="pre">ConfigureThrustRequests()</span></code> may supply partial <code class="docutils literal notranslate"><span class="pre">NewThrustCmds</span></code> vectors, but the vector
+cannot exceed the thruster count. Schedule
+the effector to read commands and publish thruster outputs.</p>
+</section>
+<section id="command-timing-and-propellant-use">
+<h2>Command Timing and Propellant Use<a class="headerlink" href="#command-timing-and-propellant-use" title="Link to this heading"></a></h2>
+<p>The effector accepts the first eligible command and each later write.
+It distinguishes writes one nanosecond apart and ignores repeated or
+older timestamps, so a retained command cannot restart a burn.
+The thruster task defers a future write until its timestamp arrives.
+A command that is already due can remain queued while the spacecraft
+catches up. For manual reads, pass the current time in nanoseconds to
+<code class="docutils literal notranslate"><span class="pre">ReadInputs()</span></code> to apply the same cutoff. Omitting the argument removes
+only the upper time limit.</p>
+<p>Run the publisher before the thruster task and stamp each request with
+its write time. A request read at a spacecraft step boundary affects
+the following interval. This holds in either task order. If a firing
+ends at a step boundary, the final stage of that step includes the
+firing and the next step starts in shutdown. For example, a 100 ms
+request with no ramps delivers one full step of thrust when the
+spacecraft period is 100 ms.</p>
+<p>An unlinked input supplies zero on-time at the actuator tick. After a
+disconnect or reset the input accepts a write at that tick and ignores
+older messages. Observe each command before the spacecraft advances
+past its write time.</p>
+<p>At each integration stage, the tank uses the same ramp and blowdown
+factors as the nozzle load. Sampling flow leaves the ramp clocks
+unchanged. The effector finishes the ramp calculation at the accepted
+endpoint even if the integrator evaluates forces only at the start.
+Schedule the thruster set after the spacecraft for endpoint telemetry.
+At a command boundary the nozzle and tank report the completed ramp
+before the new command takes effect, even if the first matching mount
+pose arrives at the same tick.</p>
+<p>If thrust and specific impulse both decrease linearly to zero, their
+ratio stays constant over the final ramp segment. When shutdown coincides
+with the end of a step, the last integration stage uses the flow just
+before shutdown for both tank depletion and the exhaust reaction. At the
+accepted endpoint, thrust and reported flow are zero. For example, a
+100 ms burn at full thrust followed by a 200 ms proportional shutdown
+ramp consumes 300 ms of nominal flow.</p>
+<p>Use a fixed step that resolves the ramps and command boundaries.
+A pulse entirely between stage evaluations can be missed. For a
+first-order response with arbitrary pulse timing, see the
+<a class="reference internal" href="../thrusterStateEffector/thrusterStateEffector.html#thrusterstateeffector"><span class="std std-ref">analytical averaging model</span></a>.</p>
+</section>
+<section id="momentum-carried-by-the-exhaust">
+<h2>Momentum Carried by the Exhaust<a class="headerlink" href="#momentum-carried-by-the-exhaust" title="Link to this heading"></a></h2>
+<p>Set <code class="docutils literal notranslate"><span class="pre">updateOnly</span> <span class="pre">=</span> <span class="pre">False</span></code> on a nozzle to include the additional force and
+torque from <a class="reference internal" href="../thrusterStateEffector/thrusterStateEffector.html#thrusterexpelledmomentum"><span class="std std-ref">momentum carried by the exhaust</span></a>. These loads use the same
+nominal mass flow calculation as tank depletion, including the ramp and
+blowdown factors. Magnitude dispersion affects the applied thrust only.
+The individual nozzle messages omit the additional loads.</p>
+</section>
+<section id="external-mount-timing">
+<h2>External Mount Timing<a class="headerlink" href="#external-mount-timing" title="Link to this heading"></a></h2>
+<p>For a nozzle added with an external pose message, supply the inertial
+position and velocity of the same mount reference point, together with its
+attitude and angular rate. Stamp the message with the time of the pose.
+Rotation about the mount origin moves the exit center only through the
+local nozzle offset.</p>
+<p>The spacecraft samples external poses when it accepts the parent state and
+again before advancing from that state. A publisher can run before or
+after the spacecraft. If it computes the mount pose from the spacecraft
+output, run the spacecraft first so both poses describe the same epoch.
+The matching relative geometry and motion apply over the following step.</p>
+<p>Schedule the thruster set after both the spacecraft and the mount publisher
+for same-tick telemetry. When the set publishes, it uses the latest matched
+pose and the current ramp and blowdown factors to compute the nozzle force
+and torque. This includes the first matching pose. Publishing leaves the
+ramp clocks and the loads applied during the completed step unchanged.</p>
+<p>Until the first matching pose, the external nozzle contributes no load or
+propellant flow and its output remains unwritten. Its firing and ramp clocks
+continue to advance. A late initial pose cannot recover missed impulse.
+The first match refreshes instantaneous nozzle and tank flow without
+changing the propellant already consumed. If the nozzle is firing at
+reset, supply its pose with the reset timestamp before the first step
+advances time. This lets the spacecraft account for
+<a class="reference internal" href="../../spacecraft/spacecraft.html#spacecraft-initial-mount-flow"><span class="std std-ref">flow from an offset tank</span></a>
+when initializing the hub velocity. A command accepted by the thruster
+before spacecraft reset contributes the same initial flow for a hub nozzle
+and a nozzle on a fixed platform. Sampling this flow leaves the ramp clocks
+unchanged.
+Hub-mounted nozzles in the same set operate independently.</p>
+<p>Resetting the spacecraft clears the previous external nozzle samples
+while keeping existing subscribers connected. A subscriber reports
+<code class="docutils literal notranslate"><span class="pre">isWritten()</span> <span class="pre">==</span> <span class="pre">False</span></code> until the nozzle publishes again with a matching
+mount pose.</p>
+<p>Between matching samples the effector holds the last relative geometry.
+A missing initial pose or a new pose with a mismatched timestamp at the
+start of a step produces a warning. A successful match clears the warning
+condition. Sample moving mounts at the spacecraft rate to resolve their
+motion.</p>
+</section>
+<section id="attaching-to-a-state-effector">
+<h2>Attaching to a State Effector<a class="headerlink" href="#attaching-to-a-state-effector" title="Link to this heading"></a></h2>
+<p>This effector supports the branching described in <a class="reference internal" href="../../../../../Learn/bskPrinciples/bskPrinciples-11.html#bskprinciples-11"><span class="std std-ref">Advanced: Effector Module Branching</span></a>, so its load can be
+carried by an appendage instead of the hub. Attach it to the parent state effector rather than
+to the spacecraft:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">stateEff</span><span class="o">.</span><span class="n">addDynamicEffector</span><span class="p">(</span><span class="n">thrusterSet</span><span class="p">,</span> <span class="n">segment</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>A thruster set built with <a class="reference internal" href="../../../../utilities/simIncludeThruster.html#simincludethruster"><span class="std std-ref">simIncludeThruster</span></a> is attached through the factory instead:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">thFactory</span><span class="o">.</span><span class="n">addToSpacecraftSubcomponent</span><span class="p">(</span><span class="n">thrModelTag</span><span class="p">,</span> <span class="n">thrusterSet</span><span class="p">,</span> <span class="n">stateEff</span><span class="p">,</span> <span class="n">segment</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>The thrusters then fire from the parent segment’s frame, using its inertial attitude and position in
+place of the hub’s, so a gimbaled or deployed thruster follows its mount. The <code class="docutils literal notranslate"><span class="pre">segment</span></code> argument
+is omitted for a parent with a single degree of freedom.</p>
+<p>Both the parent and the child are still added to the task in the usual way, the same as when the
+child is attached to the hub.</p>
+<hr class="docutils" />
+<dl class="cpp class">
+<dt class="sig sig-object cpp" id="_CPPv423ThrusterDynamicEffector">
+<span id="_CPPv323ThrusterDynamicEffector"></span><span id="_CPPv223ThrusterDynamicEffector"></span><span id="ThrusterDynamicEffector"></span><span class="target" id="class_thruster_dynamic_effector"></span><span class="k"><span class="pre">class</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">ThrusterDynamicEffector</span></span></span><span class="w"> </span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="k"><span class="pre">public</span></span><span class="w"> </span><a class="reference internal" href="../../../../architecture/_GeneralModuleFiles/sys_model.html#_CPPv48SysModel" title="SysModel"><span class="n"><span class="pre">SysModel</span></span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="k"><span class="pre">public</span></span><span class="w"> </span><a class="reference internal" href="../../_GeneralModuleFiles/dynamicEffector.html#_CPPv415DynamicEffector" title="DynamicEffector"><span class="n"><span class="pre">DynamicEffector</span></span></a><a class="headerlink" href="#_CPPv423ThrusterDynamicEffector" title="Link to this definition"></a><br /></dt>
+<dd><div class="docutils container">
+<em>#include &lt;thrusterDynamicEffector.h&gt;</em></div>
+<p>thruster dynamic effector class </p>
+<div class="breathe-sectiondef docutils container">
+<p class="breathe-sectiondef-title rubric" id="breathe-section-title-public-functions">Public Functions</p>
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4N23ThrusterDynamicEffector23ThrusterDynamicEffectorEv">
+<span id="_CPPv3N23ThrusterDynamicEffector23ThrusterDynamicEffectorEv"></span><span id="_CPPv2N23ThrusterDynamicEffector23ThrusterDynamicEffectorEv"></span><span id="ThrusterDynamicEffector::ThrusterDynamicEffector"></span><span class="target" id="class_thruster_dynamic_effector_1a14180e21af0cc5d5e1eb77dd4e6b5af1"></span><span class="sig-name descname"><span class="n"><span class="pre">ThrusterDynamicEffector</span></span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv4N23ThrusterDynamicEffector23ThrusterDynamicEffectorEv" title="Link to this definition"></a><br /></dt>
+<dd><p>The Constructor. </p>
+</dd></dl>
+
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4N23ThrusterDynamicEffectorD0Ev">
+<span id="_CPPv3N23ThrusterDynamicEffectorD0Ev"></span><span id="_CPPv2N23ThrusterDynamicEffectorD0Ev"></span><span id="ThrusterDynamicEffector::~ThrusterDynamicEffector"></span><span class="target" id="class_thruster_dynamic_effector_1ad9cd2fdadf7d1ddbff76ed6590141414"></span><span class="sig-name descname"><span class="n"><span class="pre">~ThrusterDynamicEffector</span></span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv4N23ThrusterDynamicEffectorD0Ev" title="Link to this definition"></a><br /></dt>
+<dd><p>The destructor. </p>
+</dd></dl>
+
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4N23ThrusterDynamicEffector12linkInStatesER15DynParamManager">
+<span id="_CPPv3N23ThrusterDynamicEffector12linkInStatesER15DynParamManager"></span><span id="_CPPv2N23ThrusterDynamicEffector12linkInStatesER15DynParamManager"></span><span id="ThrusterDynamicEffector::linkInStates__DynParamManagerR"></span><span class="target" id="class_thruster_dynamic_effector_1a9804b8ad457db1c5c8a458da7a9641b2"></span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">linkInStates</span></span></span><span class="sig-paren">(</span><a class="reference internal" href="../../_GeneralModuleFiles/dynParamManager.html#_CPPv415DynParamManager" title="DynParamManager"><span class="n"><span class="pre">DynParamManager</span></span></a><span class="w"> </span><span class="p"><span class="pre">&amp;</span></span><span class="n sig-param"><span class="pre">states</span></span><span class="sig-paren">)</span><span class="w"> </span><span class="k"><span class="pre">override</span></span><a class="headerlink" href="#_CPPv4N23ThrusterDynamicEffector12linkInStatesER15DynParamManager" title="Link to this definition"></a><br /></dt>
+<dd><p>This method is used to link the states to the thrusters</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>states</strong> – The states to link </p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4N23ThrusterDynamicEffector16linkInPropertiesER15DynParamManager">
+<span id="_CPPv3N23ThrusterDynamicEffector16linkInPropertiesER15DynParamManager"></span><span id="_CPPv2N23ThrusterDynamicEffector16linkInPropertiesER15DynParamManager"></span><span id="ThrusterDynamicEffector::linkInProperties__DynParamManagerR"></span><span class="target" id="class_thruster_dynamic_effector_1afa3766955612caf67652312b28c27c05"></span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">linkInProperties</span></span></span><span class="sig-paren">(</span><a class="reference internal" href="../../_GeneralModuleFiles/dynParamManager.html#_CPPv415DynParamManager" title="DynParamManager"><span class="n"><span class="pre">DynParamManager</span></span></a><span class="w"> </span><span class="p"><span class="pre">&amp;</span></span><span class="n sig-param"><span class="pre">properties</span></span><span class="sig-paren">)</span><span class="w"> </span><span class="k"><span class="pre">override</span></span><a class="headerlink" href="#_CPPv4N23ThrusterDynamicEffector16linkInPropertiesER15DynParamManager" title="Link to this definition"></a><br /></dt>
+<dd><p>This method is used to link properties to the thrusters </p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>properties</strong> – The parameter manager to collect from </p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4N23ThrusterDynamicEffector18computeForceTorqueEdd">
+<span id="_CPPv3N23ThrusterDynamicEffector18computeForceTorqueEdd"></span><span id="_CPPv2N23ThrusterDynamicEffector18computeForceTorqueEdd"></span><span id="ThrusterDynamicEffector::computeForceTorque__double.double"></span><span class="target" id="class_thruster_dynamic_effector_1acccf82a7628feacaa8e193f670660a7d"></span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">computeForceTorque</span></span></span><span class="sig-paren">(</span><span class="kt"><span class="pre">double</span></span><span class="w"> </span><span class="n sig-param"><span class="pre">integTime</span></span>, <span class="kt"><span class="pre">double</span></span><span class="w"> </span><span class="n sig-param"><span class="pre">timeStep</span></span><span class="sig-paren">)</span><span class="w"> </span><span class="k"><span class="pre">override</span></span><a class="headerlink" href="#_CPPv4N23ThrusterDynamicEffector18computeForceTorqueEdd" title="Link to this definition"></a><br /></dt>
+<dd><p>This method computes the Forces on Torque on the Spacecraft Body.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>integTime</strong> – Integration time </p></li>
+<li><p><strong>timeStep</strong> – Current integration time step used </p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4N23ThrusterDynamicEffector24computeStateContributionEd">
+<span id="_CPPv3N23ThrusterDynamicEffector24computeStateContributionEd"></span><span id="_CPPv2N23ThrusterDynamicEffector24computeStateContributionEd"></span><span id="ThrusterDynamicEffector::computeStateContribution__double"></span><span class="target" id="class_thruster_dynamic_effector_1a913663161091ba4d661daf38c7208be2"></span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">computeStateContribution</span></span></span><span class="sig-paren">(</span><span class="kt"><span class="pre">double</span></span><span class="w"> </span><span class="n sig-param"><span class="pre">integTime</span></span><span class="sig-paren">)</span><span class="w"> </span><span class="k"><span class="pre">override</span></span><a class="headerlink" href="#_CPPv4N23ThrusterDynamicEffector24computeStateContributionEd" title="Link to this definition"></a><br /></dt>
+<dd><p>This method computes contributions to the fuel mass depletion.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>integTime</strong> – <strong>[in]</strong> [s] Current integration time. </p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4N23ThrusterDynamicEffector5ResetE8uint64_t">
+<span id="_CPPv3N23ThrusterDynamicEffector5ResetE8uint64_t"></span><span id="_CPPv2N23ThrusterDynamicEffector5ResetE8uint64_t"></span><span id="ThrusterDynamicEffector::Reset__uint64_t"></span><span class="target" id="class_thruster_dynamic_effector_1ac87fdcd3be0dd3d0f84b47b9b29467be"></span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">Reset</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">uint64_t</span></span><span class="w"> </span><span class="n sig-param"><span class="pre">CurrentSimNanos</span></span><span class="sig-paren">)</span><span class="w"> </span><span class="k"><span class="pre">override</span></span><a class="headerlink" href="#_CPPv4N23ThrusterDynamicEffector5ResetE8uint64_t" title="Link to this definition"></a><br /></dt>
+<dd><p>This method is used to reset the module.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>CurrentSimNanos</strong> – <strong>[in]</strong> [ns] Current simulation time. </p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4N23ThrusterDynamicEffector11addThrusterENSt10shared_ptrI12THRSimConfigEE">
+<span id="_CPPv3N23ThrusterDynamicEffector11addThrusterENSt10shared_ptrI12THRSimConfigEE"></span><span id="_CPPv2N23ThrusterDynamicEffector11addThrusterENSt10shared_ptrI12THRSimConfigEE"></span><span id="ThrusterDynamicEffector::addThruster__std::shared_ptr:THRSimConfig:"></span><span class="target" id="class_thruster_dynamic_effector_1a084f750fc83273edadab8af2ca882276"></span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">addThruster</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">std</span></span><span class="p"><span class="pre">::</span></span><span class="n"><span class="pre">shared_ptr</span></span><span class="p"><span class="pre">&lt;</span></span><a class="reference internal" href="../../_GeneralModuleFiles/THRSimConfig.html#_CPPv412THRSimConfig" title="THRSimConfig"><span class="n"><span class="pre">THRSimConfig</span></span></a><span class="p"><span class="pre">&gt;</span></span><span class="w"> </span><span class="n sig-param"><span class="pre">newThruster</span></span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv4N23ThrusterDynamicEffector11addThrusterENSt10shared_ptrI12THRSimConfigEE" title="Link to this definition"></a><br /></dt>
+<dd><p>This method adds new thruster(s) to the thruster set.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>newThruster</strong> – thruster sim config(s) </p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4N23ThrusterDynamicEffector11addThrusterENSt10shared_ptrI12THRSimConfigEEP7MessageI18SCStatesMsgPayloadE">
+<span id="_CPPv3N23ThrusterDynamicEffector11addThrusterENSt10shared_ptrI12THRSimConfigEEP7MessageI18SCStatesMsgPayloadE"></span><span id="_CPPv2N23ThrusterDynamicEffector11addThrusterENSt10shared_ptrI12THRSimConfigEEP7MessageI18SCStatesMsgPayloadE"></span><span id="ThrusterDynamicEffector::addThruster__std::shared_ptr:THRSimConfig:.Message:SCStatesMsgPayload:P"></span><span class="target" id="class_thruster_dynamic_effector_1a17ed268d760c999d259de0a094f87f2e"></span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">addThruster</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">std</span></span><span class="p"><span class="pre">::</span></span><span class="n"><span class="pre">shared_ptr</span></span><span class="p"><span class="pre">&lt;</span></span><a class="reference internal" href="../../_GeneralModuleFiles/THRSimConfig.html#_CPPv412THRSimConfig" title="THRSimConfig"><span class="n"><span class="pre">THRSimConfig</span></span></a><span class="p"><span class="pre">&gt;</span></span><span class="w"> </span><span class="n sig-param"><span class="pre">newThruster</span></span>, <a class="reference internal" href="../../../../architecture/messaging/messaging.html#_CPPv4I0E7Message" title="Message"><span class="n"><span class="pre">Message</span></span></a><span class="p"><span class="pre">&lt;</span></span><a class="reference internal" href="../../../../architecture/msgPayloadDefC/SCStatesMsgPayload.html#_CPPv418SCStatesMsgPayload" title="SCStatesMsgPayload"><span class="n"><span class="pre">SCStatesMsgPayload</span></span></a><span class="p"><span class="pre">&gt;</span></span><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n sig-param"><span class="pre">bodyStateMsg</span></span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv4N23ThrusterDynamicEffector11addThrusterENSt10shared_ptrI12THRSimConfigEEP7MessageI18SCStatesMsgPayloadE" title="Link to this definition"></a><br /></dt>
+<dd><p>This method adds new thruster(s) to the thruster set connected to a different body than the hub.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>newThruster</strong> – thruster sim config(s) </p></li>
+<li><p><strong>bodyStateMsg</strong> – body states to which thruster(s) are attached </p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4N23ThrusterDynamicEffector11addThrusterENSt10shared_ptrI12THRSimConfigEE11ReadFunctorI18SCStatesMsgPayloadE">
+<span id="_CPPv3N23ThrusterDynamicEffector11addThrusterENSt10shared_ptrI12THRSimConfigEE11ReadFunctorI18SCStatesMsgPayloadE"></span><span id="_CPPv2N23ThrusterDynamicEffector11addThrusterENSt10shared_ptrI12THRSimConfigEE11ReadFunctorI18SCStatesMsgPayloadE"></span><span id="ThrusterDynamicEffector::addThruster__std::shared_ptr:THRSimConfig:.ReadFunctor:SCStatesMsgPayload:"></span><span class="target" id="class_thruster_dynamic_effector_1a89ed57fadf41ce6ee09d08f6895185f5"></span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">addThruster</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">std</span></span><span class="p"><span class="pre">::</span></span><span class="n"><span class="pre">shared_ptr</span></span><span class="p"><span class="pre">&lt;</span></span><a class="reference internal" href="../../_GeneralModuleFiles/THRSimConfig.html#_CPPv412THRSimConfig" title="THRSimConfig"><span class="n"><span class="pre">THRSimConfig</span></span></a><span class="p"><span class="pre">&gt;</span></span><span class="w"> </span><span class="n sig-param"><span class="pre">newThruster</span></span>, <a class="reference internal" href="../../../../architecture/messaging/messaging.html#_CPPv4I0E11ReadFunctor" title="ReadFunctor"><span class="n"><span class="pre">ReadFunctor</span></span></a><span class="p"><span class="pre">&lt;</span></span><a class="reference internal" href="../../../../architecture/msgPayloadDefC/SCStatesMsgPayload.html#_CPPv418SCStatesMsgPayload" title="SCStatesMsgPayload"><span class="n"><span class="pre">SCStatesMsgPayload</span></span></a><span class="p"><span class="pre">&gt;</span></span><span class="w"> </span><span class="n sig-param"><span class="pre">bodyStateReader</span></span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv4N23ThrusterDynamicEffector11addThrusterENSt10shared_ptrI12THRSimConfigEE11ReadFunctorI18SCStatesMsgPayloadE" title="Link to this definition"></a><br /></dt>
+<dd><p>Add a thruster with an attached-body reader, preserving source retention. </p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>newThruster</strong> – Thruster configuration to add </p></li>
+<li><p><strong>bodyStateReader</strong> – State reader for the body carrying the thruster </p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4N23ThrusterDynamicEffector11UpdateStateE8uint64_t">
+<span id="_CPPv3N23ThrusterDynamicEffector11UpdateStateE8uint64_t"></span><span id="_CPPv2N23ThrusterDynamicEffector11UpdateStateE8uint64_t"></span><span id="ThrusterDynamicEffector::UpdateState__uint64_t"></span><span class="target" id="class_thruster_dynamic_effector_1ae9c153a87cc91183439341cc44c55d17"></span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">UpdateState</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">uint64_t</span></span><span class="w"> </span><span class="n sig-param"><span class="pre">CurrentSimNanos</span></span><span class="sig-paren">)</span><span class="w"> </span><span class="k"><span class="pre">override</span></span><a class="headerlink" href="#_CPPv4N23ThrusterDynamicEffector11UpdateStateE8uint64_t" title="Link to this definition"></a><br /></dt>
+<dd><p>This method is the main cyclical call for the scheduled part of the thruster dynamics model. It reads the current commands array and sets the thruster configuration data based on that incoming command set. Note that the main dynamical method (ComputeDynamics()) is not called here and is intended to be called from the dynamics plant in the system</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>CurrentSimNanos</strong> – The current simulation time in nanoseconds </p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4N23ThrusterDynamicEffector19writeOutputMessagesE8uint64_t">
+<span id="_CPPv3N23ThrusterDynamicEffector19writeOutputMessagesE8uint64_t"></span><span id="_CPPv2N23ThrusterDynamicEffector19writeOutputMessagesE8uint64_t"></span><span id="ThrusterDynamicEffector::writeOutputMessages__uint64_t"></span><span class="target" id="class_thruster_dynamic_effector_1a79e5421c3aa5260d3abf2f2ec36fee55"></span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">writeOutputMessages</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">uint64_t</span></span><span class="w"> </span><span class="n sig-param"><span class="pre">CurrentClock</span></span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv4N23ThrusterDynamicEffector19writeOutputMessagesE8uint64_t" title="Link to this definition"></a><br /></dt>
+<dd><p>This method is here to write the output message structure into the specified message. </p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>CurrentClock</strong> – The current time used for time-stamping the message </p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4N23ThrusterDynamicEffector10ReadInputsE8uint64_t">
+<span id="_CPPv3N23ThrusterDynamicEffector10ReadInputsE8uint64_t"></span><span id="_CPPv2N23ThrusterDynamicEffector10ReadInputsE8uint64_t"></span><span id="ThrusterDynamicEffector::ReadInputs__uint64_t"></span><span class="target" id="class_thruster_dynamic_effector_1a7147b30da4981620342b77bf0bc69a39"></span><span class="kt"><span class="pre">bool</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">ReadInputs</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">uint64_t</span></span><span class="w"> </span><span class="n sig-param"><span class="pre">currentSimNanos</span></span><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="n"><span class="pre">UINT64_MAX</span></span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv4N23ThrusterDynamicEffector10ReadInputsE8uint64_t" title="Link to this definition"></a><br /></dt>
+<dd><p>Read the incoming command message and populate the thruster command vector. </p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>currentSimNanos</strong> – [ns] Latest eligible write time. Omit for an untimed manual read. </p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Whether a new command is available, or zero commands were supplied for an unlinked input. </p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4N23ThrusterDynamicEffector23ConfigureThrustRequestsEd">
+<span id="_CPPv3N23ThrusterDynamicEffector23ConfigureThrustRequestsEd"></span><span id="_CPPv2N23ThrusterDynamicEffector23ConfigureThrustRequestsEd"></span><span id="ThrusterDynamicEffector::ConfigureThrustRequests__double"></span><span class="target" id="class_thruster_dynamic_effector_1aa8878f712f36fc788800eb36d6c5cb05"></span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">ConfigureThrustRequests</span></span></span><span class="sig-paren">(</span><span class="kt"><span class="pre">double</span></span><span class="w"> </span><span class="n sig-param"><span class="pre">currentTime</span></span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv4N23ThrusterDynamicEffector23ConfigureThrustRequestsEd" title="Link to this definition"></a><br /></dt>
+<dd><p>This method is used to read the new commands vector and set the thruster firings appropriately. It assumes that the ReadInputs method has already been run successfully. It honors all previous thruster firings if they are still active. Note that for unit testing purposes you can insert firings directly into NewThrustCmds.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>currentTime</strong> – The current simulation time converted to a double </p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4N23ThrusterDynamicEffector19ComputeThrusterFireERKNSt10shared_ptrI12THRSimConfigEEd">
+<span id="_CPPv3N23ThrusterDynamicEffector19ComputeThrusterFireERKNSt10shared_ptrI12THRSimConfigEEd"></span><span id="_CPPv2N23ThrusterDynamicEffector19ComputeThrusterFireERKNSt10shared_ptrI12THRSimConfigEEd"></span><span id="ThrusterDynamicEffector::ComputeThrusterFire__std::shared_ptr:THRSimConfig:CR.double"></span><span class="target" id="class_thruster_dynamic_effector_1a222995ec807a0ef662666da2a8c2dd35"></span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">ComputeThrusterFire</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="n"><span class="pre">std</span></span><span class="p"><span class="pre">::</span></span><span class="n"><span class="pre">shared_ptr</span></span><span class="p"><span class="pre">&lt;</span></span><a class="reference internal" href="../../_GeneralModuleFiles/THRSimConfig.html#_CPPv412THRSimConfig" title="THRSimConfig"><span class="n"><span class="pre">THRSimConfig</span></span></a><span class="p"><span class="pre">&gt;</span></span><span class="w"> </span><span class="p"><span class="pre">&amp;</span></span><span class="n sig-param"><span class="pre">CurrentThruster</span></span>, <span class="kt"><span class="pre">double</span></span><span class="w"> </span><span class="n sig-param"><span class="pre">currentTime</span></span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv4N23ThrusterDynamicEffector19ComputeThrusterFireERKNSt10shared_ptrI12THRSimConfigEEd" title="Link to this definition"></a><br /></dt>
+<dd><p>This method is used to get the current force for a thruster firing. It uses the configuration data associated with a given thruster and the current clock time to determine what state and force the thruster should be in.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>CurrentThruster</strong> – Pointer to the configuration data for a given thruster </p></li>
+<li><p><strong>currentTime</strong> – The current simulation clock time converted to a double </p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4N23ThrusterDynamicEffector19ComputeThrusterShutERKNSt10shared_ptrI12THRSimConfigEEd">
+<span id="_CPPv3N23ThrusterDynamicEffector19ComputeThrusterShutERKNSt10shared_ptrI12THRSimConfigEEd"></span><span id="_CPPv2N23ThrusterDynamicEffector19ComputeThrusterShutERKNSt10shared_ptrI12THRSimConfigEEd"></span><span id="ThrusterDynamicEffector::ComputeThrusterShut__std::shared_ptr:THRSimConfig:CR.double"></span><span class="target" id="class_thruster_dynamic_effector_1a842bfc0eb650a9175696004b23dcf0f9"></span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">ComputeThrusterShut</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="n"><span class="pre">std</span></span><span class="p"><span class="pre">::</span></span><span class="n"><span class="pre">shared_ptr</span></span><span class="p"><span class="pre">&lt;</span></span><a class="reference internal" href="../../_GeneralModuleFiles/THRSimConfig.html#_CPPv412THRSimConfig" title="THRSimConfig"><span class="n"><span class="pre">THRSimConfig</span></span></a><span class="p"><span class="pre">&gt;</span></span><span class="w"> </span><span class="p"><span class="pre">&amp;</span></span><span class="n sig-param"><span class="pre">CurrentThruster</span></span>, <span class="kt"><span class="pre">double</span></span><span class="w"> </span><span class="n sig-param"><span class="pre">currentTime</span></span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv4N23ThrusterDynamicEffector19ComputeThrusterShutERKNSt10shared_ptrI12THRSimConfigEEd" title="Link to this definition"></a><br /></dt>
+<dd><p>This method is used to go through the process of shutting down a thruster once it has been commanded off. It uses the configuration data associated with a given thruster and the current clock time to turn off the thruster according to the ramp profile.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>CurrentThruster</strong> – Pointer to the configuration data for a given thruster </p></li>
+<li><p><strong>currentTime</strong> – The current simulation clock time converted to a double </p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4N23ThrusterDynamicEffector24UpdateThrusterPropertiesEv">
+<span id="_CPPv3N23ThrusterDynamicEffector24UpdateThrusterPropertiesEv"></span><span id="_CPPv2N23ThrusterDynamicEffector24UpdateThrusterPropertiesEv"></span><span id="ThrusterDynamicEffector::UpdateThrusterProperties"></span><span class="target" id="class_thruster_dynamic_effector_1aa311c8b59865e39534508fdda0e69aa6"></span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">UpdateThrusterProperties</span></span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv4N23ThrusterDynamicEffector24UpdateThrusterPropertiesEv" title="Link to this definition"></a><br /></dt>
+<dd><p>Match each external nozzle pose with the parent at the same accepted time. </p>
+</dd></dl>
+
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4N23ThrusterDynamicEffector20computeBlowDownDecayERKNSt10shared_ptrI12THRSimConfigEE">
+<span id="_CPPv3N23ThrusterDynamicEffector20computeBlowDownDecayERKNSt10shared_ptrI12THRSimConfigEE"></span><span id="_CPPv2N23ThrusterDynamicEffector20computeBlowDownDecayERKNSt10shared_ptrI12THRSimConfigEE"></span><span id="ThrusterDynamicEffector::computeBlowDownDecay__std::shared_ptr:THRSimConfig:CR"></span><span class="target" id="class_thruster_dynamic_effector_1a1de8028ac61af6a4c26fd07c2055d996"></span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">computeBlowDownDecay</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="n"><span class="pre">std</span></span><span class="p"><span class="pre">::</span></span><span class="n"><span class="pre">shared_ptr</span></span><span class="p"><span class="pre">&lt;</span></span><a class="reference internal" href="../../_GeneralModuleFiles/THRSimConfig.html#_CPPv412THRSimConfig" title="THRSimConfig"><span class="n"><span class="pre">THRSimConfig</span></span></a><span class="p"><span class="pre">&gt;</span></span><span class="w"> </span><span class="p"><span class="pre">&amp;</span></span><span class="n sig-param"><span class="pre">CurrentThruster</span></span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv4N23ThrusterDynamicEffector20computeBlowDownDecayERKNSt10shared_ptrI12THRSimConfigEE" title="Link to this definition"></a><br /></dt>
+<dd><p>This method is used to update the blow down effects to the thrust and/or Isp at every computeForceTorque call when the thrusters are attached to a fuel tank subject to blow down effects.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>CurrentThruster</strong> – <strong>[inout]</strong> Thruster configuration whose blow-down properties are updated. </p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4N23ThrusterDynamicEffector15thrFactorToTimeERKNSt10shared_ptrI12THRSimConfigEEPNSt6vectorI11THRTimePairEE">
+<span id="_CPPv3N23ThrusterDynamicEffector15thrFactorToTimeERKNSt10shared_ptrI12THRSimConfigEEPNSt6vectorI11THRTimePairEE"></span><span id="_CPPv2N23ThrusterDynamicEffector15thrFactorToTimeERKNSt10shared_ptrI12THRSimConfigEEPNSt6vectorI11THRTimePairEE"></span><span id="ThrusterDynamicEffector::thrFactorToTime__std::shared_ptr:THRSimConfig:CR.std::vector:THRTimePair:P"></span><span class="target" id="class_thruster_dynamic_effector_1a36059a96f7a8891d3ef6d88ffcdda0e4"></span><span class="kt"><span class="pre">double</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">thrFactorToTime</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="n"><span class="pre">std</span></span><span class="p"><span class="pre">::</span></span><span class="n"><span class="pre">shared_ptr</span></span><span class="p"><span class="pre">&lt;</span></span><a class="reference internal" href="../../_GeneralModuleFiles/THRSimConfig.html#_CPPv412THRSimConfig" title="THRSimConfig"><span class="n"><span class="pre">THRSimConfig</span></span></a><span class="p"><span class="pre">&gt;</span></span><span class="w"> </span><span class="p"><span class="pre">&amp;</span></span><span class="n sig-param"><span class="pre">thrData</span></span>, <span class="n"><span class="pre">std</span></span><span class="p"><span class="pre">::</span></span><span class="n"><span class="pre">vector</span></span><span class="p"><span class="pre">&lt;</span></span><a class="reference internal" href="../../_GeneralModuleFiles/THRTimePair.html#_CPPv411THRTimePair" title="THRTimePair"><span class="n"><span class="pre">THRTimePair</span></span></a><span class="p"><span class="pre">&gt;</span></span><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n sig-param"><span class="pre">thrRamp</span></span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv4N23ThrusterDynamicEffector15thrFactorToTimeERKNSt10shared_ptrI12THRSimConfigEEPNSt6vectorI11THRTimePairEE" title="Link to this definition"></a><br /></dt>
+<dd><p>This method finds the location in the time in the specified ramp that corresponds to the current thruster thrust factor. It is designed to initialize the ramp-up and ramp-down effects to the appropriate point in their respective ramps based on the initial force </p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>thrData</strong> – The data for the thruster that we are currently firing </p></li>
+<li><p><strong>thrRamp</strong> – This just allows us to avoid switching to figure out which ramp </p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>double The time in the ramp associated with the thrust factor </p>
+</dd>
+</dl>
+</dd></dl>
+
+</div>
+<div class="breathe-sectiondef docutils container">
+<p class="breathe-sectiondef-title rubric" id="breathe-section-title-public-members">Public Members</p>
+<dl class="cpp var">
+<dt class="sig sig-object cpp" id="_CPPv4N23ThrusterDynamicEffector9cmdsInMsgE">
+<span id="_CPPv3N23ThrusterDynamicEffector9cmdsInMsgE"></span><span id="_CPPv2N23ThrusterDynamicEffector9cmdsInMsgE"></span><span id="ThrusterDynamicEffector::cmdsInMsg__ReadFunctor:THRArrayOnTimeCmdMsgPayload:"></span><span class="target" id="class_thruster_dynamic_effector_1ae966f01dac0c3a60971a5d72b300e83c"></span><a class="reference internal" href="../../../../architecture/messaging/messaging.html#_CPPv4I0E11ReadFunctor" title="ReadFunctor"><span class="n"><span class="pre">ReadFunctor</span></span></a><span class="p"><span class="pre">&lt;</span></span><a class="reference internal" href="../../../../architecture/msgPayloadDefC/THRArrayOnTimeCmdMsgPayload.html#_CPPv427THRArrayOnTimeCmdMsgPayload" title="THRArrayOnTimeCmdMsgPayload"><span class="n"><span class="pre">THRArrayOnTimeCmdMsgPayload</span></span></a><span class="p"><span class="pre">&gt;</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">cmdsInMsg</span></span></span><a class="headerlink" href="#_CPPv4N23ThrusterDynamicEffector9cmdsInMsgE" title="Link to this definition"></a><br /></dt>
+<dd><p>input message with thruster commands </p>
+</dd></dl>
+
+<dl class="cpp var">
+<dt class="sig sig-object cpp" id="_CPPv4N23ThrusterDynamicEffector15thrusterOutMsgsE">
+<span id="_CPPv3N23ThrusterDynamicEffector15thrusterOutMsgsE"></span><span id="_CPPv2N23ThrusterDynamicEffector15thrusterOutMsgsE"></span><span id="ThrusterDynamicEffector::thrusterOutMsgs__std::vector:Message:THROutputMsgPayload:P:"></span><span class="target" id="class_thruster_dynamic_effector_1a40ac8d5184485710eb5cca5799e4840f"></span><span class="n"><span class="pre">std</span></span><span class="p"><span class="pre">::</span></span><span class="n"><span class="pre">vector</span></span><span class="p"><span class="pre">&lt;</span></span><a class="reference internal" href="../../../../architecture/messaging/messaging.html#_CPPv4I0E7Message" title="Message"><span class="n"><span class="pre">Message</span></span></a><span class="p"><span class="pre">&lt;</span></span><a class="reference internal" href="../../../../architecture/msgPayloadDefCpp/THROutputMsgPayload.html#_CPPv419THROutputMsgPayload" title="THROutputMsgPayload"><span class="n"><span class="pre">THROutputMsgPayload</span></span></a><span class="p"><span class="pre">&gt;</span></span><span class="p"><span class="pre">*</span></span><span class="p"><span class="pre">&gt;</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">thrusterOutMsgs</span></span></span><a class="headerlink" href="#_CPPv4N23ThrusterDynamicEffector15thrusterOutMsgsE" title="Link to this definition"></a><br /></dt>
+<dd><p>output message vector for thruster data </p>
+</dd></dl>
+
+<dl class="cpp var">
+<dt class="sig sig-object cpp" id="_CPPv4N23ThrusterDynamicEffector11stepsInRampE">
+<span id="_CPPv3N23ThrusterDynamicEffector11stepsInRampE"></span><span id="_CPPv2N23ThrusterDynamicEffector11stepsInRampE"></span><span id="ThrusterDynamicEffector::stepsInRamp__i"></span><span class="target" id="class_thruster_dynamic_effector_1a851266541abffae648e93b79d8205670"></span><span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">stepsInRamp</span></span></span><a class="headerlink" href="#_CPPv4N23ThrusterDynamicEffector11stepsInRampE" title="Link to this definition"></a><br /></dt>
+<dd><p>class variable </p>
+</dd></dl>
+
+<dl class="cpp var">
+<dt class="sig sig-object cpp" id="_CPPv4N23ThrusterDynamicEffector12thrusterDataE">
+<span id="_CPPv3N23ThrusterDynamicEffector12thrusterDataE"></span><span id="_CPPv2N23ThrusterDynamicEffector12thrusterDataE"></span><span id="ThrusterDynamicEffector::thrusterData__std::vector:std::shared_ptr:THRSimConfig::"></span><span class="target" id="class_thruster_dynamic_effector_1a0c061595697d6076ea21a65bf595de7d"></span><span class="n"><span class="pre">std</span></span><span class="p"><span class="pre">::</span></span><span class="n"><span class="pre">vector</span></span><span class="p"><span class="pre">&lt;</span></span><span class="n"><span class="pre">std</span></span><span class="p"><span class="pre">::</span></span><span class="n"><span class="pre">shared_ptr</span></span><span class="p"><span class="pre">&lt;</span></span><a class="reference internal" href="../../_GeneralModuleFiles/THRSimConfig.html#_CPPv412THRSimConfig" title="THRSimConfig"><span class="n"><span class="pre">THRSimConfig</span></span></a><span class="p"><span class="pre">&gt;</span></span><span class="p"><span class="pre">&gt;</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">thrusterData</span></span></span><a class="headerlink" href="#_CPPv4N23ThrusterDynamicEffector12thrusterDataE" title="Link to this definition"></a><br /></dt>
+<dd><p>Thruster information. </p>
+</dd></dl>
+
+<dl class="cpp var">
+<dt class="sig sig-object cpp" id="_CPPv4N23ThrusterDynamicEffector13NewThrustCmdsE">
+<span id="_CPPv3N23ThrusterDynamicEffector13NewThrustCmdsE"></span><span id="_CPPv2N23ThrusterDynamicEffector13NewThrustCmdsE"></span><span id="ThrusterDynamicEffector::NewThrustCmds__std::vector:double:"></span><span class="target" id="class_thruster_dynamic_effector_1ac94f6ef65d54c78429d553218965934b"></span><span class="n"><span class="pre">std</span></span><span class="p"><span class="pre">::</span></span><span class="n"><span class="pre">vector</span></span><span class="p"><span class="pre">&lt;</span></span><span class="kt"><span class="pre">double</span></span><span class="p"><span class="pre">&gt;</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">NewThrustCmds</span></span></span><a class="headerlink" href="#_CPPv4N23ThrusterDynamicEffector13NewThrustCmdsE" title="Link to this definition"></a><br /></dt>
+<dd><p>Incoming thrust commands. </p>
+</dd></dl>
+
+<dl class="cpp var">
+<dt class="sig sig-object cpp" id="_CPPv4N23ThrusterDynamicEffector9mDotTotalE">
+<span id="_CPPv3N23ThrusterDynamicEffector9mDotTotalE"></span><span id="_CPPv2N23ThrusterDynamicEffector9mDotTotalE"></span><span id="ThrusterDynamicEffector::mDotTotal__double"></span><span class="target" id="class_thruster_dynamic_effector_1a29bedbc094588d6e71c4e67b64c0fc4c"></span><span class="kt"><span class="pre">double</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">mDotTotal</span></span></span><a class="headerlink" href="#_CPPv4N23ThrusterDynamicEffector9mDotTotalE" title="Link to this definition"></a><br /></dt>
+<dd><p>kg/s Current mass flow rate of thrusters </p>
+</dd></dl>
+
+<dl class="cpp var">
+<dt class="sig sig-object cpp" id="_CPPv4N23ThrusterDynamicEffector8fuelMassE">
+<span id="_CPPv3N23ThrusterDynamicEffector8fuelMassE"></span><span id="_CPPv2N23ThrusterDynamicEffector8fuelMassE"></span><span id="ThrusterDynamicEffector::fuelMass__double"></span><span class="target" id="class_thruster_dynamic_effector_1a9a69b568bac4b74666fb3036fd2dc9fa"></span><span class="kt"><span class="pre">double</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">fuelMass</span></span></span><a class="headerlink" href="#_CPPv4N23ThrusterDynamicEffector8fuelMassE" title="Link to this definition"></a><br /></dt>
+<dd><p>kg Current total fuel mass of connected fuel tank </p>
+</dd></dl>
+
+<dl class="cpp var">
+<dt class="sig sig-object cpp" id="_CPPv4N23ThrusterDynamicEffector12prevFireTimeE">
+<span id="_CPPv3N23ThrusterDynamicEffector12prevFireTimeE"></span><span id="_CPPv2N23ThrusterDynamicEffector12prevFireTimeE"></span><span id="ThrusterDynamicEffector::prevFireTime__double"></span><span class="target" id="class_thruster_dynamic_effector_1a3baf5c19dc493fe2be42484f29f109fa"></span><span class="kt"><span class="pre">double</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">prevFireTime</span></span></span><a class="headerlink" href="#_CPPv4N23ThrusterDynamicEffector12prevFireTimeE" title="Link to this definition"></a><br /></dt>
+<dd><p>s Previous thruster firing time </p>
+</dd></dl>
+
+<dl class="cpp var">
+<dt class="sig sig-object cpp" id="_CPPv4N23ThrusterDynamicEffector8hubSigmaE">
+<span id="_CPPv3N23ThrusterDynamicEffector8hubSigmaE"></span><span id="_CPPv2N23ThrusterDynamicEffector8hubSigmaE"></span><span id="ThrusterDynamicEffector::hubSigma__StateDataP"></span><span class="target" id="class_thruster_dynamic_effector_1a54bbf4d9db999a97c8ada2d10698dd29"></span><a class="reference internal" href="../../_GeneralModuleFiles/stateData.html#_CPPv49StateData" title="StateData"><span class="n"><span class="pre">StateData</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="sig-name descname"><span class="n"><span class="pre">hubSigma</span></span></span><a class="headerlink" href="#_CPPv4N23ThrusterDynamicEffector8hubSigmaE" title="Link to this definition"></a><br /></dt>
+<dd><p>pointer to the hub attitude states </p>
+</dd></dl>
+
+<dl class="cpp var">
+<dt class="sig sig-object cpp" id="_CPPv4N23ThrusterDynamicEffector8hubOmegaE">
+<span id="_CPPv3N23ThrusterDynamicEffector8hubOmegaE"></span><span id="_CPPv2N23ThrusterDynamicEffector8hubOmegaE"></span><span id="ThrusterDynamicEffector::hubOmega__StateDataP"></span><span class="target" id="class_thruster_dynamic_effector_1afa901dc9ca40ee7df00c12280f9edfc0"></span><a class="reference internal" href="../../_GeneralModuleFiles/stateData.html#_CPPv49StateData" title="StateData"><span class="n"><span class="pre">StateData</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="sig-name descname"><span class="n"><span class="pre">hubOmega</span></span></span><a class="headerlink" href="#_CPPv4N23ThrusterDynamicEffector8hubOmegaE" title="Link to this definition"></a><br /></dt>
+<dd><p>pointer to the hub angular velocity states </p>
+</dd></dl>
+
+<dl class="cpp var">
+<dt class="sig sig-object cpp" id="_CPPv4N23ThrusterDynamicEffector24inertialPositionPropertyE">
+<span id="_CPPv3N23ThrusterDynamicEffector24inertialPositionPropertyE"></span><span id="_CPPv2N23ThrusterDynamicEffector24inertialPositionPropertyE"></span><span id="ThrusterDynamicEffector::inertialPositionProperty__Eigen::MatrixXdP"></span><span class="target" id="class_thruster_dynamic_effector_1a79c9a7b95d47b478675d9c4880c3d14e"></span><a class="reference internal" href="../../../mujocoDynamics/_GeneralModuleFiles/MJSpec.html#_CPPv45Eigen" title="Eigen"><span class="n"><span class="pre">Eigen</span></span></a><span class="p"><span class="pre">::</span></span><span class="n"><span class="pre">MatrixXd</span></span><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="sig-name descname"><span class="n"><span class="pre">inertialPositionProperty</span></span></span><a class="headerlink" href="#_CPPv4N23ThrusterDynamicEffector24inertialPositionPropertyE" title="Link to this definition"></a><br /></dt>
+<dd><p>[m] r_N inertial position relative to system spice zeroBase/refBase </p>
+</dd></dl>
+
+<dl class="cpp var">
+<dt class="sig sig-object cpp" id="_CPPv4N23ThrusterDynamicEffector24inertialAttitudePropertyE">
+<span id="_CPPv3N23ThrusterDynamicEffector24inertialAttitudePropertyE"></span><span id="_CPPv2N23ThrusterDynamicEffector24inertialAttitudePropertyE"></span><span id="ThrusterDynamicEffector::inertialAttitudeProperty__Eigen::MatrixXdP"></span><span class="target" id="class_thruster_dynamic_effector_1a6d7bc969f3381a5745751815aa105730"></span><a class="reference internal" href="../../../mujocoDynamics/_GeneralModuleFiles/MJSpec.html#_CPPv45Eigen" title="Eigen"><span class="n"><span class="pre">Eigen</span></span></a><span class="p"><span class="pre">::</span></span><span class="n"><span class="pre">MatrixXd</span></span><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="sig-name descname"><span class="n"><span class="pre">inertialAttitudeProperty</span></span></span><a class="headerlink" href="#_CPPv4N23ThrusterDynamicEffector24inertialAttitudePropertyE" title="Link to this definition"></a><br /></dt>
+<dd><p>attitude relative to inertial frame </p>
+</dd></dl>
+
+<dl class="cpp var">
+<dt class="sig sig-object cpp" id="_CPPv4N23ThrusterDynamicEffector27inertialAngVelocityPropertyE">
+<span id="_CPPv3N23ThrusterDynamicEffector27inertialAngVelocityPropertyE"></span><span id="_CPPv2N23ThrusterDynamicEffector27inertialAngVelocityPropertyE"></span><span id="ThrusterDynamicEffector::inertialAngVelocityProperty__Eigen::MatrixXdP"></span><span class="target" id="class_thruster_dynamic_effector_1a288b0e99e6896509e367c0431d2d3053"></span><a class="reference internal" href="../../../mujocoDynamics/_GeneralModuleFiles/MJSpec.html#_CPPv45Eigen" title="Eigen"><span class="n"><span class="pre">Eigen</span></span></a><span class="p"><span class="pre">::</span></span><span class="n"><span class="pre">MatrixXd</span></span><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="sig-name descname"><span class="n"><span class="pre">inertialAngVelocityProperty</span></span></span><a class="headerlink" href="#_CPPv4N23ThrusterDynamicEffector27inertialAngVelocityPropertyE" title="Link to this definition"></a><br /></dt>
+<dd><p>[rad/s] inertial angular velocity relative to inertial frame </p>
+</dd></dl>
+
+<dl class="cpp var">
+<dt class="sig sig-object cpp" id="_CPPv4N23ThrusterDynamicEffector7r_PcP_PE">
+<span id="_CPPv3N23ThrusterDynamicEffector7r_PcP_PE"></span><span id="_CPPv2N23ThrusterDynamicEffector7r_PcP_PE"></span><span id="ThrusterDynamicEffector::r_PcP_P__Eigen::Vector3d"></span><span class="target" id="class_thruster_dynamic_effector_1a7ea0a23a1ce12e36ceac9ed51a65e0a2"></span><a class="reference internal" href="../../../mujocoDynamics/_GeneralModuleFiles/MJSpec.html#_CPPv45Eigen" title="Eigen"><span class="n"><span class="pre">Eigen</span></span></a><span class="p"><span class="pre">::</span></span><span class="n"><span class="pre">Vector3d</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">r_PcP_P</span></span></span><a class="headerlink" href="#_CPPv4N23ThrusterDynamicEffector7r_PcP_PE" title="Link to this definition"></a><br /></dt>
+<dd><p>[m] position vector of parent body CoM w.r.t. parent body frame origin (only used if thrusters attached to non-hub body) </p>
+</dd></dl>
+
+<dl class="cpp var">
+<dt class="sig sig-object cpp" id="_CPPv4N23ThrusterDynamicEffector9bskLoggerE">
+<span id="_CPPv3N23ThrusterDynamicEffector9bskLoggerE"></span><span id="_CPPv2N23ThrusterDynamicEffector9bskLoggerE"></span><span id="ThrusterDynamicEffector::bskLogger__BSKLogger"></span><span class="target" id="class_thruster_dynamic_effector_1ada3c5b7005d65cdf4dd2474c051d023d"></span><span class="n"><span class="pre">BSKLogger</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">bskLogger</span></span></span><a class="headerlink" href="#_CPPv4N23ThrusterDynamicEffector9bskLoggerE" title="Link to this definition"></a><br /></dt>
+<dd><p>BSK Logging. </p>
+</dd></dl>
+
+</div>
+<div class="breathe-sectiondef docutils container">
+<p class="breathe-sectiondef-title rubric" id="breathe-section-title-private-functions">Private Functions</p>
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4N23ThrusterDynamicEffector21validateConfigurationEv">
+<span id="_CPPv3N23ThrusterDynamicEffector21validateConfigurationEv"></span><span id="_CPPv2N23ThrusterDynamicEffector21validateConfigurationEv"></span><span id="ThrusterDynamicEffector::validateConfiguration"></span><span class="target" id="class_thruster_dynamic_effector_1a81a9cda08dc236936743f16b93fb64ef"></span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">validateConfiguration</span></span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv4N23ThrusterDynamicEffector21validateConfigurationEv" title="Link to this definition"></a><br /></dt>
+<dd><p>Validate dimensions before accessing thruster data or commands. </p>
+<p>Validate configuration dimensions before initialization or command processing. </p>
+</dd></dl>
+
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4N23ThrusterDynamicEffector18prepareInitialFlowERKN15DynParamManager13InertialFrameE">
+<span id="_CPPv3N23ThrusterDynamicEffector18prepareInitialFlowERKN15DynParamManager13InertialFrameE"></span><span id="_CPPv2N23ThrusterDynamicEffector18prepareInitialFlowERKN15DynParamManager13InertialFrameE"></span><span id="ThrusterDynamicEffector::prepareInitialFlow__DynParamManager::InertialFrameCR"></span><span class="target" id="class_thruster_dynamic_effector_1aecbd9f64e4a9b260b827de2876d6ec9d"></span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">prepareInitialFlow</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">const</span></span><span class="w"> </span><a class="reference internal" href="../../_GeneralModuleFiles/dynParamManager.html#_CPPv415DynParamManager" title="DynParamManager"><span class="n"><span class="pre">DynParamManager</span></span></a><span class="p"><span class="pre">::</span></span><a class="reference internal" href="../../_GeneralModuleFiles/dynParamManager.html#_CPPv4N15DynParamManager13InertialFrameE" title="DynParamManager::InertialFrame"><span class="n"><span class="pre">InertialFrame</span></span></a><span class="w"> </span><span class="p"><span class="pre">&amp;</span></span><span class="n sig-param"><span class="pre">frame</span></span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv4N23ThrusterDynamicEffector18prepareInitialFlowERKN15DynParamManager13InertialFrameE" title="Link to this definition"></a><br /></dt>
+<dd><p>Discard previous mount availability before converting initial center-of-mass velocity to hub velocity. </p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>frame</strong> – Parent frame at tank registration. </p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4N23ThrusterDynamicEffector22evaluateOperatingPointERKNSt10shared_ptrI12THRSimConfigEER12THROperationd">
+<span id="_CPPv3N23ThrusterDynamicEffector22evaluateOperatingPointERKNSt10shared_ptrI12THRSimConfigEER12THROperationd"></span><span id="_CPPv2N23ThrusterDynamicEffector22evaluateOperatingPointERKNSt10shared_ptrI12THRSimConfigEER12THROperationd"></span><span id="ThrusterDynamicEffector::evaluateOperatingPoint__std::shared_ptr:THRSimConfig:CR.THROperationR.double"></span><span class="target" id="class_thruster_dynamic_effector_1ac8d8503063ad49d408a92f2caabcca8b"></span><span class="kt"><span class="pre">double</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">evaluateOperatingPoint</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="n"><span class="pre">std</span></span><span class="p"><span class="pre">::</span></span><span class="n"><span class="pre">shared_ptr</span></span><span class="p"><span class="pre">&lt;</span></span><a class="reference internal" href="../../_GeneralModuleFiles/THRSimConfig.html#_CPPv412THRSimConfig" title="THRSimConfig"><span class="n"><span class="pre">THRSimConfig</span></span></a><span class="p"><span class="pre">&gt;</span></span><span class="w"> </span><span class="p"><span class="pre">&amp;</span></span><span class="n sig-param"><span class="pre">nozzle</span></span>, <a class="reference internal" href="../../_GeneralModuleFiles/THROperation.html#_CPPv412THROperation" title="THROperation"><span class="n"><span class="pre">THROperation</span></span></a><span class="w"> </span><span class="p"><span class="pre">&amp;</span></span><span class="n sig-param"><span class="pre">ops</span></span>, <span class="kt"><span class="pre">double</span></span><span class="w"> </span><span class="n sig-param"><span class="pre">time</span></span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv4N23ThrusterDynamicEffector22evaluateOperatingPointERKNSt10shared_ptrI12THRSimConfigEER12THROperationd" title="Link to this definition"></a><br /></dt>
+<dd><p>Evaluate ramp and blowdown factors for both load and tank calculations. </p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>nozzle</strong> – Configured nozzle. </p></li>
+<li><p><strong>ops</strong> – <strong>[inout]</strong> Operating data or a private copy for a flow evaluation. </p></li>
+<li><p><strong>time</strong> – [s] Integration stage time. </p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>[kg/s] Outward mass flow for the tank and exhaust reaction at this stage. </p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4N23ThrusterDynamicEffector13advanceOnRampERKNSt10shared_ptrI12THRSimConfigEER12THROperationd">
+<span id="_CPPv3N23ThrusterDynamicEffector13advanceOnRampERKNSt10shared_ptrI12THRSimConfigEER12THROperationd"></span><span id="_CPPv2N23ThrusterDynamicEffector13advanceOnRampERKNSt10shared_ptrI12THRSimConfigEER12THROperationd"></span><span id="ThrusterDynamicEffector::advanceOnRamp__std::shared_ptr:THRSimConfig:CR.THROperationR.double"></span><span class="target" id="class_thruster_dynamic_effector_1acc55c31706473d85db1444ba0ca661e0"></span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">advanceOnRamp</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="n"><span class="pre">std</span></span><span class="p"><span class="pre">::</span></span><span class="n"><span class="pre">shared_ptr</span></span><span class="p"><span class="pre">&lt;</span></span><a class="reference internal" href="../../_GeneralModuleFiles/THRSimConfig.html#_CPPv412THRSimConfig" title="THRSimConfig"><span class="n"><span class="pre">THRSimConfig</span></span></a><span class="p"><span class="pre">&gt;</span></span><span class="w"> </span><span class="p"><span class="pre">&amp;</span></span><span class="n sig-param"><span class="pre">nozzle</span></span>, <a class="reference internal" href="../../_GeneralModuleFiles/THROperation.html#_CPPv412THROperation" title="THROperation"><span class="n"><span class="pre">THROperation</span></span></a><span class="w"> </span><span class="p"><span class="pre">&amp;</span></span><span class="n sig-param"><span class="pre">ops</span></span>, <span class="kt"><span class="pre">double</span></span><span class="w"> </span><span class="n sig-param"><span class="pre">time</span></span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv4N23ThrusterDynamicEffector13advanceOnRampERKNSt10shared_ptrI12THRSimConfigEER12THROperationd" title="Link to this definition"></a><br /></dt>
+<dd></dd></dl>
+
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4N23ThrusterDynamicEffector14advanceOffRampERKNSt10shared_ptrI12THRSimConfigEER12THROperationd">
+<span id="_CPPv3N23ThrusterDynamicEffector14advanceOffRampERKNSt10shared_ptrI12THRSimConfigEER12THROperationd"></span><span id="_CPPv2N23ThrusterDynamicEffector14advanceOffRampERKNSt10shared_ptrI12THRSimConfigEER12THROperationd"></span><span id="ThrusterDynamicEffector::advanceOffRamp__std::shared_ptr:THRSimConfig:CR.THROperationR.double"></span><span class="target" id="class_thruster_dynamic_effector_1ab2b6ce8c4632b8c1bec42333d69cd6ac"></span><span class="kt"><span class="pre">double</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">advanceOffRamp</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="n"><span class="pre">std</span></span><span class="p"><span class="pre">::</span></span><span class="n"><span class="pre">shared_ptr</span></span><span class="p"><span class="pre">&lt;</span></span><a class="reference internal" href="../../_GeneralModuleFiles/THRSimConfig.html#_CPPv412THRSimConfig" title="THRSimConfig"><span class="n"><span class="pre">THRSimConfig</span></span></a><span class="p"><span class="pre">&gt;</span></span><span class="w"> </span><span class="p"><span class="pre">&amp;</span></span><span class="n sig-param"><span class="pre">nozzle</span></span>, <a class="reference internal" href="../../_GeneralModuleFiles/THROperation.html#_CPPv412THROperation" title="THROperation"><span class="n"><span class="pre">THROperation</span></span></a><span class="w"> </span><span class="p"><span class="pre">&amp;</span></span><span class="n sig-param"><span class="pre">ops</span></span>, <span class="kt"><span class="pre">double</span></span><span class="w"> </span><span class="n sig-param"><span class="pre">time</span></span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv4N23ThrusterDynamicEffector14advanceOffRampERKNSt10shared_ptrI12THRSimConfigEER12THROperationd" title="Link to this definition"></a><br /></dt>
+<dd><p>Advance the shutdown ramp and set both factors to zero at its end. </p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>nozzle</strong> – Configured nozzle. </p></li>
+<li><p><strong>ops</strong> – <strong>[inout]</strong> Operating data or a private copy for a flow evaluation. </p></li>
+<li><p><strong>currentTime</strong> – [s] Time at which to evaluate the ramp. </p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>[kg/s] Outward flow, using the left limit for the last stage of a step ending at shutdown. </p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4NK23ThrusterDynamicEffector13applyBlowdownERKNSt10shared_ptrI12THRSimConfigEER12THROperation">
+<span id="_CPPv3NK23ThrusterDynamicEffector13applyBlowdownERKNSt10shared_ptrI12THRSimConfigEER12THROperation"></span><span id="_CPPv2NK23ThrusterDynamicEffector13applyBlowdownERKNSt10shared_ptrI12THRSimConfigEER12THROperation"></span><span id="ThrusterDynamicEffector::applyBlowdown__std::shared_ptr:THRSimConfig:CR.THROperationRC"></span><span class="target" id="class_thruster_dynamic_effector_1a08678e3f714561d2015a1b2a1416e100"></span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">applyBlowdown</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="n"><span class="pre">std</span></span><span class="p"><span class="pre">::</span></span><span class="n"><span class="pre">shared_ptr</span></span><span class="p"><span class="pre">&lt;</span></span><a class="reference internal" href="../../_GeneralModuleFiles/THRSimConfig.html#_CPPv412THRSimConfig" title="THRSimConfig"><span class="n"><span class="pre">THRSimConfig</span></span></a><span class="p"><span class="pre">&gt;</span></span><span class="w"> </span><span class="p"><span class="pre">&amp;</span></span><span class="n sig-param"><span class="pre">nozzle</span></span>, <a class="reference internal" href="../../_GeneralModuleFiles/THROperation.html#_CPPv412THROperation" title="THROperation"><span class="n"><span class="pre">THROperation</span></span></a><span class="w"> </span><span class="p"><span class="pre">&amp;</span></span><span class="n sig-param"><span class="pre">ops</span></span><span class="sig-paren">)</span><span class="w"> </span><span class="k"><span class="pre">const</span></span><a class="headerlink" href="#_CPPv4NK23ThrusterDynamicEffector13applyBlowdownERKNSt10shared_ptrI12THRSimConfigEER12THROperation" title="Link to this definition"></a><br /></dt>
+<dd></dd></dl>
+
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4N23ThrusterDynamicEffector10linkMountsER15DynParamManager">
+<span id="_CPPv3N23ThrusterDynamicEffector10linkMountsER15DynParamManager"></span><span id="_CPPv2N23ThrusterDynamicEffector10linkMountsER15DynParamManager"></span><span id="ThrusterDynamicEffector::linkMounts__DynParamManagerR"></span><span class="target" id="class_thruster_dynamic_effector_1a995d70ffd12e2ebd997a0fb8e9fb5887"></span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">linkMounts</span></span></span><span class="sig-paren">(</span><a class="reference internal" href="../../_GeneralModuleFiles/dynParamManager.html#_CPPv415DynParamManager" title="DynParamManager"><span class="n"><span class="pre">DynParamManager</span></span></a><span class="w"> </span><span class="p"><span class="pre">&amp;</span></span><span class="n sig-param"><span class="pre">states</span></span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv4N23ThrusterDynamicEffector10linkMountsER15DynParamManager" title="Link to this definition"></a><br /></dt>
+<dd><p>Register external mounts for sampling at accepted parent poses, including articulated parents. </p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>states</strong> – Parameter manager shared with the parent. </p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4N23ThrusterDynamicEffector20applyPendingCommandsEd">
+<span id="_CPPv3N23ThrusterDynamicEffector20applyPendingCommandsEd"></span><span id="_CPPv2N23ThrusterDynamicEffector20applyPendingCommandsEd"></span><span id="ThrusterDynamicEffector::applyPendingCommands__double"></span><span class="target" id="class_thruster_dynamic_effector_1a36c651ecc4d927c4d97df986981d5f05"></span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">applyPendingCommands</span></span></span><span class="sig-paren">(</span><span class="kt"><span class="pre">double</span></span><span class="w"> </span><span class="n sig-param"><span class="pre">time</span></span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv4N23ThrusterDynamicEffector20applyPendingCommandsEd" title="Link to this definition"></a><br /></dt>
+<dd><p>Apply commands in time order before sampling either flow or force. </p>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>A command at the end of a step belongs to the following interval, including at the final RK stage. </p>
+</div>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>time</strong> – [s] Stage or accepted parent time. </p>
+</dd>
+</dl>
+</dd></dl>
+
+</div>
+<div class="breathe-sectiondef docutils container">
+<p class="breathe-sectiondef-title rubric" id="breathe-section-title-private-members">Private Members</p>
+<dl class="cpp var">
+<dt class="sig sig-object cpp" id="_CPPv4N23ThrusterDynamicEffector17thrusterOutBufferE">
+<span id="_CPPv3N23ThrusterDynamicEffector17thrusterOutBufferE"></span><span id="_CPPv2N23ThrusterDynamicEffector17thrusterOutBufferE"></span><span id="ThrusterDynamicEffector::thrusterOutBuffer__std::vector:THROutputMsgPayload:"></span><span class="target" id="class_thruster_dynamic_effector_1a0d4d8be4825b009ae1f7c6644f90be56"></span><span class="n"><span class="pre">std</span></span><span class="p"><span class="pre">::</span></span><span class="n"><span class="pre">vector</span></span><span class="p"><span class="pre">&lt;</span></span><a class="reference internal" href="../../../../architecture/msgPayloadDefCpp/THROutputMsgPayload.html#_CPPv419THROutputMsgPayload" title="THROutputMsgPayload"><span class="n"><span class="pre">THROutputMsgPayload</span></span></a><span class="p"><span class="pre">&gt;</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">thrusterOutBuffer</span></span></span><a class="headerlink" href="#_CPPv4N23ThrusterDynamicEffector17thrusterOutBufferE" title="Link to this definition"></a><br /></dt>
+<dd><p>Message buffer for thruster data. </p>
+</dd></dl>
+
+<dl class="cpp var">
+<dt class="sig sig-object cpp" id="_CPPv4N23ThrusterDynamicEffector6mountsE">
+<span id="_CPPv3N23ThrusterDynamicEffector6mountsE"></span><span id="_CPPv2N23ThrusterDynamicEffector6mountsE"></span><span id="ThrusterDynamicEffector::mounts__std::vector:NozzleMount:"></span><span class="target" id="class_thruster_dynamic_effector_1a1cd240ec12e8fd6cfd933ac71aea0f9d"></span><span class="n"><span class="pre">std</span></span><span class="p"><span class="pre">::</span></span><span class="n"><span class="pre">vector</span></span><span class="p"><span class="pre">&lt;</span></span><a class="reference internal" href="#_CPPv4N23ThrusterDynamicEffector11NozzleMountE" title="ThrusterDynamicEffector::NozzleMount"><span class="n"><span class="pre">NozzleMount</span></span></a><span class="p"><span class="pre">&gt;</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">mounts</span></span></span><a class="headerlink" href="#_CPPv4N23ThrusterDynamicEffector6mountsE" title="Link to this definition"></a><br /></dt>
+<dd></dd></dl>
+
+<dl class="cpp var">
+<dt class="sig sig-object cpp" id="_CPPv4N23ThrusterDynamicEffector18previewInitialFlowE">
+<span id="_CPPv3N23ThrusterDynamicEffector18previewInitialFlowE"></span><span id="_CPPv2N23ThrusterDynamicEffector18previewInitialFlowE"></span><span id="ThrusterDynamicEffector::previewInitialFlow__b"></span><span class="target" id="class_thruster_dynamic_effector_1a0a8585a82b80cced00cacf89936d7f90"></span><span class="kt"><span class="pre">bool</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">previewInitialFlow</span></span></span><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="k"><span class="pre">false</span></span><a class="headerlink" href="#_CPPv4N23ThrusterDynamicEffector18previewInitialFlowE" title="Link to this definition"></a><br /></dt>
+<dd><p>Preview the initial command until the first accepted parent sample. </p>
+</dd></dl>
+
+<dl class="cpp var">
+<dt class="sig sig-object cpp" id="_CPPv4N23ThrusterDynamicEffector17tankFlowCallbacksE">
+<span id="_CPPv3N23ThrusterDynamicEffector17tankFlowCallbacksE"></span><span id="_CPPv2N23ThrusterDynamicEffector17tankFlowCallbacksE"></span><span class="target" id="class_thruster_dynamic_effector_1abac96d96c827f8eb5bf04dcc7a45e146"></span><span class="n"><span class="pre">std</span></span><span class="p"><span class="pre">::</span></span><span class="n"><span class="pre">vector</span></span><span class="p"><span class="pre">&lt;</span></span><span class="n"><span class="pre">std</span></span><span class="p"><span class="pre">::</span></span><span class="n"><span class="pre">weak_ptr</span></span><span class="p"><span class="pre">&lt;</span></span><span class="n"><span class="pre">std</span></span><span class="p"><span class="pre">::</span></span><span class="n"><span class="pre">function</span></span><span class="p"><span class="pre">&lt;</span></span><span class="kt"><span class="pre">void</span></span><span class="p"><span class="pre">(</span></span><span class="kt"><span class="pre">double</span></span><span class="p"><span class="pre">)</span></span><span class="p"><span class="pre">&gt;</span></span><span class="p"><span class="pre">&gt;</span></span><span class="p"><span class="pre">&gt;</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">tankFlowCallbacks</span></span></span><a class="headerlink" href="#_CPPv4N23ThrusterDynamicEffector17tankFlowCallbacksE" title="Link to this definition"></a><br /></dt>
+<dd></dd></dl>
+
+<dl class="cpp var">
+<dt class="sig sig-object cpp" id="_CPPv4N23ThrusterDynamicEffector18externalPoseReaderE">
+<span id="_CPPv3N23ThrusterDynamicEffector18externalPoseReaderE"></span><span id="_CPPv2N23ThrusterDynamicEffector18externalPoseReaderE"></span><span id="ThrusterDynamicEffector::externalPoseReader__std::shared_ptr:DynParamManager::ExternalPoseReader:"></span><span class="target" id="class_thruster_dynamic_effector_1a6280a50ec50acfc3ec66baab5deae31d"></span><span class="n"><span class="pre">std</span></span><span class="p"><span class="pre">::</span></span><span class="n"><span class="pre">shared_ptr</span></span><span class="p"><span class="pre">&lt;</span></span><a class="reference internal" href="../../_GeneralModuleFiles/dynParamManager.html#_CPPv415DynParamManager" title="DynParamManager"><span class="n"><span class="pre">DynParamManager</span></span></a><span class="p"><span class="pre">::</span></span><a class="reference internal" href="../../_GeneralModuleFiles/dynParamManager.html#_CPPv4N15DynParamManager18ExternalPoseReaderE" title="DynParamManager::ExternalPoseReader"><span class="n"><span class="pre">ExternalPoseReader</span></span></a><span class="p"><span class="pre">&gt;</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">externalPoseReader</span></span></span><a class="headerlink" href="#_CPPv4N23ThrusterDynamicEffector18externalPoseReaderE" title="Link to this definition"></a><br /></dt>
+<dd></dd></dl>
+
+<dl class="cpp var">
+<dt class="sig sig-object cpp" id="_CPPv4N23ThrusterDynamicEffector17hasExternalMountsE">
+<span id="_CPPv3N23ThrusterDynamicEffector17hasExternalMountsE"></span><span id="_CPPv2N23ThrusterDynamicEffector17hasExternalMountsE"></span><span id="ThrusterDynamicEffector::hasExternalMounts__b"></span><span class="target" id="class_thruster_dynamic_effector_1a42e91182b35bded7a4a09adedf2865cd"></span><span class="kt"><span class="pre">bool</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">hasExternalMounts</span></span></span><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="k"><span class="pre">false</span></span><a class="headerlink" href="#_CPPv4N23ThrusterDynamicEffector17hasExternalMountsE" title="Link to this definition"></a><br /></dt>
+<dd></dd></dl>
+
+<dl class="cpp var">
+<dt class="sig sig-object cpp" id="_CPPv4N23ThrusterDynamicEffector24inertialVelocityPropertyE">
+<span id="_CPPv3N23ThrusterDynamicEffector24inertialVelocityPropertyE"></span><span id="_CPPv2N23ThrusterDynamicEffector24inertialVelocityPropertyE"></span><span id="ThrusterDynamicEffector::inertialVelocityProperty__Eigen::MatrixXdCP"></span><span class="target" id="class_thruster_dynamic_effector_1a280f6b66b8a7a1dfe0d131b0c3d93048"></span><span class="k"><span class="pre">const</span></span><span class="w"> </span><a class="reference internal" href="../../../mujocoDynamics/_GeneralModuleFiles/MJSpec.html#_CPPv45Eigen" title="Eigen"><span class="n"><span class="pre">Eigen</span></span></a><span class="p"><span class="pre">::</span></span><span class="n"><span class="pre">MatrixXd</span></span><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="sig-name descname"><span class="n"><span class="pre">inertialVelocityProperty</span></span></span><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="k"><span class="pre">nullptr</span></span><a class="headerlink" href="#_CPPv4N23ThrusterDynamicEffector24inertialVelocityPropertyE" title="Link to this definition"></a><br /></dt>
+<dd><p>[m/s] Inertial velocity of the parent origin. </p>
+</dd></dl>
+
+<dl class="cpp var">
+<dt class="sig sig-object cpp" id="_CPPv4N23ThrusterDynamicEffector11parentFrameE">
+<span id="_CPPv3N23ThrusterDynamicEffector11parentFrameE"></span><span id="_CPPv2N23ThrusterDynamicEffector11parentFrameE"></span><span id="ThrusterDynamicEffector::parentFrame__DynParamManager::InertialFrameCP"></span><span class="target" id="class_thruster_dynamic_effector_1a4c2b669bbba723ff7fa28ee20794670a"></span><span class="k"><span class="pre">const</span></span><span class="w"> </span><a class="reference internal" href="../../_GeneralModuleFiles/dynParamManager.html#_CPPv415DynParamManager" title="DynParamManager"><span class="n"><span class="pre">DynParamManager</span></span></a><span class="p"><span class="pre">::</span></span><a class="reference internal" href="../../_GeneralModuleFiles/dynParamManager.html#_CPPv4N15DynParamManager13InertialFrameE" title="DynParamManager::InertialFrame"><span class="n"><span class="pre">InertialFrame</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="sig-name descname"><span class="n"><span class="pre">parentFrame</span></span></span><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="k"><span class="pre">nullptr</span></span><a class="headerlink" href="#_CPPv4N23ThrusterDynamicEffector11parentFrameE" title="Link to this definition"></a><br /></dt>
+<dd><p>Parent epoch for sampling external mounts. </p>
+</dd></dl>
+
+<dl class="cpp var">
+<dt class="sig sig-object cpp" id="_CPPv4N23ThrusterDynamicEffector12commandInputE">
+<span id="_CPPv3N23ThrusterDynamicEffector12commandInputE"></span><span id="_CPPv2N23ThrusterDynamicEffector12commandInputE"></span><span id="ThrusterDynamicEffector::commandInput__thrusterCommand::Input"></span><span class="target" id="class_thruster_dynamic_effector_1a42ec3abd1497db8db08f5e2a09857189"></span><a class="reference internal" href="../thrusterCommand.html#_CPPv415thrusterCommand" title="thrusterCommand"><span class="n"><span class="pre">thrusterCommand</span></span></a><span class="p"><span class="pre">::</span></span><a class="reference internal" href="../thrusterCommand.html#_CPPv4N15thrusterCommand5InputE" title="thrusterCommand::Input"><span class="n"><span class="pre">Input</span></span></a><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">commandInput</span></span></span><a class="headerlink" href="#_CPPv4N23ThrusterDynamicEffector12commandInputE" title="Link to this definition"></a><br /></dt>
+<dd></dd></dl>
+
+<dl class="cpp var">
+<dt class="sig sig-object cpp" id="_CPPv4N23ThrusterDynamicEffector15pendingCommandsE">
+<span id="_CPPv3N23ThrusterDynamicEffector15pendingCommandsE"></span><span id="_CPPv2N23ThrusterDynamicEffector15pendingCommandsE"></span><span id="ThrusterDynamicEffector::pendingCommands__std::vector:Command:"></span><span class="target" id="class_thruster_dynamic_effector_1a063b020301ba1d8fc12f7432f9503a15"></span><span class="n"><span class="pre">std</span></span><span class="p"><span class="pre">::</span></span><span class="n"><span class="pre">vector</span></span><span class="p"><span class="pre">&lt;</span></span><a class="reference internal" href="#_CPPv4N23ThrusterDynamicEffector7CommandE" title="ThrusterDynamicEffector::Command"><span class="n"><span class="pre">Command</span></span></a><span class="p"><span class="pre">&gt;</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">pendingCommands</span></span></span><a class="headerlink" href="#_CPPv4N23ThrusterDynamicEffector15pendingCommandsE" title="Link to this definition"></a><br /></dt>
+<dd><p>Commands observed ahead of the parent spacecraft. </p>
+</dd></dl>
+
+<dl class="cpp var">
+<dt class="sig sig-object cpp" id="_CPPv4N23ThrusterDynamicEffector20ownedThrusterOutMsgsE">
+<span id="_CPPv3N23ThrusterDynamicEffector20ownedThrusterOutMsgsE"></span><span id="_CPPv2N23ThrusterDynamicEffector20ownedThrusterOutMsgsE"></span><span id="ThrusterDynamicEffector::ownedThrusterOutMsgs__std::vector:std::unique_ptr:Message:THROutputMsgPayload:::"></span><span class="target" id="class_thruster_dynamic_effector_1a341b06b7d80abc133368a384a888f0f0"></span><span class="n"><span class="pre">std</span></span><span class="p"><span class="pre">::</span></span><span class="n"><span class="pre">vector</span></span><span class="p"><span class="pre">&lt;</span></span><span class="n"><span class="pre">std</span></span><span class="p"><span class="pre">::</span></span><span class="n"><span class="pre">unique_ptr</span></span><span class="p"><span class="pre">&lt;</span></span><a class="reference internal" href="../../../../architecture/messaging/messaging.html#_CPPv4I0E7Message" title="Message"><span class="n"><span class="pre">Message</span></span></a><span class="p"><span class="pre">&lt;</span></span><a class="reference internal" href="../../../../architecture/msgPayloadDefCpp/THROutputMsgPayload.html#_CPPv419THROutputMsgPayload" title="THROutputMsgPayload"><span class="n"><span class="pre">THROutputMsgPayload</span></span></a><span class="p"><span class="pre">&gt;</span></span><span class="p"><span class="pre">&gt;</span></span><span class="p"><span class="pre">&gt;</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">ownedThrusterOutMsgs</span></span></span><a class="headerlink" href="#_CPPv4N23ThrusterDynamicEffector20ownedThrusterOutMsgsE" title="Link to this definition"></a><br /></dt>
+<dd><p>Storage for thrusterOutMsgs. </p>
+</dd></dl>
+
+</div>
+<div class="breathe-sectiondef docutils container">
+<p class="breathe-sectiondef-title rubric" id="breathe-section-title-friends">Friends</p>
+<dl>
+<dt class="sig sig-object cpp">
+<span class="property"><span class="pre">friend</span> <span class="pre">class</span></span> <span class="pre">FuelTank</span></dt>
+</dl>
+
+</div>
+<dl class="cpp struct">
+<dt class="sig sig-object cpp" id="_CPPv4N23ThrusterDynamicEffector11NozzleMountE">
+<span id="_CPPv3N23ThrusterDynamicEffector11NozzleMountE"></span><span id="_CPPv2N23ThrusterDynamicEffector11NozzleMountE"></span><span id="ThrusterDynamicEffector::NozzleMount"></span><span class="target" id="struct_thruster_dynamic_effector_1_1_nozzle_mount"></span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">NozzleMount</span></span></span><a class="headerlink" href="#_CPPv4N23ThrusterDynamicEffector11NozzleMountE" title="Link to this definition"></a><br /></dt>
+<dd><div class="breathe-sectiondef docutils container">
+<p class="breathe-sectiondef-title rubric" id="breathe-section-title-public-functions">Public Functions</p>
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4N23ThrusterDynamicEffector11NozzleMount5readyEv">
+<span id="_CPPv3N23ThrusterDynamicEffector11NozzleMount5readyEv"></span><span id="_CPPv2N23ThrusterDynamicEffector11NozzleMount5readyEv"></span><span id="ThrusterDynamicEffector::NozzleMount::ready"></span><span class="target" id="struct_thruster_dynamic_effector_1_1_nozzle_mount_1adbbea02e15b0d7a6a2436eb52d573efc"></span><span class="k"><span class="pre">inline</span></span><span class="w"> </span><span class="kt"><span class="pre">bool</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">ready</span></span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv4N23ThrusterDynamicEffector11NozzleMount5readyEv" title="Link to this definition"></a><br /></dt>
+<dd></dd></dl>
+
+</div>
+<div class="breathe-sectiondef docutils container">
+<p class="breathe-sectiondef-title rubric" id="breathe-section-title-public-members">Public Members</p>
+<dl class="cpp var">
+<dt class="sig sig-object cpp" id="_CPPv4N23ThrusterDynamicEffector11NozzleMount4poseE">
+<span id="_CPPv3N23ThrusterDynamicEffector11NozzleMount4poseE"></span><span id="_CPPv2N23ThrusterDynamicEffector11NozzleMount4poseE"></span><span id="ThrusterDynamicEffector::NozzleMount::pose__ReadFunctor:SCStatesMsgPayload:"></span><span class="target" id="struct_thruster_dynamic_effector_1_1_nozzle_mount_1a345a3f8aba7832ae9272411c1590e107"></span><a class="reference internal" href="../../../../architecture/messaging/messaging.html#_CPPv4I0E11ReadFunctor" title="ReadFunctor"><span class="n"><span class="pre">ReadFunctor</span></span></a><span class="p"><span class="pre">&lt;</span></span><a class="reference internal" href="../../../../architecture/msgPayloadDefC/SCStatesMsgPayload.html#_CPPv418SCStatesMsgPayload" title="SCStatesMsgPayload"><span class="n"><span class="pre">SCStatesMsgPayload</span></span></a><span class="p"><span class="pre">&gt;</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">pose</span></span></span><a class="headerlink" href="#_CPPv4N23ThrusterDynamicEffector11NozzleMount4poseE" title="Link to this definition"></a><br /></dt>
+<dd></dd></dl>
+
+<dl class="cpp var">
+<dt class="sig sig-object cpp" id="_CPPv4N23ThrusterDynamicEffector11NozzleMount8geometryE">
+<span id="_CPPv3N23ThrusterDynamicEffector11NozzleMount8geometryE"></span><span id="_CPPv2N23ThrusterDynamicEffector11NozzleMount8geometryE"></span><span id="ThrusterDynamicEffector::NozzleMount::geometry__BodyToHubInfo"></span><span class="target" id="struct_thruster_dynamic_effector_1_1_nozzle_mount_1a6a761cc54df9c8ddc95c119a88959914"></span><a class="reference internal" href="../../_GeneralModuleFiles/BodyToHubInfo.html#_CPPv413BodyToHubInfo" title="BodyToHubInfo"><span class="n"><span class="pre">BodyToHubInfo</span></span></a><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">geometry</span></span></span><a class="headerlink" href="#_CPPv4N23ThrusterDynamicEffector11NozzleMount8geometryE" title="Link to this definition"></a><br /></dt>
+<dd></dd></dl>
+
+<dl class="cpp var">
+<dt class="sig sig-object cpp" id="_CPPv4N23ThrusterDynamicEffector11NozzleMount10sampleTimeE">
+<span id="_CPPv3N23ThrusterDynamicEffector11NozzleMount10sampleTimeE"></span><span id="_CPPv2N23ThrusterDynamicEffector11NozzleMount10sampleTimeE"></span><span id="ThrusterDynamicEffector::NozzleMount::sampleTime__std::optional:uint64_t:"></span><span class="target" id="struct_thruster_dynamic_effector_1_1_nozzle_mount_1acce796cd322f4cbc6b7f0ab5b01d4a33"></span><span class="n"><span class="pre">std</span></span><span class="p"><span class="pre">::</span></span><span class="n"><span class="pre">optional</span></span><span class="p"><span class="pre">&lt;</span></span><span class="n"><span class="pre">uint64_t</span></span><span class="p"><span class="pre">&gt;</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">sampleTime</span></span></span><a class="headerlink" href="#_CPPv4N23ThrusterDynamicEffector11NozzleMount10sampleTimeE" title="Link to this definition"></a><br /></dt>
+<dd><p>[ns] Most recent pose matched to the parent. </p>
+</dd></dl>
+
+<dl class="cpp var">
+<dt class="sig sig-object cpp" id="_CPPv4N23ThrusterDynamicEffector11NozzleMount6warnedE">
+<span id="_CPPv3N23ThrusterDynamicEffector11NozzleMount6warnedE"></span><span id="_CPPv2N23ThrusterDynamicEffector11NozzleMount6warnedE"></span><span id="ThrusterDynamicEffector::NozzleMount::warned__b"></span><span class="target" id="struct_thruster_dynamic_effector_1_1_nozzle_mount_1aa63528c19e45423eae5196f6173013bd"></span><span class="kt"><span class="pre">bool</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">warned</span></span></span><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="k"><span class="pre">false</span></span><a class="headerlink" href="#_CPPv4N23ThrusterDynamicEffector11NozzleMount6warnedE" title="Link to this definition"></a><br /></dt>
+<dd></dd></dl>
+
+</div>
+</dd></dl>
+
+<dl class="cpp struct">
+<dt class="sig sig-object cpp" id="_CPPv4N23ThrusterDynamicEffector7CommandE">
+<span id="_CPPv3N23ThrusterDynamicEffector7CommandE"></span><span id="_CPPv2N23ThrusterDynamicEffector7CommandE"></span><span id="ThrusterDynamicEffector::Command"></span><span class="target" id="struct_thruster_dynamic_effector_1_1_command"></span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">Command</span></span></span><a class="headerlink" href="#_CPPv4N23ThrusterDynamicEffector7CommandE" title="Link to this definition"></a><br /></dt>
+<dd><div class="breathe-sectiondef docutils container">
+<p class="breathe-sectiondef-title rubric" id="breathe-section-title-public-members">Public Members</p>
+<dl class="cpp var">
+<dt class="sig sig-object cpp" id="_CPPv4N23ThrusterDynamicEffector7Command5epochE">
+<span id="_CPPv3N23ThrusterDynamicEffector7Command5epochE"></span><span id="_CPPv2N23ThrusterDynamicEffector7Command5epochE"></span><span id="ThrusterDynamicEffector::Command::epoch__uint64_t"></span><span class="target" id="struct_thruster_dynamic_effector_1_1_command_1a6cd1aa4dbcbec64bd6361afbb44e8b34"></span><span class="n"><span class="pre">uint64_t</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">epoch</span></span></span><a class="headerlink" href="#_CPPv4N23ThrusterDynamicEffector7Command5epochE" title="Link to this definition"></a><br /></dt>
+<dd><p>[ns] Actuation time. </p>
+</dd></dl>
+
+<dl class="cpp var">
+<dt class="sig sig-object cpp" id="_CPPv4N23ThrusterDynamicEffector7Command8requestsE">
+<span id="_CPPv3N23ThrusterDynamicEffector7Command8requestsE"></span><span id="_CPPv2N23ThrusterDynamicEffector7Command8requestsE"></span><span id="ThrusterDynamicEffector::Command::requests__std::vector:double:"></span><span class="target" id="struct_thruster_dynamic_effector_1_1_command_1ab2f2ec55fa36c225a97d44baa978b3b5"></span><span class="n"><span class="pre">std</span></span><span class="p"><span class="pre">::</span></span><span class="n"><span class="pre">vector</span></span><span class="p"><span class="pre">&lt;</span></span><span class="kt"><span class="pre">double</span></span><span class="p"><span class="pre">&gt;</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">requests</span></span></span><a class="headerlink" href="#_CPPv4N23ThrusterDynamicEffector7Command8requestsE" title="Link to this definition"></a><br /></dt>
+<dd><p>[s] Requested firing durations. </p>
+</dd></dl>
+
+</div>
+</dd></dl>
+
+</dd></dl>
+
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="../thrusterOutput.html" class="btn btn-neutral float-left" title="thrusterOutput" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="_UnitTest/index.html" class="btn btn-neutral float-right" title="_UnitTest" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2026, Autonomous Vehicle Systems (AVS) Laboratory.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(false);
+      });
+  </script> 
+
+</body>
+</html>

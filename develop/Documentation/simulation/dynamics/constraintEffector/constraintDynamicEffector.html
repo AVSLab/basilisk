@@ -1,0 +1,1389 @@
+
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../../../../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>C++ Module: constraintDynamicEffector &mdash; Basilisk 2.14.0b0
+ documentation</title>
+      <link rel="stylesheet" type="text/css" href="../../../../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../../../../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../../../../_static/graphviz.css?v=4ae1632d" />
+      <link rel="stylesheet" type="text/css" href="../../../../_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" type="text/css" href="../../../../_static/css/custom.css?v=76b26ab1" />
+
+  
+      <script src="../../../../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../../../../_static/documentation_options.js?v=28616e24"></script>
+      <script src="../../../../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script src="../../../../_static/clipboard.min.js?v=a7894cd8"></script>
+      <script src="../../../../_static/copybutton.js?v=3cd7d658"></script>
+      <script src="../../../../_static/js/sidebar.js?v=d885a88b"></script>
+      <script src="../../../../_static/js/image-viewer.js?v=2f0cd447"></script>
+      <script src="../../../../_static/js/sticky-tables.js?v=230b6c4d"></script>
+    <script src="../../../../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../../../../genindex.html" />
+    <link rel="search" title="Search" href="../../../../search.html" />
+    <link rel="next" title="_UnitTest" href="_UnitTest/index.html" />
+    <link rel="prev" title="test_thrusterFireCounter" href="../_GeneralModuleFiles/_UnitTestDynamics/test_thrusterFireCounter.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search"  style="background: #CFB87C" >
+  
+
+          
+          
+          <a href="../../../../index.html">
+            
+              <img src="../../../../_static/Basilisk-Logo.png" class="logo" alt="Logo"/>
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../../../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+  
+  <span class="beta-label bsk-logo-beta" role="img"
+        aria-label="Beta documentation for the upcoming Basilisk release"
+        title="Documentation for the upcoming Basilisk release">BETA</span>
+  
+  <nav class="bsk-version-switcher" aria-label="Documentation version">
+    <a href="https://avslab.github.io/basilisk/"
+       >Latest stable</a>
+    <a href="https://avslab.github.io/basilisk/develop/"
+       aria-current="true">Beta</a>
+  </nav>
+
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Basilisk:</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../../../../Install.html">Install</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../Build.html">Building from Source</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../Learn.html">Learning Basilisk</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../Support.html">Support</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="../../../index.html">Documentation</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="../../../architecture/index.html">architecture</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../fswAlgorithms/index.html">fswAlgorithms</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../moduleTemplates/index.html">moduleTemplates</a></li>
+<li class="toctree-l2 current"><a class="reference internal" href="../../index.html">simulation</a><ul class="current">
+<li class="toctree-l3"><a class="reference internal" href="../../communication/index.html">communication</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../deviceInterface/index.html">deviceInterface</a></li>
+<li class="toctree-l3 current"><a class="reference internal" href="../index.html">dynamics</a><ul class="current">
+<li class="toctree-l4"><a class="reference internal" href="../_GeneralModuleFiles/index.html">_GeneralModuleFiles</a></li>
+<li class="toctree-l4 current"><a class="current reference internal" href="#">constraintDynamicEffector</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../dragEffector/dragDynamicEffector.html">dragDynamicEffector</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../dualHingedRigidBodies/dualHingedRigidBodyStateEffector.html">dualHingedRigidBodyStateEffector</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../DynOutput/index.html">DynOutput</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../extForceTorque/extForceTorque.html">extForceTorque</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../ExtPulsedTorque/ExtPulsedTorque.html">ExtPulsedTorque</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../facetDragEffector/facetDragDynamicEffector.html">facetDragDynamicEffector</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../facetedSRPEffector/facetedSRPEffector.html">facetedSRPEffector</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../facetSRPDynamicEffector/facetSRPDynamicEffector.html">facetSRPDynamicEffector</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../FuelTank/fuelTank.html">fuelTank</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../GravityGradientEffector/GravityGradientEffector.html">GravityGradientEffector</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../hingedRigidBodyMotor/hingedRigidBodyMotor.html">hingedRigidBodyMotor</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../HingedRigidBodies/hingedRigidBodyStateEffector.html">hingedRigidBodyStateEffector</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../igbmNoiseStateEffector/igbmNoiseStateEffector.html">igbmNoiseStateEffector</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../Integrators/index.html">Integrators</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../LinearSpringMassDamper/linearSpringMassDamper.html">linearSpringMassDamper</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../linearTranslationalBodies/index.html">linearTranslationalBodies</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../meanRevertingNoiseStateEffector/meanRevertingNoiseStateEffector.html">meanRevertingNoiseStateEffector</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../msmForceTorque/msmForceTorque.html">msmForceTorque</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../MtbEffector/MtbEffector.html">MtbEffector</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../NHingedRigidBodies/nHingedRigidBodyStateEffector.html">nHingedRigidBodyStateEffector</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../gravityEffector/polyhedralGravityModel.html">polyhedralGravityModel</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../prescribedMotion/prescribedMotionStateEffector.html">prescribedMotionStateEffector</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../RadiationPressure/radiationPressure.html">radiationPressure</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../reactionWheels/reactionWheelStateEffector.html">reactionWheelStateEffector</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../spacecraft/spacecraft.html">spacecraft</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../sphericalPendulum/sphericalPendulum.html">sphericalPendulum</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../spinningBodies/index.html">spinningBodies</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../stateArchitecture/index.html">stateArchitecture</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../Thrusters/index.html">Thrusters</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../VSCMGs/vscmgStateEffector.html">vscmgStateEffector</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="../../environment/index.html">environment</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../forceTorque/index.html">forceTorque</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../mujocoDynamics/index.html">mujocoDynamics</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../navigation/index.html">navigation</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../onboardDataHandling/index.html">onboardDataHandling</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../power/index.html">power</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../sensors/index.html">sensors</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../simSynch/simSynch.html">simSynch</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../thermal/index.html">thermal</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../vizard/index.html">vizard</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../../utilities/index.html">utilities</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../supportData.html">Support Data Files</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../ExternalSites.html">External Sites</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">BSK_SDK:</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../../../Extensions/overview.html">About Extensions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../Extensions/installing.html">Installing Basilisk Extensions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../Extensions/writing.html">Quick Start: Writing a Basilisk Extension</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">BSK_RL:</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference external" href="https://avslab.github.io/bsk_rl/">Documentation</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Vizard:</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../../../Vizard/Vizard.html">About Vizard</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../Vizard/VizardDownload.html">Download</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../Vizard/buildFromSource/index.html">Building from Source</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../Vizard/VizardReleaseNotes.html">Release Notes</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../Vizard/VizardGUI.html">User Guide</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../Vizard/vizardAdvanced/index.html">Advanced Features</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../Vizard/vizardGallery.html">Video Gallery</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu"  style="background: #CFB87C" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../../../index.html">Basilisk</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content style-external-links">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../../../index.html">Documentation</a></li>
+          <li class="breadcrumb-item"><a href="../../index.html">simulation</a></li>
+          <li class="breadcrumb-item"><a href="../index.html">dynamics</a></li>
+      <li class="breadcrumb-item active"><span class="module-type-label module-type-cpp">C++</span> Module: constraintDynamicEffector</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../../../../_sources/Documentation/simulation/dynamics/constraintEffector/constraintDynamicEffector.rst.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="c-module-constraintdynamiceffector">
+<span id="constraintdynamiceffector"></span><h1><span class="module-type-label module-type-cpp">C++</span> Module: constraintDynamicEffector<a class="headerlink" href="#c-module-constraintdynamiceffector" title="Link to this heading"></a></h1>
+<aside class="bsk-module-auxiliary sidebar">
+<p class="sidebar-title">Auxiliary Files</p>
+<ul class="simple">
+<li><p><a class="reference internal" href="_UnitTest/index.html"><span class="doc">Unit tests</span></a></p></li>
+</ul>
+<p><strong>Example usage</strong></p>
+<ul class="bsk-module-examples simple">
+<li><p><a class="reference internal" href="../../../../examples/scenarioConstrainedDynamics.html">scenario<wbr>Constrained<wbr>Dynamics</a></p></li>
+<li><p><a class="reference internal" href="../../../../examples/scenarioConstrainedDynamicsComponentAnalysis.html">scenario<wbr>Constrained<wbr>Dynamics<wbr>Component<wbr>Analysis</a></p></li>
+<li><p><a class="reference internal" href="../../../../examples/scenarioConstrainedDynamicsFrequencyAnalysis.html">scenario<wbr>Constrained<wbr>Dynamics<wbr>Frequency<wbr>Analysis</a></p></li>
+</ul>
+</aside>
+<div class="toctree-wrapper compound">
+</div>
+<section id="executive-summary">
+<h2>Executive Summary<a class="headerlink" href="#executive-summary" title="Link to this heading"></a></h2>
+<p>The constraint effector applies forces and torques to maintain the separation
+and relative attitude of two attached bodies. Each endpoint can be a spacecraft
+hub or an articulated segment. Stiffness and damping gains control how the
+connection responds to disturbances.</p>
+</section>
+<section id="message-connection-descriptions">
+<h2>Message Connection Descriptions<a class="headerlink" href="#message-connection-descriptions" title="Link to this heading"></a></h2>
+<div align="center" class="align-center"><div class="graphviz"><object data="../../../../_images/graphviz-1f4f42471af2c8f346ac812e3ba4e6d3bf10e6b0.svg" type="image/svg+xml" class="graphviz">
+<p class="warning">constraintDynamicEffector module input and output messages</p></object></div>
+</div>
+<table class="docutils align-default" id="id1">
+<caption><span class="caption-text">Module I/O Messages</span><a class="headerlink" href="#id1" title="Link to this table"></a></caption>
+<colgroup>
+<col style="width: 25.0%" />
+<col style="width: 25.0%" />
+<col style="width: 50.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Msg Variable Name</p></th>
+<th class="head"><p>Msg Type</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>effectorStatusInMsg</p></td>
+<td><p><a class="reference internal" href="../../../architecture/msgPayloadDefC/DeviceStatusMsgPayload.html#devicestatusmsgpayload"><span class="std std-ref">DeviceStatusMsgPayload</span></a></p></td>
+<td><p>Optional command to enable or disable the constraint. The effector is active by default.</p></td>
+</tr>
+<tr class="row-odd"><td><p>constraintElements</p></td>
+<td><p><a class="reference internal" href="../../../architecture/msgPayloadDefC/ConstDynEffectorMsgPayload.html#constdyneffectormsgpayload"><span class="std std-ref">ConstDynEffectorMsgPayload</span></a></p></td>
+<td><p>Force on endpoint 2, both endpoint torques, position error and filtered load magnitudes.</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="detailed-module-description">
+<h2>Detailed Module Description<a class="headerlink" href="#detailed-module-description" title="Link to this heading"></a></h2>
+<p>Two three-degree-of-freedom holonomic constraints govern the connection. The
+direction constraint specifies the vector between the attachment points in the
+first body’s frame. The attitude constraint aligns the two body frames by
+default. Use <code class="docutils literal notranslate"><span class="pre">setSigma_B2B1Init()</span></code> to specify a different relative attitude.
+The restoring loads depend on both errors and their rates of change.</p>
+<section id="mathematical-modeling">
+<h3>Mathematical Modeling<a class="headerlink" href="#mathematical-modeling" title="Link to this heading"></a></h3>
+<p>See the following conference paper for a detailed description of the mathematical model.</p>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>J. Vaz Carneiro, A. Morell and H. Schaub, <a class="reference external" href="https://hanspeterschaub.info/Papers/VazCarneiro2023b.pdf">“Post-Docking Complex
+Spacecraft Dynamics Using Baumgarte Stabilization”</a>,
+AAS/AIAA Astrodynamics Specialist Conference, Big Sky, Montana, Aug. 13-17, 2023</p>
+</div>
+</section>
+</section>
+<section id="user-guide">
+<h2>User Guide<a class="headerlink" href="#user-guide" title="Link to this heading"></a></h2>
+<p>Use one constraint effector for both endpoints. Their attachment order determines
+the geometry and the sign of the reported force. The integrator can evaluate
+either spacecraft first.</p>
+<section id="attachment-geometry-and-force-convention">
+<h3>Attachment Geometry and Force Convention<a class="headerlink" href="#attachment-geometry-and-force-convention" title="Link to this heading"></a></h3>
+<p>Consider two aligned, stationary <a class="reference internal" href="../spacecraft/spacecraft.html#spacecraft"><span class="std std-ref">C++ Module: spacecraft</span></a> with their hub origins 1.1 m
+apart on the inertial X axis. Attach the constraint at each hub origin and
+request a separation of 1 m along the first hub’s X axis.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">Basilisk.simulation</span><span class="w"> </span><span class="kn">import</span> <span class="n">constraintDynamicEffector</span><span class="p">,</span> <span class="n">spacecraft</span><span class="p">,</span> <span class="n">svIntegrators</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">Basilisk.utilities</span><span class="w"> </span><span class="kn">import</span> <span class="n">SimulationBaseClass</span><span class="p">,</span> <span class="n">macros</span>
+
+<span class="n">scObject1</span> <span class="o">=</span> <span class="n">spacecraft</span><span class="o">.</span><span class="n">Spacecraft</span><span class="p">()</span>
+<span class="n">scObject2</span> <span class="o">=</span> <span class="n">spacecraft</span><span class="o">.</span><span class="n">Spacecraft</span><span class="p">()</span>
+<span class="n">scObject1</span><span class="o">.</span><span class="n">hub</span><span class="o">.</span><span class="n">mHub</span> <span class="o">=</span> <span class="n">scObject2</span><span class="o">.</span><span class="n">hub</span><span class="o">.</span><span class="n">mHub</span> <span class="o">=</span> <span class="mf">10.0</span>  <span class="c1"># [kg]</span>
+<span class="n">scObject2</span><span class="o">.</span><span class="n">hub</span><span class="o">.</span><span class="n">r_CN_NInit</span> <span class="o">=</span> <span class="p">[</span><span class="mf">1.1</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">]</span>  <span class="c1"># [m]</span>
+
+<span class="n">constraint</span> <span class="o">=</span> <span class="n">constraintDynamicEffector</span><span class="o">.</span><span class="n">ConstraintDynamicEffector</span><span class="p">()</span>
+<span class="n">constraint</span><span class="o">.</span><span class="n">setR_P1B1_B1</span><span class="p">([</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">])</span>  <span class="c1"># [m] from B1 to P1 in B1</span>
+<span class="n">constraint</span><span class="o">.</span><span class="n">setR_P2B2_B2</span><span class="p">([</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">])</span>  <span class="c1"># [m] from B2 to P2 in B2</span>
+<span class="n">constraint</span><span class="o">.</span><span class="n">setR_P2P1_B1Init</span><span class="p">([</span><span class="mf">1.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">])</span>  <span class="c1"># [m] desired P1 to P2 in B1</span>
+<span class="n">scObject1</span><span class="o">.</span><span class="n">addDynamicEffector</span><span class="p">(</span><span class="n">constraint</span><span class="p">)</span>  <span class="c1"># endpoint 1</span>
+<span class="n">scObject2</span><span class="o">.</span><span class="n">addDynamicEffector</span><span class="p">(</span><span class="n">constraint</span><span class="p">)</span>  <span class="c1"># endpoint 2</span>
+</pre></div>
+</div>
+<p>The position error <code class="docutils literal notranslate"><span class="pre">psi_N</span></code> is the actual separation vector minus the desired
+one, expressed in inertial axes. Here the connection is stretched by 0.1 m.
+The restoring force pulls endpoint 2 toward endpoint 1, so the X component of
+<code class="docutils literal notranslate"><span class="pre">Fc_N</span></code> in the <code class="docutils literal notranslate"><span class="pre">constraintElements</span></code> message is <strong>negative</strong>. Endpoint 1 receives
+the opposite force. The torques <code class="docutils literal notranslate"><span class="pre">L1_B1</span></code> and <code class="docutils literal notranslate"><span class="pre">L2_B2</span></code> use their respective
+endpoint frames.</p>
+</section>
+<section id="initialization-and-gain-selection">
+<h3>Initialization and Gain Selection<a class="headerlink" href="#initialization-and-gain-selection" title="Link to this heading"></a></h3>
+<p>Set the dimensionless tuning parameters <code class="docutils literal notranslate"><span class="pre">alpha</span></code> and <code class="docutils literal notranslate"><span class="pre">beta</span></code> before initialization.
+The effector squares <code class="docutils literal notranslate"><span class="pre">alpha</span></code> to obtain the numerical stiffness gains and doubles
+<code class="docutils literal notranslate"><span class="pre">beta</span></code> to obtain the damping gains. Synchronize the spacecraft so both endpoints
+advance through the same integration stages.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">alpha</span> <span class="o">=</span> <span class="mf">10.0</span>  <span class="c1"># [-]</span>
+<span class="n">beta</span> <span class="o">=</span> <span class="mf">2.0</span>  <span class="c1"># [-]</span>
+<span class="n">constraint</span><span class="o">.</span><span class="n">setAlpha</span><span class="p">(</span><span class="n">alpha</span><span class="p">)</span>
+<span class="n">constraint</span><span class="o">.</span><span class="n">setBeta</span><span class="p">(</span><span class="n">beta</span><span class="p">)</span>
+<span class="n">scObject1</span><span class="o">.</span><span class="n">setIntegrator</span><span class="p">(</span><span class="n">svIntegrators</span><span class="o">.</span><span class="n">svIntegratorRKF45</span><span class="p">(</span><span class="n">scObject1</span><span class="p">))</span>
+<span class="n">scObject1</span><span class="o">.</span><span class="n">syncDynamicsIntegration</span><span class="p">(</span><span class="n">scObject2</span><span class="p">)</span>
+</pre></div>
+</div>
+</section>
+<section id="scheduling-and-output-filtering">
+<h3>Scheduling and Output Filtering<a class="headerlink" href="#scheduling-and-output-filtering" title="Link to this heading"></a></h3>
+<p>The parents evaluate the constraint loads during integration. Schedule the effector
+at the spacecraft rate <strong>after both spacecraft</strong> to read status commands and
+publish <code class="docutils literal notranslate"><span class="pre">constraintElements</span></code>. Schedule recorders last. Higher task priorities
+run first.</p>
+<p>The optional low-pass filter acts on the reported force and torque magnitudes.
+Set <code class="docutils literal notranslate"><span class="pre">h</span></code> to the dynamics task period in seconds, since the filter samples once
+per accepted spacecraft timestamp, even when RKF45 takes internal steps.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">scSim</span> <span class="o">=</span> <span class="n">SimulationBaseClass</span><span class="o">.</span><span class="n">SimBaseClass</span><span class="p">()</span>
+<span class="n">h</span> <span class="o">=</span> <span class="mf">0.01</span>  <span class="c1"># [s]</span>
+<span class="n">task</span> <span class="o">=</span> <span class="s2">"dynamics"</span>
+<span class="n">scSim</span><span class="o">.</span><span class="n">CreateNewProcess</span><span class="p">(</span><span class="s2">"process"</span><span class="p">)</span><span class="o">.</span><span class="n">addTask</span><span class="p">(</span><span class="n">scSim</span><span class="o">.</span><span class="n">CreateNewTask</span><span class="p">(</span><span class="n">task</span><span class="p">,</span> <span class="n">macros</span><span class="o">.</span><span class="n">sec2nano</span><span class="p">(</span><span class="n">h</span><span class="p">)))</span>
+<span class="n">wc</span> <span class="o">=</span> <span class="mf">1.0</span>  <span class="c1"># [rad/s] positive cutoff frequency</span>
+<span class="n">k</span> <span class="o">=</span> <span class="mf">0.7</span>  <span class="c1"># [1/s] damping coefficient</span>
+<span class="n">constraint</span><span class="o">.</span><span class="n">setFilter_Data</span><span class="p">(</span><span class="n">wc</span><span class="p">,</span> <span class="n">h</span><span class="p">,</span> <span class="n">k</span><span class="p">)</span>
+<span class="n">scSim</span><span class="o">.</span><span class="n">AddModelToTask</span><span class="p">(</span><span class="n">task</span><span class="p">,</span> <span class="n">scObject1</span><span class="p">,</span> <span class="mi">3</span><span class="p">)</span>
+<span class="n">scSim</span><span class="o">.</span><span class="n">AddModelToTask</span><span class="p">(</span><span class="n">task</span><span class="p">,</span> <span class="n">scObject2</span><span class="p">,</span> <span class="mi">2</span><span class="p">)</span>
+<span class="n">scSim</span><span class="o">.</span><span class="n">AddModelToTask</span><span class="p">(</span><span class="n">task</span><span class="p">,</span> <span class="n">constraint</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span>
+<span class="n">loads</span> <span class="o">=</span> <span class="n">constraint</span><span class="o">.</span><span class="n">constraintElements</span><span class="o">.</span><span class="n">recorder</span><span class="p">()</span>
+<span class="n">scSim</span><span class="o">.</span><span class="n">AddModelToTask</span><span class="p">(</span><span class="n">task</span><span class="p">,</span> <span class="n">loads</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span>
+
+<span class="n">scSim</span><span class="o">.</span><span class="n">InitializeSimulation</span><span class="p">()</span>
+<span class="n">scSim</span><span class="o">.</span><span class="n">ConfigureStopTime</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>  <span class="c1"># [ns] inspect the initial load</span>
+<span class="n">scSim</span><span class="o">.</span><span class="n">ExecuteSimulation</span><span class="p">()</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">loads</span><span class="o">.</span><span class="n">Fc_N</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span>  <span class="c1"># [N] force on endpoint 2</span>
+</pre></div>
+</div>
+<p>At rest the damping term is zero. Multiplying the 0.1 m stretch by 100 N/m
+gives the 10 N restoring force. Expect <code class="docutils literal notranslate"><span class="pre">[-10,</span> <span class="pre">0,</span> <span class="pre">0]</span></code> N on endpoint 2.
+Compare the raw vector <code class="docutils literal notranslate"><span class="pre">Fc_N</span></code> with the filtered
+magnitude <code class="docutils literal notranslate"><span class="pre">Fc_mag_filtered</span></code>. The torque magnitudes are <code class="docutils literal notranslate"><span class="pre">L1_mag_filtered</span></code>
+and <code class="docutils literal notranslate"><span class="pre">L2_mag_filtered</span></code>. The filter starts with zero history, so the first
+filtered magnitude is much smaller than 10 N. Filtering leaves the applied
+loads unchanged.</p>
+</section>
+<section id="starting-with-the-constraint-disabled">
+<h3>Starting with the Constraint Disabled<a class="headerlink" href="#starting-with-the-constraint-disabled" title="Link to this heading"></a></h3>
+<p>The constraint is active by default. In the task order above, both spacecraft
+evaluate the initial load before the constraint reads its first status message.
+A prewritten disable command alone therefore leaves the initial 10 N sample
+in the filter history.</p>
+<p>To start with zero load, insert this block before <code class="docutils literal notranslate"><span class="pre">scSim.InitializeSimulation()</span></code>
+in the example. Set the initial status and the first command to the same value.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">Basilisk.architecture</span><span class="w"> </span><span class="kn">import</span> <span class="n">messaging</span>
+
+<span class="n">status</span> <span class="o">=</span> <span class="n">messaging</span><span class="o">.</span><span class="n">DeviceStatusMsgPayload</span><span class="p">()</span>
+<span class="n">status</span><span class="o">.</span><span class="n">deviceStatus</span> <span class="o">=</span> <span class="mi">0</span>
+<span class="n">constraint</span><span class="o">.</span><span class="n">effectorStatus</span> <span class="o">=</span> <span class="n">status</span><span class="o">.</span><span class="n">deviceStatus</span>
+<span class="n">statusMsg</span> <span class="o">=</span> <span class="n">messaging</span><span class="o">.</span><span class="n">DeviceStatusMsg</span><span class="p">()</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="n">status</span><span class="p">)</span>
+<span class="n">constraint</span><span class="o">.</span><span class="n">effectorStatusInMsg</span><span class="o">.</span><span class="n">subscribeTo</span><span class="p">(</span><span class="n">statusMsg</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>Now the initial <code class="docutils literal notranslate"><span class="pre">Fc_N</span></code> is zero and <code class="docutils literal notranslate"><span class="pre">psi_N</span></code> still reports the 0.1 m stretch.
+Subsequent commands take effect at the next dynamics evaluation after the
+effector reads them. Use 1 to enable the constraint and 0 to disable it.
+An unlinked input restores the active status when the effector runs.</p>
+<p>See <a class="reference internal" href="../../../../examples/scenarioConstrainedDynamics.html#scenarioconstraineddynamics"><span class="std std-ref">scenarioConstrainedDynamics</span></a> for an example with two moving spacecraft.</p>
+</section>
+<section id="attaching-to-a-state-effector">
+<h3>Attaching to a State Effector<a class="headerlink" href="#attaching-to-a-state-effector" title="Link to this heading"></a></h3>
+<p>Either endpoint can be an articulated segment. To attach endpoint 1 to the
+inner segment of a two-axis spinning body, replace the two <code class="docutils literal notranslate"><span class="pre">addDynamicEffector</span></code>
+calls in the original example with this block. Keep the gains, synchronization
+and task schedule unchanged.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">Basilisk.simulation</span><span class="w"> </span><span class="kn">import</span> <span class="n">spinningBodyTwoDOFStateEffector</span>
+
+<span class="n">stateEff</span> <span class="o">=</span> <span class="n">spinningBodyTwoDOFStateEffector</span><span class="o">.</span><span class="n">SpinningBodyTwoDOFStateEffector</span><span class="p">()</span>
+<span class="n">stateEff</span><span class="o">.</span><span class="n">s2Hat_S2</span> <span class="o">=</span> <span class="p">[</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">]</span>  <span class="c1"># [-] second spin axis</span>
+<span class="n">scObject1</span><span class="o">.</span><span class="n">addStateEffector</span><span class="p">(</span><span class="n">stateEff</span><span class="p">)</span>
+<span class="n">stateEff</span><span class="o">.</span><span class="n">addDynamicEffector</span><span class="p">(</span><span class="n">constraint</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span>  <span class="c1"># inner segment is 1, outer is 2</span>
+<span class="n">scObject2</span><span class="o">.</span><span class="n">addDynamicEffector</span><span class="p">(</span><span class="n">constraint</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>Measure each connection offset in its own segment or hub frame. Specify the
+desired separation in the first endpoint’s frame. Omit the segment argument
+for a single-degree-of-freedom parent. To read motor or lock commands, also
+schedule the spinning body at the spacecraft rate. You can connect a hub
+to its own branch or two branches directly. See <a class="reference internal" href="../../../../Learn/bskPrinciples/bskPrinciples-11.html#bskprinciples-11"><span class="std std-ref">Advanced: Effector Module Branching</span></a> for
+the attachment and scheduling conventions.</p>
+</section>
+</section>
+<section id="advanced-usage-and-implementation-details">
+<h2>Advanced Usage and Implementation Details<a class="headerlink" href="#advanced-usage-and-implementation-details" title="Link to this heading"></a></h2>
+<section id="gain-derivation-and-overrides">
+<h3>Gain Derivation and Overrides<a class="headerlink" href="#gain-derivation-and-overrides" title="Link to this heading"></a></h3>
+<p>Use <code class="docutils literal notranslate"><span class="pre">getAlpha()</span></code> and <code class="docutils literal notranslate"><span class="pre">getBeta()</span></code> to inspect the tuning parameters.
+The following table shows how the example’s parameters set the numerical
+values of all four gains in SI units.</p>
+<table class="docutils align-default" id="id2">
+<caption><span class="caption-text">Gains for the example</span><a class="headerlink" href="#id2" title="Link to this table"></a></caption>
+<thead>
+<tr class="row-odd"><th class="head"><p>Gain</p></th>
+<th class="head"><p>Multiplies</p></th>
+<th class="head"><p>Default calculation</p></th>
+<th class="head"><p>Example value</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">k_d</span></code></p></td>
+<td><p>Position error</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">alpha**2</span></code></p></td>
+<td><p>100 N/m</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">c_d</span></code></p></td>
+<td><p>Rate of position error</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">2</span> <span class="pre">*</span> <span class="pre">beta</span></code></p></td>
+<td><p>4 N s/m</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">k_a</span></code></p></td>
+<td><p>Attitude error (MRPs)</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">alpha**2</span></code></p></td>
+<td><p>100 N m</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">c_a</span></code></p></td>
+<td><p>Rate of MRP error</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">2</span> <span class="pre">*</span> <span class="pre">beta</span></code></p></td>
+<td><p>4 N m s</p></td>
+</tr>
+</tbody>
+</table>
+<p>To tune individual gains, call <code class="docutils literal notranslate"><span class="pre">setK_d</span></code>, <code class="docutils literal notranslate"><span class="pre">setC_d</span></code>, <code class="docutils literal notranslate"><span class="pre">setK_a</span></code> or <code class="docutils literal notranslate"><span class="pre">setC_a</span></code>.
+For example, setting <code class="docutils literal notranslate"><span class="pre">constraint.setC_a(8.0)</span></code> doubles the attitude damping to 8 N m s
+without changing the direction damping. Use the corresponding getters, such as
+<code class="docutils literal notranslate"><span class="pre">constraint.getK_d()</span></code>, to inspect the gains after initialization.</p>
+<p>Individual gain setters take effect immediately. Changes to <code class="docutils literal notranslate"><span class="pre">alpha</span></code> and
+<code class="docutils literal notranslate"><span class="pre">beta</span></code> take effect when the effector links to its parents or on the next
+<code class="docutils literal notranslate"><span class="pre">Reset()</span></code>. Linking initializes the gains even if the effector has no task.
+Reset preserves explicit overrides, including values equal to the old derived
+gains, as well as the attachments and filter history.</p>
+<p>All setters for gains and tuning parameters require finite, positive values. Invalid
+inputs raise <code class="docutils literal notranslate"><span class="pre">BasiliskError</span></code> and leave the previous settings intact. Overflow
+during derivation raises the same error and leaves all gains unchanged.
+Both tuning parameters are required if you have set no individual gains.
+With partial overrides, an omitted tuning parameter defaults to zero and
+can leave other gains at zero. Set both parameters unless you intend to
+specify every gain independently.</p>
+</section>
+<section id="endpoint-frames-and-attachment-order">
+<h3>Endpoint Frames and Attachment Order<a class="headerlink" href="#endpoint-frames-and-attachment-order" title="Link to this heading"></a></h3>
+<p>For hubs sharing the same integration-origin position and velocity, the effector
+subtracts the integrated hub states directly. This preserves small separations
+far from the inertial origin. For different origins or articulated endpoints,
+precision depends on the inertial parent states. In both cases the effector adds
+the local attachment offsets after subtracting the parent states.</p>
+<p>Each attachment receives its own endpoint object. Attachment order fixes
+the endpoint number, so reversing the order of dynamics evaluations leaves
+the force convention unchanged. Inspect the configured offsets with
+<code class="docutils literal notranslate"><span class="pre">getR_P1B1_B1()</span></code> and <code class="docutils literal notranslate"><span class="pre">getR_P2B2_B2()</span></code>, and the requested separation with
+<code class="docutils literal notranslate"><span class="pre">getR_P2P1_B1Init()</span></code>.</p>
+<p>Custom C++ parents that support dynamic effectors assign the parent property names
+and store the pointer returned by <code class="docutils literal notranslate"><span class="pre">forAttachment(false)</span></code> for linking and force
+evaluation.</p>
+</section>
+<section id="sampling-loads-and-filter-history">
+<h3>Sampling Loads and Filter History<a class="headerlink" href="#sampling-loads-and-filter-history" title="Link to this heading"></a></h3>
+<p>The spacecraft refresh both endpoints after applying time-zero references
+and at each integration stage. If either central-body origin is unknown,
+the constraint applies zero load. Publication waits for both origins and
+a common accepted timestamp. The message uses
+the status from the last dynamics evaluation, even when the scheduled
+effector has just read a new command.</p>
+<p>Without a call to <code class="docutils literal notranslate"><span class="pre">setFilter_Data()</span></code> the filtered fields stay zero. Once
+configured, the second-order filter advances its history once per accepted
+timestamp. A revised load at the same tick replaces the current sample.
+Between accepted steps the output and timestamp stay unchanged. Disabling
+the constraint zeros the raw loads, but earlier samples can still contribute
+to the filtered magnitudes.</p>
+<hr class="docutils" />
+<dl class="cpp struct">
+<dt class="sig sig-object cpp" id="_CPPv48parentID">
+<span id="_CPPv38parentID"></span><span id="_CPPv28parentID"></span><span id="parentID"></span><span class="target" id="structparent_i_d"></span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">parentID</span></span></span><a class="headerlink" href="#_CPPv48parentID" title="Link to this definition"></a><br /></dt>
+<dd><div class="docutils container">
+<em>#include &lt;constraintDynamicEffector.h&gt;</em></div>
+<p>Struct containing parent classification variables. </p>
+<div class="breathe-sectiondef docutils container">
+<p class="breathe-sectiondef-title rubric" id="breathe-section-title-public-members">Public Members</p>
+<dl class="cpp var">
+<dt class="sig sig-object cpp" id="_CPPv4N8parentID3idxE">
+<span id="_CPPv3N8parentID3idxE"></span><span id="_CPPv2N8parentID3idxE"></span><span id="parentID::idx__i"></span><span class="target" id="structparent_i_d_1a069299670e04f847e2ef12dfe604f9fa"></span><span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">idx</span></span></span><a class="headerlink" href="#_CPPv4N8parentID3idxE" title="Link to this definition"></a><br /></dt>
+<dd><p>index of effector’s parent within parent type (ex. hub #1 or state eff #2) </p>
+</dd></dl>
+
+<dl class="cpp var">
+<dt class="sig sig-object cpp" id="_CPPv4N8parentID10parentTypeE">
+<span id="_CPPv3N8parentID10parentTypeE"></span><span id="_CPPv2N8parentID10parentTypeE"></span><span id="parentID::parentType__ss"></span><span class="target" id="structparent_i_d_1aa6296835cf6f9eecb3c160f6a35c75bd"></span><span class="n"><span class="pre">std</span></span><span class="p"><span class="pre">::</span></span><span class="n"><span class="pre">string</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">parentType</span></span></span><a class="headerlink" href="#_CPPv4N8parentID10parentTypeE" title="Link to this definition"></a><br /></dt>
+<dd><p>type of parent attached to (hub or state effector) </p>
+</dd></dl>
+
+</div>
+</dd></dl>
+
+<dl class="cpp class">
+<dt class="sig sig-object cpp" id="_CPPv425ConstraintDynamicEffector">
+<span id="_CPPv325ConstraintDynamicEffector"></span><span id="_CPPv225ConstraintDynamicEffector"></span><span id="ConstraintDynamicEffector"></span><span class="target" id="class_constraint_dynamic_effector"></span><span class="k"><span class="pre">class</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">ConstraintDynamicEffector</span></span></span><span class="w"> </span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="k"><span class="pre">public</span></span><span class="w"> </span><a class="reference internal" href="../../../architecture/_GeneralModuleFiles/sys_model.html#_CPPv48SysModel" title="SysModel"><span class="n"><span class="pre">SysModel</span></span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="k"><span class="pre">public</span></span><span class="w"> </span><a class="reference internal" href="../_GeneralModuleFiles/dynamicEffector.html#_CPPv415DynamicEffector" title="DynamicEffector"><span class="n"><span class="pre">DynamicEffector</span></span></a><a class="headerlink" href="#_CPPv425ConstraintDynamicEffector" title="Link to this definition"></a><br /></dt>
+<dd><div class="docutils container">
+<em>#include &lt;constraintDynamicEffector.h&gt;</em></div>
+<p>constraint dynamic effector class </p>
+<div class="breathe-sectiondef docutils container">
+<p class="breathe-sectiondef-title rubric" id="breathe-section-title-public-functions">Public Functions</p>
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4N25ConstraintDynamicEffector25ConstraintDynamicEffectorEv">
+<span id="_CPPv3N25ConstraintDynamicEffector25ConstraintDynamicEffectorEv"></span><span id="_CPPv2N25ConstraintDynamicEffector25ConstraintDynamicEffectorEv"></span><span id="ConstraintDynamicEffector::ConstraintDynamicEffector"></span><span class="target" id="class_constraint_dynamic_effector_1ad00d1f494195d14f3eb0d9cc56991e1a"></span><span class="sig-name descname"><span class="n"><span class="pre">ConstraintDynamicEffector</span></span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv4N25ConstraintDynamicEffector25ConstraintDynamicEffectorEv" title="Link to this definition"></a><br /></dt>
+<dd><p>The Constructor </p>
+</dd></dl>
+
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4N25ConstraintDynamicEffectorD0Ev">
+<span id="_CPPv3N25ConstraintDynamicEffectorD0Ev"></span><span id="_CPPv2N25ConstraintDynamicEffectorD0Ev"></span><span id="ConstraintDynamicEffector::~ConstraintDynamicEffector"></span><span class="target" id="class_constraint_dynamic_effector_1af1999431a7cf7b1f32256a9e57ab5d0b"></span><span class="sig-name descname"><span class="n"><span class="pre">~ConstraintDynamicEffector</span></span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv4N25ConstraintDynamicEffectorD0Ev" title="Link to this definition"></a><br /></dt>
+<dd><p>This is the destructor, nothing to report here </p>
+</dd></dl>
+
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4N25ConstraintDynamicEffector5ResetE8uint64_t">
+<span id="_CPPv3N25ConstraintDynamicEffector5ResetE8uint64_t"></span><span id="_CPPv2N25ConstraintDynamicEffector5ResetE8uint64_t"></span><span id="ConstraintDynamicEffector::Reset__uint64_t"></span><span class="target" id="class_constraint_dynamic_effector_1aba5204888b07607eb6a9a498bccab2d4"></span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">Reset</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">uint64_t</span></span><span class="w"> </span><span class="n sig-param"><span class="pre">CurrentSimNanos</span></span><span class="sig-paren">)</span><span class="w"> </span><span class="k"><span class="pre">override</span></span><a class="headerlink" href="#_CPPv4N25ConstraintDynamicEffector5ResetE8uint64_t" title="Link to this definition"></a><br /></dt>
+<dd><p>Validate and initialize the constraint gains when the scheduler resets the model.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>CurrentSimNanos</strong> – [ns] Time at which the reset occurs </p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4N25ConstraintDynamicEffector12linkInStatesER15DynParamManager">
+<span id="_CPPv3N25ConstraintDynamicEffector12linkInStatesER15DynParamManager"></span><span id="_CPPv2N25ConstraintDynamicEffector12linkInStatesER15DynParamManager"></span><span id="ConstraintDynamicEffector::linkInStates__DynParamManagerR"></span><span class="target" id="class_constraint_dynamic_effector_1a65ee1a7778dc9869a02cca2b42564164"></span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">linkInStates</span></span></span><span class="sig-paren">(</span><a class="reference internal" href="../_GeneralModuleFiles/dynParamManager.html#_CPPv415DynParamManager" title="DynParamManager"><span class="n"><span class="pre">DynParamManager</span></span></a><span class="w"> </span><span class="p"><span class="pre">&amp;</span></span><span class="n sig-param"><span class="pre">states</span></span><span class="sig-paren">)</span><span class="w"> </span><span class="k"><span class="pre">override</span></span><a class="headerlink" href="#_CPPv4N25ConstraintDynamicEffector12linkInStatesER15DynParamManager" title="Link to this definition"></a><br /></dt>
+<dd><p>Link the next hub endpoint. </p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>states</strong> – State manager of the attached spacecraft. </p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4N25ConstraintDynamicEffector16linkInPropertiesER15DynParamManager">
+<span id="_CPPv3N25ConstraintDynamicEffector16linkInPropertiesER15DynParamManager"></span><span id="_CPPv2N25ConstraintDynamicEffector16linkInPropertiesER15DynParamManager"></span><span id="ConstraintDynamicEffector::linkInProperties__DynParamManagerR"></span><span class="target" id="class_constraint_dynamic_effector_1a4fd834a863beae9b4d87a82f236a48a3"></span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">linkInProperties</span></span></span><span class="sig-paren">(</span><a class="reference internal" href="../_GeneralModuleFiles/dynParamManager.html#_CPPv415DynParamManager" title="DynParamManager"><span class="n"><span class="pre">DynParamManager</span></span></a><span class="w"> </span><span class="p"><span class="pre">&amp;</span></span><span class="n sig-param"><span class="pre">properties</span></span><span class="sig-paren">)</span><span class="w"> </span><span class="k"><span class="pre">override</span></span><a class="headerlink" href="#_CPPv4N25ConstraintDynamicEffector16linkInPropertiesER15DynParamManager" title="Link to this definition"></a><br /></dt>
+<dd><p>Link the next articulated endpoint. </p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>properties</strong> – State manager containing the parent’s inertial properties. </p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4N25ConstraintDynamicEffector18computeForceTorqueEdd">
+<span id="_CPPv3N25ConstraintDynamicEffector18computeForceTorqueEdd"></span><span id="_CPPv2N25ConstraintDynamicEffector18computeForceTorqueEdd"></span><span id="ConstraintDynamicEffector::computeForceTorque__double.double"></span><span class="target" id="class_constraint_dynamic_effector_1af2214d3ce2d5ca3b9fd6681dad92c9e7"></span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">computeForceTorque</span></span></span><span class="sig-paren">(</span><span class="kt"><span class="pre">double</span></span><span class="w"> </span><span class="n sig-param"><span class="pre">integTime</span></span>, <span class="kt"><span class="pre">double</span></span><span class="w"> </span><span class="n sig-param"><span class="pre">timeStep</span></span><span class="sig-paren">)</span><span class="w"> </span><span class="k"><span class="pre">override</span></span><a class="headerlink" href="#_CPPv4N25ConstraintDynamicEffector18computeForceTorqueEdd" title="Link to this definition"></a><br /></dt>
+<dd><p>Evaluate the load for the next endpoint in a direct force query. </p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>integTime</strong> – [s] Integration time. </p></li>
+<li><p><strong>timeStep</strong> – [s] Integration step. </p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4N25ConstraintDynamicEffector11UpdateStateE8uint64_t">
+<span id="_CPPv3N25ConstraintDynamicEffector11UpdateStateE8uint64_t"></span><span id="_CPPv2N25ConstraintDynamicEffector11UpdateStateE8uint64_t"></span><span id="ConstraintDynamicEffector::UpdateState__uint64_t"></span><span class="target" id="class_constraint_dynamic_effector_1a0d667995cb25b102c700c6fa8e7b34fb"></span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">UpdateState</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">uint64_t</span></span><span class="w"> </span><span class="n sig-param"><span class="pre">CurrentSimNanos</span></span><span class="sig-paren">)</span><span class="w"> </span><span class="k"><span class="pre">override</span></span><a class="headerlink" href="#_CPPv4N25ConstraintDynamicEffector11UpdateStateE8uint64_t" title="Link to this definition"></a><br /></dt>
+<dd><p>Update state method </p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>CurrentSimNanos</strong> – The current simulation time </p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4N25ConstraintDynamicEffector23writeOutputStateMessageE8uint64_t">
+<span id="_CPPv3N25ConstraintDynamicEffector23writeOutputStateMessageE8uint64_t"></span><span id="_CPPv2N25ConstraintDynamicEffector23writeOutputStateMessageE8uint64_t"></span><span id="ConstraintDynamicEffector::writeOutputStateMessage__uint64_t"></span><span class="target" id="class_constraint_dynamic_effector_1ac1ec367d5197bf006478b865b2567ee9"></span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">writeOutputStateMessage</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">uint64_t</span></span><span class="w"> </span><span class="n sig-param"><span class="pre">CurrentClock</span></span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv4N25ConstraintDynamicEffector23writeOutputStateMessageE8uint64_t" title="Link to this definition"></a><br /></dt>
+<dd><p>This method takes the computed constraint force and torque states and outputs them to the messaging system. </p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>CurrentClock</strong> – The current simulation time (used for time stamping) </p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4N25ConstraintDynamicEffector20computeFilteredForceE8uint64_t">
+<span id="_CPPv3N25ConstraintDynamicEffector20computeFilteredForceE8uint64_t"></span><span id="_CPPv2N25ConstraintDynamicEffector20computeFilteredForceE8uint64_t"></span><span id="ConstraintDynamicEffector::computeFilteredForce__uint64_t"></span><span class="target" id="class_constraint_dynamic_effector_1ae11e728e7bd616ac0d66f005d5cfe716"></span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">computeFilteredForce</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">uint64_t</span></span><span class="w"> </span><span class="n sig-param"><span class="pre">CurrentClock</span></span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv4N25ConstraintDynamicEffector20computeFilteredForceE8uint64_t" title="Link to this definition"></a><br /></dt>
+<dd><p>Filter the constraint force magnitude. </p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>CurrentClock</strong> – [ns] Accepted sample epoch. </p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4N25ConstraintDynamicEffector21computeFilteredTorqueE8uint64_t">
+<span id="_CPPv3N25ConstraintDynamicEffector21computeFilteredTorqueE8uint64_t"></span><span id="_CPPv2N25ConstraintDynamicEffector21computeFilteredTorqueE8uint64_t"></span><span id="ConstraintDynamicEffector::computeFilteredTorque__uint64_t"></span><span class="target" id="class_constraint_dynamic_effector_1a1657aad52d5b044fa21eaffd41ad9cc3"></span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">computeFilteredTorque</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">uint64_t</span></span><span class="w"> </span><span class="n sig-param"><span class="pre">CurrentClock</span></span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv4N25ConstraintDynamicEffector21computeFilteredTorqueE8uint64_t" title="Link to this definition"></a><br /></dt>
+<dd><p>Filter both endpoint torque magnitudes. </p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>CurrentClock</strong> – [ns] Accepted sample epoch. </p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4N25ConstraintDynamicEffector16readInputMessageEv">
+<span id="_CPPv3N25ConstraintDynamicEffector16readInputMessageEv"></span><span id="_CPPv2N25ConstraintDynamicEffector16readInputMessageEv"></span><span id="ConstraintDynamicEffector::readInputMessage"></span><span class="target" id="class_constraint_dynamic_effector_1ae327e3c280395d7e6f494c9f8fb667ac"></span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">readInputMessage</span></span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv4N25ConstraintDynamicEffector16readInputMessageEv" title="Link to this definition"></a><br /></dt>
+<dd><p>This method allows the user to set the status of the constraint dynamic effector </p>
+</dd></dl>
+
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4N25ConstraintDynamicEffector16setR_P2P1_B1InitEN5Eigen8Vector3dE">
+<span id="_CPPv3N25ConstraintDynamicEffector16setR_P2P1_B1InitEN5Eigen8Vector3dE"></span><span id="_CPPv2N25ConstraintDynamicEffector16setR_P2P1_B1InitEN5Eigen8Vector3dE"></span><span id="ConstraintDynamicEffector::setR_P2P1_B1Init__Eigen::Vector3d"></span><span class="target" id="class_constraint_dynamic_effector_1a0c9923b6d462423d482ace712fafcd75"></span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">setR_P2P1_B1Init</span></span></span><span class="sig-paren">(</span><a class="reference internal" href="../../mujocoDynamics/_GeneralModuleFiles/MJSpec.html#_CPPv45Eigen" title="Eigen"><span class="n"><span class="pre">Eigen</span></span></a><span class="p"><span class="pre">::</span></span><span class="n"><span class="pre">Vector3d</span></span><span class="w"> </span><span class="n sig-param"><span class="pre">r_P2P1_B1Init</span></span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv4N25ConstraintDynamicEffector16setR_P2P1_B1InitEN5Eigen8Vector3dE" title="Link to this definition"></a><br /></dt>
+<dd><p>Set the initial separation between connection points. </p>
+<p>setter for <code class="docutils literal notranslate"><span class="pre">r_P2P1_B1Init</span></code> initial spacecraft separation</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>r_P2P1_B1Init</strong> – <strong>[in]</strong> [m] Initial separation from connection point P1 to P2. </p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4N25ConstraintDynamicEffector12setR_P1B1_B1EN5Eigen8Vector3dE">
+<span id="_CPPv3N25ConstraintDynamicEffector12setR_P1B1_B1EN5Eigen8Vector3dE"></span><span id="_CPPv2N25ConstraintDynamicEffector12setR_P1B1_B1EN5Eigen8Vector3dE"></span><span id="ConstraintDynamicEffector::setR_P1B1_B1__Eigen::Vector3d"></span><span class="target" id="class_constraint_dynamic_effector_1a48684b1c718196b6b68b3af99c19b2f0"></span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">setR_P1B1_B1</span></span></span><span class="sig-paren">(</span><a class="reference internal" href="../../mujocoDynamics/_GeneralModuleFiles/MJSpec.html#_CPPv45Eigen" title="Eigen"><span class="n"><span class="pre">Eigen</span></span></a><span class="p"><span class="pre">::</span></span><span class="n"><span class="pre">Vector3d</span></span><span class="w"> </span><span class="n sig-param"><span class="pre">r_P1B1_B1</span></span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv4N25ConstraintDynamicEffector12setR_P1B1_B1EN5Eigen8Vector3dE" title="Link to this definition"></a><br /></dt>
+<dd><p>Set the first body’s connection-point position. </p>
+<p>setter for <code class="docutils literal notranslate"><span class="pre">r_P1B1_B1</span></code> connection point position on spacecraft 1</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>r_P1B1_B1</strong> – <strong>[in]</strong> [m] Position of connection point P1 relative to hub B1. </p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4N25ConstraintDynamicEffector12setR_P2B2_B2EN5Eigen8Vector3dE">
+<span id="_CPPv3N25ConstraintDynamicEffector12setR_P2B2_B2EN5Eigen8Vector3dE"></span><span id="_CPPv2N25ConstraintDynamicEffector12setR_P2B2_B2EN5Eigen8Vector3dE"></span><span id="ConstraintDynamicEffector::setR_P2B2_B2__Eigen::Vector3d"></span><span class="target" id="class_constraint_dynamic_effector_1ad9473783323193be85519c641935f071"></span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">setR_P2B2_B2</span></span></span><span class="sig-paren">(</span><a class="reference internal" href="../../mujocoDynamics/_GeneralModuleFiles/MJSpec.html#_CPPv45Eigen" title="Eigen"><span class="n"><span class="pre">Eigen</span></span></a><span class="p"><span class="pre">::</span></span><span class="n"><span class="pre">Vector3d</span></span><span class="w"> </span><span class="n sig-param"><span class="pre">r_P2B2_B2</span></span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv4N25ConstraintDynamicEffector12setR_P2B2_B2EN5Eigen8Vector3dE" title="Link to this definition"></a><br /></dt>
+<dd><p>Set the second body’s connection-point position. </p>
+<p>setter for <code class="docutils literal notranslate"><span class="pre">r_P2B2_B2</span></code> connection point position on spacecraft 2</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>r_P2B2_B2</strong> – <strong>[in]</strong> [m] Position of connection point P2 relative to hub B2. </p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4N25ConstraintDynamicEffector17setSigma_B2B1InitEN5Eigen4MRPdE">
+<span id="_CPPv3N25ConstraintDynamicEffector17setSigma_B2B1InitEN5Eigen4MRPdE"></span><span id="_CPPv2N25ConstraintDynamicEffector17setSigma_B2B1InitEN5Eigen4MRPdE"></span><span id="ConstraintDynamicEffector::setSigma_B2B1Init__Eigen::MRPd"></span><span class="target" id="class_constraint_dynamic_effector_1a03a9887e57272291d1551191ab3c493f"></span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">setSigma_B2B1Init</span></span></span><span class="sig-paren">(</span><a class="reference internal" href="../../mujocoDynamics/_GeneralModuleFiles/MJSpec.html#_CPPv45Eigen" title="Eigen"><span class="n"><span class="pre">Eigen</span></span></a><span class="p"><span class="pre">::</span></span><span class="n"><span class="pre">MRPd</span></span><span class="w"> </span><span class="n sig-param"><span class="pre">sigma_B2B1Init</span></span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv4N25ConstraintDynamicEffector17setSigma_B2B1InitEN5Eigen4MRPdE" title="Link to this definition"></a><br /></dt>
+<dd><p>Set the initial relative attitude constraint. </p>
+<p>setter for <code class="docutils literal notranslate"><span class="pre">sigma_B2B1_Init</span></code> initial spacecraft relative attitude</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>sigma_B2B1Init</strong> – <strong>[in]</strong> Initial attitude of body B2 relative to body B1. </p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4N25ConstraintDynamicEffector8setAlphaEd">
+<span id="_CPPv3N25ConstraintDynamicEffector8setAlphaEd"></span><span id="_CPPv2N25ConstraintDynamicEffector8setAlphaEd"></span><span id="ConstraintDynamicEffector::setAlpha__double"></span><span class="target" id="class_constraint_dynamic_effector_1acc9f202dda0bbb82d72a8836cdb7c93b"></span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">setAlpha</span></span></span><span class="sig-paren">(</span><span class="kt"><span class="pre">double</span></span><span class="w"> </span><span class="n sig-param"><span class="pre">alpha</span></span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv4N25ConstraintDynamicEffector8setAlphaEd" title="Link to this definition"></a><br /></dt>
+<dd><p>Set the proportional Baumgarte tuning parameter. </p>
+<p>setter for <code class="docutils literal notranslate"><span class="pre">alpha</span></code> gain tuning parameter</p>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>Its square supplies the numerical SI values of derived k_d [N/m] and k_a [N*m]. </p>
+</div>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>alpha</strong> – <strong>[in]</strong> [-] Numerical proportional Baumgarte tuning parameter. </p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4N25ConstraintDynamicEffector7setBetaEd">
+<span id="_CPPv3N25ConstraintDynamicEffector7setBetaEd"></span><span id="_CPPv2N25ConstraintDynamicEffector7setBetaEd"></span><span id="ConstraintDynamicEffector::setBeta__double"></span><span class="target" id="class_constraint_dynamic_effector_1aa1cfcabe663539308102ddf64c613fe1"></span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">setBeta</span></span></span><span class="sig-paren">(</span><span class="kt"><span class="pre">double</span></span><span class="w"> </span><span class="n sig-param"><span class="pre">beta</span></span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv4N25ConstraintDynamicEffector7setBetaEd" title="Link to this definition"></a><br /></dt>
+<dd><p>Set the derivative Baumgarte tuning parameter. </p>
+<p>setter for <code class="docutils literal notranslate"><span class="pre">beta</span></code> gain tuning parameter</p>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>Twice its value supplies the numerical SI values of derived c_d [N*s/m] and c_a [N*m*s]. </p>
+</div>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>beta</strong> – <strong>[in]</strong> [-] Numerical derivative Baumgarte tuning parameter. </p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4N25ConstraintDynamicEffector6setK_dEd">
+<span id="_CPPv3N25ConstraintDynamicEffector6setK_dEd"></span><span id="_CPPv2N25ConstraintDynamicEffector6setK_dEd"></span><span id="ConstraintDynamicEffector::setK_d__double"></span><span class="target" id="class_constraint_dynamic_effector_1afde985f8ba84a05ff2c0c4910f9b20e5"></span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">setK_d</span></span></span><span class="sig-paren">(</span><span class="kt"><span class="pre">double</span></span><span class="w"> </span><span class="n sig-param"><span class="pre">k_d</span></span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv4N25ConstraintDynamicEffector6setK_dEd" title="Link to this definition"></a><br /></dt>
+<dd><p>Set the direction-constraint proportional gain. </p>
+<p>setter for <code class="docutils literal notranslate"><span class="pre">k_d</span></code> gain</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>k_d</strong> – <strong>[in]</strong> [N/m] Direction-constraint proportional gain. </p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4N25ConstraintDynamicEffector6setC_dEd">
+<span id="_CPPv3N25ConstraintDynamicEffector6setC_dEd"></span><span id="_CPPv2N25ConstraintDynamicEffector6setC_dEd"></span><span id="ConstraintDynamicEffector::setC_d__double"></span><span class="target" id="class_constraint_dynamic_effector_1a289387022c2e8a8556e84765785589ee"></span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">setC_d</span></span></span><span class="sig-paren">(</span><span class="kt"><span class="pre">double</span></span><span class="w"> </span><span class="n sig-param"><span class="pre">c_d</span></span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv4N25ConstraintDynamicEffector6setC_dEd" title="Link to this definition"></a><br /></dt>
+<dd><p>Set the direction-constraint derivative gain. </p>
+<p>setter for <code class="docutils literal notranslate"><span class="pre">c_d</span></code> gain</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>c_d</strong> – <strong>[in]</strong> [N*s/m] Direction-constraint derivative gain. </p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4N25ConstraintDynamicEffector6setK_aEd">
+<span id="_CPPv3N25ConstraintDynamicEffector6setK_aEd"></span><span id="_CPPv2N25ConstraintDynamicEffector6setK_aEd"></span><span id="ConstraintDynamicEffector::setK_a__double"></span><span class="target" id="class_constraint_dynamic_effector_1ab68bc386693ede7898a25186f61585cd"></span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">setK_a</span></span></span><span class="sig-paren">(</span><span class="kt"><span class="pre">double</span></span><span class="w"> </span><span class="n sig-param"><span class="pre">k_a</span></span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv4N25ConstraintDynamicEffector6setK_aEd" title="Link to this definition"></a><br /></dt>
+<dd><p>Set the attitude-constraint proportional gain. </p>
+<p>setter for <code class="docutils literal notranslate"><span class="pre">k_a</span></code> gain</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>k_a</strong> – <strong>[in]</strong> [N*m] Attitude-constraint proportional gain multiplying dimensionless MRP error. </p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4N25ConstraintDynamicEffector6setC_aEd">
+<span id="_CPPv3N25ConstraintDynamicEffector6setC_aEd"></span><span id="_CPPv2N25ConstraintDynamicEffector6setC_aEd"></span><span id="ConstraintDynamicEffector::setC_a__double"></span><span class="target" id="class_constraint_dynamic_effector_1ae2fcaa67ae1017ec62cf424658a0fcfc"></span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">setC_a</span></span></span><span class="sig-paren">(</span><span class="kt"><span class="pre">double</span></span><span class="w"> </span><span class="n sig-param"><span class="pre">c_a</span></span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv4N25ConstraintDynamicEffector6setC_aEd" title="Link to this definition"></a><br /></dt>
+<dd><p>Set the attitude-constraint derivative gain. </p>
+<p>setter for <code class="docutils literal notranslate"><span class="pre">c_a</span></code> gain</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>c_a</strong> – <strong>[in]</strong> [N*m*s] Attitude-constraint derivative gain multiplying the MRP error rate. </p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4N25ConstraintDynamicEffector14setFilter_DataEddd">
+<span id="_CPPv3N25ConstraintDynamicEffector14setFilter_DataEddd"></span><span id="_CPPv2N25ConstraintDynamicEffector14setFilter_DataEddd"></span><span id="ConstraintDynamicEffector::setFilter_Data__double.double.double"></span><span class="target" id="class_constraint_dynamic_effector_1a0f01ff7514f1356fae0821d9e9fd530d"></span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">setFilter_Data</span></span></span><span class="sig-paren">(</span><span class="kt"><span class="pre">double</span></span><span class="w"> </span><span class="n sig-param"><span class="pre">wc</span></span>, <span class="kt"><span class="pre">double</span></span><span class="w"> </span><span class="n sig-param"><span class="pre">h</span></span>, <span class="kt"><span class="pre">double</span></span><span class="w"> </span><span class="n sig-param"><span class="pre">k</span></span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv4N25ConstraintDynamicEffector14setFilter_DataEddd" title="Link to this definition"></a><br /></dt>
+<dd><p>setter for <code class="docutils literal notranslate"><span class="pre">a,b,s,c,d,e</span></code> coefficients of low pass filter</p>
+<p>This method allows the user to set the cut-off frequency of the low pass filter which is then used to calculate the coefficients for numerical low pass filtering based on a second-order low pass filter design. </p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>wc</strong> – The cut-off frequency of the low pass filter. </p></li>
+<li><p><strong>h</strong> – The constant digital time step. </p></li>
+<li><p><strong>k</strong> – The damping coefficient </p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4N25ConstraintDynamicEffector19setStateNameOfSigmaENSt6stringE">
+<span id="_CPPv3N25ConstraintDynamicEffector19setStateNameOfSigmaENSt6stringE"></span><span id="_CPPv2N25ConstraintDynamicEffector19setStateNameOfSigmaENSt6stringE"></span><span id="ConstraintDynamicEffector::setStateNameOfSigma__ss"></span><span class="target" id="class_constraint_dynamic_effector_1ac2355a2a29bb4d60ef051bb8f6896e89"></span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">setStateNameOfSigma</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">std</span></span><span class="p"><span class="pre">::</span></span><span class="n"><span class="pre">string</span></span><span class="w"> </span><span class="n sig-param"><span class="pre">value</span></span><span class="sig-paren">)</span><span class="w"> </span><span class="k"><span class="pre">override</span></span><a class="headerlink" href="#_CPPv4N25ConstraintDynamicEffector19setStateNameOfSigmaENSt6stringE" title="Link to this definition"></a><br /></dt>
+<dd><p>Add a spacecraft attitude-state name. </p>
+<p>setter for <code class="docutils literal notranslate"><span class="pre">stateNameOfSigma</span></code> property</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>value</strong> – <strong>[in]</strong> Attitude-state name to add. </p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4N25ConstraintDynamicEffector19setStateNameOfOmegaENSt6stringE">
+<span id="_CPPv3N25ConstraintDynamicEffector19setStateNameOfOmegaENSt6stringE"></span><span id="_CPPv2N25ConstraintDynamicEffector19setStateNameOfOmegaENSt6stringE"></span><span id="ConstraintDynamicEffector::setStateNameOfOmega__ss"></span><span class="target" id="class_constraint_dynamic_effector_1a5f59f6479efe8bb10a4e3fcf5963640d"></span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">setStateNameOfOmega</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">std</span></span><span class="p"><span class="pre">::</span></span><span class="n"><span class="pre">string</span></span><span class="w"> </span><span class="n sig-param"><span class="pre">value</span></span><span class="sig-paren">)</span><span class="w"> </span><span class="k"><span class="pre">override</span></span><a class="headerlink" href="#_CPPv4N25ConstraintDynamicEffector19setStateNameOfOmegaENSt6stringE" title="Link to this definition"></a><br /></dt>
+<dd><p>Add a spacecraft angular-velocity-state name. </p>
+<p>setter for <code class="docutils literal notranslate"><span class="pre">stateNameOfOmega</span></code> property</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>value</strong> – <strong>[in]</strong> Angular-velocity-state name to add. </p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4N25ConstraintDynamicEffector28setPropName_inertialPositionENSt6stringE">
+<span id="_CPPv3N25ConstraintDynamicEffector28setPropName_inertialPositionENSt6stringE"></span><span id="_CPPv2N25ConstraintDynamicEffector28setPropName_inertialPositionENSt6stringE"></span><span id="ConstraintDynamicEffector::setPropName_inertialPosition__ss"></span><span class="target" id="class_constraint_dynamic_effector_1a6c093689c0f8a78d6cb707db31fbc373"></span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">setPropName_inertialPosition</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">std</span></span><span class="p"><span class="pre">::</span></span><span class="n"><span class="pre">string</span></span><span class="w"> </span><span class="n sig-param"><span class="pre">value</span></span><span class="sig-paren">)</span><span class="w"> </span><span class="k"><span class="pre">override</span></span><a class="headerlink" href="#_CPPv4N25ConstraintDynamicEffector28setPropName_inertialPositionENSt6stringE" title="Link to this definition"></a><br /></dt>
+<dd><p>Add an inertial-position property name. </p>
+<p>setter for <code class="docutils literal notranslate"><span class="pre">propName_inertialPosition</span></code> property</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>value</strong> – <strong>[in]</strong> Inertial-position property name to add. </p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4NK25ConstraintDynamicEffector28getPropName_inertialPositionEv">
+<span id="_CPPv3NK25ConstraintDynamicEffector28getPropName_inertialPositionEv"></span><span id="_CPPv2NK25ConstraintDynamicEffector28getPropName_inertialPositionEv"></span><span id="ConstraintDynamicEffector::getPropName_inertialPositionC"></span><span class="target" id="class_constraint_dynamic_effector_1a6a2908ea243e767693f0e212ef584ddf"></span><span class="k"><span class="pre">inline</span></span><span class="w"> </span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="n"><span class="pre">std</span></span><span class="p"><span class="pre">::</span></span><span class="n"><span class="pre">vector</span></span><span class="p"><span class="pre">&lt;</span></span><span class="n"><span class="pre">std</span></span><span class="p"><span class="pre">::</span></span><span class="n"><span class="pre">string</span></span><span class="p"><span class="pre">&gt;</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">getPropName_inertialPosition</span></span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><span class="w"> </span><span class="k"><span class="pre">const</span></span><a class="headerlink" href="#_CPPv4NK25ConstraintDynamicEffector28getPropName_inertialPositionEv" title="Link to this definition"></a><br /></dt>
+<dd><p>getter for <code class="docutils literal notranslate"><span class="pre">propName_inertialPosition</span></code> property </p>
+</dd></dl>
+
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4N25ConstraintDynamicEffector28setPropName_inertialVelocityENSt6stringE">
+<span id="_CPPv3N25ConstraintDynamicEffector28setPropName_inertialVelocityENSt6stringE"></span><span id="_CPPv2N25ConstraintDynamicEffector28setPropName_inertialVelocityENSt6stringE"></span><span id="ConstraintDynamicEffector::setPropName_inertialVelocity__ss"></span><span class="target" id="class_constraint_dynamic_effector_1ac603a694206769abaa968bb7eec544bf"></span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">setPropName_inertialVelocity</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">std</span></span><span class="p"><span class="pre">::</span></span><span class="n"><span class="pre">string</span></span><span class="w"> </span><span class="n sig-param"><span class="pre">value</span></span><span class="sig-paren">)</span><span class="w"> </span><span class="k"><span class="pre">override</span></span><a class="headerlink" href="#_CPPv4N25ConstraintDynamicEffector28setPropName_inertialVelocityENSt6stringE" title="Link to this definition"></a><br /></dt>
+<dd><p>Add an inertial-velocity property name. </p>
+<p>setter for <code class="docutils literal notranslate"><span class="pre">propName_inertialVelocity</span></code> property</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>value</strong> – <strong>[in]</strong> Inertial-velocity property name to add. </p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4NK25ConstraintDynamicEffector28getPropName_inertialVelocityEv">
+<span id="_CPPv3NK25ConstraintDynamicEffector28getPropName_inertialVelocityEv"></span><span id="_CPPv2NK25ConstraintDynamicEffector28getPropName_inertialVelocityEv"></span><span id="ConstraintDynamicEffector::getPropName_inertialVelocityC"></span><span class="target" id="class_constraint_dynamic_effector_1abb1878a24a519de8b546f9de319d197c"></span><span class="k"><span class="pre">inline</span></span><span class="w"> </span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="n"><span class="pre">std</span></span><span class="p"><span class="pre">::</span></span><span class="n"><span class="pre">vector</span></span><span class="p"><span class="pre">&lt;</span></span><span class="n"><span class="pre">std</span></span><span class="p"><span class="pre">::</span></span><span class="n"><span class="pre">string</span></span><span class="p"><span class="pre">&gt;</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">getPropName_inertialVelocity</span></span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><span class="w"> </span><span class="k"><span class="pre">const</span></span><a class="headerlink" href="#_CPPv4NK25ConstraintDynamicEffector28getPropName_inertialVelocityEv" title="Link to this definition"></a><br /></dt>
+<dd><p>getter for <code class="docutils literal notranslate"><span class="pre">propName_inertialVelocity</span></code> property </p>
+</dd></dl>
+
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4N25ConstraintDynamicEffector28setPropName_inertialAttitudeENSt6stringE">
+<span id="_CPPv3N25ConstraintDynamicEffector28setPropName_inertialAttitudeENSt6stringE"></span><span id="_CPPv2N25ConstraintDynamicEffector28setPropName_inertialAttitudeENSt6stringE"></span><span id="ConstraintDynamicEffector::setPropName_inertialAttitude__ss"></span><span class="target" id="class_constraint_dynamic_effector_1ada11a9ffa287148e661d52bd8c3c9f1e"></span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">setPropName_inertialAttitude</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">std</span></span><span class="p"><span class="pre">::</span></span><span class="n"><span class="pre">string</span></span><span class="w"> </span><span class="n sig-param"><span class="pre">value</span></span><span class="sig-paren">)</span><span class="w"> </span><span class="k"><span class="pre">override</span></span><a class="headerlink" href="#_CPPv4N25ConstraintDynamicEffector28setPropName_inertialAttitudeENSt6stringE" title="Link to this definition"></a><br /></dt>
+<dd><p>Add an inertial-attitude property name. </p>
+<p>setter for <code class="docutils literal notranslate"><span class="pre">propName_inertialAttitude</span></code> property</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>value</strong> – <strong>[in]</strong> Inertial-attitude property name to add. </p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4NK25ConstraintDynamicEffector28getPropName_inertialAttitudeEv">
+<span id="_CPPv3NK25ConstraintDynamicEffector28getPropName_inertialAttitudeEv"></span><span id="_CPPv2NK25ConstraintDynamicEffector28getPropName_inertialAttitudeEv"></span><span id="ConstraintDynamicEffector::getPropName_inertialAttitudeC"></span><span class="target" id="class_constraint_dynamic_effector_1af81850203beb84553c63b400b5385752"></span><span class="k"><span class="pre">inline</span></span><span class="w"> </span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="n"><span class="pre">std</span></span><span class="p"><span class="pre">::</span></span><span class="n"><span class="pre">vector</span></span><span class="p"><span class="pre">&lt;</span></span><span class="n"><span class="pre">std</span></span><span class="p"><span class="pre">::</span></span><span class="n"><span class="pre">string</span></span><span class="p"><span class="pre">&gt;</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">getPropName_inertialAttitude</span></span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><span class="w"> </span><span class="k"><span class="pre">const</span></span><a class="headerlink" href="#_CPPv4NK25ConstraintDynamicEffector28getPropName_inertialAttitudeEv" title="Link to this definition"></a><br /></dt>
+<dd><p>getter for <code class="docutils literal notranslate"><span class="pre">propName_inertialAttitude</span></code> property </p>
+</dd></dl>
+
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4N25ConstraintDynamicEffector31setPropName_inertialAngVelocityENSt6stringE">
+<span id="_CPPv3N25ConstraintDynamicEffector31setPropName_inertialAngVelocityENSt6stringE"></span><span id="_CPPv2N25ConstraintDynamicEffector31setPropName_inertialAngVelocityENSt6stringE"></span><span id="ConstraintDynamicEffector::setPropName_inertialAngVelocity__ss"></span><span class="target" id="class_constraint_dynamic_effector_1a5ff2eb9d61a2af405ae7b056725b4ebe"></span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">setPropName_inertialAngVelocity</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">std</span></span><span class="p"><span class="pre">::</span></span><span class="n"><span class="pre">string</span></span><span class="w"> </span><span class="n sig-param"><span class="pre">value</span></span><span class="sig-paren">)</span><span class="w"> </span><span class="k"><span class="pre">override</span></span><a class="headerlink" href="#_CPPv4N25ConstraintDynamicEffector31setPropName_inertialAngVelocityENSt6stringE" title="Link to this definition"></a><br /></dt>
+<dd><p>Add an inertial-angular-velocity property name. </p>
+<p>setter for <code class="docutils literal notranslate"><span class="pre">propName_inertialAngVelocity</span></code> property</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>value</strong> – <strong>[in]</strong> Inertial-angular-velocity property name to add. </p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4NK25ConstraintDynamicEffector31getPropName_inertialAngVelocityEv">
+<span id="_CPPv3NK25ConstraintDynamicEffector31getPropName_inertialAngVelocityEv"></span><span id="_CPPv2NK25ConstraintDynamicEffector31getPropName_inertialAngVelocityEv"></span><span id="ConstraintDynamicEffector::getPropName_inertialAngVelocityC"></span><span class="target" id="class_constraint_dynamic_effector_1a128bfbfc77bf587f554538a73d70144e"></span><span class="k"><span class="pre">inline</span></span><span class="w"> </span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="n"><span class="pre">std</span></span><span class="p"><span class="pre">::</span></span><span class="n"><span class="pre">vector</span></span><span class="p"><span class="pre">&lt;</span></span><span class="n"><span class="pre">std</span></span><span class="p"><span class="pre">::</span></span><span class="n"><span class="pre">string</span></span><span class="p"><span class="pre">&gt;</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">getPropName_inertialAngVelocity</span></span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><span class="w"> </span><span class="k"><span class="pre">const</span></span><a class="headerlink" href="#_CPPv4NK25ConstraintDynamicEffector31getPropName_inertialAngVelocityEv" title="Link to this definition"></a><br /></dt>
+<dd><p>getter for <code class="docutils literal notranslate"><span class="pre">propName_inertialAngVelocity</span></code> property </p>
+</dd></dl>
+
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4NK25ConstraintDynamicEffector16getR_P2P1_B1InitEv">
+<span id="_CPPv3NK25ConstraintDynamicEffector16getR_P2P1_B1InitEv"></span><span id="_CPPv2NK25ConstraintDynamicEffector16getR_P2P1_B1InitEv"></span><span id="ConstraintDynamicEffector::getR_P2P1_B1InitC"></span><span class="target" id="class_constraint_dynamic_effector_1ab6b0babadab6df536ba4389c0523cbac"></span><span class="k"><span class="pre">inline</span></span><span class="w"> </span><a class="reference internal" href="../../mujocoDynamics/_GeneralModuleFiles/MJSpec.html#_CPPv45Eigen" title="Eigen"><span class="n"><span class="pre">Eigen</span></span></a><span class="p"><span class="pre">::</span></span><span class="n"><span class="pre">Vector3d</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">getR_P2P1_B1Init</span></span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><span class="w"> </span><span class="k"><span class="pre">const</span></span><a class="headerlink" href="#_CPPv4NK25ConstraintDynamicEffector16getR_P2P1_B1InitEv" title="Link to this definition"></a><br /></dt>
+<dd><p>getter for <code class="docutils literal notranslate"><span class="pre">r_P2P1_B1Init</span></code> initial spacecraft separation </p>
+</dd></dl>
+
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4NK25ConstraintDynamicEffector12getR_P1B1_B1Ev">
+<span id="_CPPv3NK25ConstraintDynamicEffector12getR_P1B1_B1Ev"></span><span id="_CPPv2NK25ConstraintDynamicEffector12getR_P1B1_B1Ev"></span><span id="ConstraintDynamicEffector::getR_P1B1_B1C"></span><span class="target" id="class_constraint_dynamic_effector_1a576180e9aac0f02920caaf1c63fc49ce"></span><span class="k"><span class="pre">inline</span></span><span class="w"> </span><a class="reference internal" href="../../mujocoDynamics/_GeneralModuleFiles/MJSpec.html#_CPPv45Eigen" title="Eigen"><span class="n"><span class="pre">Eigen</span></span></a><span class="p"><span class="pre">::</span></span><span class="n"><span class="pre">Vector3d</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">getR_P1B1_B1</span></span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><span class="w"> </span><span class="k"><span class="pre">const</span></span><a class="headerlink" href="#_CPPv4NK25ConstraintDynamicEffector12getR_P1B1_B1Ev" title="Link to this definition"></a><br /></dt>
+<dd><p>getter for <code class="docutils literal notranslate"><span class="pre">r_P1B1_B1</span></code> connection point position on spacecraft 1 </p>
+</dd></dl>
+
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4NK25ConstraintDynamicEffector12getR_P2B2_B2Ev">
+<span id="_CPPv3NK25ConstraintDynamicEffector12getR_P2B2_B2Ev"></span><span id="_CPPv2NK25ConstraintDynamicEffector12getR_P2B2_B2Ev"></span><span id="ConstraintDynamicEffector::getR_P2B2_B2C"></span><span class="target" id="class_constraint_dynamic_effector_1a92d6a457020b88cbcc3366271906703d"></span><span class="k"><span class="pre">inline</span></span><span class="w"> </span><a class="reference internal" href="../../mujocoDynamics/_GeneralModuleFiles/MJSpec.html#_CPPv45Eigen" title="Eigen"><span class="n"><span class="pre">Eigen</span></span></a><span class="p"><span class="pre">::</span></span><span class="n"><span class="pre">Vector3d</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">getR_P2B2_B2</span></span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><span class="w"> </span><span class="k"><span class="pre">const</span></span><a class="headerlink" href="#_CPPv4NK25ConstraintDynamicEffector12getR_P2B2_B2Ev" title="Link to this definition"></a><br /></dt>
+<dd><p>getter for <code class="docutils literal notranslate"><span class="pre">r_P2B2_B2</span></code> connection point position on spacecraft 2 </p>
+</dd></dl>
+
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4NK25ConstraintDynamicEffector8getAlphaEv">
+<span id="_CPPv3NK25ConstraintDynamicEffector8getAlphaEv"></span><span id="_CPPv2NK25ConstraintDynamicEffector8getAlphaEv"></span><span id="ConstraintDynamicEffector::getAlphaC"></span><span class="target" id="class_constraint_dynamic_effector_1a562d58a91c0f8790f62f79c09bce8c83"></span><span class="k"><span class="pre">inline</span></span><span class="w"> </span><span class="kt"><span class="pre">double</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">getAlpha</span></span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><span class="w"> </span><span class="k"><span class="pre">const</span></span><a class="headerlink" href="#_CPPv4NK25ConstraintDynamicEffector8getAlphaEv" title="Link to this definition"></a><br /></dt>
+<dd><p>getter for <code class="docutils literal notranslate"><span class="pre">alpha</span></code> gain tuning parameter </p>
+</dd></dl>
+
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4NK25ConstraintDynamicEffector7getBetaEv">
+<span id="_CPPv3NK25ConstraintDynamicEffector7getBetaEv"></span><span id="_CPPv2NK25ConstraintDynamicEffector7getBetaEv"></span><span id="ConstraintDynamicEffector::getBetaC"></span><span class="target" id="class_constraint_dynamic_effector_1a3fce8f849d3bd171b3c35f39e1e94bc4"></span><span class="k"><span class="pre">inline</span></span><span class="w"> </span><span class="kt"><span class="pre">double</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">getBeta</span></span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><span class="w"> </span><span class="k"><span class="pre">const</span></span><a class="headerlink" href="#_CPPv4NK25ConstraintDynamicEffector7getBetaEv" title="Link to this definition"></a><br /></dt>
+<dd><p>getter for <code class="docutils literal notranslate"><span class="pre">beta</span></code> gain tuning parameter </p>
+</dd></dl>
+
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4NK25ConstraintDynamicEffector6getK_dEv">
+<span id="_CPPv3NK25ConstraintDynamicEffector6getK_dEv"></span><span id="_CPPv2NK25ConstraintDynamicEffector6getK_dEv"></span><span id="ConstraintDynamicEffector::getK_dC"></span><span class="target" id="class_constraint_dynamic_effector_1a1df1a106cc93d4495da1f5e485fd24a7"></span><span class="k"><span class="pre">inline</span></span><span class="w"> </span><span class="kt"><span class="pre">double</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">getK_d</span></span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><span class="w"> </span><span class="k"><span class="pre">const</span></span><a class="headerlink" href="#_CPPv4NK25ConstraintDynamicEffector6getK_dEv" title="Link to this definition"></a><br /></dt>
+<dd><p>getter for <code class="docutils literal notranslate"><span class="pre">k_d</span></code> gain </p>
+</dd></dl>
+
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4NK25ConstraintDynamicEffector6getC_dEv">
+<span id="_CPPv3NK25ConstraintDynamicEffector6getC_dEv"></span><span id="_CPPv2NK25ConstraintDynamicEffector6getC_dEv"></span><span id="ConstraintDynamicEffector::getC_dC"></span><span class="target" id="class_constraint_dynamic_effector_1a996c9e90e19c662cb98e0e2d8b1ed9ad"></span><span class="k"><span class="pre">inline</span></span><span class="w"> </span><span class="kt"><span class="pre">double</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">getC_d</span></span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><span class="w"> </span><span class="k"><span class="pre">const</span></span><a class="headerlink" href="#_CPPv4NK25ConstraintDynamicEffector6getC_dEv" title="Link to this definition"></a><br /></dt>
+<dd><p>getter for <code class="docutils literal notranslate"><span class="pre">c_d</span></code> gain </p>
+</dd></dl>
+
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4NK25ConstraintDynamicEffector6getK_aEv">
+<span id="_CPPv3NK25ConstraintDynamicEffector6getK_aEv"></span><span id="_CPPv2NK25ConstraintDynamicEffector6getK_aEv"></span><span id="ConstraintDynamicEffector::getK_aC"></span><span class="target" id="class_constraint_dynamic_effector_1ab07aae81fa4f52491e8055148fa93bef"></span><span class="k"><span class="pre">inline</span></span><span class="w"> </span><span class="kt"><span class="pre">double</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">getK_a</span></span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><span class="w"> </span><span class="k"><span class="pre">const</span></span><a class="headerlink" href="#_CPPv4NK25ConstraintDynamicEffector6getK_aEv" title="Link to this definition"></a><br /></dt>
+<dd><p>getter for <code class="docutils literal notranslate"><span class="pre">k_a</span></code> gain </p>
+</dd></dl>
+
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4NK25ConstraintDynamicEffector6getC_aEv">
+<span id="_CPPv3NK25ConstraintDynamicEffector6getC_aEv"></span><span id="_CPPv2NK25ConstraintDynamicEffector6getC_aEv"></span><span id="ConstraintDynamicEffector::getC_aC"></span><span class="target" id="class_constraint_dynamic_effector_1a27086e0b66edd309fa74c111b19342b7"></span><span class="k"><span class="pre">inline</span></span><span class="w"> </span><span class="kt"><span class="pre">double</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">getC_a</span></span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><span class="w"> </span><span class="k"><span class="pre">const</span></span><a class="headerlink" href="#_CPPv4NK25ConstraintDynamicEffector6getC_aEv" title="Link to this definition"></a><br /></dt>
+<dd><p>getter for <code class="docutils literal notranslate"><span class="pre">c_a</span></code> gain </p>
+</dd></dl>
+
+</div>
+<div class="breathe-sectiondef docutils container">
+<p class="breathe-sectiondef-title rubric" id="breathe-section-title-public-members">Public Members</p>
+<dl class="cpp var">
+<dt class="sig sig-object cpp" id="_CPPv4N25ConstraintDynamicEffector18constraintElementsE">
+<span id="_CPPv3N25ConstraintDynamicEffector18constraintElementsE"></span><span id="_CPPv2N25ConstraintDynamicEffector18constraintElementsE"></span><span id="ConstraintDynamicEffector::constraintElements__Message:ConstDynEffectorMsgPayload:"></span><span class="target" id="class_constraint_dynamic_effector_1a2e05d783d0eadd29e0f3d6c410eff6ea"></span><a class="reference internal" href="../../../architecture/messaging/messaging.html#_CPPv4I0E7Message" title="Message"><span class="n"><span class="pre">Message</span></span></a><span class="p"><span class="pre">&lt;</span></span><a class="reference internal" href="../../../architecture/msgPayloadDefC/ConstDynEffectorMsgPayload.html#_CPPv426ConstDynEffectorMsgPayload" title="ConstDynEffectorMsgPayload"><span class="n"><span class="pre">ConstDynEffectorMsgPayload</span></span></a><span class="p"><span class="pre">&gt;</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">constraintElements</span></span></span><a class="headerlink" href="#_CPPv4N25ConstraintDynamicEffector18constraintElementsE" title="Link to this definition"></a><br /></dt>
+<dd><p>output message with constraint force and torque on connected s/c </p>
+</dd></dl>
+
+<dl class="cpp var">
+<dt class="sig sig-object cpp" id="_CPPv4N25ConstraintDynamicEffector19effectorStatusInMsgE">
+<span id="_CPPv3N25ConstraintDynamicEffector19effectorStatusInMsgE"></span><span id="_CPPv2N25ConstraintDynamicEffector19effectorStatusInMsgE"></span><span id="ConstraintDynamicEffector::effectorStatusInMsg__ReadFunctor:DeviceStatusMsgPayload:"></span><span class="target" id="class_constraint_dynamic_effector_1a5fd468b54a7a4fd951101c23e7b0bece"></span><a class="reference internal" href="../../../architecture/messaging/messaging.html#_CPPv4I0E11ReadFunctor" title="ReadFunctor"><span class="n"><span class="pre">ReadFunctor</span></span></a><span class="p"><span class="pre">&lt;</span></span><a class="reference internal" href="../../../architecture/msgPayloadDefC/DeviceStatusMsgPayload.html#_CPPv422DeviceStatusMsgPayload" title="DeviceStatusMsgPayload"><span class="n"><span class="pre">DeviceStatusMsgPayload</span></span></a><span class="p"><span class="pre">&gt;</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">effectorStatusInMsg</span></span></span><a class="headerlink" href="#_CPPv4N25ConstraintDynamicEffector19effectorStatusInMsgE" title="Link to this definition"></a><br /></dt>
+<dd><p>input message to toggle effector on/off </p>
+</dd></dl>
+
+<dl class="cpp var">
+<dt class="sig sig-object cpp" id="_CPPv4N25ConstraintDynamicEffector14effectorStatusE">
+<span id="_CPPv3N25ConstraintDynamicEffector14effectorStatusE"></span><span id="_CPPv2N25ConstraintDynamicEffector14effectorStatusE"></span><span id="ConstraintDynamicEffector::effectorStatus__uint64_t"></span><span class="target" id="class_constraint_dynamic_effector_1aaaac380106ee56a5c5420c9d16b17743"></span><span class="n"><span class="pre">uint64_t</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">effectorStatus</span></span></span><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="m"><span class="pre">1</span></span><a class="headerlink" href="#_CPPv4N25ConstraintDynamicEffector14effectorStatusE" title="Link to this definition"></a><br /></dt>
+<dd><p>effector toggle on/off (1-active, 0-inactive) </p>
+</dd></dl>
+
+</div>
+<div class="breathe-sectiondef docutils container">
+<p class="breathe-sectiondef-title rubric" id="breathe-section-title-private-functions">Private Functions</p>
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4N25ConstraintDynamicEffector13forAttachmentEb">
+<span id="_CPPv3N25ConstraintDynamicEffector13forAttachmentEb"></span><span id="_CPPv2N25ConstraintDynamicEffector13forAttachmentEb"></span><span id="ConstraintDynamicEffector::forAttachment__b"></span><span class="target" id="class_constraint_dynamic_effector_1a046dd312842ca8a776cc883f6b4733b9"></span><a class="reference internal" href="../_GeneralModuleFiles/dynamicEffector.html#_CPPv415DynamicEffector" title="DynamicEffector"><span class="n"><span class="pre">DynamicEffector</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="sig-name descname"><span class="n"><span class="pre">forAttachment</span></span></span><span class="sig-paren">(</span><span class="kt"><span class="pre">bool</span></span><span class="w"> </span><span class="n sig-param"><span class="pre">hub</span></span><span class="sig-paren">)</span><span class="w"> </span><span class="k"><span class="pre">override</span></span><a class="headerlink" href="#_CPPv4N25ConstraintDynamicEffector13forAttachmentEb" title="Link to this definition"></a><br /></dt>
+<dd></dd></dl>
+
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4N25ConstraintDynamicEffector18evaluateConstraintEv">
+<span id="_CPPv3N25ConstraintDynamicEffector18evaluateConstraintEv"></span><span id="_CPPv2N25ConstraintDynamicEffector18evaluateConstraintEv"></span><span id="ConstraintDynamicEffector::evaluateConstraint"></span><span class="target" id="class_constraint_dynamic_effector_1a55fe269504186648a89909b3737a5f87"></span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">evaluateConstraint</span></span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv4N25ConstraintDynamicEffector18evaluateConstraintEv" title="Link to this definition"></a><br /></dt>
+<dd></dd></dl>
+
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4N25ConstraintDynamicEffector22writeConstraintMessageE8uint64_t">
+<span id="_CPPv3N25ConstraintDynamicEffector22writeConstraintMessageE8uint64_t"></span><span id="_CPPv2N25ConstraintDynamicEffector22writeConstraintMessageE8uint64_t"></span><span id="ConstraintDynamicEffector::writeConstraintMessage__uint64_t"></span><span class="target" id="class_constraint_dynamic_effector_1a1ddde959652012b8840362443974efbc"></span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">writeConstraintMessage</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">uint64_t</span></span><span class="w"> </span><span class="n sig-param"><span class="pre">epoch</span></span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv4N25ConstraintDynamicEffector22writeConstraintMessageE8uint64_t" title="Link to this definition"></a><br /></dt>
+<dd></dd></dl>
+
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4NK25ConstraintDynamicEffector14telemetryEpochE8uint64_t">
+<span id="_CPPv3NK25ConstraintDynamicEffector14telemetryEpochE8uint64_t"></span><span id="_CPPv2NK25ConstraintDynamicEffector14telemetryEpochE8uint64_t"></span><span id="ConstraintDynamicEffector::telemetryEpoch__uint64_tC"></span><span class="target" id="class_constraint_dynamic_effector_1ab5768293706102cf4e817d325fe9481d"></span><span class="n"><span class="pre">std</span></span><span class="p"><span class="pre">::</span></span><span class="n"><span class="pre">optional</span></span><span class="p"><span class="pre">&lt;</span></span><span class="n"><span class="pre">uint64_t</span></span><span class="p"><span class="pre">&gt;</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">telemetryEpoch</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">uint64_t</span></span><span class="w"> </span><span class="n sig-param"><span class="pre">clock</span></span><span class="sig-paren">)</span><span class="w"> </span><span class="k"><span class="pre">const</span></span><a class="headerlink" href="#_CPPv4NK25ConstraintDynamicEffector14telemetryEpochE8uint64_t" title="Link to this definition"></a><br /></dt>
+<dd></dd></dl>
+
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4NK25ConstraintDynamicEffector10bothLinkedEv">
+<span id="_CPPv3NK25ConstraintDynamicEffector10bothLinkedEv"></span><span id="_CPPv2NK25ConstraintDynamicEffector10bothLinkedEv"></span><span id="ConstraintDynamicEffector::bothLinkedC"></span><span class="target" id="class_constraint_dynamic_effector_1a0d07d2c7fee8d9dcaa4c7d58c7f2cd94"></span><span class="kt"><span class="pre">bool</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">bothLinked</span></span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><span class="w"> </span><span class="k"><span class="pre">const</span></span><a class="headerlink" href="#_CPPv4NK25ConstraintDynamicEffector10bothLinkedEv" title="Link to this definition"></a><br /></dt>
+<dd></dd></dl>
+
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4N25ConstraintDynamicEffector21validateConfigurationEv">
+<span id="_CPPv3N25ConstraintDynamicEffector21validateConfigurationEv"></span><span id="_CPPv2N25ConstraintDynamicEffector21validateConfigurationEv"></span><span id="ConstraintDynamicEffector::validateConfiguration"></span><span class="target" id="class_constraint_dynamic_effector_1ab968f3564c9d056622f8d635ef122d82"></span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">validateConfiguration</span></span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv4N25ConstraintDynamicEffector21validateConfigurationEv" title="Link to this definition"></a><br /></dt>
+<dd><p>Validate the user-supplied gain configuration. </p>
+<p>Validate that either the tuning parameters or individual gains were configured. </p>
+</dd></dl>
+
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4N25ConstraintDynamicEffector15initializeGainsEv">
+<span id="_CPPv3N25ConstraintDynamicEffector15initializeGainsEv"></span><span id="_CPPv2N25ConstraintDynamicEffector15initializeGainsEv"></span><span id="ConstraintDynamicEffector::initializeGains"></span><span class="target" id="class_constraint_dynamic_effector_1ae5edc58a6f675247a27b32074862b9d6"></span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">initializeGains</span></span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv4N25ConstraintDynamicEffector15initializeGainsEv" title="Link to this definition"></a><br /></dt>
+<dd><p>Refresh derived gains while preserving explicit individual gains. </p>
+<p>Recompute derived gains without replacing explicitly configured individual gains. </p>
+</dd></dl>
+
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4NK25ConstraintDynamicEffector12updateFilterER10LoadFilter8uint64_td">
+<span id="_CPPv3NK25ConstraintDynamicEffector12updateFilterER10LoadFilter8uint64_td"></span><span id="_CPPv2NK25ConstraintDynamicEffector12updateFilterER10LoadFilter8uint64_td"></span><span id="ConstraintDynamicEffector::updateFilter__LoadFilterR.uint64_t.doubleC"></span><span class="target" id="class_constraint_dynamic_effector_1a2c24c013be23a691025c13f0ce7e6ee1"></span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">updateFilter</span></span></span><span class="sig-paren">(</span><a class="reference internal" href="#_CPPv4N25ConstraintDynamicEffector10LoadFilterE" title="ConstraintDynamicEffector::LoadFilter"><span class="n"><span class="pre">LoadFilter</span></span></a><span class="w"> </span><span class="p"><span class="pre">&amp;</span></span><span class="n sig-param"><span class="pre">filter</span></span>, <span class="n"><span class="pre">uint64_t</span></span><span class="w"> </span><span class="n sig-param"><span class="pre">epoch</span></span>, <span class="kt"><span class="pre">double</span></span><span class="w"> </span><span class="n sig-param"><span class="pre">magnitude</span></span><span class="sig-paren">)</span><span class="w"> </span><span class="k"><span class="pre">const</span></span><a class="headerlink" href="#_CPPv4NK25ConstraintDynamicEffector12updateFilterER10LoadFilter8uint64_td" title="Link to this definition"></a><br /></dt>
+<dd></dd></dl>
+
+</div>
+<div class="breathe-sectiondef docutils container">
+<p class="breathe-sectiondef-title rubric" id="breathe-section-title-private-members">Private Members</p>
+<dl class="cpp var">
+<dt class="sig sig-object cpp" id="_CPPv4N25ConstraintDynamicEffector9endpointsE">
+<span id="_CPPv3N25ConstraintDynamicEffector9endpointsE"></span><span id="_CPPv2N25ConstraintDynamicEffector9endpointsE"></span><span id="ConstraintDynamicEffector::endpoints__std::array:Endpoint.2:"></span><span class="target" id="class_constraint_dynamic_effector_1ace086a30581794488d0ec7719cecc934"></span><span class="n"><span class="pre">std</span></span><span class="p"><span class="pre">::</span></span><span class="n"><span class="pre">array</span></span><span class="p"><span class="pre">&lt;</span></span><a class="reference internal" href="#_CPPv4N25ConstraintDynamicEffector8EndpointE" title="ConstraintDynamicEffector::Endpoint"><span class="n"><span class="pre">Endpoint</span></span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="m"><span class="pre">2</span></span><span class="p"><span class="pre">&gt;</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">endpoints</span></span></span><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="p"><span class="pre">{</span></span><span class="p"><span class="pre">{</span></span><span class="p"><span class="pre">{</span></span><span class="o"><span class="pre">*</span></span><span class="k"><span class="pre">this</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="m"><span class="pre">0</span></span><span class="p"><span class="pre">}</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="p"><span class="pre">{</span></span><span class="o"><span class="pre">*</span></span><span class="k"><span class="pre">this</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="m"><span class="pre">1</span></span><span class="p"><span class="pre">}</span></span><span class="p"><span class="pre">}</span></span><span class="p"><span class="pre">}</span></span><a class="headerlink" href="#_CPPv4N25ConstraintDynamicEffector9endpointsE" title="Link to this definition"></a><br /></dt>
+<dd></dd></dl>
+
+<dl class="cpp var">
+<dt class="sig sig-object cpp" id="_CPPv4N25ConstraintDynamicEffector14hubAttachmentsE">
+<span id="_CPPv3N25ConstraintDynamicEffector14hubAttachmentsE"></span><span id="_CPPv2N25ConstraintDynamicEffector14hubAttachmentsE"></span><span id="ConstraintDynamicEffector::hubAttachments__std::s"></span><span class="target" id="class_constraint_dynamic_effector_1a8717bb664f79fac410082fb05af2469f"></span><span class="n"><span class="pre">std</span></span><span class="p"><span class="pre">::</span></span><span class="n"><span class="pre">size_t</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">hubAttachments</span></span></span><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="m"><span class="pre">0</span></span><a class="headerlink" href="#_CPPv4N25ConstraintDynamicEffector14hubAttachmentsE" title="Link to this definition"></a><br /></dt>
+<dd><p>Number of configured hub endpoints. </p>
+</dd></dl>
+
+<dl class="cpp var">
+<dt class="sig sig-object cpp" id="_CPPv4N25ConstraintDynamicEffector17branchAttachmentsE">
+<span id="_CPPv3N25ConstraintDynamicEffector17branchAttachmentsE"></span><span id="_CPPv2N25ConstraintDynamicEffector17branchAttachmentsE"></span><span id="ConstraintDynamicEffector::branchAttachments__std::s"></span><span class="target" id="class_constraint_dynamic_effector_1ac48912181c058f4899a7a5754f658459"></span><span class="n"><span class="pre">std</span></span><span class="p"><span class="pre">::</span></span><span class="n"><span class="pre">size_t</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">branchAttachments</span></span></span><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="m"><span class="pre">0</span></span><a class="headerlink" href="#_CPPv4N25ConstraintDynamicEffector17branchAttachmentsE" title="Link to this definition"></a><br /></dt>
+<dd><p>Number of configured articulated endpoints. </p>
+</dd></dl>
+
+<dl class="cpp var">
+<dt class="sig sig-object cpp" id="_CPPv4N25ConstraintDynamicEffector14directEndpointE">
+<span id="_CPPv3N25ConstraintDynamicEffector14directEndpointE"></span><span id="_CPPv2N25ConstraintDynamicEffector14directEndpointE"></span><span id="ConstraintDynamicEffector::directEndpoint__std::s"></span><span class="target" id="class_constraint_dynamic_effector_1a5cd9dcacdcbdc06467ec0682e3353ce4"></span><span class="n"><span class="pre">std</span></span><span class="p"><span class="pre">::</span></span><span class="n"><span class="pre">size_t</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">directEndpoint</span></span></span><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="m"><span class="pre">0</span></span><a class="headerlink" href="#_CPPv4N25ConstraintDynamicEffector14directEndpointE" title="Link to this definition"></a><br /></dt>
+<dd><p>Alternating endpoint for direct computeForceTorque calls. </p>
+</dd></dl>
+
+<dl class="cpp var">
+<dt class="sig sig-object cpp" id="_CPPv4N25ConstraintDynamicEffector9r_P1B1_B1E">
+<span id="_CPPv3N25ConstraintDynamicEffector9r_P1B1_B1E"></span><span id="_CPPv2N25ConstraintDynamicEffector9r_P1B1_B1E"></span><span id="ConstraintDynamicEffector::r_P1B1_B1__Eigen::Vector3d"></span><span class="target" id="class_constraint_dynamic_effector_1aa286ea889c3de9e742625768c48c5328"></span><a class="reference internal" href="../../mujocoDynamics/_GeneralModuleFiles/MJSpec.html#_CPPv45Eigen" title="Eigen"><span class="n"><span class="pre">Eigen</span></span></a><span class="p"><span class="pre">::</span></span><span class="n"><span class="pre">Vector3d</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">r_P1B1_B1</span></span></span><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><a class="reference internal" href="../../mujocoDynamics/_GeneralModuleFiles/MJSpec.html#_CPPv45Eigen" title="Eigen"><span class="n"><span class="pre">Eigen</span></span></a><span class="p"><span class="pre">::</span></span><span class="n"><span class="pre">Vector3d</span></span><span class="p"><span class="pre">::</span></span><span class="n"><span class="pre">Zero</span></span><span class="p"><span class="pre">(</span></span><span class="p"><span class="pre">)</span></span><a class="headerlink" href="#_CPPv4N25ConstraintDynamicEffector9r_P1B1_B1E" title="Link to this definition"></a><br /></dt>
+<dd><p>[m] position vector from spacecraft 1 hub to its connection point P1 </p>
+</dd></dl>
+
+<dl class="cpp var">
+<dt class="sig sig-object cpp" id="_CPPv4N25ConstraintDynamicEffector9r_P2B2_B2E">
+<span id="_CPPv3N25ConstraintDynamicEffector9r_P2B2_B2E"></span><span id="_CPPv2N25ConstraintDynamicEffector9r_P2B2_B2E"></span><span id="ConstraintDynamicEffector::r_P2B2_B2__Eigen::Vector3d"></span><span class="target" id="class_constraint_dynamic_effector_1a4d6ba86716f582db626cf9e316dd9261"></span><a class="reference internal" href="../../mujocoDynamics/_GeneralModuleFiles/MJSpec.html#_CPPv45Eigen" title="Eigen"><span class="n"><span class="pre">Eigen</span></span></a><span class="p"><span class="pre">::</span></span><span class="n"><span class="pre">Vector3d</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">r_P2B2_B2</span></span></span><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><a class="reference internal" href="../../mujocoDynamics/_GeneralModuleFiles/MJSpec.html#_CPPv45Eigen" title="Eigen"><span class="n"><span class="pre">Eigen</span></span></a><span class="p"><span class="pre">::</span></span><span class="n"><span class="pre">Vector3d</span></span><span class="p"><span class="pre">::</span></span><span class="n"><span class="pre">Zero</span></span><span class="p"><span class="pre">(</span></span><span class="p"><span class="pre">)</span></span><a class="headerlink" href="#_CPPv4N25ConstraintDynamicEffector9r_P2B2_B2E" title="Link to this definition"></a><br /></dt>
+<dd><p>[m] position vector from spacecraft 2 hub to its connection point P2 </p>
+</dd></dl>
+
+<dl class="cpp var">
+<dt class="sig sig-object cpp" id="_CPPv4N25ConstraintDynamicEffector13r_P2P1_B1InitE">
+<span id="_CPPv3N25ConstraintDynamicEffector13r_P2P1_B1InitE"></span><span id="_CPPv2N25ConstraintDynamicEffector13r_P2P1_B1InitE"></span><span id="ConstraintDynamicEffector::r_P2P1_B1Init__Eigen::Vector3d"></span><span class="target" id="class_constraint_dynamic_effector_1a1d20ae61b338b690d917547df554dd96"></span><a class="reference internal" href="../../mujocoDynamics/_GeneralModuleFiles/MJSpec.html#_CPPv45Eigen" title="Eigen"><span class="n"><span class="pre">Eigen</span></span></a><span class="p"><span class="pre">::</span></span><span class="n"><span class="pre">Vector3d</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">r_P2P1_B1Init</span></span></span><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><a class="reference internal" href="../../mujocoDynamics/_GeneralModuleFiles/MJSpec.html#_CPPv45Eigen" title="Eigen"><span class="n"><span class="pre">Eigen</span></span></a><span class="p"><span class="pre">::</span></span><span class="n"><span class="pre">Vector3d</span></span><span class="p"><span class="pre">::</span></span><span class="n"><span class="pre">Zero</span></span><span class="p"><span class="pre">(</span></span><span class="p"><span class="pre">)</span></span><a class="headerlink" href="#_CPPv4N25ConstraintDynamicEffector13r_P2P1_B1InitE" title="Link to this definition"></a><br /></dt>
+<dd><p>[m] prescribed position vector from spacecraft 1 connection point to spacecraft 2 connection point </p>
+</dd></dl>
+
+<dl class="cpp var">
+<dt class="sig sig-object cpp" id="_CPPv4N25ConstraintDynamicEffector12dcm_B2B1InitE">
+<span id="_CPPv3N25ConstraintDynamicEffector12dcm_B2B1InitE"></span><span id="_CPPv2N25ConstraintDynamicEffector12dcm_B2B1InitE"></span><span id="ConstraintDynamicEffector::dcm_B2B1Init__Eigen::Matrix3d"></span><span class="target" id="class_constraint_dynamic_effector_1abb1eac3b95ae79c4ff3beec55b9322ec"></span><a class="reference internal" href="../../mujocoDynamics/_GeneralModuleFiles/MJSpec.html#_CPPv45Eigen" title="Eigen"><span class="n"><span class="pre">Eigen</span></span></a><span class="p"><span class="pre">::</span></span><span class="n"><span class="pre">Matrix3d</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">dcm_B2B1Init</span></span></span><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><a class="reference internal" href="../../mujocoDynamics/_GeneralModuleFiles/MJSpec.html#_CPPv45Eigen" title="Eigen"><span class="n"><span class="pre">Eigen</span></span></a><span class="p"><span class="pre">::</span></span><span class="n"><span class="pre">Matrix3d</span></span><span class="p"><span class="pre">::</span></span><span class="n"><span class="pre">Identity</span></span><span class="p"><span class="pre">(</span></span><span class="p"><span class="pre">)</span></span><a class="headerlink" href="#_CPPv4N25ConstraintDynamicEffector12dcm_B2B1InitE" title="Link to this definition"></a><br /></dt>
+<dd><p>attitude constraint violation </p>
+</dd></dl>
+
+<dl class="cpp var">
+<dt class="sig sig-object cpp" id="_CPPv4N25ConstraintDynamicEffector5alphaE">
+<span id="_CPPv3N25ConstraintDynamicEffector5alphaE"></span><span id="_CPPv2N25ConstraintDynamicEffector5alphaE"></span><span id="ConstraintDynamicEffector::alpha__double"></span><span class="target" id="class_constraint_dynamic_effector_1a8d158af6c08019abb1fb9dea98757a5a"></span><span class="kt"><span class="pre">double</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">alpha</span></span></span><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="m"><span class="pre">0.0</span></span><a class="headerlink" href="#_CPPv4N25ConstraintDynamicEffector5alphaE" title="Link to this definition"></a><br /></dt>
+<dd><p>[-] Numerical tuning parameter whose square sets proportional gains in SI units </p>
+</dd></dl>
+
+<dl class="cpp var">
+<dt class="sig sig-object cpp" id="_CPPv4N25ConstraintDynamicEffector4betaE">
+<span id="_CPPv3N25ConstraintDynamicEffector4betaE"></span><span id="_CPPv2N25ConstraintDynamicEffector4betaE"></span><span id="ConstraintDynamicEffector::beta__double"></span><span class="target" id="class_constraint_dynamic_effector_1ab406f098c0633dcc5bf93d5253461fad"></span><span class="kt"><span class="pre">double</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">beta</span></span></span><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="m"><span class="pre">0.0</span></span><a class="headerlink" href="#_CPPv4N25ConstraintDynamicEffector4betaE" title="Link to this definition"></a><br /></dt>
+<dd><p>[-] Numerical tuning parameter doubled to set derivative gains in SI units </p>
+</dd></dl>
+
+<dl class="cpp var">
+<dt class="sig sig-object cpp" id="_CPPv4N25ConstraintDynamicEffector3k_dE">
+<span id="_CPPv3N25ConstraintDynamicEffector3k_dE"></span><span id="_CPPv2N25ConstraintDynamicEffector3k_dE"></span><span id="ConstraintDynamicEffector::k_d__double"></span><span class="target" id="class_constraint_dynamic_effector_1a30ce60f2fc9f972427bae30c71adcfab"></span><span class="kt"><span class="pre">double</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">k_d</span></span></span><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="m"><span class="pre">0.0</span></span><a class="headerlink" href="#_CPPv4N25ConstraintDynamicEffector3k_dE" title="Link to this definition"></a><br /></dt>
+<dd><p>[N/m] direction constraint proportional gain </p>
+</dd></dl>
+
+<dl class="cpp var">
+<dt class="sig sig-object cpp" id="_CPPv4N25ConstraintDynamicEffector3c_dE">
+<span id="_CPPv3N25ConstraintDynamicEffector3c_dE"></span><span id="_CPPv2N25ConstraintDynamicEffector3c_dE"></span><span id="ConstraintDynamicEffector::c_d__double"></span><span class="target" id="class_constraint_dynamic_effector_1a9ef1a5d9f4dc04bffd64b93374442378"></span><span class="kt"><span class="pre">double</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">c_d</span></span></span><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="m"><span class="pre">0.0</span></span><a class="headerlink" href="#_CPPv4N25ConstraintDynamicEffector3c_dE" title="Link to this definition"></a><br /></dt>
+<dd><p>[N*s/m] direction constraint derivative gain </p>
+</dd></dl>
+
+<dl class="cpp var">
+<dt class="sig sig-object cpp" id="_CPPv4N25ConstraintDynamicEffector3k_aE">
+<span id="_CPPv3N25ConstraintDynamicEffector3k_aE"></span><span id="_CPPv2N25ConstraintDynamicEffector3k_aE"></span><span id="ConstraintDynamicEffector::k_a__double"></span><span class="target" id="class_constraint_dynamic_effector_1a2a2cdaf3f8015682c92c905a06262387"></span><span class="kt"><span class="pre">double</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">k_a</span></span></span><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="m"><span class="pre">0.0</span></span><a class="headerlink" href="#_CPPv4N25ConstraintDynamicEffector3k_aE" title="Link to this definition"></a><br /></dt>
+<dd><p>[N*m] attitude constraint proportional gain multiplying dimensionless MRP error </p>
+</dd></dl>
+
+<dl class="cpp var">
+<dt class="sig sig-object cpp" id="_CPPv4N25ConstraintDynamicEffector3c_aE">
+<span id="_CPPv3N25ConstraintDynamicEffector3c_aE"></span><span id="_CPPv2N25ConstraintDynamicEffector3c_aE"></span><span id="ConstraintDynamicEffector::c_a__double"></span><span class="target" id="class_constraint_dynamic_effector_1a9df55fc9ab402477441123c6f426b061"></span><span class="kt"><span class="pre">double</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">c_a</span></span></span><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="m"><span class="pre">0.0</span></span><a class="headerlink" href="#_CPPv4N25ConstraintDynamicEffector3c_aE" title="Link to this definition"></a><br /></dt>
+<dd><p>[N*m*s] attitude constraint derivative gain multiplying the MRP error rate </p>
+</dd></dl>
+
+<dl class="cpp var">
+<dt class="sig sig-object cpp" id="_CPPv4N25ConstraintDynamicEffector11k_dExplicitE">
+<span id="_CPPv3N25ConstraintDynamicEffector11k_dExplicitE"></span><span id="_CPPv2N25ConstraintDynamicEffector11k_dExplicitE"></span><span id="ConstraintDynamicEffector::k_dExplicit__b"></span><span class="target" id="class_constraint_dynamic_effector_1a3c9ced7ef87e10d0d28178f65d77e1bf"></span><span class="kt"><span class="pre">bool</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">k_dExplicit</span></span></span><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="k"><span class="pre">false</span></span><a class="headerlink" href="#_CPPv4N25ConstraintDynamicEffector11k_dExplicitE" title="Link to this definition"></a><br /></dt>
+<dd><p>Whether setK_d supplied the direction proportional gain. </p>
+</dd></dl>
+
+<dl class="cpp var">
+<dt class="sig sig-object cpp" id="_CPPv4N25ConstraintDynamicEffector11c_dExplicitE">
+<span id="_CPPv3N25ConstraintDynamicEffector11c_dExplicitE"></span><span id="_CPPv2N25ConstraintDynamicEffector11c_dExplicitE"></span><span id="ConstraintDynamicEffector::c_dExplicit__b"></span><span class="target" id="class_constraint_dynamic_effector_1a27b487644da6373b0314485b61968b2a"></span><span class="kt"><span class="pre">bool</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">c_dExplicit</span></span></span><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="k"><span class="pre">false</span></span><a class="headerlink" href="#_CPPv4N25ConstraintDynamicEffector11c_dExplicitE" title="Link to this definition"></a><br /></dt>
+<dd><p>Whether setC_d supplied the direction derivative gain. </p>
+</dd></dl>
+
+<dl class="cpp var">
+<dt class="sig sig-object cpp" id="_CPPv4N25ConstraintDynamicEffector11k_aExplicitE">
+<span id="_CPPv3N25ConstraintDynamicEffector11k_aExplicitE"></span><span id="_CPPv2N25ConstraintDynamicEffector11k_aExplicitE"></span><span id="ConstraintDynamicEffector::k_aExplicit__b"></span><span class="target" id="class_constraint_dynamic_effector_1a4e06145bad9b20d2e73f5d571cb47e2c"></span><span class="kt"><span class="pre">bool</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">k_aExplicit</span></span></span><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="k"><span class="pre">false</span></span><a class="headerlink" href="#_CPPv4N25ConstraintDynamicEffector11k_aExplicitE" title="Link to this definition"></a><br /></dt>
+<dd><p>Whether setK_a supplied the attitude proportional gain. </p>
+</dd></dl>
+
+<dl class="cpp var">
+<dt class="sig sig-object cpp" id="_CPPv4N25ConstraintDynamicEffector11c_aExplicitE">
+<span id="_CPPv3N25ConstraintDynamicEffector11c_aExplicitE"></span><span id="_CPPv2N25ConstraintDynamicEffector11c_aExplicitE"></span><span id="ConstraintDynamicEffector::c_aExplicit__b"></span><span class="target" id="class_constraint_dynamic_effector_1acc0b390e00e93313972d4e3f3cfd62f4"></span><span class="kt"><span class="pre">bool</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">c_aExplicit</span></span></span><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="k"><span class="pre">false</span></span><a class="headerlink" href="#_CPPv4N25ConstraintDynamicEffector11c_aExplicitE" title="Link to this definition"></a><br /></dt>
+<dd><p>Whether setC_a supplied the attitude derivative gain. </p>
+</dd></dl>
+
+<dl class="cpp var">
+<dt class="sig sig-object cpp" id="_CPPv4N25ConstraintDynamicEffector1aE">
+<span id="_CPPv3N25ConstraintDynamicEffector1aE"></span><span id="_CPPv2N25ConstraintDynamicEffector1aE"></span><span id="ConstraintDynamicEffector::a__double"></span><span class="target" id="class_constraint_dynamic_effector_1a3c7ad9e5b46bdd1b52eef8aa550f1976"></span><span class="kt"><span class="pre">double</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">a</span></span></span><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="m"><span class="pre">0.0</span></span><a class="headerlink" href="#_CPPv4N25ConstraintDynamicEffector1aE" title="Link to this definition"></a><br /></dt>
+<dd><p>coefficient in numerical low pass filter </p>
+</dd></dl>
+
+<dl class="cpp var">
+<dt class="sig sig-object cpp" id="_CPPv4N25ConstraintDynamicEffector1bE">
+<span id="_CPPv3N25ConstraintDynamicEffector1bE"></span><span id="_CPPv2N25ConstraintDynamicEffector1bE"></span><span id="ConstraintDynamicEffector::b__double"></span><span class="target" id="class_constraint_dynamic_effector_1a45690f1f39981b78fb86acb4afc33c94"></span><span class="kt"><span class="pre">double</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">b</span></span></span><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="m"><span class="pre">0.0</span></span><a class="headerlink" href="#_CPPv4N25ConstraintDynamicEffector1bE" title="Link to this definition"></a><br /></dt>
+<dd><p>coefficient in numerical low pass filter </p>
+</dd></dl>
+
+<dl class="cpp var">
+<dt class="sig sig-object cpp" id="_CPPv4N25ConstraintDynamicEffector1cE">
+<span id="_CPPv3N25ConstraintDynamicEffector1cE"></span><span id="_CPPv2N25ConstraintDynamicEffector1cE"></span><span id="ConstraintDynamicEffector::c__double"></span><span class="target" id="class_constraint_dynamic_effector_1a71e8114135cd501161ad37e00328de9b"></span><span class="kt"><span class="pre">double</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">c</span></span></span><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="m"><span class="pre">0.0</span></span><a class="headerlink" href="#_CPPv4N25ConstraintDynamicEffector1cE" title="Link to this definition"></a><br /></dt>
+<dd><p>coefficient in numerical low pass filter </p>
+</dd></dl>
+
+<dl class="cpp var">
+<dt class="sig sig-object cpp" id="_CPPv4N25ConstraintDynamicEffector1dE">
+<span id="_CPPv3N25ConstraintDynamicEffector1dE"></span><span id="_CPPv2N25ConstraintDynamicEffector1dE"></span><span id="ConstraintDynamicEffector::d__double"></span><span class="target" id="class_constraint_dynamic_effector_1aecf938daeb9421d118af38f0b28bedea"></span><span class="kt"><span class="pre">double</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">d</span></span></span><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="m"><span class="pre">0.0</span></span><a class="headerlink" href="#_CPPv4N25ConstraintDynamicEffector1dE" title="Link to this definition"></a><br /></dt>
+<dd><p>coefficient in numerical low pass filter </p>
+</dd></dl>
+
+<dl class="cpp var">
+<dt class="sig sig-object cpp" id="_CPPv4N25ConstraintDynamicEffector1eE">
+<span id="_CPPv3N25ConstraintDynamicEffector1eE"></span><span id="_CPPv2N25ConstraintDynamicEffector1eE"></span><span id="ConstraintDynamicEffector::e__double"></span><span class="target" id="class_constraint_dynamic_effector_1a8f540362a53715af8f72b4dee9c33a1c"></span><span class="kt"><span class="pre">double</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">e</span></span></span><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="m"><span class="pre">0.0</span></span><a class="headerlink" href="#_CPPv4N25ConstraintDynamicEffector1eE" title="Link to this definition"></a><br /></dt>
+<dd><p>coefficient in numerical low pass filter </p>
+</dd></dl>
+
+<dl class="cpp var">
+<dt class="sig sig-object cpp" id="_CPPv4N25ConstraintDynamicEffector11forceFilterE">
+<span id="_CPPv3N25ConstraintDynamicEffector11forceFilterE"></span><span id="_CPPv2N25ConstraintDynamicEffector11forceFilterE"></span><span id="ConstraintDynamicEffector::forceFilter__LoadFilter"></span><span class="target" id="class_constraint_dynamic_effector_1aafd12c4abb78d03babc6f1441d6074c5"></span><a class="reference internal" href="#_CPPv4N25ConstraintDynamicEffector10LoadFilterE" title="ConstraintDynamicEffector::LoadFilter"><span class="n"><span class="pre">LoadFilter</span></span></a><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">forceFilter</span></span></span><a class="headerlink" href="#_CPPv4N25ConstraintDynamicEffector11forceFilterE" title="Link to this definition"></a><br /></dt>
+<dd><p>[N] Constraint force magnitude. </p>
+</dd></dl>
+
+<dl class="cpp var">
+<dt class="sig sig-object cpp" id="_CPPv4N25ConstraintDynamicEffector13torque1FilterE">
+<span id="_CPPv3N25ConstraintDynamicEffector13torque1FilterE"></span><span id="_CPPv2N25ConstraintDynamicEffector13torque1FilterE"></span><span id="ConstraintDynamicEffector::torque1Filter__LoadFilter"></span><span class="target" id="class_constraint_dynamic_effector_1ae641928703bc77aac2c9a64c728c802d"></span><a class="reference internal" href="#_CPPv4N25ConstraintDynamicEffector10LoadFilterE" title="ConstraintDynamicEffector::LoadFilter"><span class="n"><span class="pre">LoadFilter</span></span></a><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">torque1Filter</span></span></span><a class="headerlink" href="#_CPPv4N25ConstraintDynamicEffector13torque1FilterE" title="Link to this definition"></a><br /></dt>
+<dd><p>[N*m] Endpoint 1 torque magnitude. </p>
+</dd></dl>
+
+<dl class="cpp var">
+<dt class="sig sig-object cpp" id="_CPPv4N25ConstraintDynamicEffector13torque2FilterE">
+<span id="_CPPv3N25ConstraintDynamicEffector13torque2FilterE"></span><span id="_CPPv2N25ConstraintDynamicEffector13torque2FilterE"></span><span id="ConstraintDynamicEffector::torque2Filter__LoadFilter"></span><span class="target" id="class_constraint_dynamic_effector_1ac33c5e40b8fec6208b024e25da235f67"></span><a class="reference internal" href="#_CPPv4N25ConstraintDynamicEffector10LoadFilterE" title="ConstraintDynamicEffector::LoadFilter"><span class="n"><span class="pre">LoadFilter</span></span></a><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">torque2Filter</span></span></span><a class="headerlink" href="#_CPPv4N25ConstraintDynamicEffector13torque2FilterE" title="Link to this definition"></a><br /></dt>
+<dd><p>[N*m] Endpoint 2 torque magnitude. </p>
+</dd></dl>
+
+<dl class="cpp var">
+<dt class="sig sig-object cpp" id="_CPPv4N25ConstraintDynamicEffector13appliedStatusE">
+<span id="_CPPv3N25ConstraintDynamicEffector13appliedStatusE"></span><span id="_CPPv2N25ConstraintDynamicEffector13appliedStatusE"></span><span id="ConstraintDynamicEffector::appliedStatus__uint64_t"></span><span class="target" id="class_constraint_dynamic_effector_1a11ca719cb46f1a49344d1dad0a16dfb3"></span><span class="n"><span class="pre">uint64_t</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">appliedStatus</span></span></span><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="m"><span class="pre">1</span></span><a class="headerlink" href="#_CPPv4N25ConstraintDynamicEffector13appliedStatusE" title="Link to this definition"></a><br /></dt>
+<dd><p>Status used by the most recent dynamics evaluation. </p>
+</dd></dl>
+
+<dl class="cpp var">
+<dt class="sig sig-object cpp" id="_CPPv4N25ConstraintDynamicEffector18lastPublishedEpochE">
+<span id="_CPPv3N25ConstraintDynamicEffector18lastPublishedEpochE"></span><span id="_CPPv2N25ConstraintDynamicEffector18lastPublishedEpochE"></span><span id="ConstraintDynamicEffector::lastPublishedEpoch__std::optional:uint64_t:"></span><span class="target" id="class_constraint_dynamic_effector_1a48ca6081bdfc51101b3f97abab8f9769"></span><span class="n"><span class="pre">std</span></span><span class="p"><span class="pre">::</span></span><span class="n"><span class="pre">optional</span></span><span class="p"><span class="pre">&lt;</span></span><span class="n"><span class="pre">uint64_t</span></span><span class="p"><span class="pre">&gt;</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">lastPublishedEpoch</span></span></span><a class="headerlink" href="#_CPPv4N25ConstraintDynamicEffector18lastPublishedEpochE" title="Link to this definition"></a><br /></dt>
+<dd><p>[ns] Accepted epoch of the most recent constraint message. </p>
+</dd></dl>
+
+<dl class="cpp var">
+<dt class="sig sig-object cpp" id="_CPPv4N25ConstraintDynamicEffector16stateNameOfSigmaE">
+<span id="_CPPv3N25ConstraintDynamicEffector16stateNameOfSigmaE"></span><span id="_CPPv2N25ConstraintDynamicEffector16stateNameOfSigmaE"></span><span id="ConstraintDynamicEffector::stateNameOfSigma__std::vector:ss:"></span><span class="target" id="class_constraint_dynamic_effector_1a97b04a8a87e88a13fb5f4eaddfbe20de"></span><span class="n"><span class="pre">std</span></span><span class="p"><span class="pre">::</span></span><span class="n"><span class="pre">vector</span></span><span class="p"><span class="pre">&lt;</span></span><span class="n"><span class="pre">std</span></span><span class="p"><span class="pre">::</span></span><span class="n"><span class="pre">string</span></span><span class="p"><span class="pre">&gt;</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">stateNameOfSigma</span></span></span><a class="headerlink" href="#_CPPv4N25ConstraintDynamicEffector16stateNameOfSigmaE" title="Link to this definition"></a><br /></dt>
+<dd><p>state engine name of the parent rigid body inertial attitude </p>
+</dd></dl>
+
+<dl class="cpp var">
+<dt class="sig sig-object cpp" id="_CPPv4N25ConstraintDynamicEffector16stateNameOfOmegaE">
+<span id="_CPPv3N25ConstraintDynamicEffector16stateNameOfOmegaE"></span><span id="_CPPv2N25ConstraintDynamicEffector16stateNameOfOmegaE"></span><span id="ConstraintDynamicEffector::stateNameOfOmega__std::vector:ss:"></span><span class="target" id="class_constraint_dynamic_effector_1a5dc82145884bd17f17078d4848fb00a4"></span><span class="n"><span class="pre">std</span></span><span class="p"><span class="pre">::</span></span><span class="n"><span class="pre">vector</span></span><span class="p"><span class="pre">&lt;</span></span><span class="n"><span class="pre">std</span></span><span class="p"><span class="pre">::</span></span><span class="n"><span class="pre">string</span></span><span class="p"><span class="pre">&gt;</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">stateNameOfOmega</span></span></span><a class="headerlink" href="#_CPPv4N25ConstraintDynamicEffector16stateNameOfOmegaE" title="Link to this definition"></a><br /></dt>
+<dd><p>state engine name of the parent rigid body inertial angular velocity vector </p>
+</dd></dl>
+
+<dl class="cpp var">
+<dt class="sig sig-object cpp" id="_CPPv4N25ConstraintDynamicEffector25propName_inertialPositionE">
+<span id="_CPPv3N25ConstraintDynamicEffector25propName_inertialPositionE"></span><span id="_CPPv2N25ConstraintDynamicEffector25propName_inertialPositionE"></span><span id="ConstraintDynamicEffector::propName_inertialPosition__std::vector:ss:"></span><span class="target" id="class_constraint_dynamic_effector_1ae081715aae376aba921b94cfbb53d9b1"></span><span class="n"><span class="pre">std</span></span><span class="p"><span class="pre">::</span></span><span class="n"><span class="pre">vector</span></span><span class="p"><span class="pre">&lt;</span></span><span class="n"><span class="pre">std</span></span><span class="p"><span class="pre">::</span></span><span class="n"><span class="pre">string</span></span><span class="p"><span class="pre">&gt;</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">propName_inertialPosition</span></span></span><a class="headerlink" href="#_CPPv4N25ConstraintDynamicEffector25propName_inertialPositionE" title="Link to this definition"></a><br /></dt>
+<dd><p>property name of inertialPosition </p>
+</dd></dl>
+
+<dl class="cpp var">
+<dt class="sig sig-object cpp" id="_CPPv4N25ConstraintDynamicEffector25propName_inertialVelocityE">
+<span id="_CPPv3N25ConstraintDynamicEffector25propName_inertialVelocityE"></span><span id="_CPPv2N25ConstraintDynamicEffector25propName_inertialVelocityE"></span><span id="ConstraintDynamicEffector::propName_inertialVelocity__std::vector:ss:"></span><span class="target" id="class_constraint_dynamic_effector_1a952b583891af3df67f80e05a886a7b99"></span><span class="n"><span class="pre">std</span></span><span class="p"><span class="pre">::</span></span><span class="n"><span class="pre">vector</span></span><span class="p"><span class="pre">&lt;</span></span><span class="n"><span class="pre">std</span></span><span class="p"><span class="pre">::</span></span><span class="n"><span class="pre">string</span></span><span class="p"><span class="pre">&gt;</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">propName_inertialVelocity</span></span></span><a class="headerlink" href="#_CPPv4N25ConstraintDynamicEffector25propName_inertialVelocityE" title="Link to this definition"></a><br /></dt>
+<dd><p>property name of inertialVelocity </p>
+</dd></dl>
+
+<dl class="cpp var">
+<dt class="sig sig-object cpp" id="_CPPv4N25ConstraintDynamicEffector25propName_inertialAttitudeE">
+<span id="_CPPv3N25ConstraintDynamicEffector25propName_inertialAttitudeE"></span><span id="_CPPv2N25ConstraintDynamicEffector25propName_inertialAttitudeE"></span><span id="ConstraintDynamicEffector::propName_inertialAttitude__std::vector:ss:"></span><span class="target" id="class_constraint_dynamic_effector_1afb292807465a829ec5e573a2b16d4b60"></span><span class="n"><span class="pre">std</span></span><span class="p"><span class="pre">::</span></span><span class="n"><span class="pre">vector</span></span><span class="p"><span class="pre">&lt;</span></span><span class="n"><span class="pre">std</span></span><span class="p"><span class="pre">::</span></span><span class="n"><span class="pre">string</span></span><span class="p"><span class="pre">&gt;</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">propName_inertialAttitude</span></span></span><a class="headerlink" href="#_CPPv4N25ConstraintDynamicEffector25propName_inertialAttitudeE" title="Link to this definition"></a><br /></dt>
+<dd><p>property name of inertialAttitude </p>
+</dd></dl>
+
+<dl class="cpp var">
+<dt class="sig sig-object cpp" id="_CPPv4N25ConstraintDynamicEffector28propName_inertialAngVelocityE">
+<span id="_CPPv3N25ConstraintDynamicEffector28propName_inertialAngVelocityE"></span><span id="_CPPv2N25ConstraintDynamicEffector28propName_inertialAngVelocityE"></span><span id="ConstraintDynamicEffector::propName_inertialAngVelocity__std::vector:ss:"></span><span class="target" id="class_constraint_dynamic_effector_1a6025e508ce362036c361ee389f1907f6"></span><span class="n"><span class="pre">std</span></span><span class="p"><span class="pre">::</span></span><span class="n"><span class="pre">vector</span></span><span class="p"><span class="pre">&lt;</span></span><span class="n"><span class="pre">std</span></span><span class="p"><span class="pre">::</span></span><span class="n"><span class="pre">string</span></span><span class="p"><span class="pre">&gt;</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">propName_inertialAngVelocity</span></span></span><a class="headerlink" href="#_CPPv4N25ConstraintDynamicEffector28propName_inertialAngVelocityE" title="Link to this definition"></a><br /></dt>
+<dd><p>property name of inertialAngVelocity </p>
+</dd></dl>
+
+<dl class="cpp var">
+<dt class="sig sig-object cpp" id="_CPPv4N25ConstraintDynamicEffector5psi_NE">
+<span id="_CPPv3N25ConstraintDynamicEffector5psi_NE"></span><span id="_CPPv2N25ConstraintDynamicEffector5psi_NE"></span><span id="ConstraintDynamicEffector::psi_N__Eigen::Vector3d"></span><span class="target" id="class_constraint_dynamic_effector_1a3c75bd7b8edb9b5ae0458dfb38e5341b"></span><a class="reference internal" href="../../mujocoDynamics/_GeneralModuleFiles/MJSpec.html#_CPPv45Eigen" title="Eigen"><span class="n"><span class="pre">Eigen</span></span></a><span class="p"><span class="pre">::</span></span><span class="n"><span class="pre">Vector3d</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">psi_N</span></span></span><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><a class="reference internal" href="../../mujocoDynamics/_GeneralModuleFiles/MJSpec.html#_CPPv45Eigen" title="Eigen"><span class="n"><span class="pre">Eigen</span></span></a><span class="p"><span class="pre">::</span></span><span class="n"><span class="pre">Vector3d</span></span><span class="p"><span class="pre">::</span></span><span class="n"><span class="pre">Zero</span></span><span class="p"><span class="pre">(</span></span><span class="p"><span class="pre">)</span></span><a class="headerlink" href="#_CPPv4N25ConstraintDynamicEffector5psi_NE" title="Link to this definition"></a><br /></dt>
+<dd><p>[m] direction constraint violation in inertial frame </p>
+</dd></dl>
+
+<dl class="cpp var">
+<dt class="sig sig-object cpp" id="_CPPv4N25ConstraintDynamicEffector4Fc_NE">
+<span id="_CPPv3N25ConstraintDynamicEffector4Fc_NE"></span><span id="_CPPv2N25ConstraintDynamicEffector4Fc_NE"></span><span id="ConstraintDynamicEffector::Fc_N__Eigen::Vector3d"></span><span class="target" id="class_constraint_dynamic_effector_1abe9d9feb03e7c03484aa1aa376547c69"></span><a class="reference internal" href="../../mujocoDynamics/_GeneralModuleFiles/MJSpec.html#_CPPv45Eigen" title="Eigen"><span class="n"><span class="pre">Eigen</span></span></a><span class="p"><span class="pre">::</span></span><span class="n"><span class="pre">Vector3d</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">Fc_N</span></span></span><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><a class="reference internal" href="../../mujocoDynamics/_GeneralModuleFiles/MJSpec.html#_CPPv45Eigen" title="Eigen"><span class="n"><span class="pre">Eigen</span></span></a><span class="p"><span class="pre">::</span></span><span class="n"><span class="pre">Vector3d</span></span><span class="p"><span class="pre">::</span></span><span class="n"><span class="pre">Zero</span></span><span class="p"><span class="pre">(</span></span><span class="p"><span class="pre">)</span></span><a class="headerlink" href="#_CPPv4N25ConstraintDynamicEffector4Fc_NE" title="Link to this definition"></a><br /></dt>
+<dd><p>[N] force on endpoint 1 in the inertial frame </p>
+</dd></dl>
+
+<dl class="cpp var">
+<dt class="sig sig-object cpp" id="_CPPv4N25ConstraintDynamicEffector4T_B2E">
+<span id="_CPPv3N25ConstraintDynamicEffector4T_B2E"></span><span id="_CPPv2N25ConstraintDynamicEffector4T_B2E"></span><span id="ConstraintDynamicEffector::T_B2__Eigen::Vector3d"></span><span class="target" id="class_constraint_dynamic_effector_1acfbcc19d2479c5d56fc190bac8d8944e"></span><a class="reference internal" href="../../mujocoDynamics/_GeneralModuleFiles/MJSpec.html#_CPPv45Eigen" title="Eigen"><span class="n"><span class="pre">Eigen</span></span></a><span class="p"><span class="pre">::</span></span><span class="n"><span class="pre">Vector3d</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">T_B2</span></span></span><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><a class="reference internal" href="../../mujocoDynamics/_GeneralModuleFiles/MJSpec.html#_CPPv45Eigen" title="Eigen"><span class="n"><span class="pre">Eigen</span></span></a><span class="p"><span class="pre">::</span></span><span class="n"><span class="pre">Vector3d</span></span><span class="p"><span class="pre">::</span></span><span class="n"><span class="pre">Zero</span></span><span class="p"><span class="pre">(</span></span><span class="p"><span class="pre">)</span></span><a class="headerlink" href="#_CPPv4N25ConstraintDynamicEffector4T_B2E" title="Link to this definition"></a><br /></dt>
+<dd><p>[N-m] torque applied on spacecraft 2 in its body frame </p>
+</dd></dl>
+
+<dl class="cpp var">
+<dt class="sig sig-object cpp" id="_CPPv4N25ConstraintDynamicEffector4T_B1E">
+<span id="_CPPv3N25ConstraintDynamicEffector4T_B1E"></span><span id="_CPPv2N25ConstraintDynamicEffector4T_B1E"></span><span id="ConstraintDynamicEffector::T_B1__Eigen::Vector3d"></span><span class="target" id="class_constraint_dynamic_effector_1a9cd055549c75bb3073d73d68d9c05ba6"></span><a class="reference internal" href="../../mujocoDynamics/_GeneralModuleFiles/MJSpec.html#_CPPv45Eigen" title="Eigen"><span class="n"><span class="pre">Eigen</span></span></a><span class="p"><span class="pre">::</span></span><span class="n"><span class="pre">Vector3d</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">T_B1</span></span></span><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><a class="reference internal" href="../../mujocoDynamics/_GeneralModuleFiles/MJSpec.html#_CPPv45Eigen" title="Eigen"><span class="n"><span class="pre">Eigen</span></span></a><span class="p"><span class="pre">::</span></span><span class="n"><span class="pre">Vector3d</span></span><span class="p"><span class="pre">::</span></span><span class="n"><span class="pre">Zero</span></span><span class="p"><span class="pre">(</span></span><span class="p"><span class="pre">)</span></span><a class="headerlink" href="#_CPPv4N25ConstraintDynamicEffector4T_B1E" title="Link to this definition"></a><br /></dt>
+<dd><p>[N-m] torque applied on spacecraft 1 in its body frame </p>
+</dd></dl>
+
+</div>
+<dl class="cpp struct">
+<dt class="sig sig-object cpp" id="_CPPv4N25ConstraintDynamicEffector8EndpointE">
+<span id="_CPPv3N25ConstraintDynamicEffector8EndpointE"></span><span id="_CPPv2N25ConstraintDynamicEffector8EndpointE"></span><span id="ConstraintDynamicEffector::Endpoint"></span><span class="target" id="struct_constraint_dynamic_effector_1_1_endpoint"></span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">Endpoint</span></span></span><span class="w"> </span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="k"><span class="pre">public</span></span><span class="w"> </span><a class="reference internal" href="../_GeneralModuleFiles/dynamicEffector.html#_CPPv415DynamicEffector" title="DynamicEffector"><span class="n"><span class="pre">DynamicEffector</span></span></a><a class="headerlink" href="#_CPPv4N25ConstraintDynamicEffector8EndpointE" title="Link to this definition"></a><br /></dt>
+<dd><div class="breathe-sectiondef docutils container">
+<p class="breathe-sectiondef-title rubric" id="breathe-section-title-public-functions">Public Functions</p>
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4N25ConstraintDynamicEffector8Endpoint8EndpointER25ConstraintDynamicEffectorNSt6size_tE">
+<span id="_CPPv3N25ConstraintDynamicEffector8Endpoint8EndpointER25ConstraintDynamicEffectorNSt6size_tE"></span><span id="_CPPv2N25ConstraintDynamicEffector8Endpoint8EndpointER25ConstraintDynamicEffectorNSt6size_tE"></span><span id="ConstraintDynamicEffector::Endpoint::Endpoint__ConstraintDynamicEffectorR.std::s"></span><span class="target" id="struct_constraint_dynamic_effector_1_1_endpoint_1a0090b9775778a43d92db5d9f2a54f457"></span><span class="k"><span class="pre">inline</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">Endpoint</span></span></span><span class="sig-paren">(</span><a class="reference internal" href="#_CPPv425ConstraintDynamicEffector" title="ConstraintDynamicEffector"><span class="n"><span class="pre">ConstraintDynamicEffector</span></span></a><span class="w"> </span><span class="p"><span class="pre">&amp;</span></span><span class="n sig-param"><span class="pre">owner</span></span>, <span class="n"><span class="pre">std</span></span><span class="p"><span class="pre">::</span></span><span class="n"><span class="pre">size_t</span></span><span class="w"> </span><span class="n sig-param"><span class="pre">index</span></span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv4N25ConstraintDynamicEffector8Endpoint8EndpointER25ConstraintDynamicEffectorNSt6size_tE" title="Link to this definition"></a><br /></dt>
+<dd></dd></dl>
+
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4N25ConstraintDynamicEffector8Endpoint12linkInStatesER15DynParamManager">
+<span id="_CPPv3N25ConstraintDynamicEffector8Endpoint12linkInStatesER15DynParamManager"></span><span id="_CPPv2N25ConstraintDynamicEffector8Endpoint12linkInStatesER15DynParamManager"></span><span id="ConstraintDynamicEffector::Endpoint::linkInStates__DynParamManagerR"></span><span class="target" id="struct_constraint_dynamic_effector_1_1_endpoint_1a4569491833e1b177d29afff6f31e037a"></span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">linkInStates</span></span></span><span class="sig-paren">(</span><a class="reference internal" href="../_GeneralModuleFiles/dynParamManager.html#_CPPv415DynParamManager" title="DynParamManager"><span class="n"><span class="pre">DynParamManager</span></span></a><span class="w"> </span><span class="p"><span class="pre">&amp;</span></span><span class="n sig-param"><span class="pre">states</span></span><span class="sig-paren">)</span><span class="w"> </span><span class="k"><span class="pre">override</span></span><a class="headerlink" href="#_CPPv4N25ConstraintDynamicEffector8Endpoint12linkInStatesER15DynParamManager" title="Link to this definition"></a><br /></dt>
+<dd></dd></dl>
+
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4N25ConstraintDynamicEffector8Endpoint16linkInPropertiesER15DynParamManager">
+<span id="_CPPv3N25ConstraintDynamicEffector8Endpoint16linkInPropertiesER15DynParamManager"></span><span id="_CPPv2N25ConstraintDynamicEffector8Endpoint16linkInPropertiesER15DynParamManager"></span><span id="ConstraintDynamicEffector::Endpoint::linkInProperties__DynParamManagerR"></span><span class="target" id="struct_constraint_dynamic_effector_1_1_endpoint_1a3eb954c7e8d46f0dc9f47aaf449a74da"></span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">linkInProperties</span></span></span><span class="sig-paren">(</span><a class="reference internal" href="../_GeneralModuleFiles/dynParamManager.html#_CPPv415DynParamManager" title="DynParamManager"><span class="n"><span class="pre">DynParamManager</span></span></a><span class="w"> </span><span class="p"><span class="pre">&amp;</span></span><span class="n sig-param"><span class="pre">states</span></span><span class="sig-paren">)</span><span class="w"> </span><span class="k"><span class="pre">override</span></span><a class="headerlink" href="#_CPPv4N25ConstraintDynamicEffector8Endpoint16linkInPropertiesER15DynParamManager" title="Link to this definition"></a><br /></dt>
+<dd></dd></dl>
+
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4N25ConstraintDynamicEffector8Endpoint18computeForceTorqueEdd">
+<span id="_CPPv3N25ConstraintDynamicEffector8Endpoint18computeForceTorqueEdd"></span><span id="_CPPv2N25ConstraintDynamicEffector8Endpoint18computeForceTorqueEdd"></span><span id="ConstraintDynamicEffector::Endpoint::computeForceTorque__double.double"></span><span class="target" id="struct_constraint_dynamic_effector_1_1_endpoint_1ad587fb97da66f324c937034fa589e41e"></span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">computeForceTorque</span></span></span><span class="sig-paren">(</span><span class="kt"><span class="pre">double</span></span><span class="w"> </span><span class="n sig-param"><span class="pre">time</span></span>, <span class="kt"><span class="pre">double</span></span><span class="w"> </span><span class="n sig-param"><span class="pre">timeStep</span></span><span class="sig-paren">)</span><span class="w"> </span><span class="k"><span class="pre">override</span></span><a class="headerlink" href="#_CPPv4N25ConstraintDynamicEffector8Endpoint18computeForceTorqueEdd" title="Link to this definition"></a><br /></dt>
+<dd></dd></dl>
+
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4N25ConstraintDynamicEffector8Endpoint15linkTranslationER15DynParamManager">
+<span id="_CPPv3N25ConstraintDynamicEffector8Endpoint15linkTranslationER15DynParamManager"></span><span id="_CPPv2N25ConstraintDynamicEffector8Endpoint15linkTranslationER15DynParamManager"></span><span id="ConstraintDynamicEffector::Endpoint::linkTranslation__DynParamManagerR"></span><span class="target" id="struct_constraint_dynamic_effector_1_1_endpoint_1a43ce4136af973003c8b9264a3a630127"></span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">linkTranslation</span></span></span><span class="sig-paren">(</span><a class="reference internal" href="../_GeneralModuleFiles/dynParamManager.html#_CPPv415DynParamManager" title="DynParamManager"><span class="n"><span class="pre">DynParamManager</span></span></a><span class="w"> </span><span class="p"><span class="pre">&amp;</span></span><span class="n sig-param"><span class="pre">states</span></span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv4N25ConstraintDynamicEffector8Endpoint15linkTranslationER15DynParamManager" title="Link to this definition"></a><br /></dt>
+<dd></dd></dl>
+
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4NK25ConstraintDynamicEffector8Endpoint8attitudeEv">
+<span id="_CPPv3NK25ConstraintDynamicEffector8Endpoint8attitudeEv"></span><span id="_CPPv2NK25ConstraintDynamicEffector8Endpoint8attitudeEv"></span><span id="ConstraintDynamicEffector::Endpoint::attitudeC"></span><span class="target" id="struct_constraint_dynamic_effector_1_1_endpoint_1ab6e241db940f31f93a70b66f4bf0e2af"></span><a class="reference internal" href="../../mujocoDynamics/_GeneralModuleFiles/MJSpec.html#_CPPv45Eigen" title="Eigen"><span class="n"><span class="pre">Eigen</span></span></a><span class="p"><span class="pre">::</span></span><span class="n"><span class="pre">MRPd</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">attitude</span></span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><span class="w"> </span><span class="k"><span class="pre">const</span></span><a class="headerlink" href="#_CPPv4NK25ConstraintDynamicEffector8Endpoint8attitudeEv" title="Link to this definition"></a><br /></dt>
+<dd></dd></dl>
+
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4NK25ConstraintDynamicEffector8Endpoint15angularVelocityEv">
+<span id="_CPPv3NK25ConstraintDynamicEffector8Endpoint15angularVelocityEv"></span><span id="_CPPv2NK25ConstraintDynamicEffector8Endpoint15angularVelocityEv"></span><span id="ConstraintDynamicEffector::Endpoint::angularVelocityC"></span><span class="target" id="struct_constraint_dynamic_effector_1_1_endpoint_1a71025b79a6f53971754a90b8c27a4494"></span><a class="reference internal" href="../../mujocoDynamics/_GeneralModuleFiles/MJSpec.html#_CPPv45Eigen" title="Eigen"><span class="n"><span class="pre">Eigen</span></span></a><span class="p"><span class="pre">::</span></span><span class="n"><span class="pre">Vector3d</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">angularVelocity</span></span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><span class="w"> </span><span class="k"><span class="pre">const</span></span><a class="headerlink" href="#_CPPv4NK25ConstraintDynamicEffector8Endpoint15angularVelocityEv" title="Link to this definition"></a><br /></dt>
+<dd></dd></dl>
+
+</div>
+<div class="breathe-sectiondef docutils container">
+<p class="breathe-sectiondef-title rubric" id="breathe-section-title-public-members">Public Members</p>
+<dl class="cpp var">
+<dt class="sig sig-object cpp" id="_CPPv4N25ConstraintDynamicEffector8Endpoint5ownerE">
+<span id="_CPPv3N25ConstraintDynamicEffector8Endpoint5ownerE"></span><span id="_CPPv2N25ConstraintDynamicEffector8Endpoint5ownerE"></span><span id="ConstraintDynamicEffector::Endpoint::owner__ConstraintDynamicEffectorR"></span><span class="target" id="struct_constraint_dynamic_effector_1_1_endpoint_1ab3ede03e9a64ebba7b7f41a39ae38442"></span><a class="reference internal" href="#_CPPv425ConstraintDynamicEffector" title="ConstraintDynamicEffector"><span class="n"><span class="pre">ConstraintDynamicEffector</span></span></a><span class="w"> </span><span class="p"><span class="pre">&amp;</span></span><span class="sig-name descname"><span class="n"><span class="pre">owner</span></span></span><a class="headerlink" href="#_CPPv4N25ConstraintDynamicEffector8Endpoint5ownerE" title="Link to this definition"></a><br /></dt>
+<dd></dd></dl>
+
+<dl class="cpp var">
+<dt class="sig sig-object cpp" id="_CPPv4N25ConstraintDynamicEffector8Endpoint5indexE">
+<span id="_CPPv3N25ConstraintDynamicEffector8Endpoint5indexE"></span><span id="_CPPv2N25ConstraintDynamicEffector8Endpoint5indexE"></span><span id="ConstraintDynamicEffector::Endpoint::index__std::sC"></span><span class="target" id="struct_constraint_dynamic_effector_1_1_endpoint_1a721864b0383e8948151f0b74715b5135"></span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="n"><span class="pre">std</span></span><span class="p"><span class="pre">::</span></span><span class="n"><span class="pre">size_t</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">index</span></span></span><a class="headerlink" href="#_CPPv4N25ConstraintDynamicEffector8Endpoint5indexE" title="Link to this definition"></a><br /></dt>
+<dd></dd></dl>
+
+<dl class="cpp var">
+<dt class="sig sig-object cpp" id="_CPPv4N25ConstraintDynamicEffector8Endpoint8positionE">
+<span id="_CPPv3N25ConstraintDynamicEffector8Endpoint8positionE"></span><span id="_CPPv2N25ConstraintDynamicEffector8Endpoint8positionE"></span><span id="ConstraintDynamicEffector::Endpoint::position__Eigen::MatrixXdCP"></span><span class="target" id="struct_constraint_dynamic_effector_1_1_endpoint_1ace877fabe6e79338bec8df89e76c8105"></span><span class="k"><span class="pre">const</span></span><span class="w"> </span><a class="reference internal" href="../../mujocoDynamics/_GeneralModuleFiles/MJSpec.html#_CPPv45Eigen" title="Eigen"><span class="n"><span class="pre">Eigen</span></span></a><span class="p"><span class="pre">::</span></span><span class="n"><span class="pre">MatrixXd</span></span><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="sig-name descname"><span class="n"><span class="pre">position</span></span></span><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="k"><span class="pre">nullptr</span></span><a class="headerlink" href="#_CPPv4N25ConstraintDynamicEffector8Endpoint8positionE" title="Link to this definition"></a><br /></dt>
+<dd></dd></dl>
+
+<dl class="cpp var">
+<dt class="sig sig-object cpp" id="_CPPv4N25ConstraintDynamicEffector8Endpoint8velocityE">
+<span id="_CPPv3N25ConstraintDynamicEffector8Endpoint8velocityE"></span><span id="_CPPv2N25ConstraintDynamicEffector8Endpoint8velocityE"></span><span id="ConstraintDynamicEffector::Endpoint::velocity__Eigen::MatrixXdCP"></span><span class="target" id="struct_constraint_dynamic_effector_1_1_endpoint_1a5c81075c5a9a598c3d887909b65f999a"></span><span class="k"><span class="pre">const</span></span><span class="w"> </span><a class="reference internal" href="../../mujocoDynamics/_GeneralModuleFiles/MJSpec.html#_CPPv45Eigen" title="Eigen"><span class="n"><span class="pre">Eigen</span></span></a><span class="p"><span class="pre">::</span></span><span class="n"><span class="pre">MatrixXd</span></span><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="sig-name descname"><span class="n"><span class="pre">velocity</span></span></span><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="k"><span class="pre">nullptr</span></span><a class="headerlink" href="#_CPPv4N25ConstraintDynamicEffector8Endpoint8velocityE" title="Link to this definition"></a><br /></dt>
+<dd></dd></dl>
+
+<dl class="cpp var">
+<dt class="sig sig-object cpp" id="_CPPv4N25ConstraintDynamicEffector8Endpoint11hubPositionE">
+<span id="_CPPv3N25ConstraintDynamicEffector8Endpoint11hubPositionE"></span><span id="_CPPv2N25ConstraintDynamicEffector8Endpoint11hubPositionE"></span><span id="ConstraintDynamicEffector::Endpoint::hubPosition__StateDataCP"></span><span class="target" id="struct_constraint_dynamic_effector_1_1_endpoint_1a9c997ef056d95241843bd115d3268607"></span><span class="k"><span class="pre">const</span></span><span class="w"> </span><a class="reference internal" href="../_GeneralModuleFiles/stateData.html#_CPPv49StateData" title="StateData"><span class="n"><span class="pre">StateData</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="sig-name descname"><span class="n"><span class="pre">hubPosition</span></span></span><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="k"><span class="pre">nullptr</span></span><a class="headerlink" href="#_CPPv4N25ConstraintDynamicEffector8Endpoint11hubPositionE" title="Link to this definition"></a><br /></dt>
+<dd></dd></dl>
+
+<dl class="cpp var">
+<dt class="sig sig-object cpp" id="_CPPv4N25ConstraintDynamicEffector8Endpoint11hubVelocityE">
+<span id="_CPPv3N25ConstraintDynamicEffector8Endpoint11hubVelocityE"></span><span id="_CPPv2N25ConstraintDynamicEffector8Endpoint11hubVelocityE"></span><span id="ConstraintDynamicEffector::Endpoint::hubVelocity__StateDataCP"></span><span class="target" id="struct_constraint_dynamic_effector_1_1_endpoint_1add0695f74c3e47d57b5253b9e1d9f3f1"></span><span class="k"><span class="pre">const</span></span><span class="w"> </span><a class="reference internal" href="../_GeneralModuleFiles/stateData.html#_CPPv49StateData" title="StateData"><span class="n"><span class="pre">StateData</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="sig-name descname"><span class="n"><span class="pre">hubVelocity</span></span></span><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="k"><span class="pre">nullptr</span></span><a class="headerlink" href="#_CPPv4N25ConstraintDynamicEffector8Endpoint11hubVelocityE" title="Link to this definition"></a><br /></dt>
+<dd></dd></dl>
+
+<dl class="cpp var">
+<dt class="sig sig-object cpp" id="_CPPv4N25ConstraintDynamicEffector8Endpoint11hubAttitudeE">
+<span id="_CPPv3N25ConstraintDynamicEffector8Endpoint11hubAttitudeE"></span><span id="_CPPv2N25ConstraintDynamicEffector8Endpoint11hubAttitudeE"></span><span id="ConstraintDynamicEffector::Endpoint::hubAttitude__StateDataCP"></span><span class="target" id="struct_constraint_dynamic_effector_1_1_endpoint_1a2a32979ada09ac973ea35e672d4913cc"></span><span class="k"><span class="pre">const</span></span><span class="w"> </span><a class="reference internal" href="../_GeneralModuleFiles/stateData.html#_CPPv49StateData" title="StateData"><span class="n"><span class="pre">StateData</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="sig-name descname"><span class="n"><span class="pre">hubAttitude</span></span></span><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="k"><span class="pre">nullptr</span></span><a class="headerlink" href="#_CPPv4N25ConstraintDynamicEffector8Endpoint11hubAttitudeE" title="Link to this definition"></a><br /></dt>
+<dd></dd></dl>
+
+<dl class="cpp var">
+<dt class="sig sig-object cpp" id="_CPPv4N25ConstraintDynamicEffector8Endpoint7hubRateE">
+<span id="_CPPv3N25ConstraintDynamicEffector8Endpoint7hubRateE"></span><span id="_CPPv2N25ConstraintDynamicEffector8Endpoint7hubRateE"></span><span id="ConstraintDynamicEffector::Endpoint::hubRate__StateDataCP"></span><span class="target" id="struct_constraint_dynamic_effector_1_1_endpoint_1a6ee8ecdde1b3bd96953fe1d009e5d829"></span><span class="k"><span class="pre">const</span></span><span class="w"> </span><a class="reference internal" href="../_GeneralModuleFiles/stateData.html#_CPPv49StateData" title="StateData"><span class="n"><span class="pre">StateData</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="sig-name descname"><span class="n"><span class="pre">hubRate</span></span></span><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="k"><span class="pre">nullptr</span></span><a class="headerlink" href="#_CPPv4N25ConstraintDynamicEffector8Endpoint7hubRateE" title="Link to this definition"></a><br /></dt>
+<dd></dd></dl>
+
+<dl class="cpp var">
+<dt class="sig sig-object cpp" id="_CPPv4N25ConstraintDynamicEffector8Endpoint14branchAttitudeE">
+<span id="_CPPv3N25ConstraintDynamicEffector8Endpoint14branchAttitudeE"></span><span id="_CPPv2N25ConstraintDynamicEffector8Endpoint14branchAttitudeE"></span><span id="ConstraintDynamicEffector::Endpoint::branchAttitude__Eigen::MatrixXdCP"></span><span class="target" id="struct_constraint_dynamic_effector_1_1_endpoint_1a846df30778ca3eb3927f4f122989f363"></span><span class="k"><span class="pre">const</span></span><span class="w"> </span><a class="reference internal" href="../../mujocoDynamics/_GeneralModuleFiles/MJSpec.html#_CPPv45Eigen" title="Eigen"><span class="n"><span class="pre">Eigen</span></span></a><span class="p"><span class="pre">::</span></span><span class="n"><span class="pre">MatrixXd</span></span><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="sig-name descname"><span class="n"><span class="pre">branchAttitude</span></span></span><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="k"><span class="pre">nullptr</span></span><a class="headerlink" href="#_CPPv4N25ConstraintDynamicEffector8Endpoint14branchAttitudeE" title="Link to this definition"></a><br /></dt>
+<dd></dd></dl>
+
+<dl class="cpp var">
+<dt class="sig sig-object cpp" id="_CPPv4N25ConstraintDynamicEffector8Endpoint10branchRateE">
+<span id="_CPPv3N25ConstraintDynamicEffector8Endpoint10branchRateE"></span><span id="_CPPv2N25ConstraintDynamicEffector8Endpoint10branchRateE"></span><span id="ConstraintDynamicEffector::Endpoint::branchRate__Eigen::MatrixXdCP"></span><span class="target" id="struct_constraint_dynamic_effector_1_1_endpoint_1ac788f5eebdad877d5825f2b75c70a0ce"></span><span class="k"><span class="pre">const</span></span><span class="w"> </span><a class="reference internal" href="../../mujocoDynamics/_GeneralModuleFiles/MJSpec.html#_CPPv45Eigen" title="Eigen"><span class="n"><span class="pre">Eigen</span></span></a><span class="p"><span class="pre">::</span></span><span class="n"><span class="pre">MatrixXd</span></span><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="sig-name descname"><span class="n"><span class="pre">branchRate</span></span></span><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="k"><span class="pre">nullptr</span></span><a class="headerlink" href="#_CPPv4N25ConstraintDynamicEffector8Endpoint10branchRateE" title="Link to this definition"></a><br /></dt>
+<dd></dd></dl>
+
+<dl class="cpp var">
+<dt class="sig sig-object cpp" id="_CPPv4N25ConstraintDynamicEffector8Endpoint5frameE">
+<span id="_CPPv3N25ConstraintDynamicEffector8Endpoint5frameE"></span><span id="_CPPv2N25ConstraintDynamicEffector8Endpoint5frameE"></span><span id="ConstraintDynamicEffector::Endpoint::frame__DynParamManager::InertialFrameCP"></span><span class="target" id="struct_constraint_dynamic_effector_1_1_endpoint_1aab5f386a438a42424b1d00827c025c1c"></span><span class="k"><span class="pre">const</span></span><span class="w"> </span><a class="reference internal" href="../_GeneralModuleFiles/dynParamManager.html#_CPPv415DynParamManager" title="DynParamManager"><span class="n"><span class="pre">DynParamManager</span></span></a><span class="p"><span class="pre">::</span></span><a class="reference internal" href="../_GeneralModuleFiles/dynParamManager.html#_CPPv4N15DynParamManager13InertialFrameE" title="DynParamManager::InertialFrame"><span class="n"><span class="pre">InertialFrame</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="sig-name descname"><span class="n"><span class="pre">frame</span></span></span><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="k"><span class="pre">nullptr</span></span><a class="headerlink" href="#_CPPv4N25ConstraintDynamicEffector8Endpoint5frameE" title="Link to this definition"></a><br /></dt>
+<dd></dd></dl>
+
+</div>
+</dd></dl>
+
+<dl class="cpp struct">
+<dt class="sig sig-object cpp" id="_CPPv4N25ConstraintDynamicEffector10LoadSampleE">
+<span id="_CPPv3N25ConstraintDynamicEffector10LoadSampleE"></span><span id="_CPPv2N25ConstraintDynamicEffector10LoadSampleE"></span><span id="ConstraintDynamicEffector::LoadSample"></span><span class="target" id="struct_constraint_dynamic_effector_1_1_load_sample"></span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">LoadSample</span></span></span><a class="headerlink" href="#_CPPv4N25ConstraintDynamicEffector10LoadSampleE" title="Link to this definition"></a><br /></dt>
+<dd><div class="breathe-sectiondef docutils container">
+<p class="breathe-sectiondef-title rubric" id="breathe-section-title-public-members">Public Members</p>
+<dl class="cpp var">
+<dt class="sig sig-object cpp" id="_CPPv4N25ConstraintDynamicEffector10LoadSample9magnitudeE">
+<span id="_CPPv3N25ConstraintDynamicEffector10LoadSample9magnitudeE"></span><span id="_CPPv2N25ConstraintDynamicEffector10LoadSample9magnitudeE"></span><span id="ConstraintDynamicEffector::LoadSample::magnitude__double"></span><span class="target" id="struct_constraint_dynamic_effector_1_1_load_sample_1a89513f29e6b9572b29b13f31fbf0e8ce"></span><span class="kt"><span class="pre">double</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">magnitude</span></span></span><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="m"><span class="pre">0.0</span></span><a class="headerlink" href="#_CPPv4N25ConstraintDynamicEffector10LoadSample9magnitudeE" title="Link to this definition"></a><br /></dt>
+<dd></dd></dl>
+
+<dl class="cpp var">
+<dt class="sig sig-object cpp" id="_CPPv4N25ConstraintDynamicEffector10LoadSample8filteredE">
+<span id="_CPPv3N25ConstraintDynamicEffector10LoadSample8filteredE"></span><span id="_CPPv2N25ConstraintDynamicEffector10LoadSample8filteredE"></span><span id="ConstraintDynamicEffector::LoadSample::filtered__double"></span><span class="target" id="struct_constraint_dynamic_effector_1_1_load_sample_1a54159259f1770c13007f5b63ff3abb86"></span><span class="kt"><span class="pre">double</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">filtered</span></span></span><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="m"><span class="pre">0.0</span></span><a class="headerlink" href="#_CPPv4N25ConstraintDynamicEffector10LoadSample8filteredE" title="Link to this definition"></a><br /></dt>
+<dd></dd></dl>
+
+</div>
+</dd></dl>
+
+<dl class="cpp struct">
+<dt class="sig sig-object cpp" id="_CPPv4N25ConstraintDynamicEffector10LoadFilterE">
+<span id="_CPPv3N25ConstraintDynamicEffector10LoadFilterE"></span><span id="_CPPv2N25ConstraintDynamicEffector10LoadFilterE"></span><span id="ConstraintDynamicEffector::LoadFilter"></span><span class="target" id="struct_constraint_dynamic_effector_1_1_load_filter"></span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">LoadFilter</span></span></span><a class="headerlink" href="#_CPPv4N25ConstraintDynamicEffector10LoadFilterE" title="Link to this definition"></a><br /></dt>
+<dd><div class="breathe-sectiondef docutils container">
+<p class="breathe-sectiondef-title rubric" id="breathe-section-title-public-members">Public Members</p>
+<dl class="cpp var">
+<dt class="sig sig-object cpp" id="_CPPv4N25ConstraintDynamicEffector10LoadFilter5epochE">
+<span id="_CPPv3N25ConstraintDynamicEffector10LoadFilter5epochE"></span><span id="_CPPv2N25ConstraintDynamicEffector10LoadFilter5epochE"></span><span id="ConstraintDynamicEffector::LoadFilter::epoch__std::optional:uint64_t:"></span><span class="target" id="struct_constraint_dynamic_effector_1_1_load_filter_1a0a41917f25ec6f1c5408af95c7976637"></span><span class="n"><span class="pre">std</span></span><span class="p"><span class="pre">::</span></span><span class="n"><span class="pre">optional</span></span><span class="p"><span class="pre">&lt;</span></span><span class="n"><span class="pre">uint64_t</span></span><span class="p"><span class="pre">&gt;</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">epoch</span></span></span><a class="headerlink" href="#_CPPv4N25ConstraintDynamicEffector10LoadFilter5epochE" title="Link to this definition"></a><br /></dt>
+<dd><p>[ns] Timestamp of the current sample. </p>
+</dd></dl>
+
+<dl class="cpp var">
+<dt class="sig sig-object cpp" id="_CPPv4N25ConstraintDynamicEffector10LoadFilter7currentE">
+<span id="_CPPv3N25ConstraintDynamicEffector10LoadFilter7currentE"></span><span id="_CPPv2N25ConstraintDynamicEffector10LoadFilter7currentE"></span><span id="ConstraintDynamicEffector::LoadFilter::current__LoadSample"></span><span class="target" id="struct_constraint_dynamic_effector_1_1_load_filter_1ac6793c11db64650064d73ab7ca8c9752"></span><a class="reference internal" href="#_CPPv4N25ConstraintDynamicEffector10LoadSampleE" title="ConstraintDynamicEffector::LoadSample"><span class="n"><span class="pre">LoadSample</span></span></a><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">current</span></span></span><a class="headerlink" href="#_CPPv4N25ConstraintDynamicEffector10LoadFilter7currentE" title="Link to this definition"></a><br /></dt>
+<dd></dd></dl>
+
+<dl class="cpp var">
+<dt class="sig sig-object cpp" id="_CPPv4N25ConstraintDynamicEffector10LoadFilter8previousE">
+<span id="_CPPv3N25ConstraintDynamicEffector10LoadFilter8previousE"></span><span id="_CPPv2N25ConstraintDynamicEffector10LoadFilter8previousE"></span><span id="ConstraintDynamicEffector::LoadFilter::previous__LoadSample"></span><span class="target" id="struct_constraint_dynamic_effector_1_1_load_filter_1a496bd70c11cc6e1f6714ada6e8c389c1"></span><a class="reference internal" href="#_CPPv4N25ConstraintDynamicEffector10LoadSampleE" title="ConstraintDynamicEffector::LoadSample"><span class="n"><span class="pre">LoadSample</span></span></a><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">previous</span></span></span><a class="headerlink" href="#_CPPv4N25ConstraintDynamicEffector10LoadFilter8previousE" title="Link to this definition"></a><br /></dt>
+<dd></dd></dl>
+
+<dl class="cpp var">
+<dt class="sig sig-object cpp" id="_CPPv4N25ConstraintDynamicEffector10LoadFilter9previous2E">
+<span id="_CPPv3N25ConstraintDynamicEffector10LoadFilter9previous2E"></span><span id="_CPPv2N25ConstraintDynamicEffector10LoadFilter9previous2E"></span><span id="ConstraintDynamicEffector::LoadFilter::previous2__LoadSample"></span><span class="target" id="struct_constraint_dynamic_effector_1_1_load_filter_1a9c5a2222288f67cff7d5fde04a721267"></span><a class="reference internal" href="#_CPPv4N25ConstraintDynamicEffector10LoadSampleE" title="ConstraintDynamicEffector::LoadSample"><span class="n"><span class="pre">LoadSample</span></span></a><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">previous2</span></span></span><a class="headerlink" href="#_CPPv4N25ConstraintDynamicEffector10LoadFilter9previous2E" title="Link to this definition"></a><br /></dt>
+<dd></dd></dl>
+
+</div>
+</dd></dl>
+
+</dd></dl>
+
+</section>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="../_GeneralModuleFiles/_UnitTestDynamics/test_thrusterFireCounter.html" class="btn btn-neutral float-left" title="test_thrusterFireCounter" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="_UnitTest/index.html" class="btn btn-neutral float-right" title="_UnitTest" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2026, Autonomous Vehicle Systems (AVS) Laboratory.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(false);
+      });
+  </script> 
+
+</body>
+</html>

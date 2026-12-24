@@ -1,0 +1,10 @@
+.. _LinkBudgetTypes:
+
+LinkBudgetTypes
+===============
+
+.. bsk-module-guide-end::
+
+.. doxygenfile:: LinkBudgetTypes.h
+   :project: simulation/communication/_GeneralModuleFiles
+
