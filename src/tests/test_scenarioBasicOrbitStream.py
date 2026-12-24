@@ -16,39 +16,19 @@
 #  OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
 #
 
-
-#
-# Basilisk Scenario Script and Integrated Test
-#
-# Purpose:  Integrated test of the spacecraft() and gravity modules with live Vizard streaming.  Illustrates
-#           a 3-DOV spacecraft on a range of orbit types.
 # Author:   Hanspeter Schaub
 # Creation Date:  Sept. 29, 2019
-#
 
-import inspect
-import os
 import sys
+from pathlib import Path
 
 import pytest
 
-# Get current file path
-filename = inspect.getframeinfo(inspect.currentframe()).filename
-path = os.path.dirname(os.path.abspath(filename))
-
-sys.path.append(path + '/../../examples')
+path = Path(__file__).resolve().parent
+sys.path.append(str(path.parents[1] / "examples"))
 import scenarioBasicOrbitStream
 
 
-# uncomment this line is this test is to be skipped in the global unit test run, adjust message as needed
-# @pytest.mark.skipif(conditionstring)
-
-# uncomment this line if this test has an expected failure, adjust message as needed
-# @pytest.mark.xfail(True, reason="Previously set sim parameters are not consistent with new formulation\n")
-
-
-# The following 'parametrize' function decorator provides the parameters and expected results for each
-#   of the multiple test runs for this test.
 @pytest.mark.parametrize("orbitCase, useSphericalHarmonics, planetCase", [
     ('LEO', False, 'Earth'),
     ('GTO', False, 'Earth'),
@@ -57,25 +37,10 @@ import scenarioBasicOrbitStream
     ('LEO', False, 'Mars')
 ])
 @pytest.mark.scenarioTest
-
 def test_scenarioBasicOrbitStream(show_plots, orbitCase, useSphericalHarmonics, planetCase):
-    '''This function is called by the py.test environment.'''
-    # each test method requires a single assert method to be called
-    # provide a unique test method name, starting with test_
-
-    testFailCount = 0                       # zero unit test result counter
-    testMessages = []                       # create empty array to store test log messages
-
-    scenarioBasicOrbitStream.run(show_plots, False, False, 10., orbitCase, useSphericalHarmonics, planetCase)
-
-    #   print out success message if no error were found
-    if testFailCount == 0:
-        print("PASSED ")
-    else:
-        print(testFailCount)
-        print(testMessages)
-
-    # each test method requires a single assert method to be called
-    # this check below just makes sure no sub-test failures were found
-
-    assert testFailCount < 1, testMessages
+    """Run the orbit example without connecting to a live Vizard session."""
+    scenarioBasicOrbitStream.run(
+        show_plots, liveStream=False, broadcastStream=False,
+        timeStep=10.0,  # [s]
+        orbitCase=orbitCase, useSphericalHarmonics=useSphericalHarmonics, planetCase=planetCase,
+    )
