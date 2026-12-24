@@ -211,17 +211,16 @@ def plot_thrust(timeData, thrustData, numThr, id=None):
     return
 
 def plot_thrust_percentage(timeData, thrustData, numThr, id=None):
-    """Plot the thrust as a percentage of maximum"""
+    """Show each completed interval's thrust as a percentage of maximum."""
     plt.figure(id)
     for idx in range(numThr):
-        plt.plot(timeData, thrustData[idx],
+        plt.step(timeData, 100 * thrustData[idx], where="pre",
                  color=simHelpers.getLineColor(idx, numThr),
-                 label='$F_{thr,' + str(idx + 1) + '}$')
-    plt.legend(loc='lower right')
-    plt.ylim([0, 1.1])
-    plt.xlabel('Time [min]')
-    plt.ylabel('Thrust Percentage')
-    return
+                 label=f"TH{idx + 1}")
+    plt.legend(loc="lower right")
+    plt.xlabel("Time [min]")
+    plt.ylabel("Thrust [%]")
+
 
 def plot_fuel(timeData, fuelData, id=None):
     """Plot the fuel mass information"""
@@ -267,32 +266,36 @@ def plot_orbits(r_BN, numberSpacecraft, id=None):
     ax.legend(loc=2)
     return
 
-def plot_relative_orbits(r_BN, numberSpacecraft, id=None):
-    """Plot the spacecraft inertial orbits."""
+def plot_relative_orbits(r_BN, numberSpacecraft, id=None, firstDeputy=0):
+    """Plot deputy positions in the chief's Hill frame.
+
+    :param r_BN: Position histories [m] in spacecraft order, excluding the chief.
+    :param numberSpacecraft: Total formation size for consistent orbit colors.
+    :param id: Matplotlib figure number.
+    :param firstDeputy: Index of the first spacecraft in the position histories.
+    """
     plt.figure(id, figsize=(6, 5))
     ax = plt.axes(projection='3d')
-    for i in range(numberSpacecraft):
-        ax.plot(r_BN[i][:, 0] * m2km, r_BN[i][:, 1] * m2km, r_BN[i][:, 2] * m2km,
-                label="Spacecraft " + str(i),
-                c=simHelpers.getLineColor(i, numberSpacecraft))
-    ax.set_box_aspect((np.ptp(r_BN[i][:, 0]), np.ptp(r_BN[i][:, 1]), np.ptp(r_BN[i][:, 2])))
+    for i, position in enumerate(r_BN, start=firstDeputy):
+        ax.plot(position[:, 0] * m2km, position[:, 1] * m2km, position[:, 2] * m2km,
+                label=f"Spacecraft {i}", c=simHelpers.getLineColor(i, numberSpacecraft))
+    ax.set_box_aspect(np.ptp(np.vstack(r_BN), axis=0))
     ax.scatter(0, 0, 0, c=color_x)
-    ax.set_title('Spacecraft Relative Orbits in Hill Frame')
-    ax.set_xlabel('$i_r$ [km]')
-    ax.set_ylabel(r'$i_{\theta}$ [km]')
-    ax.set_zlabel('$i_h$ [km]')
-    ax.legend(loc=2)
-    return
+    ax.locator_params(axis="z", nbins=2)
+    ax.set_title("Relative Orbits in the Hill Frame")
+    ax.set_xlabel("Radial [km]", labelpad=8)
+    ax.set_ylabel("Along-track [km]", labelpad=12)
+    ax.set_zlabel("Cross-track [km]", labelpad=8)
+    ax.legend(loc="upper left")
+
 
 def plot_orbital_element_differences(timeData, oed, id=None):
     """Plot the orbital element difference between the chief and another spacecraft."""
     plt.figure(id)
-    plt.plot(timeData, oed[:, 0], label="da")
-    plt.plot(timeData, oed[:, 1], label="de")
-    plt.plot(timeData, oed[:, 2], label="di")
-    plt.plot(timeData, oed[:, 3], label="dOmega")
-    plt.plot(timeData, oed[:, 4], label="domega")
-    plt.plot(timeData, oed[:, 5], label="dM")
-    plt.legend()
-    plt.xlabel("time [orbit]")
-    plt.ylabel("Orbital Element Difference")
+    labels = (r"$\Delta a/a$", r"$\Delta e$", r"$\Delta i$", r"$\Delta\Omega$", r"$\Delta\omega$", r"$\Delta M$")
+    for values, label in zip(oed.T, labels):
+        plt.plot(timeData, values, label=label)
+    plt.legend(ncol=3, loc="lower center", bbox_to_anchor=(0.5, 1))
+    plt.xlabel("Time [orbits]")
+    plt.ylabel("Element offset [– or rad]")
+    plt.tight_layout()
