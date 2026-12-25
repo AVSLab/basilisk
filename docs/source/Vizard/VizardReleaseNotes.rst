@@ -21,6 +21,14 @@ Release Notes
     - Continue to refine and improve the interactive information panels
     - Save streamed data to file to avoid unbounded memory usage when viewing live data
 
+
+**Version 2.5.0 (public beta)**
+
+- The default BSKSat model now features gold thermal blankets and more detailed solar panels.
+- Adaptive camera clipping improves shadow detail as you zoom between spacecraft and planetary views.
+- In heliocentric view, each spacecraft receives sunlight from its own direction to the Sun.
+  The :ref:`vizardHeliocentricShadowLimit` controls how many spacecraft show detailed self-shadows.
+
 **Version 2.4.1 (Dec 2026)**
 
 - Improved rendering performance for simulations with many spacecraft.
@@ -41,7 +49,6 @@ Release Notes
   simulation frame.
 - On macOS, the file browser once again preselects the last recording. Custom models now load
   from Windows-style relative paths.
-
 
 **Version 2.4.0 (May 2026)**
 

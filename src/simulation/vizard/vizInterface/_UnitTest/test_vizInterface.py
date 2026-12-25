@@ -117,6 +117,74 @@ def test_vizInterface_long_gravity_body_name_reset():
         viz.Reset(reset_time)
 
 
+@pytest.mark.parametrize("limit", [None, -1, 0, 1, 4, 10, 16, 32])
+def test_camera_settings(limit, tmp_path):
+    """Check the shadow limit in a binary recording, including explicit zero.
+
+    :param limit: Shadow limit to request, or ``None`` to use the Basilisk default.
+    :param tmp_path: Temporary directory for the recording.
+    """
+    output_file = tmp_path / "camera-settings.bin"
+    viz = vizInterface.VizInterface()
+    viz.saveFile = True
+    viz.protoFilename = str(output_file)
+    options = {
+        "heliocentricShadowLimit": limit,
+    }
+    for name, value in options.items():
+        assert getattr(viz.settings, name) == -1
+        if value is not None:
+            setattr(viz.settings, name, value)
+
+    start_time = 0  # [ns]
+    step = macros.sec2nano(1.0)  # [ns]
+    viz.Reset(start_time)
+    viz.UpdateState(start_time)
+    viz.UpdateState(start_time + step)
+    viz.UpdateState(start_time + 2 * step)
+    del viz  # Close the output stream before reading it.
+
+    first, second = read_protobuf_messages(output_file)
+    assert first.HasField("settings")
+    for name, value in options.items():
+        expected = value not in (None, -1)
+        assert first.settings.HasField(name) == expected
+        if expected:
+            assert getattr(first.settings, name) == value
+    assert not second.HasField("settings")
+
+
+@pytest.mark.parametrize("name, value", [
+    ("heliocentricShadowLimit", -2), ("heliocentricShadowLimit", 3), ("heliocentricShadowLimit", 33),
+])
+def test_invalid_camera_setting(name, value, tmp_path):
+    """Reject invalid camera options both at reset and when writing updated settings.
+
+    :param name: Camera setting to validate.
+    :param value: Unsupported value.
+    :param tmp_path: Temporary directory for the recording.
+    """
+    output_file = tmp_path / "invalid-setting.bin"
+    viz = vizInterface.VizInterface()
+    viz.saveFile = True
+    viz.protoFilename = str(output_file)
+    start_time = 0  # [ns]
+    setattr(viz.settings, name, value)
+    with pytest.raises(bskLogging.BasiliskError, match=f"Invalid {name} "):
+        viz.Reset(start_time)
+    assert not output_file.exists()
+
+    setattr(viz.settings, name, -1)
+    viz.Reset(start_time)
+    viz.UpdateState(start_time)
+    setattr(viz.settings, name, value)
+    first_write = macros.sec2nano(1.0)  # [ns]
+    with pytest.raises(bskLogging.BasiliskError, match=f"Invalid {name} "):
+        viz.UpdateState(first_write)
+    del viz
+    assert output_file.read_bytes() == b""
+
+
 def test_vizInterface_closes_output_files(tmp_path):
     """Verify that output files are released on reset and module destruction.
 
