@@ -533,6 +533,47 @@ TEST(VizInterfaceConnection, ReuseBroadcastPort)
 }
 
 /*! @brief Reuse subscribed outputs and read a new epoch even if its timestamp did not change. */
+TEST(VizInterfaceMessages, LegacyRadiusAndModernDimensions)
+{
+    MockVizard peer;
+    Message<SCStatesMsgPayload> state;
+    SCStatesMsgPayload payload{};
+    state.write(&payload, 0, 0);
+    MultiShape legacy{};
+    legacy.radius = 1.5; // [m]
+    MultiShape modern{};
+    modern.dimensions[0] = 4.0; // [m]
+    modern.dimensions[1] = 5.0; // [m]
+    modern.dimensions[2] = 6.0; // [m]
+
+    VizInterface viz;
+    configurePeer(viz, peer);
+    viz.liveStream = true;
+    auto& spacecraft = viz.scData.emplace_back();
+    spacecraft.scStateInMsg.subscribeTo(&state);
+    spacecraft.msmInfo.msmList = { &legacy, &modern };
+    viz.Reset(0);
+    viz.UpdateState(stepDuration);
+    peer.stop();
+
+    ASSERT_TRUE(peer.error.empty()) << peer.error;
+    ASSERT_EQ(peer.scenes.size(), 1u);
+    vizProtobufferMessage::VizMessage frame;
+    ASSERT_TRUE(frame.ParseFromString(peer.scenes.front()));
+    ASSERT_EQ(frame.spacecraft_size(), 1);
+    const auto& shapes = frame.spacecraft(0).multishapes();
+    ASSERT_EQ(shapes.size(), 2);
+    // Inspect field 3 without using the deprecated generated getter.
+    const auto* radius = shapes[0].GetDescriptor()->FindFieldByNumber(3);
+    ASSERT_NE(radius, nullptr);
+    EXPECT_DOUBLE_EQ(shapes[0].GetReflection()->GetDouble(shapes[0], radius), legacy.radius);
+    EXPECT_FALSE(shapes[1].GetReflection()->HasField(shapes[1], radius));
+    ASSERT_EQ(shapes[1].dimensions_size(), 3);
+    for (int i = 0; i < 3; ++i) {
+        EXPECT_DOUBLE_EQ(shapes[1].dimensions(i), modern.dimensions[i]);
+    }
+}
+
 TEST(VizInterfaceMessages, ClearSessionData)
 {
     vizProtobufferMessage::VizInput input;

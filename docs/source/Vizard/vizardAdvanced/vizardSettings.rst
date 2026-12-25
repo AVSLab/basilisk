@@ -2063,9 +2063,10 @@ variables.
       - MSM sphere position in the body frame
     * - ``radius``
       - double
-      - meter
-      - Yes
-      - radius of the sphere (deprecated)
+      - meters
+      - No
+      - Deprecated. Use ``dimensions`` for new shapes. Vizard still reads the
+        radius from older recordings when dimensions are missing or all zero.
     * - ``currentValue``
       - double
       - Coulomb
@@ -2103,7 +2104,10 @@ variables.
       - double(3)
       - meters
       - Yes
-      - Desired dimensions of selected shape in x, y, and z (For cylinder, z is height)
+      - Shape dimensions along the body x, y and z axes. For a sphere, use
+        its diameter for all three components. For a cylinder, the z component
+        controls the height. A nonzero dimensions vector takes precedence
+        over the legacy radius.
     * - ``rotation``
       - double(3)
       - MRP
@@ -2123,7 +2127,8 @@ the MSM radii are stored in the list ``rListDebris``.  The sample code is::
     for (pos, rad) in zip(spPosListDebris, rListDebris):
         msmDebris = vizInterface.MultiShape()
         msmDebris.position = pos
-        msmDebris.radius = rad
+        diameter = 2 * rad  # [m]
+        msmDebris.dimensions = [diameter] * 3  # [m]
         msmDebris.maxValue = 30e-6  # Coulomb
         msmDebrisList.append(msmDebris)
     msmInfoDebris.msmList = vizInterface.MultiShapeVector(msmDebrisList)
