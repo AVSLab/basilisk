@@ -301,42 +301,43 @@ or orbit-normal,.
 If you press the snap shot icon on the lower right of the camera panel, then the camera view is captured and stored
 as a PNG image within the user's home directory.
 
+.. _vizardImportModelGUI:
+
 Import a Custom Shape Model
 ---------------------------
-When Vizard starts up it represents the spacecraft using a default CAD model called ``bsk-Sat``.  This default spacecraft model can be replaced with with a custom CAD model in an ``.obj`` or ``.glb`` file format, or by using a built-in shape primitive. Go to the ``File`` menu and select ``Import Model``:
 
+To try a spacecraft model during playback, choose **File > Import Model**.
+The :ref:`custom model guide <vizardCustomModels>` includes a sample GLB
+and explains how to prepare materials.
 
 .. image:: ../_images/static/vizard-ImgCAD-2.jpg
    :align: center
    :width: 90 %
 
-Next, select the file that is to be imported into Vizard.
-
+Choose the file type, then open your ``.glb`` or ``.obj`` file. For an OBJ,
+keep the referenced material file and texture images in their original
+relative locations.
 
 .. image:: ../_images/static/vizard-ImgCAD-3.jpg
    :align: center
    :width: 90 %
 
-The next panel allows the CAD model import to be customized.  The user can modify the origin offset,
-the CAD orientation and the CAD scaling.  The latter is useful to convert the CAD model into meters
-used by Vizard.  The model center and model extrema information is provided as a convenient.  A
-bounding box can also be draw as a convenient to make sure this is correctly configured.  Note that
-if a model is to be applied for each simulation instance, then see how ``createCustomModel()`` can be
-configured to script this OBJ import process as illustrated in :ref:`vizardSettings`.
-
+Check the model center and bounding box. Adjust the origin offset, rotation
+and scale to match the simulated body. Use meters for spacecraft and
+kilometers for celestial bodies. Click **Apply Settings**.
 
 .. image:: ../_images/static/vizard-ImgCAD-4.jpg
    :align: center
    :width: 90 %
 
-At this point a panel appears that allows you select the object for which you want to apply a new
-shape, and what shape you want to apply.  When ready, press `Apply Models to Selected Objects` to
-apply the custom space object shape.  Note that instead of an ``.obj`` or ``.glb`` file a custom shape can also be selected such as a sphere, cylinder or cube.
+Select the target objects and the model, then click **Apply Model to Selected
+Objects**. You can also choose a primitive shape such as a sphere, cylinder
+or cube. To apply the same model whenever a scenario loads, use
+:ref:`vizSupport.createCustomModel() <vizardCreateCustomModel>` in Basilisk.
 
 .. image:: ../_images/static/vizard-ImgCAD-5.jpg
    :align: center
    :width: 90 %
-
 
 
 Built-In CAD Models of Celestial Bodies
