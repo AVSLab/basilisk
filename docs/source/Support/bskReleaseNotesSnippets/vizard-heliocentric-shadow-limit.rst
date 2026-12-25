@@ -1,0 +1,1 @@
+- Added :ref:`vizardHeliocentricShadowLimit` to ``viz.settings`` so a Basilisk recording can set the initial number of spacecraft with detailed self-shadows in Vizard’s heliocentric view.

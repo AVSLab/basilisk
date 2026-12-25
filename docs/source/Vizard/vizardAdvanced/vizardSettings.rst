@@ -11,12 +11,10 @@ BSK Scripting Settings
 Overview
 --------
 
-The :ref:`vizard` Unity-based visualization can have its
-settings scripted from a Basilisk python simulation script. This allows
-the user to write a BSK simulation script and specify in the same script
-what Vizard options should be used. Within Vizard the user can change
-these gain if needed. The BSK scripted Vizard settings are only used
-once at the beginning of the playback.
+A Basilisk Python script can set the initial :ref:`vizard` display options for a recording.
+When playback starts, each scripted option overrides the corresponding saved preference
+or factory default. If the user changes an option during playback, the new value takes
+precedence. Seeking within the recording does not reapply the scripted settings.
 
 When calling the ``enableUnityVisualization`` macro method a copy of the
 vizInterface module is returned. All scriptable Vizard settings are
@@ -44,10 +42,8 @@ of settings, as is appropriate.
 Listing of all BSK Scriptable Vizard Settings
 ---------------------------------------------
 
-The following list contains the optional Vizard settings that can be
-specified. Only the settings used will be applied to Vizard. If a
-variable below is not specified, then it is not applied to Vizard and
-the Vizard default values are used.
+Omitting an option keeps the user's saved preference, or the factory default if no
+preference has been saved.
 
 General Settings
 ~~~~~~~~~~~~~~~~
@@ -282,6 +278,11 @@ default setting for that behavior.
     * - **Main Camera Settings**
       -
       -
+    * - ``heliocentricShadowLimit``
+      - int
+      - Maximum number of spacecraft with detailed self-shadows in heliocentric view.
+        Use ``-1`` (Basilisk default) to keep the user's preference, ``0`` for off,
+        or ``1``, ``4``, ``10``, ``16`` or ``32``. See :ref:`vizardHeliocentricShadowLimit`.
     * - ``mainCameraTarget``
       - string
       - If valid spacecraft or celestial body name is provided, the main camera will be targeted at
@@ -357,6 +358,29 @@ with every message being sent.  The following live settings can be set directly 
     * - ``playbackMultiplier``
       - int
       - Sets playback speed (either frame rate or real time) to 2^playbackMultiplier
+
+.. _vizardHeliocentricShadowLimit:
+
+Heliocentric Shadow Limit
+~~~~~~~~~~~~~~~~~~~~~~~~~
+
+For example, to start a recording with detailed self-shadows on up to four
+spacecraft, set the limit after calling ``enableUnityVisualization()``.
+
+.. code-block:: python
+
+    viz.settings.heliocentricShadowLimit = 4
+
+Vizard gives the tracked spacecraft priority, then assigns the remaining slots
+to the largest visible spacecraft models on screen. Sprites do not use slots.
+Setting the limit to ``0`` disables self-shadows while preserving the independent
+Sun direction for each model.
+
+Omit the setting or use ``-1`` to keep the saved preference. The Vizard factory
+default is ``10``. Unsupported values raise a ``BasiliskError`` and stop the simulation.
+The recording overrides the limit only at launch and leaves the saved preference unchanged.
+To change the limit during playback, choose **File > Settings > Main Camera >
+Heliocentric Shadow Limit**.
 
 .. _vizardSizeMultipliers:
 
