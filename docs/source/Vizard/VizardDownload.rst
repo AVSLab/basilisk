@@ -8,8 +8,9 @@ Download
        :align: right
        :scale: 50 %
 
-The latest Vizard application binaries binaries can be directly downloaded using the following links.
-Install the program in the typical Applications folder or Desktop.
+Download Vizard for your platform. You can run the application without installing
+Unity. On a Mac, Vizard 2.5 requires macOS 12 (Monterey) or later and supports
+both Apple silicon and Intel processors.
 
 - :download:`Vizard macOS (Universal) <https://hanspeterschaub.info/bskFiles/Vizard_macOS.zip>`
 - :download:`Vizard Linux <https://hanspeterschaub.info/bskFiles/Vizard_Linux.zip>`
@@ -30,8 +31,8 @@ include in the main Vizard binary. You download the desired binaries for the pla
 and put them in a specific file location.  On start-up, Vizard checks for their presence and will
 load in the space object model if needed.
 
-The bundles depend on the Unity version used to build Vizard.  After opening Vizard, go to ``File/About Vizard``
-to see what version of Unity was used to build the application.  Select the appropriate year in the download table.
+Select the bundle for your platform and Vizard version. To check which Unity
+version built your application, open **File > About Vizard**.
 
 The bundle must be installed in specific directories on each platform.  On macOS install the bundle in::
 
