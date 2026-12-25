@@ -117,17 +117,19 @@ def test_vizInterface_long_gravity_body_name_reset():
         viz.Reset(reset_time)
 
 
-@pytest.mark.parametrize("limit, quality", [
-    (None, None), (-1, -1),
-    (0, None), (1, None), (4, None), (10, None), (16, None), (32, None),
-    (None, 0), (None, 1), (None, 2), (None, 3),
-    (0, 0), (4, 3),
+@pytest.mark.parametrize("limit, quality, glow", [
+    (None, None, None), (-1, -1, -1.0),
+    (0, None, None), (1, None, None), (4, None, None), (10, None, None), (16, None, None), (32, None, None),
+    (None, 0, None), (None, 1, None), (None, 2, None), (None, 3, None),
+    (None, None, 0.0), (None, None, 0.5), (None, None, 1.0), (None, None, 1.5), (None, None, 2.0),
+    (0, 0, 0.0), (4, 3, 1.25),
 ])
-def test_camera_settings(limit, quality, tmp_path):
+def test_camera_settings(limit, quality, glow, tmp_path):
     """Check independent launch overrides in a binary recording, including explicit zeros.
 
     :param limit: Shadow limit to request, or ``None`` to use the Basilisk default.
     :param quality: Reflection quality to request, or ``None`` to use the Basilisk default.
+    :param glow: Dimensionless planetshine multiplier, or ``None`` to use the Basilisk default.
     :param tmp_path: Temporary directory for the recording.
     """
     output_file = tmp_path / "camera-settings.bin"
@@ -137,6 +139,7 @@ def test_camera_settings(limit, quality, tmp_path):
     options = {
         "heliocentricShadowLimit": limit,
         "spacecraftReflectionQuality": quality,
+        "planetshineMultiplier": glow,
     }
     for name, value in options.items():
         assert getattr(viz.settings, name) == -1
@@ -164,6 +167,9 @@ def test_camera_settings(limit, quality, tmp_path):
 @pytest.mark.parametrize("name, value", [
     ("heliocentricShadowLimit", -2), ("heliocentricShadowLimit", 3), ("heliocentricShadowLimit", 33),
     ("spacecraftReflectionQuality", -2), ("spacecraftReflectionQuality", 4),
+    ("planetshineMultiplier", -2), ("planetshineMultiplier", -0.5), ("planetshineMultiplier", 2.5),
+    ("planetshineMultiplier", float("nan")), ("planetshineMultiplier", float("inf")),
+    ("planetshineMultiplier", float("-inf")),
 ])
 def test_invalid_camera_setting(name, value, tmp_path):
     """Reject invalid camera options both at reset and when writing updated settings.

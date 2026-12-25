@@ -1,2 +1,3 @@
 - Added :ref:`vizardHeliocentricShadowLimit` to ``viz.settings`` so a Basilisk recording can set the initial number of spacecraft with detailed self-shadows in Vizard’s heliocentric view.
 - Added ``viz.settings.spacecraftReflectionQuality`` to set the initial :ref:`vizardSpacecraftReflections` quality to Off, Low, Medium or High.
+- Added ``viz.settings.planetshineMultiplier`` to adjust :ref:`vizardPlanetshine` from off to twice the normal intensity in Vizard.
