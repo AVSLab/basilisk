@@ -290,14 +290,14 @@ typedef struct
 {
     int isOn = 0;                   //!< Value of 0 (protobuffer default) to use viz default, -1 for false, 1 for true
     double position[3];             //!< [m] MSM sphere position in the body frame
-    double radius;                  //!< [m] radius of the sphere
+    double radius{};                //!< [m] @deprecated Use dimensions for new shapes.
     double currentValue;            //!< [Coulomb] current sphere charge value
     double maxValue;                //!< [Coulomb] maximum sphere charge value
     std::vector<int> positiveColor; //!< (optional) Send desired RGBA as values between 0 and 255, default is green
     std::vector<int> negativeColor; //!< (optional) Send desired RGBA as values between 0 and 255, default is red
     int neutralOpacity = -1; //!< (optional) Send desired opacity value between 0 and 255 for when charge is neutral
     std::string shape = "";  //!< (optional) Set shape to use "CUBE", "CYLINDER", or "SPHERE" (default)
-    double dimensions[3];    //!< [m] Desired dimensions of selected shape in x, y, and z (For cylinder, z is height)
+    double dimensions[3]{};  //!< [m] Shape dimensions in x, y and z. All zeros allow legacy radius sizing.
     double rotation[3];      //!< [MRP] Desired orientation of the Multi Shape in the spacecraft body frame
 } MultiShape;
 

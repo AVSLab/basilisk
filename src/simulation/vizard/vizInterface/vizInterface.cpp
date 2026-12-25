@@ -44,6 +44,27 @@ namespace {
 
 constexpr int startupFrames = 11; // Acknowledged scene updates used by Vizard to place the planets.
 
+/*! @brief Preserve field 3 for legacy callers that supply a radius.
+ *  @param shape Outgoing shape message.
+ *  @param radius Legacy radius in meters.
+ */
+void writeLegacyRadius(vizProtobufferMessage::VizMessage::MultiShape& shape, double radius)
+{
+#if defined(_MSC_VER)
+#pragma warning(push)
+#pragma warning(disable : 4996)
+#elif defined(__GNUC__) || defined(__clang__)
+#pragma GCC diagnostic push
+#pragma GCC diagnostic ignored "-Wdeprecated-declarations"
+#endif
+    shape.set_radius(radius);
+#if defined(_MSC_VER)
+#pragma warning(pop)
+#elif defined(__GNUC__) || defined(__clang__)
+#pragma GCC diagnostic pop
+#endif
+}
+
 void validateCameraSettings(const VizSettings& settings, BSKLogger& logger)
 {
     const int limit = settings.heliocentricShadowLimit;
@@ -1373,7 +1394,7 @@ try {
                 for (uint64_t j = 0; j < 3; j++) {
                     msmp->add_position(scIt->msmInfo.msmList[idx]->position[j]);
                 }
-                msmp->set_radius(scIt->msmInfo.msmList[idx]->radius);
+                writeLegacyRadius(*msmp, scIt->msmInfo.msmList[idx]->radius);
                 msmp->set_currentvalue(scIt->msmInfo.msmList[idx]->currentValue);
                 msmp->set_maxvalue(scIt->msmInfo.msmList[idx]->maxValue);
                 for (uint64_t j = 0; j < scIt->msmInfo.msmList[idx]->positiveColor.size(); j++) {

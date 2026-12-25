@@ -1,0 +1,1 @@
+- Reserved six retired Vizard protobuf field numbers to prevent reuse. Marked ``MultiShape.radius`` as deprecated in the schema. Use ``MultiShape.dimensions`` for new shapes. Existing recordings with a radius remain readable.

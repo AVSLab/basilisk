@@ -43,6 +43,7 @@ pytestmark = pytest.mark.skipif(
 )
 if vizInterfaceEnabled:
     from Basilisk.utilities.vizProtobuffer import vizMessage_pb2
+    from google.protobuf import descriptor_pb2
     import google.protobuf.internal.decoder as decoder
 
 filename = inspect.getframeinfo(inspect.currentframe()).filename
@@ -117,11 +118,58 @@ def test_vizInterface_long_gravity_body_name_reset():
         viz.Reset(reset_time)
 
 
+# Payloads encoded with the last Basilisk schema before each field was retired.
+@pytest.mark.parametrize("message, number, name, payload", [
+    ("VizMessage", 6, "imageRequests", "32 02 08 01"),
+    ("CameraConfig", 6, "sensorSize", "32 10 0000000000001040 0000000000001840"),
+    ("GenericStorage", 8, None, "42 02 14 50"),
+    ("StandardCameraSettings", 2, "viewPanel", "10 01"),
+    ("Thruster", 7, "thrusterGroupID", "38 02"),
+    ("Transceiver", 7, "size", "39 000000000000f83f"),
+])
+def test_retired_vizard_fields(message, number, name, payload):
+    """Check that retired fields stay reserved and survive a binary round trip.
+
+    :param message: Message that previously defined the field.
+    :param number: Retired field number.
+    :param name: Retired name, or ``None`` if still in use.
+    :param payload: Hexadecimal bytes of the historical field.
+    """
+    root = vizMessage_pb2.VizMessage
+    message_type = root if message == "VizMessage" else getattr(root, message)
+    schema = descriptor_pb2.DescriptorProto()
+    message_type.DESCRIPTOR.CopyToProto(schema)
+    assert any(interval.start <= number < interval.end for interval in schema.reserved_range)
+    if name is not None:
+        assert name in schema.reserved_name
+    else:
+        assert message_type.DESCRIPTOR.fields_by_name["thresholds"].number == 7
+
+    data = bytes.fromhex(payload)
+    decoded = message_type.FromString(data)
+    assert not decoded.ListFields()
+    assert decoded.SerializeToString() == data
+
+
+def test_legacy_multishape_radius():
+    """Verify that the deprecated radius remains readable at its original number."""
+    shape_type = vizMessage_pb2.VizMessage.MultiShape
+    radius = shape_type.DESCRIPTOR.fields_by_name["radius"]
+    assert radius.number == 3
+    assert radius.GetOptions().deprecated
+    assert shape_type.DESCRIPTOR.fields_by_name["dimensions"].number == 10
+    legacy = bytes.fromhex("19 00 00 00 00 00 00 f8 3f")  # Field 3, radius 1.5 m
+    shape = shape_type.FromString(legacy)
+    assert shape.radius == 1.5  # [m]
+    assert shape.SerializeToString() == legacy
+
+
 @pytest.mark.parametrize("limit, quality, glow", [
     (None, None, None), (-1, -1, -1.0),
     (0, None, None), (1, None, None), (4, None, None), (10, None, None), (16, None, None), (32, None, None),
     (None, 0, None), (None, 1, None), (None, 2, None), (None, 3, None),
     (None, None, 0.0), (None, None, 0.5), (None, None, 1.0), (None, None, 1.5), (None, None, 2.0),
+    (0, 3, None), (None, 0, 1.5), (4, None, 0.0),
     (0, 0, 0.0), (4, 3, 1.25),
 ])
 def test_camera_settings(limit, quality, glow, tmp_path):
