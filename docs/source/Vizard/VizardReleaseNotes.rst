@@ -30,6 +30,9 @@ Release Notes
   The :ref:`vizardHeliocentricShadowLimit` controls how many spacecraft show detailed self-shadows.
 - Reflective surfaces on built-in and imported spacecraft can show nearby planets and rings.
   Adjust the detail with :ref:`vizardSpacecraftReflections`.
+- :ref:`vizardPlanetshine` simulates sunlight reflected onto spacecraft by nearby planets and moons.
+- Basilisk scripts can set the initial shadow limit, reflection quality and planet glow.
+  Changes made during playback take precedence.
 
 **Version 2.4.1 (Dec 2026)**
 

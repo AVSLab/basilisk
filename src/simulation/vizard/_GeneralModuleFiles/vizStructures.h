@@ -553,6 +553,8 @@ typedef struct
                                           //!< the user's setting, 0 for off, or 1, 4, 10, 16 or 32.
     int spacecraftReflectionQuality = -1; //!< Use -1 to keep the user's setting (factory default Medium),
                                           //!< 0 for Off, 1 for Low, 2 for Medium or 3 for High.
+    double planetshineMultiplier = -1.0;  //!< [-] Scale reflected sunlight from nearby bodies from 0 (off) to 2
+                                          //!< (double). Use 1 for normal strength or -1 to keep the user's setting.
 } VizSettings;
 
 /*! Structure defining various Vizard options

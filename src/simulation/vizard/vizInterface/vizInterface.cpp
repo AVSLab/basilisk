@@ -58,6 +58,13 @@ void validateCameraSettings(const VizSettings& settings, BSKLogger& logger)
                       "0 (Off), 1 (Low), 2 (Medium) or 3 (High).",
                       quality);
     }
+    const double glow = settings.planetshineMultiplier;
+    if (glow != -1.0 && (!std::isfinite(glow) || glow < 0.0 || glow > 2.0)) {
+        logger.bskLog(BSK_ERROR,
+                      "vizInterface: Invalid planetshineMultiplier %.17g. Use -1 (saved preference) "
+                      "or a finite value from 0 (off) to 2 (double).",
+                      glow);
+    }
 }
 
 bool imageDue(const CameraConfigMsgPayload& camera, uint64_t currentSimNanos)
@@ -949,6 +956,9 @@ try {
         }
         if (this->settings.spacecraftReflectionQuality != -1) {
             vizSettings->set_spacecraftreflectionquality(this->settings.spacecraftReflectionQuality);
+        }
+        if (this->settings.planetshineMultiplier != -1.0) {
+            vizSettings->set_planetshinemultiplier(this->settings.planetshineMultiplier);
         }
         vizSettings->set_spacecraftsizemultiplier(this->settings.spacecraftSizeMultiplier);
         vizSettings->set_spacecrafthelioviewsizemultiplier(this->settings.spacecraftHelioViewSizeMultiplier);
