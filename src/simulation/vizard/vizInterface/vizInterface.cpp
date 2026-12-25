@@ -33,6 +33,7 @@
 #include "architecture/messaging/msgHeader.h"
 #include "architecture/messaging/ownedMessage.h"
 #include "architecture/utilities/astroConstants.h"
+#include "architecture/utilities/bskLogging.h"
 #include "architecture/utilities/linearAlgebra.h"
 #include "architecture/utilities/messageAge.h"
 #include "architecture/utilities/rigidBodyKinematics.h"
@@ -42,6 +43,15 @@
 namespace {
 
 constexpr int startupFrames = 11; // Acknowledged scene updates used by Vizard to place the planets.
+
+void validateCameraSettings(const VizSettings& settings, BSKLogger& logger)
+{
+    const int limit = settings.heliocentricShadowLimit;
+    if (limit != -1 && limit != 0 && limit != 1 && limit != 4 && limit != 10 && limit != 16 && limit != 32) {
+        logger.bskLog(
+            BSK_ERROR, "vizInterface: Invalid heliocentricShadowLimit %d. Use -1, 0, 1, 4, 10, 16 or 32.", limit);
+    }
+}
 
 bool imageDue(const CameraConfigMsgPayload& camera, uint64_t currentSimNanos)
 {
@@ -360,6 +370,7 @@ void VizInterface::openRecording()
  */
 void VizInterface::Reset(uint64_t CurrentSimNanos [[maybe_unused]])
 try {
+    validateCameraSettings(this->settings, this->bskLogger);
     if (this->context) {
         this->closeConnection();
     }
@@ -715,6 +726,7 @@ try {
         this->settings.dataFresh = true;
     }
     if (this->settings.dataFresh) {
+        validateCameraSettings(this->settings, this->bskLogger);
         vizProtobufferMessage::VizMessage::VizSettingsPb* vizSettings;
         vizSettings = new vizProtobufferMessage::VizMessage::VizSettingsPb;
 
@@ -925,6 +937,9 @@ try {
         vizSettings->set_relativeorbitframe(this->settings.relativeOrbitFrame);
         vizSettings->set_maincameratarget(this->settings.mainCameraTarget);
         vizSettings->set_spacecraftshadowbrightness(this->settings.spacecraftShadowBrightness);
+        if (this->settings.heliocentricShadowLimit != -1) {
+            vizSettings->set_heliocentricshadowlimit(this->settings.heliocentricShadowLimit);
+        }
         vizSettings->set_spacecraftsizemultiplier(this->settings.spacecraftSizeMultiplier);
         vizSettings->set_spacecrafthelioviewsizemultiplier(this->settings.spacecraftHelioViewSizeMultiplier);
         vizSettings->set_forcestartatspacecraftlocalview(this->settings.forceStartAtSpacecraftLocalView);
