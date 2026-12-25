@@ -267,6 +267,12 @@ default setting for that behavior.
       - double
       - Control the ambient light specific to spacecraft objects, value between 0 and 1, use negative value
         to use viz default.
+    * - ``planetshineMultiplier``
+      - double
+      - Scale the sunlight reflected onto spacecraft by nearby bodies. Use ``0`` for off,
+        ``1`` for normal strength (factory default) or ``2`` for double strength.
+        Fractional values are supported. Omit it or use ``-1`` to keep the saved preference.
+        See :ref:`vizardPlanetshine`.
     * - ``sunIntensity``
       - double
       - Multiplier for the intensity of the light being used as the main light source or sun, value of 0 to use
@@ -363,6 +369,37 @@ with every message being sent.  The following live settings can be set directly 
     * - ``playbackMultiplier``
       - int
       - Sets playback speed (either frame rate or real time) to 2^playbackMultiplier
+
+.. _vizardPlanetshine:
+
+Planet Glow
+~~~~~~~~~~~
+
+When the main camera tracks a spacecraft or an attached part in a local view,
+Vizard estimates how much sunlight nearby planets and moons reflect onto the
+spacecraft. The light depends on each body's color, apparent size and illuminated
+phase. For example, Earth adds a cool tint to surfaces facing its sunlit side.
+The simulation must supply the Sun and the reflecting body. Planet glow is
+inactive in heliocentric view.
+
+To start with half the usual reflected light, set the multiplier after calling
+``enableUnityVisualization()`` and before initializing the simulation.
+
+.. code-block:: python
+
+    viz.settings.planetshineMultiplier = 0.5  # [-]
+
+The multiplier accepts any finite value from ``0.0`` to ``2.0``, inclusive.
+At ``0.0``, Vizard skips the planet glow calculation. At ``1.0``, it uses the
+normal intensity. At ``2.0``, it doubles only the reflected light. Direct sunlight,
+ambient lighting and :ref:`vizardSpacecraftReflections` remain independent.
+
+Omit the option or set it to ``-1.0`` to keep the saved preference, which defaults
+to ``1.0``. Other values outside the range and non-finite values raise a
+``BasiliskError`` and stop the simulation. The recording sets the initial value
+without changing the saved preference. During playback, use **File > Settings >
+General > Planet Glow** to adjust the multiplier. Your choice takes precedence
+and is saved for future recordings.
 
 .. _vizardSpacecraftReflections:
 
