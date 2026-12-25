@@ -22,8 +22,9 @@ explain how to clone the repository or pull updates to an existing local copy:
 #. In the repository clone panel, select the ``https`` option instead of ``ssh``.
 #. Copy the project URL ``https://github.com/AVSLab/vizard.git``.
 #. Clone the repository with your preferred Git client. If using SourceTree, select
-   ``Clone From URL``, paste the Vizard repository URL, and select the ``master``
-   branch to pull the code for the most recent release.
+   ``Clone From URL`` and paste the Vizard repository URL.
+#. Check out the branch or tag you want to build. Follow the
+   :ref:`editor installation guide <vizardUnityEditor>` for that checkout.
 
 .. important::
 

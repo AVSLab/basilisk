@@ -20,8 +20,11 @@ The following instructions allow you to build a stand-alone version of the Vizar
 .. note::
 
    The first build for each target platform takes longer because Unity must compile
-   shaders for that platform. Later builds are typically much faster. Rebasing the
-   project onto a newer Unity Editor release can also trigger the longer compile time.
+   shaders for that platform. Switching editor versions can also require a full
+   shader build. Keep the shader variant collections in
+   ``Assets/Resources/Materials/Spacecraft``. They preserve material features
+   such as ambient occlusion and transparency for GLB and OBJ models loaded
+   at runtime.
 
 .. important::
 

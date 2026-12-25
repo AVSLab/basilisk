@@ -24,6 +24,8 @@ Release Notes
 
 **Version 2.5.0 (public beta)**
 
+- Vizard now uses :ref:`Unity 6.3 LTS <vizardUnityEditor>`. The macOS application
+  requires macOS 12 (Monterey) or later.
 - The default BSKSat model now features gold thermal blankets and more detailed solar panels.
 - Adaptive camera clipping improves shadow detail as you zoom between spacecraft and planetary views.
 - In heliocentric view, each spacecraft receives sunlight from its own direction to the Sun.
