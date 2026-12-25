@@ -549,8 +549,10 @@ typedef struct
         0; //!< (Optional) Value of 0 (protobuffer default) to use viz default, -1 for false, 1 for true
     int showTruePathGroundTrackLines =
         0; //!< (Optional) Value of 0 (protobuffer default) to use viz default, -1 for false, 1 for true
-    int heliocentricShadowLimit = -1; //!< Maximum self-shadowed spacecraft in heliocentric view. Use -1 to keep
-                                      //!< the user's setting, 0 for off, or 1, 4, 10, 16 or 32.
+    int heliocentricShadowLimit = -1;     //!< Maximum self-shadowed spacecraft in heliocentric view. Use -1 to keep
+                                          //!< the user's setting, 0 for off, or 1, 4, 10, 16 or 32.
+    int spacecraftReflectionQuality = -1; //!< Use -1 to keep the user's setting (factory default Medium),
+                                          //!< 0 for Off, 1 for Low, 2 for Medium or 3 for High.
 } VizSettings;
 
 /*! Structure defining various Vizard options

@@ -278,6 +278,11 @@ default setting for that behavior.
     * - **Main Camera Settings**
       -
       -
+    * - ``spacecraftReflectionQuality``
+      - int
+      - Reflection quality for the spacecraft in close-up view. Use ``0`` for Off (none),
+        ``1`` for Low, ``2`` for Medium (factory default) or ``3`` for High.
+        Omit it or use ``-1`` to keep the saved preference. See :ref:`vizardSpacecraftReflections`.
     * - ``heliocentricShadowLimit``
       - int
       - Maximum number of spacecraft with detailed self-shadows in heliocentric view.
@@ -358,6 +363,31 @@ with every message being sent.  The following live settings can be set directly 
     * - ``playbackMultiplier``
       - int
       - Sets playback speed (either frame rate or real time) to 2^playbackMultiplier
+
+.. _vizardSpacecraftReflections:
+
+Spacecraft Reflections
+~~~~~~~~~~~~~~~~~~~~~~
+
+To start a recording at Medium even if the user previously selected another
+quality, set this option after calling ``enableUnityVisualization()``.
+
+.. code-block:: python
+
+    viz.settings.spacecraftReflectionQuality = 2
+
+This setting applies to the main camera as it follows different spacecraft.
+In close-up view, Vizard captures the surrounding planets and rings for reflective
+surfaces such as solar panels. Low, Medium and High use 256, 512 and 1024 pixels
+per side of each cubemap face, respectively. Off disables the capture. The model's
+material still determines how shiny the surface looks.
+
+Omit the setting or use ``-1`` to keep the saved preference. With no saved preference,
+Vizard uses Medium. Unsupported values raise a ``BasiliskError`` and stop the simulation.
+The script applies only at launch and leaves the saved preference unchanged.
+To override it during playback, choose **File > Settings > Main Camera > Spacecraft
+Reflections**. This control is disabled when the Unity graphics quality level
+disables real-time reflection probes.
 
 .. _vizardHeliocentricShadowLimit:
 
