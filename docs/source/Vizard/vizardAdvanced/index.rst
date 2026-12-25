@@ -7,7 +7,8 @@ Advanced Features
        :align: right
        :scale: 50 %
 
-The following support documents outline advanced scripting and import features of Vizard.
+To try a GLB or OBJ file, start with :ref:`vizardCustomModels`.
+For a complete list of options that Basilisk can set, see :ref:`vizardSettings`.
 
 .. toctree::
    :maxdepth: 1

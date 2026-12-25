@@ -1,0 +1,1 @@
+- Added a :ref:`guide to using custom 3D models in Vizard <vizardCustomModels>` with downloadable GLB models, material comparisons and instructions for moving parts.

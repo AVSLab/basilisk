@@ -151,27 +151,24 @@ typedef struct
         0; //!< [int] Value of 0 (protobuffer default) to use viz default, -1 for false, 1 for true
 } InstrumentGuiSettings;
 
-/*! Structure defining a custom CAD model to load to represent a simulation object.
+/*! @brief Assign a GLB, OBJ or primitive model to simulated bodies in Vizard.
  */
 typedef struct
     //@cond DOXYGEN_IGNORE
     CustomModel
 //@endcond
 {
-    std::string modelPath; //!< Path to model obj -OR- ``CUBE``, ``CYLINDER``, or ``SPHERE`` to use a primitive shape
+    std::string modelPath; //!< GLB or OBJ file path, or a primitive name such as CUBE, CYLINDER, CAPSULE or SPHERE.
     std::vector<std::string>
         simBodiesToModify; //!< Which bodies in scene to replace with this model, use ``ALL_SPACECRAFT`` to apply custom
                            //!< model to all spacecraft in simulation
     double offset[3];      //!< [m] offset to use to draw the model
     double rotation[3];    //!< [rad] 3-2-1 Euler angles to rotate CAD about z, y, x axes
     double scale[3];       //!< desired model scaling factor along the body x, y, z axes in spacecraft CS
-    std::string customTexturePath; //!< (Optional) Path to texture to apply to model (note that a custom model's .mtl
-                                   //!< will be automatically imported with its textures during custom model import)
-    std::string normalMapPath;     //!< (Optional) Path to the normal map for the customTexture
-    int shader = -1; //!< (Optional) Value of -1 to use viz default, 0 for Unity Specular Standard Shader, 1 for Unity
-                     //!< Standard Shader
-    std::vector<int> color; //!< Send desired RGBA as values between 0 and 255, default is gray, and will be applied to
-                            //!< the albedo color setting
+    std::string customTexturePath; //!< Optional replacement texture. Leave empty to keep imported materials.
+    std::string normalMapPath;     //!< Optional normal map used with customTexturePath.
+    int shader = -1;        //!< OBJ materials use Unity Standard (Specular setup) for -1 or 0 and Unity Standard for 1.
+    std::vector<int> color; //!< Optional base color override, with RGBA components from 0 to 255.
 } CustomModel;
 
 /*! Structure defining ground location information

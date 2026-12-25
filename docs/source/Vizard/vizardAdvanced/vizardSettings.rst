@@ -965,88 +965,78 @@ pixel color will be white (255, 255, 255).
 
 
 
-Defining the Custom Spacecraft Shape model
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+.. _vizardCreateCustomModel:
 
-You can specify a custom OBJ model to be used with Vizard spacecraft representation.
-An sample is shown in the following screen capture.
+Assigning a Custom Model
+~~~~~~~~~~~~~~~~~~~~~~~~
 
-.. image:: /_images/static/vizard-ImgCustomCAD.jpg
-   :align: center
-   :scale: 80 %
+Call ``vizSupport.createCustomModel()`` after ``enableUnityVisualization()``
+and before initializing the simulation. See :ref:`vizardCustomModels` for a
+downloadable example, a comparison of GLB and OBJ materials and advice on
+reflections.
 
-This functionality can be controlled by using the ``createCustomModel()`` helper method.
+To give two spacecraft the same model, pass their names in a list.
 
-.. code-block::
+.. code-block:: python
 
-	viz = vizSupport.enableUnityVisualization(scSim, simTaskName, scObject, saveFile=fileName)
-	vizSupport.createCustomModel(viz,
-	                            modelPath="/Users/hp/Downloads/Topex-Posidon/Topex-Posidon-composite.obj",
-	                            scale=[2, 2, 10])
+    vizSupport.createCustomModel(
+        viz, modelPath="./Assembly.glb", simBodiesToModify=["A", "B"]
+    )
 
-.. note::
-    The model path can either be defined as an absolute or relative path. When playing back from a saved binary scenario file, the relative model path will be relative to the playback file (which may be in a different location than the scenario itself). Relative paths can be particularly useful when sharing binaries with custom resources. Absolute paths are more robust for live-streaming, or scenarios where both live-streaming and saving playback files are used.
+For playback, put ``Assembly.glb`` beside the saved ``.bin`` file. Start a
+relative path with ``./`` or ``../`` to resolve it from that file's directory.
+For live streaming, use absolute paths on the computer running Vizard.
+The same rules apply to replacement textures and normal maps.
 
-The following table illustrates the arguments for the ``createCustomModel`` method.
-
-.. list-table:: Custom Space Object OBJ Import Parameter Options
-    :widths: 15 10 10 15 50
+.. list-table:: Parameters for ``createCustomModel()``
+    :widths: 26 21 53
     :header-rows: 1
 
-    * - Variable
+    * - Parameter
       - Type
-      - Units
-      - Required
-      - Description
+      - Meaning
+    * - ``viz``
+      - VizInterface
+      - Required. The object returned by ``enableUnityVisualization()``.
     * - ``modelPath``
-      - string
-      -
-      - Yes
-      - Path to model obj (can be specified as either absolute or relative path) -OR- "CUBE", "CYLINDER", "CAPSULE", or "SPHERE" to use a primitive shape.
+      - String
+      - Required. Path to a ``.glb`` or ``.obj`` file, or a primitive name such as
+        ``CUBE``, ``CYLINDER``, ``CAPSULE`` or ``SPHERE``.
     * - ``simBodiesToModify``
-      - string
-      -
-      - No, default is `bsk-Sat`
-      - Which bodies in scene to replace with this model, use "ALL_SPACECRAFT" to apply custom model to
-        all spacecraft in simulation
+      - List of strings
+      - Defaults to the first spacecraft. Use ``["ALL_SPACECRAFT"]`` for
+        every spacecraft. Pass separate names for :ref:`moving parts <vizardMovingComponents>`.
     * - ``offset``
-      - float(3)
-      - m
-      - No, default is (0,0,0)
-      - offset to use to draw the model
+      - Three floats
+      - Model origin offset along the body axes in meters. Defaults to ``[0, 0, 0]``.
     * - ``rotation``
-      - float(3)
-      - rad
-      - No, default is (0,0,0)
-      - 3-2-1 Euler angles to rotate CAD about z, y, x axes
+      - Three floats
+      - 3-2-1 Euler angles about the z, y and x axes in radians. Defaults to ``[0, 0, 0]``.
     * - ``scale``
-      - float(3)
-      -
-      - No, default is (1,1,1)
-      - desired model scale in x, y, z in spacecraft CS
+      - Three floats
+      - Scale factors along the body x, y and z axes. Defaults to ``[1, 1, 1]``.
     * - ``customTexturePath``
       - String
-      -
-      - No
-      - Path to texture to apply to model (note that a custom model's .mtl will be automatically imported with
-        its textures during custom model import).  The image file types supported are: jpg, bmp, exr,
-        gif, hdr, iff, pict, png, psd, tga, and tiff. The maximum image dimensions supported for runtime
-        import are 16384 pixels by 16384 pixels. The image does not have to be square.
+      - Optional path to a replacement texture, such as a PNG or JPEG.
+        Use images up to 16,384 pixels on each side.
     * - ``normalMapPath``
-      - string
-      -
-      - No
-      - Path to the normal map for the customTexture
+      - String
+      - Optional normal map used with ``customTexturePath``.
     * - ``shader``
-      - int
-      -
-      - No, default is -1
-      - Value of -1 to use viz default, 0 for Unity Specular Standard Shader, 1 for Unity Standard Shader
+      - Integer
+      - OBJ materials only. Use ``-1`` (default) or ``0`` for Unity Standard
+        (Specular setup), or ``1`` for Unity Standard.
     * - ``color``
-      - int(4)
-      -
-      - No
-      - RGBA as values between 0 and 255, default is gray, and will be applied to the albedo color setting
+      - Four integers
+      - Optional red, green, blue and alpha values from 0 to 255 that
+        override the material's base color.
+
+.. tip::
+
+    Omit ``customTexturePath``, ``normalMapPath`` and ``color`` to keep the
+    model's own materials. A custom texture replaces imported materials and
+    can change the appearance of reflective surfaces. Vizard loads an OBJ's
+    referenced ``.mtl`` file and textures automatically.
 
 
 Specifying the Spacecraft Sprite Representation
@@ -1995,38 +1985,38 @@ then lists of lists are required::
                                               , genericSensorList=[ None, [gncEllipsoid] ]
                                               )
 
-Displaying Time Varying Components of a Spacecraft
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-The spacecraft may have rigid body components attached whose position and orientation varies with time.  One
-example would be :ref:`hingedRigidBodyStateEffector` where a rigid body is hinged about a body fixed axis.
-These effectors output a spacecraft state message containing its inertial position and orientation
-information.  This allows Vizard to show this rigid body as a separate spacecraft object.
+.. _vizardMovingComponents:
 
-To show these time-varying body components such as :ref:`hingedRigidBodyStateEffector`,
-:ref:`spinningBodyOneDOFStateEffector` or :ref:`dualHingedRigidBodyStateEffector` , the BSK modules can be
-added to the ``enableUnityVisualization`` spacecraft list.  The parent spacecraft object
-should be listed first, followed by the spacecraft effector objects as a list of
-the effector name and effector state output message.  Let ``panel1`` and ``panel2``
-be instances of :ref:`hingedRigidBodyStateEffector` which are attached to spacecraft ``scObject``,
-all three components can be visualized using::
+Displaying Time-Varying Components of a Spacecraft
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-    viz = vizSupport.enableUnityVisualization(scSim, simTaskName, [scObject
-                                                                    , [panel1.ModelTag, panel1.hingedRigidBodyConfigLogOutMsg]
-                                                                    , [panel2.ModelTag, panel2.hingedRigidBodyConfigLogOutMsg]
-                                                                   ]
-                                              , saveFile=fileName
-                                              )
+Basilisk can send the position and attitude of each moving part to Vizard.
+For a spacecraft with two hinged panels, list the spacecraft first, then
+supply each panel's name and state message as a pair. Each name must be
+unique. Here, ``panel1`` and ``panel2`` are instances of
+:ref:`hingedRigidBodyStateEffector` attached to ``scObject``.
 
-Each effector is treated like a Vizard spacecraft object.  This means it is possible to add CSS,
-lights etc. to the panel objects as you do with the primary spacecraft.
-Note that the device list length must match that of the rigid body objects being
-sent to Vizard.  In the above example, this means Vizard is seeing 3 objects and the ``lightList``, for
-example, would need to contain three entrees.
+.. code-block:: python
 
-By default each component will be given the default ``bsk-Sat`` shape.  It is recommended that a
-custom model is assigned to each component.  See the scenario :ref:`scenarioDeployingPanel` for
-an example on how to illustrate deploying panels in Vizard.
+    bodies = [
+        scObject,
+        [panel1.ModelTag, panel1.hingedRigidBodyConfigLogOutMsg],
+        [panel2.ModelTag, panel2.hingedRigidBodyConfigLogOutMsg],
+    ]
+    viz = vizSupport.enableUnityVisualization(
+        scSim, simTaskName, bodies, saveFile=fileName
+    )
 
+Vizard treats these as three objects. Any device lists, such as lists of
+lights or coarse Sun sensors, must also have three entries. Each object
+initially uses the default ``bskSat`` model. Use
+:ref:`createCustomModel() <vizardCreateCustomModel>` to assign the bus and
+panel models by name. Each model's origin must match its state message.
+See :ref:`scenarioDeployingPanel` for a complete example.
+
+The same approach works with :ref:`spinningBodyOneDOFStateEffector` and
+:ref:`dualHingedRigidBodyStateEffector`. The :ref:`MeshSat example <vizardCustomModels>`
+shows a bus and a single moving wing.
 
 
 Displaying Multi-Sphere-Model (MSM) Charging Information
