@@ -1,0 +1,1 @@
+- Updated the :ref:`Vizard source build instructions <vizardUnityEditor>` for Unity 6.3 LTS. Vizard 2.5 requires macOS 12 (Monterey) or later on Mac.

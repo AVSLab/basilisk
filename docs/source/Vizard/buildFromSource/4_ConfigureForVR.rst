@@ -18,15 +18,10 @@ Configure Vizard for VR
 -----------------------
 
 #. Open ``VizardUnityProject`` in the Unity Editor.
-#. Install XR packages
-
-   a. Open the Unity Package Manager through ``Window / Package Manager``.
-   b. Select ``Unity Registry`` from the left-hand list.
-   c. Select ``XR Interaction Toolkit`` from the available packages.
-   d. In the package details panel, click ``Install``.
-   e. Next, select ``XR Plug-In Management`` from the Unity Registry list.
-   f. In the package details panel, click ``Install``.
-   g. Close the Unity Package Manager.
+#. **Check the XR packages.** Open **Window > Package Management > Package Manager**
+   and select **In Project**. The Vizard 2.5 project already specifies **XR Interaction
+   Toolkit**, **XR Plugin Management** and **OpenXR Plugin**. Wait for Unity to
+   restore them before enabling OpenXR.
 
 #. Enable OpenXR in XR Plug-in Management
 
