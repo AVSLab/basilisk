@@ -117,11 +117,17 @@ def test_vizInterface_long_gravity_body_name_reset():
         viz.Reset(reset_time)
 
 
-@pytest.mark.parametrize("limit", [None, -1, 0, 1, 4, 10, 16, 32])
-def test_camera_settings(limit, tmp_path):
-    """Check the shadow limit in a binary recording, including explicit zero.
+@pytest.mark.parametrize("limit, quality", [
+    (None, None), (-1, -1),
+    (0, None), (1, None), (4, None), (10, None), (16, None), (32, None),
+    (None, 0), (None, 1), (None, 2), (None, 3),
+    (0, 0), (4, 3),
+])
+def test_camera_settings(limit, quality, tmp_path):
+    """Check independent launch overrides in a binary recording, including explicit zeros.
 
     :param limit: Shadow limit to request, or ``None`` to use the Basilisk default.
+    :param quality: Reflection quality to request, or ``None`` to use the Basilisk default.
     :param tmp_path: Temporary directory for the recording.
     """
     output_file = tmp_path / "camera-settings.bin"
@@ -130,6 +136,7 @@ def test_camera_settings(limit, tmp_path):
     viz.protoFilename = str(output_file)
     options = {
         "heliocentricShadowLimit": limit,
+        "spacecraftReflectionQuality": quality,
     }
     for name, value in options.items():
         assert getattr(viz.settings, name) == -1
@@ -156,6 +163,7 @@ def test_camera_settings(limit, tmp_path):
 
 @pytest.mark.parametrize("name, value", [
     ("heliocentricShadowLimit", -2), ("heliocentricShadowLimit", 3), ("heliocentricShadowLimit", 33),
+    ("spacecraftReflectionQuality", -2), ("spacecraftReflectionQuality", 4),
 ])
 def test_invalid_camera_setting(name, value, tmp_path):
     """Reject invalid camera options both at reset and when writing updated settings.
