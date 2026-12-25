@@ -27,11 +27,11 @@ Choose a file format
      - Files to share
    * - **GLB**
      - Recommended for new models. Supports base color, textures, metallic
-       surfaces, roughness, normal maps, emission and transparency.
+       surfaces, roughness, normal maps, ambient occlusion, emission and transparency.
      - Export as binary glTF (``.glb``) with embedded textures to share one file.
    * - **OBJ**
-     - Useful for existing meshes. Supports diffuse color, textures, specular
-       highlights, shininess, bump maps and opacity.
+     - Useful for existing meshes. Vizard 2.5 reads classic OBJ materials
+       and common metallic, roughness and emission extensions.
      - Keep the ``.obj``, its referenced ``.mtl`` material file and any texture
        images together. Preserve the paths in those files.
 
@@ -125,6 +125,81 @@ Set :ref:`vizardSpacecraftReflections` to **Medium** and zoom
 in on a spacecraft near a sunlit planet. Orbit the camera until the horizon
 appears in the panel. Reflection quality controls the image resolution.
 The model's material controls the tint and sharpness.
+
+Ambient occlusion
+~~~~~~~~~~~~~~~~~
+
+**Ambient occlusion** reduces indirect light in creases and recesses.
+Look under the antenna hardware and around the panel hinges on the default
+**bskSat**. The effect is subtle in direct sunlight. It depends on the
+available reflected or ambient light and leaves the Sun's shadows sharp.
+
+Bake the occlusion map in your modeling tool. Use white for exposed areas
+and darker gray for recesses. Leave sunlight and cast shadows out of the
+map so they can follow the simulation. Vizard 2.5 applies the map
+automatically, including in heliocentric view for opaque and cutout
+spacecraft materials.
+
+* **GLB** — Export the map as the material's occlusion texture. Vizard
+  reads the red channel. Set the material's occlusion strength to ``0``
+  to ignore the map or ``1`` for the full effect.
+* **OBJ** — Add a line such as ``map_AO panel-occlusion.png`` to the
+  material in the MTL file.
+
+OBJ material files
+~~~~~~~~~~~~~~~~~~
+
+Keep ``panel.mtl`` beside ``panel.obj``. In the OBJ, put ``mtllib panel.mtl``
+near the top and ``usemtl Aluminum`` before the faces that use this finish.
+For a slightly rough aluminum surface, save the following in ``panel.mtl``.
+
+.. code-block:: text
+
+   newmtl Aluminum
+   Kd 0.75 0.78 0.80
+   Pm 0.85
+   Pr 0.32
+
+.. list-table::
+   :widths: 26 30 44
+   :header-rows: 1
+
+   * - Property
+     - Value or texture
+     - How to use it
+   * - Base color
+     - ``Kd``, ``map_Kd``
+     - The color tints the texture. Use ``Kd 1 1 1`` to keep its colors.
+   * - Metallic and roughness
+     - ``Pm``, ``map_Pm``, ``Pr``, ``map_Pr``
+     - Use values from 0 to 1. Each value scales its corresponding map.
+       ``Pm`` or ``map_Pm`` selects the metallic shader. Roughness takes
+       precedence over shininess.
+   * - Specular and shininess
+     - ``Ks``, ``map_Ks``, ``Ns``, ``map_Ns``
+     - Use the default specular shader for ``Ks``. Higher ``Ns`` values
+       give sharper highlights, up to ``1000``.
+   * - Surface detail
+     - ``map_Bump``, ``bump``
+     - Supply a tangent-space normal texture. Use ``-bm`` to scale its strength.
+   * - Ambient occlusion
+     - ``map_AO``
+     - This optional Vizard extension takes a grayscale image. Existing
+       files that use ``map_Ka`` retain their original behavior.
+   * - Opacity
+     - ``d``, ``Tr``, ``map_d``
+     - ``d 1`` is opaque. ``Tr`` uses the opposite scale. In ``map_d``,
+       white preserves the base texture's opacity and black hides it.
+   * - Emission
+     - ``Ke``, ``map_Ke``
+     - Use for self-lit surfaces such as indicator lamps. These take
+       precedence over the legacy ``Ka`` and ``map_Ka`` settings.
+
+Texture paths are relative to the MTL file. For example,
+``map_Kd -s 2 2 -o 0.25 0 cells.png`` repeats a texture twice in each
+direction and shifts it horizontally by a quarter tile. For consistent
+tiling outside the 0 to 1 UV range, use the same scale and offset on all
+maps. Vizard resamples different transforms over a single tile at import.
 
 Moving the solar wing
 ---------------------
