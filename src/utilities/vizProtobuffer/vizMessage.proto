@@ -343,9 +343,12 @@ message VizMessage{
         repeated int32 osculatingOrbitLineRange = 63;       // [deg] Empty array to use viz default, otherwise provide min and max values, negative value indicates prior to current orbit true anomaly, min must be less than max
         repeated int32 osculatingGroundTrackRange = 64;     // [deg] Empty array to use viz default, otherwise provide min and max values, negative value indicates prior to current orbit true anomaly, min must be less than max
         int32 showTruePathGroundTrackLines = 65;            // Value of 0 (protobuffer default) to use viz default, -1 for false, 1 for true
-        // Preserve an explicit zero (Off) with Vizard's legacy proto3 runtime.
+        // Separate oneofs preserve each explicit zero (Off) with Vizard's legacy proto3 runtime.
         oneof shadowLimitOverride {
             int32 heliocentricShadowLimit = 66;             // Maximum self-shadowed spacecraft in heliocentric view. Omit to keep the user preference.
+        }
+        oneof reflectionQualityOverride {
+            int32 spacecraftReflectionQuality = 67;        // 0 Off, 1 Low, 2 Medium (factory default), 3 High. Omit to keep the user preference.
         }
     }
 

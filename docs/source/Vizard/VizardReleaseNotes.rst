@@ -28,6 +28,8 @@ Release Notes
 - Adaptive camera clipping improves shadow detail as you zoom between spacecraft and planetary views.
 - In heliocentric view, each spacecraft receives sunlight from its own direction to the Sun.
   The :ref:`vizardHeliocentricShadowLimit` controls how many spacecraft show detailed self-shadows.
+- Reflective surfaces on built-in and imported spacecraft can show nearby planets and rings.
+  Adjust the detail with :ref:`vizardSpacecraftReflections`.
 
 **Version 2.4.1 (Dec 2026)**
 

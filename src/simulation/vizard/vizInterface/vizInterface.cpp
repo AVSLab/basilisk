@@ -51,6 +51,13 @@ void validateCameraSettings(const VizSettings& settings, BSKLogger& logger)
         logger.bskLog(
             BSK_ERROR, "vizInterface: Invalid heliocentricShadowLimit %d. Use -1, 0, 1, 4, 10, 16 or 32.", limit);
     }
+    const int quality = settings.spacecraftReflectionQuality;
+    if (quality < -1 || quality > 3) {
+        logger.bskLog(BSK_ERROR,
+                      "vizInterface: Invalid spacecraftReflectionQuality %d. Use -1 (saved preference), "
+                      "0 (Off), 1 (Low), 2 (Medium) or 3 (High).",
+                      quality);
+    }
 }
 
 bool imageDue(const CameraConfigMsgPayload& camera, uint64_t currentSimNanos)
@@ -939,6 +946,9 @@ try {
         vizSettings->set_spacecraftshadowbrightness(this->settings.spacecraftShadowBrightness);
         if (this->settings.heliocentricShadowLimit != -1) {
             vizSettings->set_heliocentricshadowlimit(this->settings.heliocentricShadowLimit);
+        }
+        if (this->settings.spacecraftReflectionQuality != -1) {
+            vizSettings->set_spacecraftreflectionquality(this->settings.spacecraftReflectionQuality);
         }
         vizSettings->set_spacecraftsizemultiplier(this->settings.spacecraftSizeMultiplier);
         vizSettings->set_spacecrafthelioviewsizemultiplier(this->settings.spacecraftHelioViewSizeMultiplier);
