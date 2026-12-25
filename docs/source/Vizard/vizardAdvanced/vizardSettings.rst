@@ -379,8 +379,10 @@ When the main camera tracks a spacecraft or an attached part in a local view,
 Vizard estimates how much sunlight nearby planets and moons reflect onto the
 spacecraft. The light depends on each body's color, apparent size and illuminated
 phase. For example, Earth adds a cool tint to surfaces facing its sunlit side.
-The simulation must supply the Sun and the reflecting body. Planet glow is
-inactive in heliocentric view.
+The simulation must supply the reflecting body. If the recording omits the
+Sun, Vizard uses the direction and intensity of the scene's fallback light
+to estimate the reflected sunlight. Include the Sun to use its simulated
+position. Planet glow is inactive in heliocentric view.
 
 To start with half the usual reflected light, set the multiplier after calling
 ``enableUnityVisualization()`` and before initializing the simulation.
