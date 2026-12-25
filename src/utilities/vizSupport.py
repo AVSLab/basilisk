@@ -687,37 +687,31 @@ def createCustomModel(
     shader=-1,
     color=None,
 ):
-    """
-    This method creates a CustomModel.
+    """Assign a GLB, OBJ or primitive model to one or more simulated bodies.
 
-    :param viz: copy of the vizInterface module
-    :return: void
+    Call this helper after ``enableUnityVisualization()`` and before simulation
+    initialization. See :ref:`vizardCustomModels` for a sample model and
+    :ref:`vizardCreateCustomModel` for examples of model assignment.
 
-    Keyword Args
-    ------------
-    modelPath: str
-        Path to model obj -OR- ``CUBE``, ``CYLINDER``, or ``SPHERE`` to use a primitive shape
-    simBodiesToModify: list
-        Which bodies in scene to replace with this model, use ``ALL_SPACECRAFT`` to apply custom model to all spacecraft in simulation
-        Optional, default modifies ``firstSpacecraftName``
-    offset: 3-element double-list
-        [m] Offset to use to draw the model
-        Optional, default is [0.0, 0.0, 0.0]
-    rotation: 3-element double-list
-        [rad] 3-2-1 Euler angles to rotate CAD about z, y, x axes
-        Optional, default is [0.0, 0.0, 0.0]
-    scale: 3-element double-list
-        Desired model scaling factor along the body x, y, z, axes in spacecraft CS
-        Optional, default is [1.0, 1.0, 1.0]
-    customTexturePath: str
-        Path to texture to apply to model (note that a custom model's .mtl will be automatically imported with its textures during custom model import)
-        Optional
-    normalMapPath: str
-        Path to the normal map for the customTexture
-    shader: int
-        Value of -1 to use viz default, 0 for Unity Specular Standard Shader, 1 for Unity Standard Shader
-    color: int list
-        Send desired RGBA as values between 0 and 255, default is gray, and will be applied to the albedo color setting
+    :param viz: Visualization interface returned by ``enableUnityVisualization()``.
+    :param modelPath: Path to a ``.glb`` or ``.obj`` file, or a primitive name such as
+        ``CUBE``, ``CYLINDER``, ``CAPSULE`` or ``SPHERE``. For playback, paths starting
+        with ``./`` are relative to the recording. Use absolute paths for live streaming.
+    :param simBodiesToModify: Nonempty list of body names. Defaults to the first
+        spacecraft. Use ``["ALL_SPACECRAFT"]`` to target every spacecraft.
+    :param offset: Three body-axis offsets in meters. Defaults to ``[0, 0, 0]``.
+    :param rotation: 3-2-1 Euler angles in radians. Defaults to ``[0, 0, 0]``.
+    :param scale: Three body-axis scale factors. Defaults to ``[1, 1, 1]``.
+    :param customTexturePath: Optional path to a texture that replaces imported
+        materials. Omit it to keep embedded GLB or referenced OBJ materials.
+    :param normalMapPath: Optional normal map used with ``customTexturePath``.
+    :param shader: OBJ material shader. Use ``-1`` (default) or ``0`` for Unity
+        Standard (Specular setup), or ``1`` for Unity Standard.
+    :param color: Optional list of four RGBA integers from 0 to 255 to override
+        the material's base color.
+    :raises ValueError: If the body list is empty or the shader is outside the range
+        from ``-1`` to ``1``.
+    :return: ``None``. The model assignment is added to the visualization settings.
     """
     global firstSpacecraftName
     vizElement = vizInterface.CustomModel()

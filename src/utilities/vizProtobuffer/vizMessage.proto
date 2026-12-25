@@ -254,15 +254,15 @@ message VizMessage{
 
     message CustomModel{
         // ALL FIELDS CHECKED ONLY IN FIRST MESSAGE, ONLY NEEDED IF A CUSTOM MODEL IS BEING APPLIED
-        string modelPath = 1;                  // Path to model obj -OR- "CUBE", "CYLINDER", "CAPSULE", or "SPHERE" to use a primitive shape or "HI_DEF_SPHERE" to use the high vertex count icosphere
+        string modelPath = 1;                  // GLB or OBJ path, or a primitive name such as CUBE, CYLINDER, CAPSULE, SPHERE or HI_DEF_SPHERE
         repeated string simBodiesToModify = 2; // Which bodies in scene to replace with this model, use "ALL_SPACECRAFT" in the first string to apply custom model to all spacecraft in simulation
         repeated double offset = 3;            // meters
         repeated double rotation = 4;          // degrees, euler rotation about x, y, z axes in spacecraft CS
         repeated double scale = 5;             // desired model scale in x, y, z in spacecraft CS
-        string customTexturePath = 6;          // (Optional) Path to texture to apply to model (note that a custom model's .mtl will be automatically imported with its textures during custom model import)
-        string normalMapPath = 7;              // (Optional) Path to the normal map for the customTexture
-        int32 shader = 8;                      // (Optional) Value of -1 (protobuffer default) or 0 to use the viz default: Unity Specular Standard Shader, 1 for Unity Standard Shader
-        repeated int32 color = 9;              // (Optional) Send desired RGBA as values between 0 and 255, default is gray, and will be applied to the albedo color setting
+        string customTexturePath = 6;          // Optional replacement texture. Leave empty to keep imported materials.
+        string normalMapPath = 7;              // Optional normal map used with customTexturePath
+        int32 shader = 8;                      // OBJ materials use Unity Standard (Specular setup) for -1 or 0 and Unity Standard for 1
+        repeated int32 color = 9;              // Optional base color override, with RGBA components from 0 to 255
     }
 
     message LiveVizSettingsPb{
