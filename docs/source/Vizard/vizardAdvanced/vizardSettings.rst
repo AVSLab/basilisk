@@ -224,25 +224,25 @@ default setting for that behavior.
       - (-1,0,1)
       - Flag to force Vizard to initialize in spacecraft-view on start up (1). Value of -1 or 0 (protobuffer default)
         to use viz default.
-    * - ``spacecraftSizeMultiplier``
-      - double
-      - Absolute display scale for spacecraft in Planet View only. The factory default is ``5.0``.
+    * - ``spacecraftPlanetViewSizeFactor``
+      - float or ``None``
+      - Size of spacecraft in Planet View relative to the factory size.
         See :ref:`vizardSizeMultipliers`.
     * - ``scViewToPlanetViewBoundaryMultiplier``
       - int
       - Multiplier x 1000m to set the boundary at which the spacecraft local view transitions to planet view.
         Valid range from 1 to 10 or 0 to use viz default.
-    * - ``spacecraftHelioViewSizeMultiplier``
-      - double
-      - Absolute display scale for spacecraft in Solar System View. The factory default is ``5.0``.
+    * - ``spacecraftHelioViewSizeFactor``
+      - float or ``None``
+      - Size of spacecraft in Solar System View relative to the factory size.
         See :ref:`vizardSizeMultipliers`.
     * - ``planetViewToHelioViewBoundaryMultiplier``
       - int
       - Multiplier x (10000 * current planet local scale) at which the planet view transitions to the solar
         system view. Valid range from 1 to 10 or 0 to use viz default.
-    * - ``celestialBodyHelioViewSizeMultiplier``
-      - double
-      - Absolute display scale for celestial bodies in Solar System View. The factory default is ``10.0``.
+    * - ``celestialBodyHelioViewSizeFactor``
+      - float or ``None``
+      - Size of celestial bodies in Solar System View relative to the factory size.
         See :ref:`vizardSizeMultipliers`.
     * - ``spacecraftOrbitLineWidth``
       - double
@@ -515,26 +515,57 @@ Heliocentric Shadow Limit**.
 
 .. _vizardSizeMultipliers:
 
-Model Size Multipliers
-~~~~~~~~~~~~~~~~~~~~~~
+Model Size Factors
+~~~~~~~~~~~~~~~~~~
 
-Each positive size multiplier sets the display scale directly, overriding any saved
-preference for that object type and view. For example, the factory scale for
-spacecraft in Planet View is ``5.0``. Setting ``viz.settings.spacecraftSizeMultiplier = 2.0``
-therefore displays the model at 40% of its factory size at the same zoom.
-
-To keep the user's saved Vizard scale, omit the setting or use zero or any negative
-value. Basilisk defaults to ``-1`` for all three settings. If the user has no saved
-preference, Vizard uses the factory default for that view.
-
-To double each model's size relative to its factory setting, use the following values.
-These settings leave Spacecraft View unchanged.
+To make spacecraft twice as large in Planet View, set
+``viz.settings.spacecraftPlanetViewSizeFactor = 2.0``. At the same zoom,
+``0.5`` halves the factory size and ``1.0`` selects the factory size.
+Each control applies to one view and object type. ``Helio`` means Solar
+System View. Spacecraft View and sprite sizes stay unchanged.
 
 .. code-block:: python
 
-    viz.settings.spacecraftSizeMultiplier = 10.0  # [-] Planet View
-    viz.settings.spacecraftHelioViewSizeMultiplier = 10.0  # [-] Solar System View
-    viz.settings.celestialBodyHelioViewSizeMultiplier = 20.0  # [-] Solar System View
+    viz.settings.spacecraftPlanetViewSizeFactor = 2.0  # [-] Double the spacecraft in Planet View
+    viz.settings.spacecraftHelioViewSizeFactor = 1.0  # [-] Factory size in Solar System View
+    viz.settings.celestialBodyHelioViewSizeFactor = 0.5  # [-] Half-size bodies in Solar System View
+
+**Saved preferences.** Omit a factor or assign ``None`` to use the viewer's
+saved preference. For example, if someone saved ``1.5``, omitting the factor
+keeps that size. An explicit ``1.0`` shows the factory size for this scenario
+and leaves the saved ``1.5`` intact. Without a saved preference Vizard uses
+the factory size. A factor must be a positive, finite number in Vizard's
+display range. Invalid values raise ``ValueError``.
+
+Try :ref:`scenarioOrbitLineVisibility` and change **Spacecraft in Planet View**
+under **File > Settings > General > Model Size**. Compare the two 3D imagers
+with the gray markers.
+
+**Existing scripts and recordings.** The older fields store absolute
+scales. Both names read and write the same value, so use one name per
+setting. To convert an old value to a factor, divide it by the factory scale.
+
+.. list-table::
+    :header-rows: 1
+
+    * - Absolute field on ``viz.settings``
+      - Factory scale
+      - Relative property on ``viz.settings``
+    * - ``spacecraftSizeMultiplier``
+      - ``5.0``
+      - ``spacecraftPlanetViewSizeFactor``
+    * - ``spacecraftHelioViewSizeMultiplier``
+      - ``5.0``
+      - ``spacecraftHelioViewSizeFactor``
+    * - ``celestialBodyHelioViewSizeMultiplier``
+      - ``10.0``
+      - ``celestialBodyHelioViewSizeFactor``
+
+For example, ``spacecraftSizeMultiplier = 2.0`` still means ``2.0 / 5.0``,
+or 40% of the factory size. The new factor ``2.0`` sends an absolute scale
+of ``10.0``. Assigning ``None`` to a factor sends ``-1``. If a legacy
+scale is zero, negative, nonfinite or outside Vizard's display range,
+the factor reads as ``None`` and Vizard keeps the saved preference.
 
 Setting Actuator GUI Options
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~

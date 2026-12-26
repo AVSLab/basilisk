@@ -65,6 +65,10 @@ from Basilisk.utilities import vizSupport
 
 viz = vizInterface.VizInterface()
 viz.scData.push_back(vizInterface.VizSpacecraftData())
+viz.settings.spacecraftPlanetViewSizeFactor = 2.0  # [-]
+assert viz.settings.spacecraftSizeMultiplier == 10.0  # [-]
+viz.settings.spacecraftSizeMultiplier = 2.0  # [-]
+assert viz.settings.spacecraftPlanetViewSizeFactor == 0.4  # [-]
 viz.settings.defaultSpacecraftSprite = vizSupport.setSprite("CIRCLE", "gray", size=1)
 viz.scData[0].spacecraftSprite = vizSupport.setSprite("SQUARE", "blue", size=4)
 viz.scData[0].alwaysShowAsSprite = True
@@ -104,7 +108,7 @@ def test_data_file_to_viz_viz_interface_import_order(import_statement):
     **Validation Test Description**
 
     This test starts a fresh Python interpreter for each import order and
-    verifies that sprite styles and the per-spacecraft sprite flag survive
+    verifies that model size factors, sprite styles and the per-spacecraft sprite flag survive
     assignment through either proxy. It also checks that the shared
     ``ThrClusterMap`` vector wrappers can consume objects created by either module.
 

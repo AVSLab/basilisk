@@ -1,0 +1,1 @@
+- Set :ref:`Vizard model sizes <vizardSizeMultipliers>` with ``spacecraftPlanetViewSizeFactor``, ``spacecraftHelioViewSizeFactor`` and ``celestialBodyHelioViewSizeFactor`` on ``viz.settings``. Use ``2.0`` to double the factory size or ``None`` to keep the viewer's preference. Existing absolute scale fields remain supported.

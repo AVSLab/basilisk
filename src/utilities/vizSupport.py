@@ -1847,6 +1847,11 @@ def enableUnityVisualization(
     Set ``viz.scData[0].alwaysShowAsSprite = True`` to keep that spacecraft
     :ref:`visible as a sprite <vizardAlwaysShowAsSprite>` at all desktop zoom levels.
 
+    To double the size of spacecraft models in Planet View, set
+    ``viz.settings.spacecraftPlanetViewSizeFactor = 2.0``. Leave the factor
+    unset to keep the user's preference. See :ref:`vizardSizeMultipliers`
+    for the Solar System View controls and examples.
+
     Parameters
     ----------
     scSim:

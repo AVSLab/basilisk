@@ -68,6 +68,7 @@ namespace std {
 %include "vizInterface.h"
 %include "simulation/vizard/_GeneralModuleFiles/vizStructures.h"
 %include "simulation/vizard/_GeneralModuleFiles/vizSpriteProperties.swg"
+%include "simulation/vizard/_GeneralModuleFiles/vizSizeFactors.swg"
 
 // Dan Padilha: Include the reactionWheelSupport to ensure that SWIG knows about the
 // RWModels enum, and can correctly interpret it as an integer and destroy it

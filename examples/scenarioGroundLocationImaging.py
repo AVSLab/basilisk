@@ -471,7 +471,7 @@ def run(show_plots):
             range=2000.0 * 1000,  # meters
         )
 
-        viz.settings.spacecraftSizeMultiplier = 1.5
+        viz.settings.spacecraftPlanetViewSizeFactor = 0.3  # [-] 30% of the factory model size
         viz.settings.showLocationCommLines = 1
         viz.settings.showLocationCones = 1
         viz.settings.showLocationLabels = 1
