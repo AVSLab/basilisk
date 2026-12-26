@@ -222,13 +222,113 @@ def test_ellipsoid_lighting(tmp_path):
     assert frames[0].spacecraft[0] == frames[-1].spacecraft[0]
 
 
-def test_location_link_activity(tmp_path, monkeypatch):
+def test_dynamic_labels(tmp_path):
+    """Record overrides, labels and explicit clearing without changing object identities.
+
+    :param tmp_path: Directory for the test recording.
+    """
+    output = tmp_path / "labels.bin"
+    state = messaging.SCStatesMsg().write(messaging.SCStatesMsgPayload())
+    viz = vizInterface.VizInterface()
+    viz.saveFile = True
+    viz.protoFilename = str(output)
+    craft = vizInterface.VizSpacecraftData()
+    craft.spacecraftName = "SDA_4"
+    craft.scStateInMsg.subscribeTo(state)
+    sensor = vizInterface.GenericSensor()
+    sensor.r_SB_B = [0.0, 0.0, 0.0]  # [m]
+    sensor.normalVector = [1.0, 0.0, 0.0]  # [-]
+    sensor.fieldOfView.push_back(0.1)  # [rad]
+    craft.genericSensorList = vizInterface.GenericSensorVector([sensor])
+    viz.scData.push_back(craft)
+    vizSupport.addLocation(viz, "A", "earth", r_GP_P=[1.0, 0, 0], label="Ready", showLabel=1)  # [m]
+    other = vizInterface.VizInterface()
+    vizSupport.addLocation(other, "A", "mars", r_GP_P=[0, 1.0, 0], showLabel=-1)  # [m]
+    viz.Reset(0)
+    step = macros.sec2nano(1.0)  # [ns]
+    viz.UpdateState(step)
+    sc = viz.scData[0]
+    sc.displayLabel = "Observer"
+    sc.statusText = "RW friction"
+    sc.statusColor = vizSupport.toRGBA255("orange")
+    sc.showLabel = 1
+    sensor.label = "Monitoring"
+    sensor.showLabel = -1
+    vizSupport.changeLocation(viz, "A", label="Tracking")
+    viz.UpdateState(2 * step)
+    sc.statusText = sc.displayLabel = sensor.label = ""
+    sc.showLabel = sensor.showLabel = 0
+    vizSupport.changeLocation(viz, "A", label="", showLabel=0)
+    viz.UpdateState(3 * step)
+    del sc, viz
+    first, active, cleared = read_protobuf_messages(output)
+    assert first.spacecraft[0] == cleared.spacecraft[0]
+    sample = active.spacecraft[0]
+    assert sample.spacecraftName == "SDA_4" and sample.displayLabel == "Observer"
+    assert sample.statusText == "RW friction" and sample.showLabel == 1
+    assert sample.statusColor == bytes([255, 165, 0, 255])
+    assert sample.genericSensors[0].label == "Monitoring" and sample.genericSensors[0].showLabel == -1
+    assert cleared.spacecraft[0].genericSensors[0].HasField("label")
+    for frame, label, flag in [(first, "Ready", 1), (active, "Tracking", 1), (cleared, "", 0)]:
+        station = frame.locations[0]
+        assert station.stationName == "A" and station.parentBodyName == "earth"
+        assert station.HasField("label") and station.label == label
+        assert station.HasField("showLabel") and station.showLabel == flag
+
+
+def test_location_label_visibility_overrides():
+    """Reject invalid flags and preserve the previous label when only visibility changes."""
+    viz = vizInterface.VizInterface()
+    with pytest.raises(ValueError, match="must be -1, 0, or 1"):
+        vizSupport.addLocation(viz, "Station", "earth", r_GP_P=[1, 0, 0], showLabel=2)  # [m]
+    assert not viz.locations
+    vizSupport.addLocation(viz, "Station", "earth", r_GP_P=[1, 0, 0], label="Ready", showLabel=-1)  # [m]
+    with pytest.raises(ValueError, match="must be -1, 0, or 1"):
+        vizSupport.changeLocation(viz, "Station", label="Rejected", showLabel=-2)
+    vizSupport.changeLocation(viz, "Station", showLabel=1)
+    assert len(viz.locations) == 2
+    assert viz.locations[0].showLabel == -1 and viz.locations[1].showLabel == 1
+    assert viz.locations[1].label == "Ready"
+
+
+@pytest.mark.parametrize("field", ["spacecraft", "location", "sensor", "color"])
+def test_invalid_dynamic_labels(tmp_path, field):
+    """Stop on invalid native visibility flags and color channels.
+
+    :param tmp_path: Directory for the test recording.
+    :param field: Label setting to invalidate.
+    """
+    state = messaging.SCStatesMsg().write(messaging.SCStatesMsgPayload())
+    viz = vizInterface.VizInterface()
+    viz.saveFile = True
+    viz.protoFilename = str(tmp_path / "invalid.bin")
+    craft = vizInterface.VizSpacecraftData()
+    craft.scStateInMsg.subscribeTo(state)
+    if field == "color":
+        craft.statusText = "Fault"
+        craft.statusColor = [255, -1, 0, 255]
+    elif field == "location":
+        vizSupport.addLocation(viz, "A", "earth", r_GP_P=[1, 0, 0])  # [m]
+        viz.locations[0].showLabel = 2
+    elif field == "sensor":
+        sensor = vizInterface.GenericSensor()
+        sensor.r_SB_B = [0, 0, 0]  # [m]
+        sensor.normalVector = [1, 0, 0]  # [-]
+        sensor.showLabel = -2
+        craft.genericSensorList = vizInterface.GenericSensorVector([sensor])
+    else:
+        craft.showLabel = 2
+    viz.scData.push_back(craft)
+    viz.Reset(0)
+    with pytest.raises(bskLogging.BasiliskError, match="showLabel|RGBA channel"):
+        viz.UpdateState(macros.sec2nano(1.0))  # [ns]
+
+
+def test_location_link_activity(tmp_path):
     """Check direction, overlap, message ownership and the transition back to idle.
 
     :param tmp_path: Directory for the test recording.
-    :param monkeypatch: Keep location declarations local to this test.
     """
-    monkeypatch.setattr(vizSupport, "locationDict", {})
     output = tmp_path / "links.bin"
     state = messaging.SCStatesMsg().write(messaging.SCStatesMsgPayload())
     viz = vizInterface.VizInterface()
@@ -275,13 +375,11 @@ def test_location_link_activity(tmp_path, monkeypatch):
         assert "showLocationCommLines" not in [field.name for field, _ in legacy.ListFields()]
 
 
-def test_location_link_after_station_updates(tmp_path, monkeypatch):
+def test_location_link_after_station_updates(tmp_path):
     """Resolve station identity independently of pending updates and other simulations.
 
     :param tmp_path: Directory for the test recording.
-    :param monkeypatch: Isolate the legacy station dictionary.
     """
-    monkeypatch.setattr(vizSupport, "locationDict", {})
     viz = vizInterface.VizInterface()
     viz.saveFile = True
     output = tmp_path / "late-link.bin"
@@ -320,12 +418,8 @@ def test_location_link_after_station_updates(tmp_path, monkeypatch):
     ]
 
 
-def test_location_link_validation(monkeypatch):
-    """Reject ambiguous links, invalid indices, colors and states.
-
-    :param monkeypatch: Isolate the station registry.
-    """
-    monkeypatch.setattr(vizSupport, "locationDict", {})
+def test_location_link_validation():
+    """Reject ambiguous links, invalid indices, colors and states."""
     viz = vizInterface.VizInterface()
     viz.scData.push_back(vizInterface.VizSpacecraftData())
     vizSupport.addLocation(viz, "North", "earth", r_GP_P=[1.0, 0, 0])  # [m]
@@ -346,15 +440,13 @@ def test_location_link_validation(monkeypatch):
 
 
 @pytest.mark.parametrize("mode, activity", [(-2, 0), (3, 0), (1, -1), (2, 4)])
-def test_invalid_native_location_link(tmp_path, monkeypatch, mode, activity):
+def test_invalid_native_location_link(tmp_path, mode, activity):
     """Reject out-of-range values changed after link registration.
 
     :param tmp_path: Private output directory.
-    :param monkeypatch: Isolate the station registry.
     :param mode: Per-spacecraft visibility choice.
     :param activity: Manual activity value.
     """
-    monkeypatch.setattr(vizSupport, "locationDict", {})
     state = messaging.SCStatesMsg().write(messaging.SCStatesMsgPayload())
     viz = vizInterface.VizInterface()
     viz.saveFile = True

@@ -69,7 +69,8 @@ default setting for that behavior.
       - Flag to show (1) or hide (-1) the coordinate system labels. Value of 0 (protobuffer default) to use viz default.
     * - ``showSpacecraftLabels``
       - (-1,0,1)
-      - Flag to show (1) or hide (-1) the spacecraft labels. Value of 0 (protobuffer default) to use viz default.
+      - Show (1) or hide (-1) spacecraft labels. Zero uses the Vizard default.
+        See :ref:`vizardDynamicLabels` for individual overrides.
     * - ``showCameraLabels``
       - (-1,0,1)
       - Flag to show (1) or hide (-1) the camera labels. Value of 0 (protobuffer default) to use viz default.
@@ -1129,6 +1130,69 @@ For a width comparison, record ``run(showModels=True)``. The observer and
 Target 1 cycle through 1, 2 and 4 pixels, then off, at 15-second intervals.
 
 
+.. _vizardDynamicLabels:
+
+Showing Live Labels on Selected Objects
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+In Vizard 2.5 you can keep a large scene quiet and label only the objects
+that need attention. Set the group defaults once, then update individual
+objects before the next simulation step. For example, to flag the fourth
+spacecraft during a fault, use::
+
+    viz.settings.showSpacecraftLabels = -1
+    viz.settings.showLocationLabels = -1
+    sc = viz.scData[3]
+    sc.showLabel = 1
+    sc.statusText = "RW friction"
+    sc.statusColor = vizSupport.toRGBA255("orange")
+
+After the fault clears, remove the second line and return to the group setting::
+
+    sc.statusText = ""
+    sc.showLabel = 0
+
+**Which labels appear?**
+
+Use ``showLabel`` on a spacecraft, a location or a generic sensor.
+
+* ``0`` (default) follows the corresponding group in Vizard's Labels panel.
+* ``1`` shows this label even when its group is off.
+* ``-1`` hides this label even when its group is on.
+
+The object must still be visible. For example, a station on the far side of
+Earth stays hidden. A sensor label follows its HUD and disappears when the
+spacecraft becomes a sprite.
+
+**What text appears?**
+
+* A spacecraft shows ``spacecraftName`` unless you set ``sc.displayLabel`` to
+  another title. Use ``sc.displayLabel = ""`` to restore the name. The camera,
+  menus and links always use the original name. ``statusText`` adds a second
+  line under the title in both sprite and model views. Its default color is
+  white. For a battery reading, use ``sc.statusText = f"Battery {percent:.0f}%"``.
+* For a location, use ``showLabel`` and ``label`` in ``vizSupport.addLocation``
+  or ``vizSupport.changeLocation``. Omitting an argument to ``changeLocation``
+  retains its current value. For example, ``vizSupport.changeLocation(viz,
+  "Site 17", label="Tracking", showLabel=1)`` changes one station.
+  Use ``label=""`` to return to its station name.
+* On a generic sensor, set ``sensor.showLabel = 1`` and change ``sensor.label``
+  during the simulation. An empty string restores the generated sensor name.
+
+Text is plain text. Recordings preserve changes when you seek or rewind.
+See :ref:`scenarioDynamicLabels` for a six-spacecraft example with 6,000 ground targets.
+
+**Changing labels during playback**
+
+On the desktop, hover over a marker to identify it when the group is off.
+Right-click the marker or spacecraft model. If the spacecraft has generic
+sensors, click the menu heading to cycle through them. Choose **Always show**,
+**Always hide** or **Follow group** to override scripted visibility for that
+object. **Use script** resumes the rule at the current playback time.
+A viewer override affects visibility only. The script can still update the text.
+Hover does not reveal labels explicitly hidden by the script or viewer.
+
+
 .. _vizardSpriteStyles:
 
 Specifying the Spacecraft Sprite Representation
@@ -1368,7 +1432,12 @@ The following table lists all required and optional arguments that can be provid
       - string
       -
       - No
-      - string to display on location label, if empty, then stationName is used. Send "NOLABEL" to delete label
+      - Display text. Empty restores ``stationName``. Legacy ``"NOLABEL"`` suppresses text.
+    * - ``showLabel``
+      - (-1,0,1)
+      -
+      - No
+      - Hide, follow the group or show this label. See :ref:`vizardDynamicLabels`.
 
 To change the location information on the fly use the ``changeLocation()`` method also defined in ``vizSupport.py``.
 This method accepts the same arguments as ``addLocation()`` shown in the table above.
@@ -1512,7 +1581,12 @@ The full list of required and optional generic sensor parameters are provided in
       - string
       -
       - No
-      - string to display on sensor label
+      - Live sensor text. Empty restores the generated name.
+    * - ``showLabel``
+      - (-1,0,1)
+      -
+      - No
+      - Hide, follow the group or show this label. See :ref:`vizardDynamicLabels`.
     * - ``color``
       - vector<int>
       -

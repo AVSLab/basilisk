@@ -86,6 +86,14 @@ std::string rgbaBytes(const Channels& channels, BSKLogger& logger)
     return bytes;
 }
 
+int labelVisibility(int value, BSKLogger& logger)
+{
+    if (value < -1 || value > 1) {
+        logger.bskLog(BSK_ERROR, "vizInterface: showLabel must be -1, 0 or 1, received %d.", value);
+    }
+    return value;
+}
+
 // Use the same spacecraft-relative data flow convention for antenna pulses and station links.
 int dataActivity(std::vector<ReadFunctor<DataNodeUsageMsgPayload>>& inputs)
 {
@@ -1280,6 +1288,7 @@ try {
         glp->set_markerscale(glIt->markerScale);
         glp->set_ishidden(glIt->isHidden);
         glp->set_label(glIt->label);
+        glp->set_showlabel(labelVisibility(glIt->showLabel, this->bskLogger));
     }
     this->locations.clear(); // Locations should only send to Vizard once
 
@@ -1315,6 +1324,12 @@ try {
 
             /* Write the SC sprite string */
             scp->set_spacecraftsprite(scIt->spacecraftSprite);
+            scp->set_showlabel(labelVisibility(scIt->showLabel, this->bskLogger));
+            scp->set_displaylabel(scIt->displayLabel);
+            scp->set_statustext(scIt->statusText);
+            if (!scIt->statusText.empty()) {
+                scp->set_statuscolor(rgbaBytes(scIt->statusColor, this->bskLogger));
+            }
             writeLocationLinks(*scp, *scIt, this->bskLogger);
 
             // A late broadcast subscriber needs a complete snapshot at each setup.
@@ -1410,6 +1425,7 @@ try {
                 gs->set_ishidden(scIt->genericSensorList[idx]->isHidden);
                 gs->set_size(scIt->genericSensorList[idx]->size);
                 gs->set_label(scIt->genericSensorList[idx]->label);
+                gs->set_showlabel(labelVisibility(scIt->genericSensorList[idx]->showLabel, this->bskLogger));
                 for (uint64_t j = 0; j < scIt->genericSensorList[idx]->color.size(); j++) {
                     gs->add_color(scIt->genericSensorList[idx]->color[j]);
                 }
