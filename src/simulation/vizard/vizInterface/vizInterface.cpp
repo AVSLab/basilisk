@@ -73,7 +73,8 @@ bool sameStyle(const VizSpriteStyleMsgPayload& a, const VizSpriteStyleMsgPayload
            std::equal(std::begin(a.edgeColor), std::end(a.edgeColor), b.edgeColor);
 }
 
-std::string rgbaBytes(const int (&channels)[4], BSKLogger& logger)
+template<typename Channels>
+std::string rgbaBytes(const Channels& channels, BSKLogger& logger)
 {
     std::string bytes;
     for (int channel : channels) {
@@ -83,6 +84,57 @@ std::string rgbaBytes(const int (&channels)[4], BSKLogger& logger)
         bytes.push_back(static_cast<char>(channel));
     }
     return bytes;
+}
+
+// Use the same spacecraft-relative data flow convention for antenna pulses and station links.
+int dataActivity(std::vector<ReadFunctor<DataNodeUsageMsgPayload>>& inputs)
+{
+    int state = 0;
+    for (auto& input : inputs) {
+        if (input.isLinked() && input.isWritten()) {
+            const double rate = input().baudRate; // [bit/s]
+            if (rate < 0.0) {
+                state |= 1;
+            } else if (rate > 0.0) {
+                state |= 2;
+            }
+        }
+    }
+    return state;
+}
+
+void writeLocationLinks(vizProtobufferMessage::VizMessage::Spacecraft& output,
+                        const VizSpacecraftData& spacecraft,
+                        BSKLogger& logger)
+{
+    const int mode = spacecraft.showLocationCommLines;
+    if (mode < -1 || mode > 2) {
+        logger.bskLog(BSK_ERROR, "vizInterface: invalid spacecraft showLocationCommLines %d.", mode);
+    }
+    output.set_showlocationcommlines(mode);
+    for (auto* link : spacecraft.locationLinks) {
+        if (!link || link->stationName.empty()) {
+            logger.bskError("vizInterface: location link needs a station name.");
+        }
+        const int state = link->dataNodeInMsgs.empty() ? link->state : dataActivity(link->dataNodeInMsgs);
+        if (state < 0 || state > 3) {
+            logger.bskLog(BSK_ERROR, "vizInterface: invalid location link state %d.", state);
+        }
+        // Each frame stands alone for seeking and late joins. Idle costs no bytes.
+        if (state == 0 || mode == -1) {
+            continue;
+        }
+        auto* active = output.add_locationlinks();
+        active->set_stationname(link->stationName);
+        active->set_state(state);
+        const auto& color = state == 1 ? link->downlinkColor : state == 2 ? link->uplinkColor : link->duplexColor;
+        if (!color.empty()) {
+            if (color.size() != 4) {
+                logger.bskError("vizInterface: location link colors need four RGBA channels.");
+            }
+            active->set_color(rgbaBytes(color, logger));
+        }
+    }
 }
 
 bool sameOutline(const VizModelOutlineMsgPayload& a, const VizModelOutlineMsgPayload& b)
@@ -703,30 +755,9 @@ void VizInterface::ReadBSKMessages()
         }
 
         /* read in transceiver state values */
-        {
-            for (size_t idx = 0; idx < (size_t)scIt->transceiverList.size(); idx++) {
-                if (scIt->transceiverList[idx]->transceiverStateInMsgs.size() > 0) {
-                    scIt->transceiverList[idx]->transceiverState = 0;
-                    for (size_t idxTr = 0; idxTr < (size_t)scIt->transceiverList[idx]->transceiverStateInMsgs.size();
-                         idxTr++) {
-                        if (scIt->transceiverList[idx]->transceiverStateInMsgs[idxTr].isLinked()) {
-                            DataNodeUsageMsgPayload stateMsgBuffer;
-                            stateMsgBuffer = scIt->transceiverList[idx]->transceiverStateInMsgs[idxTr]();
-                            if (scIt->transceiverList[idx]->transceiverStateInMsgs[idxTr].isWritten()) {
-                                /* state 0->off, 1->sending, 2->receiving, 3->sending and receiving */
-                                if (stateMsgBuffer.baudRate < 0.0) {
-                                    /* sending data */
-                                    scIt->transceiverList[idx]->transceiverState =
-                                        scIt->transceiverList[idx]->transceiverState | 1;
-                                } else if (stateMsgBuffer.baudRate > 0.0) {
-                                    /* receiving data */
-                                    scIt->transceiverList[idx]->transceiverState =
-                                        scIt->transceiverList[idx]->transceiverState | 2;
-                                }
-                            }
-                        }
-                    }
-                }
+        for (auto* transceiver : scIt->transceiverList) {
+            if (!transceiver->transceiverStateInMsgs.empty()) {
+                transceiver->transceiverState = dataActivity(transceiver->transceiverStateInMsgs);
             }
         }
 
@@ -1284,6 +1315,7 @@ try {
 
             /* Write the SC sprite string */
             scp->set_spacecraftsprite(scIt->spacecraftSprite);
+            writeLocationLinks(*scp, *scIt, this->bskLogger);
 
             // A late broadcast subscriber needs a complete snapshot at each setup.
             // Headless camera exposures can skip intervening recorded frames.

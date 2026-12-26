@@ -1,0 +1,1 @@
+- Added :ref:`per-spacecraft station line settings <vizardLocationLinks>` and ``vizSupport.addLocationLink`` for Vizard 2.5, with a :ref:`two-station example <scenarioLocationLinks>`.

@@ -363,6 +363,20 @@ typedef struct
                                 //!< then this is set from the message
 } Transceiver;
 
+/*! Activity between one spacecraft and one named Vizard location. */
+typedef struct
+    //@cond DOXYGEN_IGNORE
+    VizLocationLink
+//@endcond
+{
+    std::string stationName; //!< Unique name supplied to addLocation.
+    int32_t state = 0;       //!< Manual activity: idle (0), send (1), receive (2), both (3).
+    std::vector<ReadFunctor<DataNodeUsageMsgPayload>> dataNodeInMsgs; //!< Optional sources overriding manual activity.
+    std::vector<int> downlinkColor;                                   //!< Optional RGBA channels for sending.
+    std::vector<int> uplinkColor;                                     //!< Optional RGBA channels for receiving.
+    std::vector<int> duplexColor; //!< Optional RGBA channels for simultaneous activity.
+} VizLocationLink;
+
 /*! Defines a data structure for the spacecraft state messages and ID's.
  */
 typedef struct
@@ -393,7 +407,9 @@ typedef struct
 
     std::vector<GenericSensor*> genericSensorList; //!< (Optional) Vector of generic sensor configuration info
 
-    std::vector<Transceiver*> transceiverList; //!< (Optional) Vector of transceiver configuration info
+    int32_t showLocationCommLines = 0; //!< Hide (-1), inherit (0), show access (1), or show active links only (2).
+    std::vector<VizLocationLink*> locationLinks; //!< Activity by station for this spacecraft.
+    std::vector<Transceiver*> transceiverList;   //!< (Optional) Vector of transceiver configuration info
 
     std::vector<GenericStorage*> genericStorageList; //!< (Optional) Vector of generic storage configuration info
 

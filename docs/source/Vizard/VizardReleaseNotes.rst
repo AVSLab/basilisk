@@ -24,6 +24,10 @@ Release Notes
 
 **Version 2.5.0 (public beta)**
 
+- :ref:`Station communication lines <vizardLocationLinks>` can show access or
+  active transfers for individual spacecraft. Color indicates downlink,
+  uplink or simultaneous traffic at the named station.
+
 - :ref:`3D spacecraft outlines <vizardModelOutlines>` can highlight built-in and
   imported models. Set the color, width and blink rate from Basilisk or follow
   the spacecraft's sprite edge as the view changes.
