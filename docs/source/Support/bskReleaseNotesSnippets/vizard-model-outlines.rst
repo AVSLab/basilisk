@@ -1,0 +1,1 @@
+- Added :ref:`3D spacecraft outlines <vizardModelOutlines>` for Vizard 2.5 with live updates, optional sprite edge matching and a :ref:`demonstration <scenarioSpriteObservation>`.

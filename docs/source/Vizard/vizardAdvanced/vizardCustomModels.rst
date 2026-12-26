@@ -7,6 +7,10 @@ Choose **File > Import Model** to try a model in Vizard. To load it every time
 you run a scenario, use ``vizSupport.createCustomModel()``. Both methods
 accept **GLB** and **OBJ** files without installing the Unity Editor.
 
+To highlight a model while preserving its materials, set
+``outlineColor="springgreen"`` in ``createCustomModel()``. See
+:ref:`vizardModelOutlines` for widths, blinking and live updates.
+
 .. figure:: /_images/static/vizard-meshsat-assembly.png
    :alt: MeshSat with a white spacecraft bus connected to a four-panel solar wing.
    :width: 100%
