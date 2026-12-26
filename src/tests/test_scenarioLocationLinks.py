@@ -39,7 +39,6 @@ def test_scenarioLocationLinks(tmp_path, monkeypatch):
     """
     output = tmp_path / "links.bin"
     if hasBuildFeature("vizInterface"):
-        monkeypatch.setattr(demo.vizSupport, "locationDict", {})
         enable = demo.vizSupport.enableUnityVisualization
 
         def record(*args, **kwargs):

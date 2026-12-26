@@ -284,9 +284,6 @@ def fixedframe2lla(r_GP_P, radEquator, radRatio):
     return lla_GP
 
 
-locationDict = {}
-
-
 def addLocationLink(viz, spacecraftIndex, stationName, dataNodeInMsg=None, *, state=0,
                     downlinkColor=None, uplinkColor=None, duplexColor=None):
     """Associate activity with one spacecraft and one previously added location.
@@ -353,7 +350,8 @@ def addLocation(
     range=None,
     markerScale=None,
     isHidden=None,
-    label=None
+    label=None,
+    showLabel: int = 0
 ):
     """
     This method creates a Location instance on a parent body.
@@ -386,9 +384,12 @@ def addLocation(
     isHidden: bool
         True to hide Location, false to show (vizDefault)
     label: string
-        string to display on location label, if empty, then stationName is used. Send "NOLABEL" to delete label
+        Display text. An empty string uses the station name. Legacy ``NOLABEL`` suppresses text.
+    showLabel: int
+        Use 1 to show, -1 to hide, or 0 to follow the location label group.
     """
     vizElement = vizInterface.LocationPbMsg()
+    vizElement.showLabel = assert_trinary(showLabel)
 
     # Set location
     if r_GP_P is None == lla_GP is None:  # xor
@@ -440,9 +441,10 @@ def addLocation(
     # Track declarations separately for each simulation, including after the first frame.
     if not hasattr(viz, "_stationNameCounts"):
         object.__setattr__(viz, "_stationNameCounts", {})
+        object.__setattr__(viz, "_locationDefinitions", {})
     names = viz._stationNameCounts
     names[stationName] = names.get(stationName, 0) + 1
-    locationDict[vizElement.stationName] = vizElement
+    viz._locationDefinitions[stationName] = vizElement
     viz.locations.append(vizElement)
 
     return
@@ -460,27 +462,28 @@ def changeLocation(
         range: Optional[float] = None,
         markerScale: Optional[float] = None,
         isHidden: Optional[bool] = None,
-        label: Optional[str] = None
+        label: Optional[str] = None,
+        showLabel: Optional[int] = None
 ):
     """
-    This method changes the information of a Location instance.
+    Update an existing location before the next visualization frame.
 
-    :param viz: copy of the vizInterface module
+    Omitted options retain their current values. Use an empty string to clear
+    a custom label without changing the location's identity.
+
+    :param viz: Visualization interface used to add the location.
     :return: void
 
     Keyword Args
     ------------
     stationName: str
-        Location text label
-        Required
+        Exact name passed to ``addLocation``.
     parentBodyName: str
         Name of the parent body P (spacecraft or planet) on which the location G is positioned.
     r_GP_P: 3-element double-list
         Position of G relative to parent body frame P.
-        Required, if lla_GP not provided
     lla_GP: 3-element double-list
         Position of G relative to parent body in lat/lon/alt coordinates.
-        Required, if r_GP_P not provided
     gHat_P: 3-element double-list
         Location normal relative to parent body frame.
     fieldOfView: double
@@ -494,10 +497,15 @@ def changeLocation(
     isHidden: bool
         True to hide Location, false to show (vizDefault)
     label: string
-        string to display on location label, if empty, then stationName is used. Send "NOLABEL" to delete label
+        Display text. An empty string uses the station name. Legacy ``NOLABEL`` suppresses text.
+    showLabel: int
+        Use 1 to show, -1 to hide, or 0 to follow the location label group.
     """
 
-    vizElement = locationDict[stationName]
+    if showLabel is not None:
+        showLabel = assert_trinary(showLabel)
+    definitions = getattr(viz, "_locationDefinitions", {})
+    vizElement = definitions[stationName]
 
     # Set location
     if r_GP_P is not None:
@@ -539,8 +547,10 @@ def changeLocation(
             )
         vizElement.fieldOfView = fieldOfView
 
-    # add this location structure to the vector of locations to be transmitted to Vizard
-    locationDict[stationName] = vizElement
+    if label is not None:
+        vizElement.label = label
+    if showLabel is not None:
+        vizElement.showLabel = showLabel
     viz.locations.append(vizElement)
 
 
