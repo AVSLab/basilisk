@@ -19,19 +19,22 @@
 """Show selected :ref:`orbit lines and ground tracks <vizardLineVisibility>` in Vizard 2.5.
 
 Two imaging satellites orbit Earth with 100 resident space objects (RSOs).
-Only the imagers have orbit lines and ground tracks.
+The imagers use 3D models. The RSOs stay small gray sprites at any zoom
+because each has ``alwaysShowAsSprite = True``. Only the imagers start with
+orbit lines and ground tracks.
 
 1. Uncomment ``saveFile=__file__,`` and run this example. Open
    ``examples/_VizFiles/scenarioOrbitLineVisibility_UnityViz.bin`` in Vizard.
-2. At 10 minutes, the orange square shows an osculating orbit and its ground
-   track. The blue square shows the simulated trajectory and its ground
-   track. The gray circles are the RSOs.
+2. At 10 minutes, Imager 1 shows an orange osculating orbit and its ground
+   track. Imager 2 shows the simulated trajectory and its ground track in blue.
 3. Move the time slider past 15 minutes. The two imagers swap line types.
    Move back to see the original selection.
 4. Pause playback and hover over a gray circle to check the RSO's name.
    Right-click it (or Control-click on macOS) and choose **Osculating orbit** then **Show**.
    Turn the orbit lines off and on under **View**. The selected RSO keeps
    its orbit. Choose **Use script** for that orbit to hide it again.
+5. Double-click a gray circle to focus the camera on it. The RSO stays a
+   sprite even in close-up. Compare it with the 3D model of an imager.
 """
 
 import math
@@ -82,11 +85,14 @@ def run():
             # saveFile=__file__,
         )
         viz.settings.mainCameraTarget = "earth"
-        viz.settings.showSpacecraftAsSprites = 1
+        viz.settings.showSpacecraftAsSprites = -1  # Use 3D models for the imagers.
         viz.settings.showSpacecraftLabels = -1
         viz.settings.defaultSpacecraftSprite = vizSupport.setSprite("CIRCLE", "gray", size=1)
+        for index in range(len(imager_orbits), len(fleet)):
+            viz.scData[index].alwaysShowAsSprite = True
+
         viz.settings.spacecraftOrbitLineWidth = 2.0  # [-]
-        # The 100 RSOs inherit these defaults. Only the two imagers need individual settings.
+        # Only the two imagers opt into the line displays below.
         viz.settings.orbitLinesOn = -1
         viz.settings.trueTrajectoryLinesOn = -1
         viz.settings.showOsculatingGroundTrackLines = -1

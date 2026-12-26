@@ -1844,6 +1844,8 @@ def enableUnityVisualization(
     To show only the first spacecraft's osculating orbit in Vizard 2.5, set
     ``viz.settings.orbitLinesOn = -1`` and ``viz.scData[0].showOsculatingOrbitLine = 1``
     on the returned object. See :ref:`vizardLineVisibility` for all four line types.
+    Set ``viz.scData[0].alwaysShowAsSprite = True`` to keep that spacecraft
+    :ref:`visible as a sprite <vizardAlwaysShowAsSprite>` at all desktop zoom levels.
 
     Parameters
     ----------

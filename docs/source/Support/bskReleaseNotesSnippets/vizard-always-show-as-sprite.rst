@@ -1,0 +1,1 @@
+- Set :ref:`alwaysShowAsSprite <vizardAlwaysShowAsSprite>` on individual spacecraft to keep them as markers at any desktop zoom level in Vizard 2.5. See :ref:`scenarioOrbitLineVisibility` for a mixed fleet of markers and 3D models.

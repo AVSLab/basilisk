@@ -111,6 +111,7 @@ message VizMessage{
         sint32 showTrueTrajectoryLine = 33;
         sint32 showOsculatingGroundTrack = 34;
         sint32 showTrueTrajectoryGroundTrack = 35;
+        bool alwaysShowAsSprite = 36;                 // Current frame. Override fleet and zoom in the desktop view.
     }
 
     message LocationLink {
