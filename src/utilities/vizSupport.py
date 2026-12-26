@@ -91,12 +91,12 @@ class _StyledSprite(str):
     spriteStyle: object
 
 
-def _spriteColor(color, *, allowRgb=False):
+def _rgbaChannels(color, *, allowRgb=False):
     rgba = toRGBA255(color)
     if (len(rgba) != 4 and not (allowRgb and len(rgba) == 3)) or any(
         isinstance(v, bool) or not isinstance(v, (int, np.integer)) for v in rgba
     ):
-        raise ValueError("Sprite and outline colors require four integer RGBA channels in [0, 255].")
+        raise ValueError("Colors require four integer RGBA channels in [0, 255].")
     return [int(v) for v in rgba]
 
 
@@ -120,8 +120,8 @@ def spriteStyle(color="white", *, edgeColor=None, edgeWidth=2.0, fillBlinkHz=0.0
             raise ValueError("Sprite widths and blink rates must be finite and nonnegative.")
     return messaging.VizSpriteStyleMsgPayload(
         size=int(size) if size is not None else 0,  # [-] Zero inherits the global size.
-        fillColor=_spriteColor(color),
-        edgeColor=_spriteColor(edgeColor) if edgeColor is not None else [0, 0, 0, 0],
+        fillColor=_rgbaChannels(color),
+        edgeColor=_rgbaChannels(edgeColor) if edgeColor is not None else [0, 0, 0, 0],
         edgeWidth=edgeWidth if edgeColor is not None else 0.0,  # [px]
         fillBlinkHz=fillBlinkHz,  # [Hz]
         edgeBlinkHz=edgeBlinkHz,  # [Hz]
@@ -146,7 +146,7 @@ def modelOutline(color=None, *, width=2.0, blinkHz=0.0, useSpriteEdge=False):
     if useSpriteEdge and (color is not None or width != 2.0 or blinkHz != 0.0):
         raise ValueError("Use the sprite edge or specify an independent outline.")
     return messaging.VizModelOutlineMsgPayload(
-        color=_spriteColor(color) if color is not None else [0, 0, 0, 0],
+        color=_rgbaChannels(color) if color is not None else [0, 0, 0, 0],
         width=float(width) if color is not None else 0.0,  # [px]
         blinkHz=float(blinkHz) if color is not None else 0.0,  # [Hz]
         useSpriteEdge=int(useSpriteEdge),
@@ -178,7 +178,7 @@ def setSprite(shape, color=None, *, edgeColor=None, edgeWidth=2.0, fillBlinkHz=0
     needsStyle = styled or size is not None
     if color is not None:
         # Preserve the three-channel form accepted by legacy sprite strings.
-        color = _spriteColor(color, allowRgb=not needsStyle)
+        color = _rgbaChannels(color, allowRgb=not needsStyle)
         legacy += " " + " ".join(map(str, color))
     if not needsStyle:
         return legacy
@@ -287,6 +287,60 @@ def fixedframe2lla(r_GP_P, radEquator, radRatio):
 locationDict = {}
 
 
+def addLocationLink(viz, spacecraftIndex, stationName, dataNodeInMsg=None, *, state=0,
+                    downlinkColor=None, uplinkColor=None, duplexColor=None):
+    """Associate activity with one spacecraft and one previously added location.
+
+    :param viz: Visualization interface returned by ``enableUnityVisualization``.
+    :param spacecraftIndex: Zero-based index in ``viz.scData``.
+    :param stationName: Exact name passed to ``addLocation``.
+    :param dataNodeInMsg: A ``DataNodeUsageMsg``, ``DataNodeUsageMsg_C`` or list of
+        these messages for this pair. Negative rates send data, positive rates receive data.
+    :param state: Without messages, use 0 for idle, 1 for downlink, 2 for uplink
+        or 3 for both. Change the returned object's ``state`` during a simulation.
+    :param downlinkColor: Optional color name or list of four RGBA integers in [0, 255].
+    :param uplinkColor: Optional receive color in the same format.
+    :param duplexColor: Optional bidirectional color in the same format.
+    :return: The spacecraft's ``VizLocationLink`` configuration.
+    """
+    if (not isinstance(spacecraftIndex, int) or isinstance(spacecraftIndex, bool)
+            or not 0 <= spacecraftIndex < len(viz.scData)):
+        raise ValueError("spacecraftIndex must identify an entry in viz.scData")
+    if not stationName or getattr(viz, "_stationNameCounts", {}).get(stationName) != 1:
+        raise ValueError("stationName must identify exactly one location added with addLocation")
+    links = viz.scData[spacecraftIndex].locationLinks
+    if any(link.stationName == stationName for link in links):
+        raise ValueError("A link already exists for this spacecraft and station")
+    if not isinstance(state, int) or isinstance(state, bool) or not 0 <= state <= 3:
+        raise ValueError("Location link state must be an integer from 0 through 3")
+    link = vizInterface.VizLocationLink()
+    link.stationName = stationName
+    link.state = state
+    for attr, color in (("downlinkColor", downlinkColor), ("uplinkColor", uplinkColor),
+                        ("duplexColor", duplexColor)):
+        if color is not None:
+            setattr(link, attr, vizInterface.IntVector(_rgbaChannels(color)))
+    if dataNodeInMsg is not None:
+        if state != 0:
+            raise ValueError("Specify either manual state or dataNodeInMsg")
+        sources = tuple(dataNodeInMsg) if isinstance(dataNodeInMsg, (tuple, list)) else (dataNodeInMsg,)
+        if not sources:
+            raise ValueError("dataNodeInMsg needs at least one message")
+        for source in sources:
+            if not isinstance(source, (messaging.DataNodeUsageMsg, messaging.DataNodeUsageMsg_C)):
+                raise ValueError("Each link source must be a DataNodeUsageMsg or DataNodeUsageMsg_C")
+            reader = messaging.DataNodeUsageMsgReader()
+            reader.subscribeTo(source)
+            link.dataNodeInMsgs.push_back(reader)
+
+    # The native vector borrows the link. Each copied reader retains its own message source.
+    if not hasattr(viz, "_locationLinks"):
+        object.__setattr__(viz, "_locationLinks", [])
+    viz._locationLinks.append(link)
+    links.push_back(link)
+    return link
+
+
 def addLocation(
     viz,
     stationName: str,
@@ -382,7 +436,12 @@ def addLocation(
     if label is not None:
         vizElement.label = label
 
-    # Pass to Vizard
+    # viz.locations is a transient queue that also includes changeLocation updates.
+    # Track declarations separately for each simulation, including after the first frame.
+    if not hasattr(viz, "_stationNameCounts"):
+        object.__setattr__(viz, "_stationNameCounts", {})
+    names = viz._stationNameCounts
+    names[stationName] = names.get(stationName, 0) + 1
     locationDict[vizElement.stationName] = vizElement
     viz.locations.append(vizElement)
 

@@ -141,6 +141,7 @@ Access to Communication Locations
 
    Satellite communicating to Earth ground station <scenarioGroundDownlink>
    Satellite checking communication access to another satellite <scenarioSpacecraftLocation>
+   Showing access and activity at overlapping ground stations <scenarioLocationLinks>
 
 Planet Albedo
 ^^^^^^^^^^^^^
