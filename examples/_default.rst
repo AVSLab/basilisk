@@ -365,7 +365,7 @@ Spacecraft Formation Flying
    :maxdepth: 1
 
    Basic Servicer/Debris Simulation <scenarioFormationBasic>
-   Observing Targets with Spacecraft Sprites <scenarioSpriteObservation>
+   Observing Targets with Spacecraft Sprites and Outlines <scenarioSpriteObservation>
    Mean orbit element based relative motion control <scenarioFormationMeanOEFeedback>
    Impulsive feedback control of relative motion <scenarioFormationReconfig>
    Electrostatic Tractor Debris Reorbiting <scenarioDebrisReorbitET>

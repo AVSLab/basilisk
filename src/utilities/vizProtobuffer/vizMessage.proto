@@ -52,12 +52,20 @@ message VizMessage{
         int32 size = 6;                               // [-] 1 through 20, or zero to inherit the global size.
     }
 
+    // A complete viewer-only silhouette. Omission retains the previous sample within this run.
+    message ModelOutline {
+        bytes color = 1;                             // Four RGBA bytes.
+        double width = 2;                            // [px] Display-scaled outer width, zero disables.
+        double blinkHz = 3;                          // [Hz] Presentation time, zero disables blinking.
+        bool useSpriteEdge = 4;                      // Follow the current sprite edge instead of the above fields.
+    }
+
     //Spacecraft message carry spacecraft position, velocity, and rotation data and proto messages for actuators and sensors
     message Spacecraft{
         //FIELDS 1-4 EVERY TIMESTEP,
         //FIELDS 5-8, 10-12, 17-18 EVERY TIMESTEP IF THESE COMPONENTS ARE PRESENT IN SIM
         //FIELDS 9, 13, 16, 19 NEED ONLY BE SENT IN FIRST MESSAGE
-        //FIELDS 14-15, 20-22 OPTIONAL FIELDS THAT CAN BE UPDATED EVERY TIMESTEP IF DESIRED, BUT NEED NEVER BE INCLUDED
+        //FIELDS 14-15, 20-23 OPTIONAL FIELDS THAT CAN BE UPDATED EVERY TIMESTEP IF DESIRED, BUT NEED NEVER BE INCLUDED
         string spacecraftName = 1;
         repeated double position = 2;                 // [m] SCStatesMsg.r_BN_N
         repeated double velocity = 3;                 // [m/s] SCStatesMsg.v_BN_N
@@ -80,6 +88,7 @@ message VizMessage{
         repeated int32 groundTrackLineColor = 20;     // (Optional) Send desired RGBA as values between 0 and 255, color can be changed at any time step
         string groundTrackBodyName = 21;                  // (Optional) Name of the celestial body to draw ground track on, otherwise ground track will default to spacecraft's dominant grav body
         SpriteStyle spriteStyle = 22;                 // Overrides the default style. Send at setup and on change.
+        ModelOutline modelOutline = 23;               // Optional 3D silhouette. Send at setup and on change.
     }
 
     message ReactionWheel{ //ONLY REQUIRED IF RW HUD/PANEL DESIRED

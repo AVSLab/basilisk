@@ -31,12 +31,20 @@ To save a recording, uncomment the ``saveFile`` argument and run
 The recording opens in Earth view. Press Play and watch the white square.
 Every 15 seconds the observer switches between sizes 10 and 20. The six
 targets inherit the global size of 6. At 90 seconds, Target 2 changes from
-normal priority (violet) to high priority (blue).
+normal priority (violet) to high priority (blue). Double-click a sprite to see
+its bskSat model with the same edge color, width and blink rate. Double-click
+another visible sprite to switch the camera to that spacecraft.
 
 To resize a spacecraft while the simulation runs, set ``size`` in a
 ``vizSupport.spriteStyle()`` message. Each write replaces the previous style.
 Omit ``size`` to return to the global size. See :ref:`vizardSpriteStyles` for
 a short example.
+
+To compare 3D outlines, call ``run(showModels=True)`` with recording enabled.
+The camera starts at the bskSat observer. Select Target 1 to inspect the Aura
+OBJ model. Both outlines cycle through 1, 2 and 4 display pixels, then turn
+off for one interval. The other targets follow their sprite edge colors and
+blink rates, even in the 3D view.
 
 .. image:: /_images/static/vizard-sprite-observation.png
    :alt: Six targets and a square observer in a polar orbit around Earth
@@ -45,6 +53,7 @@ a short example.
 """
 
 import math
+from pathlib import Path
 
 from Basilisk.architecture import messaging
 from Basilisk.simulation import spacecraft
@@ -68,9 +77,10 @@ def targetStyle(age, highPriority):
     )
 
 
-def run():
+def run(showModels=False):
     """Propagate seven spacecraft through two observation cycles.
 
+    :param showModels: Display the 3D outline comparison instead of the sprite demonstration.
     :return: Final observation ages in seconds, in target order.
     """
     sim = SimulationBaseClass.SimBaseClass()
@@ -90,6 +100,11 @@ def run():
         vehicle.hub.mHub = 100.0  # [kg]
         inertia = [50.0, 0, 0, 0, 50.0, 0, 0, 0, 50.0]  # [kg m^2]
         vehicle.hub.IHubPntBc_B = simHelpers.np2EigenMatrix3d(inertia)
+        if showModels:
+            # Tilt the panel faces toward the default sunlight for the close-up views.
+            tilt = math.radians(38)  # [rad]
+            mrp = math.tan(tilt / 4)  # [-]
+            vehicle.hub.sigma_BNInit = [0, 0, mrp] if index == 1 else [-mrp, 0, 0]
         angle = math.radians(phase)  # [rad]
         # A polar plane shows the whole constellation in the default Earth view.
         along = -math.sin(angle) / math.sqrt(2)
@@ -108,17 +123,30 @@ def run():
         observerStyle = messaging.VizSpriteStyleMsg()
         observer = vizSupport.setSprite("SQUARE", "white", size=10)  # [-]
         targets = [vizSupport.setSprite("CIRCLE", "dodgerblue" if high else "mediumpurple") for high in highPriority]
+        outlines = [vizSupport.modelOutline(useSpriteEdge=True) for _ in fleet]
+        outlineReaders = None
+        if showModels:
+            outline = messaging.VizModelOutlineMsg()
+            outlines[:2] = [None, None]
+            outlineReaders = [outline.addSubscriber(), outline.addSubscriber()] + [None] * len(fleet[2:])
         viz = vizSupport.enableUnityVisualization(
             sim, task, fleet,
             # saveFile=__file__,
             spriteList=[observer, *targets],
             spriteStyleInMsgList=[observerStyle.addSubscriber(), *(msg.addSubscriber() for msg in styles)],
+            modelOutlineList=outlines,
+            modelOutlineInMsgList=outlineReaders,
         )
-        viz.settings.mainCameraTarget = "earth"
+        if showModels:
+            vizSupport.createCustomModel(
+                viz, modelPath=str(Path(__file__).resolve().parent / "dataForExamples" / "Aura_27.obj"),
+                simBodiesToModify=[fleet[1].ModelTag], shader=1,
+            )
+        viz.settings.mainCameraTarget = "Observer" if showModels else "earth"
         viz.settings.spacecraftSpriteSize = 6  # [-] Default for all six targets.
-        viz.settings.showSpacecraftAsSprites = 1
-        viz.settings.showSpacecraftLabels = 1
-        viz.settings.orbitLinesOn = 1
+        viz.settings.showSpacecraftAsSprites = -1 if showModels else 1
+        viz.settings.showSpacecraftLabels = -1 if showModels else 1
+        viz.settings.orbitLinesOn = -1 if showModels else 1
         viz.settings.trueTrajectoryLinesOn = -1
 
     sim.InitializeSimulation()
@@ -130,6 +158,9 @@ def run():
         if slot == len(ages):
             highPriority[1] = True
         if vizSupport.vizFound:
+            if showModels:
+                width = (1, 2, 4, 0)[slot % 4]  # [px]
+                outline.write(vizSupport.modelOutline("springgreen", width=width), macros.sec2nano(now))
             # Only size changes between the two complete observer styles.
             observerSize = 10 if slot % 2 == 0 else 20  # [-]
             observerStyle.write(
@@ -144,4 +175,6 @@ def run():
 
 
 if __name__ == "__main__":
-    run()
+    run(
+        # showModels=True,
+    )

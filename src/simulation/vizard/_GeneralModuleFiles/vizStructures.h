@@ -20,6 +20,7 @@
 #include "architecture/msgPayloadDefC/PowerStorageStatusMsgPayload.h"
 #include "architecture/msgPayloadDefC/RWConfigLogMsgPayload.h"
 #include "architecture/msgPayloadDefC/SCStatesMsgPayload.h"
+#include "architecture/msgPayloadDefC/VizModelOutlineMsgPayload.h"
 #include "architecture/msgPayloadDefC/VizSpriteStyleMsgPayload.h"
 #include "architecture/msgPayloadDefCpp/DataStorageStatusMsgPayload.h"
 
@@ -398,11 +399,15 @@ typedef struct
 
     std::vector<Light*> lightList; //!< (Optional) Vector of spacecraft light devices
 
-    ReadFunctor<VizSpriteStyleMsgPayload> spriteStyleInMsg; //!< Optional complete sprite appearance updates.
-    VizSpriteStyleMsgPayload spriteStyle{};                 //!< Configured initial appearance.
-    bool hasSpriteStyle = false;                            //!< A style has been explicitly supplied.
-    VizSpriteStyleMsgPayload lastSpriteStyle{};             //!< Last complete style sent for this spacecraft.
-    bool spriteStyleSent = false;                           //!< Reset at the start of each run.
+    ReadFunctor<VizModelOutlineMsgPayload> modelOutlineInMsg; //!< Optional complete 3D outline updates.
+    VizModelOutlineMsgPayload modelOutline{};                 //!< Initial outline, off by default.
+    VizModelOutlineMsgPayload lastModelOutline{};             //!< Last complete outline sent for this spacecraft.
+    bool modelOutlineSent = false;                            //!< Reset at the start of each run.
+    ReadFunctor<VizSpriteStyleMsgPayload> spriteStyleInMsg;   //!< Optional complete sprite appearance updates.
+    VizSpriteStyleMsgPayload spriteStyle{};                   //!< Configured initial appearance.
+    bool hasSpriteStyle = false;                              //!< A style has been explicitly supplied.
+    VizSpriteStyleMsgPayload lastSpriteStyle{};               //!< Last complete style sent for this spacecraft.
+    bool spriteStyleSent = false;                             //!< Reset at the start of each run.
     std::string spacecraftSprite = ""; //!< Set sprite for this spacecraft only through shape name and optional int RGB
                                        //!< color values [0,255] Possible settings: "CIRCLE","SQUARE", "STAR",
                                        //!< "TRIANGLE" or "bskSat" for a 2D spacecraft sprite of the bskSat shape

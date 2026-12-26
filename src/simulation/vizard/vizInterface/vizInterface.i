@@ -81,6 +81,7 @@ namespace std {
 struct CameraConfigMsg_C;
 %include "architecture/msgPayloadDefC/RWConfigLogMsgPayload.h"
 struct RWConfigLogMsg_C;
+%include "architecture/msgPayloadDefC/VizModelOutlineMsgPayload.h"
 %include "architecture/msgPayloadDefC/VizSpriteStyleMsgPayload.h"
 %include "architecture/msgPayloadDefC/SCStatesMsgPayload.h"
 struct SCStatesMsg_C;

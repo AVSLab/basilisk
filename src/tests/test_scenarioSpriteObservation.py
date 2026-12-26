@@ -31,11 +31,13 @@ import scenarioSpriteObservation as demo
 
 
 @pytest.mark.scenarioTest
-def test_scenarioSpriteObservation(tmp_path, monkeypatch):
+@pytest.mark.parametrize("showModels", [False, True])
+def test_scenarioSpriteObservation(tmp_path, monkeypatch, showModels):
     """Verify scheduled observations and the resulting sparse Vizard stream.
 
     :param tmp_path: Private destination for the test recording.
     :param monkeypatch: Enable recording without changing the example's default.
+    :param showModels: Exercise the 3D outlines or the original sprite view.
     """
     output = tmp_path / "observation.bin"
     if hasBuildFeature("vizInterface"):
@@ -48,7 +50,7 @@ def test_scenarioSpriteObservation(tmp_path, monkeypatch):
 
         monkeypatch.setattr(demo.vizSupport, "enableUnityVisualization", record)
 
-    assert demo.run() == [75, 0, 15, 30, 45, 60]  # [s]
+    assert demo.run(showModels=showModels) == [75, 0, 15, 30, 45, 60]  # [s]
     if not hasBuildFeature("vizInterface"):
         return
 
@@ -70,6 +72,24 @@ def test_scenarioSpriteObservation(tmp_path, monkeypatch):
                for frame in frames)
     first = frames[0].spacecraft
     assert len(first) == 7
+    if showModels:
+        settings = frames[0].settings
+        assert settings.showSpacecraftAsSprites == -1 and settings.mainCameraTarget == "Observer"
+        assert len(settings.customModels) == 1
+        assert Path(settings.customModels[0].modelPath).name == "Aura_27.obj"
+        assert list(settings.customModels[0].simBodiesToModify) == ["Target 1"]
+        for index in (0, 1):
+            widths = [frame.spacecraft[index].modelOutline.width for frame in frames
+                      if frame.spacecraft[index].HasField("modelOutline")]
+            assert widths == [1, 2, 4, 0] * 3  # [px]
+        assert all(sc.modelOutline.useSpriteEdge for sc in first[2:])
+    else:
+        assert frames[0].settings.showSpacecraftAsSprites == 1
+        assert frames[0].settings.mainCameraTarget == "earth"
+        assert not frames[0].settings.customModels
+        assert all(sc.modelOutline.useSpriteEdge for sc in first)
+        # Later color, size and blink changes come from the sprite messages alone.
+        assert not any(sc.HasField("modelOutline") for frame in frames[1:] for sc in frame.spacecraft)
     assert first[0].spacecraftSprite == "SQUARE 255 255 255 255"
     assert first[0].spriteStyle.edgeWidth == 2.0  # [px]
     assert all(sc.spriteStyle.size == 0 for sc in first[1:])
