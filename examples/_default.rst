@@ -367,6 +367,7 @@ Spacecraft Formation Flying
 
    Basic Servicer/Debris Simulation <scenarioFormationBasic>
    Observing Targets with Spacecraft Sprites and Outlines <scenarioSpriteObservation>
+   Comparing Lit and Unlit Ellipsoids <scenarioEllipsoidLighting>
    Mean orbit element based relative motion control <scenarioFormationMeanOEFeedback>
    Impulsive feedback control of relative motion <scenarioFormationReconfig>
    Electrostatic Tractor Debris Reorbiting <scenarioDebrisReorbitET>

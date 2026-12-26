@@ -1429,6 +1429,7 @@ try {
                     el->add_color(scIt->ellipsoidList[idx]->color[j]);
                 }
                 el->set_showgridlines(scIt->ellipsoidList[idx]->showGridLines);
+                el->set_unlit(scIt->ellipsoidList[idx]->unlit);
             }
 
             // Write transceiver messages

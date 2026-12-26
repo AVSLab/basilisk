@@ -2102,36 +2102,45 @@ See :ref:`scenarioHelioTransSpice` for an example where the true trajectory line
 changed during the simulation.
 
 
-Adding Ellipsoid Objects to a Spacecraft Location
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-Vizard can illustrate generic ellipsoid shapes in the 3d environments relative to a spacecraft location.
-These could indicate keep-out zones, position uncertainties, etc.  Multiple ellipsoids can be
-attached to a spacecraft, each with unique features and colors.
+.. _vizardEllipsoids:
 
-First, let's discuss how to setup an ellipsoid.  The associated ellipsoid structure and the required
-parameters are set using::
+Drawing ellipsoids around a spacecraft
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-    gncEllipsoid = vizInterface.Ellipsoid()
-    gncEllipsoid.isOn = 1
-    gncEllipsoid.useBodyFrame = 0
-    gncEllipsoid.position = [0, 0, 0]
-    gncEllipsoid.semiMajorAxes = [10, 20, 10]
-    gncEllipsoid.color = vizInterface.IntVector(vizSupport.toRGBA255("yellow", alpha=0.5))
+Use an ellipsoid to display a keep-out region, position uncertainty or
+spacecraft status. Each ellipsoid can have its own color, opacity and grid.
 
-.. caution::
-    As a pointer to the ``Ellipsoid`` structure is connected to :ref:`vizInterface`, it is
-    important that the python structure is retained in memory.  If the instance is
-    created inside a function or method, keep a reference that outlives the simulation
-    run, for example by appending it to a list stored at the script level.
-    Alternatively, ``gncEllipsoid.this.disown()`` transfers ownership to C++; note this
-    memory is never freed, which matters if many simulations are created in one
-    python process (e.g. parameterized tests).
+By default, sunlight affects the appearance of an ellipsoid. In Vizard 2.5,
+set ``unlit = True`` when the color conveys a value such as a fault state.
+This removes lighting and specular highlights. The optional grid remains
+visible in darkness. A transparent fill still blends with whatever is
+behind it.
 
-The ellipsoid location relative to the spacecraft B frame is given by ``position`` in B-frame coordinates.
-The ``semiMajorAxes`` provide the ellipsoid semi-major axes in meters.  If the flag ``useBodyFrame``
-is set to 1, then the ellipsoid is drawn relative to the body frame, not the orbit or hill frame.
+This example draws a red ellipsoid at 35% opacity with a visible grid::
 
-The full list of required and optional generic sensor parameters are provided in the following table.
+    shape = vizInterface.Ellipsoid()
+    shape.isOn = 1
+    shape.useBodyFrame = -1  # Hill frame
+    shape.position = [0, 0, 0]  # [m]
+    shape.semiMajorAxes = [10, 20, 10]  # [m]
+    shape.color = vizInterface.IntVector(vizSupport.toRGBA255("#D50032", alpha=0.35))
+    shape.unlit = True
+    shape.showGridLines = 1
+
+    viz = vizSupport.enableUnityVisualization(
+        scSim, simTaskName, scObject,
+        # saveFile=__file__,
+        ellipsoidList=shape,
+    )
+
+Keep a Python reference to each ellipsoid until the simulation finishes.
+If you create ellipsoids inside a helper function, return them to the caller
+and keep them in a variable or list.
+
+To switch back to lit rendering, set ``shape.unlit = False`` before the
+next simulation step. You can change ``shape.color`` or ``shape.showGridLines``
+independently. Older Vizard players ignore the lighting flag and display
+the existing lit materials.
 
 .. list-table:: Ellipsoid Configuration Options
     :widths: 20 10 10 10 100
@@ -2146,12 +2155,12 @@ The full list of required and optional generic sensor parameters are provided in
       - int
       -
       - No
-      - Flag indicating if the ellipsoid is on (1) or off (-1).  0 is the default value with the object shown.
+      - Set to 1 to display the ellipsoid. Both 0 (default) and -1 hide it.
     * - ``useBodyFrame``
       - int
       -
       - No
-      - Flag indicating if the ellipsoid should be drawn in the body frame (1) or Hill/Orbit frame (0)
+      - Use body axes (1) or the Hill frame (0 or -1). Hill components are radial, along-track and orbit-normal.
     * - ``position``
       - double[3]
       - m
@@ -2166,29 +2175,29 @@ The full list of required and optional generic sensor parameters are provided in
       - vector<int>
       -
       - No
-      - Desired ellipsoid RGBA values, default is translucent gold
+      - RGBA channels from 0 to 255. The default is translucent gold.
     * - ``showGridLines``
       - int
       -
       - No
-      - Show Gridlines on ellipsoid
+      - Show the grid (1) or hide it (0 or -1).
+    * - ``unlit``
+      - bool
+      -
+      - No
+      - Use a flat color (``True``) or the default lit material (``False``). Requires Vizard 2.5 or later.
 
+For multiple spacecraft, supply one entry per spacecraft. Each entry is
+a list of ellipsoids or ``None``. For example, to draw the ellipsoid only
+on the second spacecraft::
 
-Multiple ellipsoid objects can be created for each spacecraft, and multiple spacecraft are supported.  Using
-the ``vizSupport.py`` file, the sensors are sent to :ref:`vizInterface` using they keyword ``ellipsoidList``::
+    viz = vizSupport.enableUnityVisualization(
+        scSim, simTaskName, [scObject, scObject2],
+        # saveFile=__file__,
+        ellipsoidList=[None, [shape]],
+    )
 
-    viz = vizSupport.enableUnityVisualization(scSim, simTaskName, scObject
-                                              , saveFile=fileName
-                                              , ellipsoidList=gncEllipsoid
-                                              )
-
-Note that here a single ellipsoid and spacecraft is setup.  If you have multiple ellipsoids, or multiple spacecraft,
-then lists of lists are required::
-
-    viz = vizSupport.enableUnityVisualization(scSim, simTaskName, [scObject, scObject2]
-                                              , saveFile=fileName
-                                              , genericSensorList=[ None, [gncEllipsoid] ]
-                                              )
+See :ref:`scenarioEllipsoidLighting` for all four lighting and grid combinations.
 
 .. _vizardMovingComponents:
 
