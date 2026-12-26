@@ -107,7 +107,7 @@ default setting for that behavior.
         (protobuffer default) to use viz default.
     * - **Orbit Line Settings**
       -
-      -
+      - See :ref:`vizardLineVisibility` to select individual spacecraft.
     * - ``orbitLinesOn``
       - (-1,0,1,2)
       - Toggle to show osculating orbit lines. Value of 0 (protobuffer default) to use viz default,
@@ -257,11 +257,13 @@ default setting for that behavior.
       - int
       - Value of 0 (protobuffer default) to use viz default, -1 for false, 1 for true
     * - ``showOsculatingGroundTrackLines``
-      - int
-      - Value of 0 (protobuffer default) to use viz default, -1 for false, 1 for true
+      - (-1,0,1)
+      - Show osculating ground tracks for the fleet (1), hide them (-1), or use
+        the viewer default (0). See :ref:`vizardLineVisibility` for individual selections.
     * - ``showTruePathGroundTrackLines``
-      - int
-      - Value of 0 (protobuffer default) to use viz default, -1 for false, 1 for true
+      - (-1,0,1)
+      - Show recorded ground tracks for the fleet (1), hide them (-1), or use
+        the viewer default (0). See :ref:`vizardLineVisibility` for individual selections.
     * - **Lighting Settings**
       -
       -
@@ -1238,13 +1240,16 @@ See :ref:`scenarioDynamicLabels` for a six-spacecraft example with 6,000 ground 
 
 **Changing labels during playback**
 
-On the desktop, hover over a marker to identify it when the group is off.
-Right-click the marker or spacecraft model. If the spacecraft has generic
+On the desktop, hover over a spacecraft sprite to see the name used in its
+context menu. Right-click the marker or spacecraft model, or Control-click
+on macOS. Choose **Label** if the menu
+also lists orbit lines. If the spacecraft has generic
 sensors, click the menu heading to cycle through them. Choose **Always show**,
 **Always hide** or **Follow group** to override scripted visibility for that
 object. **Use script** resumes the rule at the current playback time.
 A viewer override affects visibility only. The script can still update the text.
-Hover does not reveal labels explicitly hidden by the script or viewer.
+The temporary sprite name is independent of the label settings. It never
+reveals hidden captions or status text.
 
 
 .. _vizardSpriteStyles:
@@ -2191,6 +2196,77 @@ To scale the CAD model differently, specify the ``radEquator`` argument.  For a 
 with a general shape, Vizard finds the largest dimension along the x, y and z axes and scales the body
 uniformly for this largest dimension to be ``radEquator``.  Note that the ``createCustomGravObject()`` method
 requires ``radEquator`` to be given in meters.
+
+
+.. _vizardLineVisibility:
+
+Selecting Orbit Lines and Ground Tracks
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Suppose you want to see an imaging satellite's orbit among hundreds of
+targets. In Vizard 2.5, put the imager first in your spacecraft list and
+add two lines after ``enableUnityVisualization()``::
+
+    viz.settings.orbitLinesOn = -1            # Start with all osculating orbits hidden.
+    viz.scData[0].showOsculatingOrbitLine = 1  # Show only the imager's orbit.
+
+All targets remain visible. You can select additional spacecraft by setting
+the same property on their entries in ``viz.scData``. The first entry has
+index ``0``. Only independent spacecraft with a celestial body in the scene
+have orbit lines. Attached parts share their parent spacecraft's motion.
+
+An **osculating orbit** uses the current position and velocity to compute
+an ideal orbit. A **true trajectory** connects positions from the simulation.
+A **ground track** projects either path onto a body's surface. Each of the
+four lines has its own switch.
+
+.. list-table::
+   :header-rows: 1
+
+   * - Spacecraft property
+     - Fleet setting
+   * - ``showOsculatingOrbitLine``
+     - ``orbitLinesOn``
+   * - ``showTrueTrajectoryLine``
+     - ``trueTrajectoryLinesOn``
+   * - ``showOsculatingGroundTrack``
+     - ``showOsculatingGroundTrackLines``
+   * - ``showTrueTrajectoryGroundTrack``
+     - ``showTruePathGroundTrackLines``
+
+On ``viz.scData[i]``, use ``0`` (default) to follow the fleet, ``-1`` to hide
+a line, or ``1`` to show it. You can change a value between simulation steps.
+Set it back to ``0`` to follow the fleet again. The settings on ``viz.settings``
+choose the initial view and reference frames for the entire fleet.
+
+For example, to draw only the first spacecraft's osculating orbit and
+the second spacecraft's recorded ground track, start with all four
+categories off and select the two lines::
+
+    viz.settings.orbitLinesOn = -1
+    viz.settings.trueTrajectoryLinesOn = -1
+    viz.settings.showOsculatingGroundTrackLines = -1
+    viz.settings.showTruePathGroundTrackLines = -1
+    viz.scData[0].showOsculatingOrbitLine = 1
+    viz.scData[1].showTrueTrajectoryGroundTrack = 1
+
+When a category starts off, the first ``1`` on a spacecraft turns on the
+**View** switch for selected spacecraft only. Toggling that switch hides
+and restores the selection. The script cannot turn the switch back on
+after you turn it off.
+
+When a category starts on, you can hide exceptions. For example, show
+trajectories relative to a reference spacecraft (the *chief*) and hide the
+third trajectory. The chief can still define the frame even if its own line
+is hidden::
+
+    viz.settings.trueTrajectoryLinesOn = 2
+    viz.scData[2].showTrueTrajectoryLine = -1
+
+Right-click a spacecraft or sprite to override a selection. **Follow fleet**
+uses the fleet setting even when the script names this spacecraft. **Use
+script** restores the script's choice at the current playback time.
+See :ref:`scenarioOrbitLineVisibility` for a mixed fleet and a timed change.
 
 
 Specifying the Osculating or True Orbit Line Colors

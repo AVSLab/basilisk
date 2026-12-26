@@ -24,6 +24,12 @@ Release Notes
 
 **Version 2.5.0 (public beta)**
 
+- Select :ref:`orbit lines and ground tracks <vizardLineVisibility>` separately
+  for each spacecraft. Change the selection during a simulation or right-click
+  a spacecraft in the desktop viewer to override it. On macOS, Control-click
+  also opens the menu. Hover over a small sprite to check its name before
+  selecting it.
+
 - The desktop main camera can now :ref:`follow a spacecraft's center of mass <vizardCenterOfMass>`
   as its components move. Both the osculating orbit and actual trajectory follow the
   center of mass when available. An optional marker shows its location relative to the body origin.

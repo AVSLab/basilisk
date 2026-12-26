@@ -433,8 +433,12 @@ typedef struct
                                          //!< over-rides the model selected by `spacecraftName`
     std::string logoTexture =
         ""; //!< (Optional) Path to image texture to be used to customize built-in spacecraft models
-    std::vector<int> oscOrbitLineColor; //!< (Optional) Send desired RGBA as values between 0 and 255, color can be
-                                        //!< changed at any time step
+    int showOsculatingOrbitLine = 0;       //!< Osculating orbit. -1 hide, 0 follow fleet, 1 show.
+    int showTrueTrajectoryLine = 0;        //!< True trajectory. -1 hide, 0 follow fleet, 1 show.
+    int showOsculatingGroundTrack = 0;     //!< Osculating ground track. -1 hide, 0 follow fleet, 1 show.
+    int showTrueTrajectoryGroundTrack = 0; //!< True ground track. -1 hide, 0 follow fleet, 1 show.
+    std::vector<int> oscOrbitLineColor;    //!< (Optional) Send desired RGBA as values between 0 and 255, color can be
+                                           //!< changed at any time step
     std::vector<int> trueTrajectoryLineColor; //!< (Optional) Send desired RGBA as values between 0 and 255, color can
                                               //!< be changed at any time step
     ReadFunctor<ColorMsgPayload>

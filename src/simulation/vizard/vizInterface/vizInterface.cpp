@@ -86,10 +86,10 @@ std::string rgbaBytes(const Channels& channels, BSKLogger& logger)
     return bytes;
 }
 
-int labelVisibility(int value, BSKLogger& logger)
+int visibility(int value, BSKLogger& logger, const char* field)
 {
     if (value < -1 || value > 1) {
-        logger.bskLog(BSK_ERROR, "vizInterface: showLabel must be -1, 0 or 1, received %d.", value);
+        logger.bskLog(BSK_ERROR, "vizInterface: %s must be -1, 0 or 1, received %d.", field, value);
     }
     return value;
 }
@@ -1297,7 +1297,7 @@ try {
         glp->set_markerscale(glIt->markerScale);
         glp->set_ishidden(glIt->isHidden);
         glp->set_label(glIt->label);
-        glp->set_showlabel(labelVisibility(glIt->showLabel, this->bskLogger));
+        glp->set_showlabel(visibility(glIt->showLabel, this->bskLogger, "showLabel"));
     }
     this->locations.clear(); // Locations should only send to Vizard once
 
@@ -1361,7 +1361,7 @@ try {
 
             /* Write the SC sprite string */
             scp->set_spacecraftsprite(scIt->spacecraftSprite);
-            scp->set_showlabel(labelVisibility(scIt->showLabel, this->bskLogger));
+            scp->set_showlabel(visibility(scIt->showLabel, this->bskLogger, "showLabel"));
             scp->set_displaylabel(scIt->displayLabel);
             scp->set_statustext(scIt->statusText);
             if (!scIt->statusText.empty()) {
@@ -1462,7 +1462,7 @@ try {
                 gs->set_ishidden(scIt->genericSensorList[idx]->isHidden);
                 gs->set_size(scIt->genericSensorList[idx]->size);
                 gs->set_label(scIt->genericSensorList[idx]->label);
-                gs->set_showlabel(labelVisibility(scIt->genericSensorList[idx]->showLabel, this->bskLogger));
+                gs->set_showlabel(visibility(scIt->genericSensorList[idx]->showLabel, this->bskLogger, "showLabel"));
                 for (uint64_t j = 0; j < scIt->genericSensorList[idx]->color.size(); j++) {
                     gs->add_color(scIt->genericSensorList[idx]->color[j]);
                 }
@@ -1554,6 +1554,15 @@ try {
 
             /* Write the sc logoTexture string */
             scp->set_logotexture(scIt->logoTexture);
+
+            scp->set_showosculatingorbitline(
+                visibility(scIt->showOsculatingOrbitLine, this->bskLogger, "showOsculatingOrbitLine"));
+            scp->set_showtruetrajectoryline(
+                visibility(scIt->showTrueTrajectoryLine, this->bskLogger, "showTrueTrajectoryLine"));
+            scp->set_showosculatinggroundtrack(
+                visibility(scIt->showOsculatingGroundTrack, this->bskLogger, "showOsculatingGroundTrack"));
+            scp->set_showtruetrajectorygroundtrack(
+                visibility(scIt->showTrueTrajectoryGroundTrack, this->bskLogger, "showTrueTrajectoryGroundTrack"));
 
             /* set spacecraft osculating orbit line color */
             for (size_t i = 0; i < scIt->oscOrbitLineColor.size(); i++) {

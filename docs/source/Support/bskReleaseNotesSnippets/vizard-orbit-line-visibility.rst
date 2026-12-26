@@ -1,0 +1,1 @@
+- Vizard 2.5 supports :ref:`per-spacecraft orbit lines and ground tracks <vizardLineVisibility>`. See :ref:`scenarioOrbitLineVisibility` for two imaging satellites sharing a scene with 100 resident space objects.
