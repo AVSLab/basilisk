@@ -574,6 +574,37 @@ TEST(VizInterfaceMessages, LegacyRadiusAndModernDimensions)
     }
 }
 
+/*! @brief Live setup snapshots must preserve the absolute scales computed by the Python properties. */
+TEST(VizInterfaceMessages, LiveModelSizeSnapshots)
+{
+    MockVizard peer;
+    VizInterface viz;
+    configurePeer(viz, peer);
+    viz.liveStream = true;
+    viz.settings.spacecraftSizeMultiplier = 10.0;             // [-] 2x in Planet View
+    viz.settings.spacecraftHelioViewSizeMultiplier = 2.5;     // [-] 0.5x in Solar System View
+    viz.settings.celestialBodyHelioViewSizeMultiplier = 10.0; // [-] 1x in Solar System View
+    viz.Reset(0);
+    viz.UpdateState(stepDuration);
+    viz.UpdateState(2 * stepDuration);
+    viz.settings.dataFresh = true;
+    viz.UpdateState(3 * stepDuration);
+    peer.stop();
+
+    ASSERT_TRUE(peer.error.empty()) << peer.error;
+    ASSERT_EQ(peer.scenes.size(), 3u);
+    for (std::size_t index = 0; index < peer.scenes.size(); ++index) {
+        vizProtobufferMessage::VizMessage frame;
+        ASSERT_TRUE(frame.ParseFromString(peer.scenes[index]));
+        ASSERT_EQ(frame.has_settings(), index != 1);
+        if (frame.has_settings()) {
+            EXPECT_DOUBLE_EQ(frame.settings().spacecraftsizemultiplier(), 10.0);
+            EXPECT_DOUBLE_EQ(frame.settings().spacecrafthelioviewsizemultiplier(), 2.5);
+            EXPECT_DOUBLE_EQ(frame.settings().celestialbodyhelioviewsizemultiplier(), 10.0);
+        }
+    }
+}
+
 TEST(VizInterfaceMessages, ClearSessionData)
 {
     vizProtobufferMessage::VizInput input;

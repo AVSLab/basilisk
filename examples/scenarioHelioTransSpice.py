@@ -169,7 +169,7 @@ def run():
                                                   )
         viz.epochInMsg.subscribeTo(gravFactory.epochMsg)
         viz.settings.orbitLinesOn = 1
-        viz.settings.spacecraftHelioViewSizeMultiplier = 3
+        viz.settings.spacecraftHelioViewSizeFactor = 0.6  # [-] 60% of the factory size in Solar System View
         viz.settings.showSpacecraftLabels = 1
         viz.settings.showCelestialBodyLabels = 1
         viz.settings.mainCameraTarget = "sun"  # Gives heliocentric view

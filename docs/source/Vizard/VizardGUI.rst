@@ -103,6 +103,21 @@ This panel provides access to some system defaults:
 - keyboard controlled camera angular rate
 - keyboard controlled camera zoom rate
 
+In **File > Settings > General > Model Size**, each row controls one kind
+of 3D model in one view. Choose **Spacecraft in Planet View** to resize
+spacecraft near a planet. In Solar System View you can resize spacecraft
+and celestial bodies independently.
+
+Enter ``2.0`` to double the factory size or ``0.5`` to halve it. Press Enter
+to apply the change. **Reset** returns just that row to ``1.0`` and saves
+the factory size as your preference. Hover over **× default** to see the
+distance represented by one scene unit.
+
+A :ref:`scenario size factor <vizardSizeMultipliers>` applies when the
+scenario opens. Simply viewing the panel leaves your saved preferences
+intact. These controls leave Spacecraft View and sprite sizes unchanged.
+To resize sprites, use **File > Settings > Sprites**.
+
 Save Messages To File
 ^^^^^^^^^^^^^^^^^^^^^
 Allows all the protobuffer message, or a sub-set, to be saved off to a file.  This document is located

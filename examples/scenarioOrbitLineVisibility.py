@@ -19,7 +19,8 @@
 """Show selected :ref:`orbit lines and ground tracks <vizardLineVisibility>` in Vizard 2.5.
 
 Two imaging satellites orbit Earth with 100 resident space objects (RSOs).
-The imagers use 3D models. The RSOs stay small gray sprites at any zoom
+In Planet View the imagers use 3D models at twice their factory size.
+The RSOs stay small gray sprites at any zoom
 because each has ``alwaysShowAsSprite = True``. Only the imagers start with
 orbit lines and ground tracks.
 
@@ -33,7 +34,10 @@ orbit lines and ground tracks.
    Right-click it (or Control-click on macOS) and choose **Osculating orbit** then **Show**.
    Turn the orbit lines off and on under **View**. The selected RSO keeps
    its orbit. Choose **Use script** for that orbit to hide it again.
-5. Double-click a gray circle to focus the camera on it. The RSO stays a
+5. Under **File > Settings > General > Model Size**, change **Spacecraft in
+   Planet View** from ``2.0`` to ``1.0``. Both imagers shrink to half their
+   previous size. The gray circles keep their size.
+6. Double-click a gray circle to focus the camera on it. The RSO stays a
    sprite even in close-up. Compare it with the 3D model of an imager.
 """
 
@@ -86,6 +90,7 @@ def run():
         )
         viz.settings.mainCameraTarget = "earth"
         viz.settings.showSpacecraftAsSprites = -1  # Use 3D models for the imagers.
+        viz.settings.spacecraftPlanetViewSizeFactor = 2.0  # [-] Double the imagers in Planet View.
         viz.settings.showSpacecraftLabels = -1
         viz.settings.defaultSpacecraftSprite = vizSupport.setSprite("CIRCLE", "gray", size=1)
         for index in range(len(imager_orbits), len(fleet)):
