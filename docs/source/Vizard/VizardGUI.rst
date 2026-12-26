@@ -443,8 +443,11 @@ Selecting this option brings up a settings panel that allows the user to specify
 Sprite Representation of Space Objects
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 When several spacecraft are present, Vizard normally draws distant spacecraft
-as two-dimensional markers in planet and heliocentric views. A close-up still
-shows the three-dimensional spacecraft. The default marker is a white circle.
+as two-dimensional markers in planet and heliocentric views. A close-up normally
+shows the three-dimensional spacecraft. If a Basilisk script sets
+:ref:`alwaysShowAsSprite <vizardAlwaysShowAsSprite>`, that spacecraft stays a
+marker even in close-up or when you disable sprites for the fleet.
+The default marker is a white circle.
 When spacecraft labels are enabled, a nearby marker no longer hides another
 spacecraft's name. Earth and other solid bodies still block labels behind them.
 

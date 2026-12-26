@@ -32,7 +32,7 @@ import scenarioOrbitLineVisibility as demo
 
 @pytest.mark.scenarioTest
 def test_scenarioOrbitLineVisibility(tmp_path, monkeypatch):
-    """Verify the display handoff and inheritance for all 100 RSOs.
+    """Verify the imager handoff and the 100 persistent RSO sprites.
 
     :param tmp_path: Temporary recording directory.
     :param monkeypatch: Enable recording without modifying the example.
@@ -66,6 +66,9 @@ def test_scenarioOrbitLineVisibility(tmp_path, monkeypatch):
         offset += size
         if not times:
             settings = frame.settings
+            assert settings.showSpacecraftAsSprites == -1
+            assert settings.defaultSpacecraftSprite.startswith("CIRCLE ")
+            assert settings.defaultSpriteStyle.size == 1
             assert settings.orbitLinesOn == settings.trueTrajectoryLinesOn == -1
             assert settings.showOsculatingGroundTrackLines == settings.showTruePathGroundTrackLines == -1
         now = frame.currentTime.simTimeElapsed / 1e9  # [s]
@@ -73,6 +76,7 @@ def test_scenarioOrbitLineVisibility(tmp_path, monkeypatch):
         orbit_index = 0 if now <= 900 else 1  # [s] Switch after the first interval.
         assert len(frame.spacecraft) == 102
         for index, craft in enumerate(frame.spacecraft):
+            assert craft.alwaysShowAsSprite == (index >= 2)
             if index < 2:
                 expected = 1 if index == orbit_index else -1
                 assert craft.spacecraftName == f"Imager {index + 1}"

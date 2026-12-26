@@ -9,6 +9,8 @@ multitude of spacecraft.
 Set :ref:`orbit line and ground track visibility <vizardLineVisibility>` on
 each ``VizSpacecraftData`` entry. The four selections travel with each
 spacecraft state so file playback and live updates use the same sample.
+Set :ref:`alwaysShowAsSprite <vizardAlwaysShowAsSprite>` to keep a spacecraft
+as a marker in the desktop viewer while sending its full state.
 
 Module Assumptions and Limitations
 ----------------------------------

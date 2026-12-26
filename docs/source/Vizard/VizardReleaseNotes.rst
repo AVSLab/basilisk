@@ -24,6 +24,9 @@ Release Notes
 
 **Version 2.5.0 (public beta)**
 
+- Keep selected spacecraft as :ref:`sprites at any zoom level <vizardAlwaysShowAsSprite>`
+  in the desktop viewer, even when the rest of the fleet uses 3D models.
+
 - Select :ref:`orbit lines and ground tracks <vizardLineVisibility>` separately
   for each spacecraft. Change the selection during a simulation or right-click
   a spacecraft in the desktop viewer to override it. On macOS, Control-click

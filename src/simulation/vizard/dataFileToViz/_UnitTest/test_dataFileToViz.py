@@ -56,13 +56,24 @@ dataFileName = None
 def _run_python_import_order_check(import_statement):
     """Run a SWIG wrapper import-order check in a fresh Python process.
 
-    Args:
-        import_statement (str): Basilisk import statement to execute before
-            constructing cross-module SWIG wrapper objects.
-
+    :param import_statement: Import statement establishing the wrapper order.
+    :return: Result of the subprocess checking the shared types.
     """
     script = f"""
 {import_statement}
+from Basilisk.utilities import vizSupport
+
+viz = vizInterface.VizInterface()
+viz.scData.push_back(vizInterface.VizSpacecraftData())
+viz.settings.defaultSpacecraftSprite = vizSupport.setSprite("CIRCLE", "gray", size=1)
+viz.scData[0].spacecraftSprite = vizSupport.setSprite("SQUARE", "blue", size=4)
+viz.scData[0].alwaysShowAsSprite = True
+assert viz.settings.hasSpriteStyle and viz.settings.spriteStyle.size == 1
+assert viz.scData[0].hasSpriteStyle and viz.scData[0].spriteStyle.size == 4
+viz.settings.spriteStyle.size = 2
+assert viz.settings.spriteStyle.size == 2
+viz.scData[0].spacecraftSprite = "CIRCLE"
+assert not viz.scData[0].hasSpriteStyle and viz.scData[0].alwaysShowAsSprite
 
 thr_info = dataFileToViz.ThrClusterMap()
 thr_info.thrTag = "adcs"
@@ -93,8 +104,9 @@ def test_data_file_to_viz_viz_interface_import_order(import_statement):
     **Validation Test Description**
 
     This test starts a fresh Python interpreter for each import order and
-    verifies that the shared ``ThrClusterMap`` vector wrappers can consume
-    objects created by either module.
+    verifies that sprite styles and the per-spacecraft sprite flag survive
+    assignment through either proxy. It also checks that the shared
+    ``ThrClusterMap`` vector wrappers can consume objects created by either module.
 
     **Description of Variables Being Tested**
 
