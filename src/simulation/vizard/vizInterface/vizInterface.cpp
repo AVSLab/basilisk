@@ -25,6 +25,7 @@
 #include <cstring>
 #include <ctime>
 #include <fstream>
+#include <iterator>
 #include <limits>
 #include <memory>
 #include <string>
@@ -65,8 +66,54 @@ void writeLegacyRadius(vizProtobufferMessage::VizMessage::MultiShape& shape, dou
 #endif
 }
 
+bool sameStyle(const VizSpriteStyleMsgPayload& a, const VizSpriteStyleMsgPayload& b)
+{
+    return a.size == b.size && a.edgeWidth == b.edgeWidth && a.fillBlinkHz == b.fillBlinkHz &&
+           a.edgeBlinkHz == b.edgeBlinkHz && std::equal(std::begin(a.fillColor), std::end(a.fillColor), b.fillColor) &&
+           std::equal(std::begin(a.edgeColor), std::end(a.edgeColor), b.edgeColor);
+}
+
+std::string rgbaBytes(const int (&channels)[4], BSKLogger& logger)
+{
+    std::string bytes;
+    for (int channel : channels) {
+        if (channel < 0 || channel > 255) {
+            logger.bskLog(BSK_ERROR, "vizInterface: sprite RGBA channel %d outside [0, 255].", channel);
+        }
+        bytes.push_back(static_cast<char>(channel));
+    }
+    return bytes;
+}
+
+void validateSpriteSize(int size, int inherit, BSKLogger& logger)
+{
+    if (size != inherit && (size < 1 || size > 20)) {
+        logger.bskLog(
+            BSK_ERROR, "vizInterface: Invalid spacecraftSpriteSize %d. Use 1 to 20 or %d to inherit.", size, inherit);
+    }
+}
+
+void writeSpriteStyle(vizProtobufferMessage::VizMessage::SpriteStyle& output,
+                      const VizSpriteStyleMsgPayload& style,
+                      BSKLogger& logger)
+{
+    for (double value : { style.edgeWidth, style.fillBlinkHz, style.edgeBlinkHz }) {
+        if (!std::isfinite(value) || value < 0.0) {
+            logger.bskLog(BSK_ERROR, "vizInterface: sprite width and blink rates must be finite and nonnegative.");
+        }
+    }
+    validateSpriteSize(style.size, 0, logger);
+    output.set_size(style.size);
+    output.set_fillcolor(rgbaBytes(style.fillColor, logger));
+    output.set_edgecolor(rgbaBytes(style.edgeColor, logger));
+    output.set_edgewidth(style.edgeWidth);
+    output.set_fillblinkhz(style.fillBlinkHz);
+    output.set_edgeblinkhz(style.edgeBlinkHz);
+}
+
 void validateCameraSettings(const VizSettings& settings, BSKLogger& logger)
 {
+    validateSpriteSize(settings.spacecraftSpriteSize, -1, logger);
     const int limit = settings.heliocentricShadowLimit;
     if (limit != -1 && limit != 0 && limit != 1 && limit != 4 && limit != 10 && limit != 16 && limit != 32) {
         logger.bskLog(
@@ -433,6 +480,7 @@ try {
 
     std::vector<VizSpacecraftData>::iterator scIt;
     for (scIt = this->scData.begin(); scIt != this->scData.end(); scIt++) {
+        scIt->spriteStyleSent = false;
         /* Check spacecraft input message */
         if (scIt->scStateInMsg.isLinked()) {
             scIt->scStateInMsgStatus = {};
@@ -762,8 +810,7 @@ try {
     }
     if (this->settings.dataFresh) {
         validateCameraSettings(this->settings, this->bskLogger);
-        vizProtobufferMessage::VizMessage::VizSettingsPb* vizSettings;
-        vizSettings = new vizProtobufferMessage::VizMessage::VizSettingsPb;
+        auto* vizSettings = message->mutable_settings();
 
         // define the viz ambient light setting
         vizSettings->set_ambient(this->settings.ambient);
@@ -916,6 +963,13 @@ try {
 
         // define default spacecraft sprite behavior
         vizSettings->set_defaultspacecraftsprite(this->settings.defaultSpacecraftSprite);
+        if (this->settings.spacecraftSpriteSize != -1) {
+            vizSettings->set_spacecraftspritesize(this->settings.spacecraftSpriteSize);
+        }
+
+        if (this->settings.hasSpriteStyle) {
+            writeSpriteStyle(*vizSettings->mutable_defaultspritestyle(), this->settings.spriteStyle, this->bskLogger);
+        }
 
         // define if spacecraft should be shown as sprites
         vizSettings->set_showspacecraftassprites(this->settings.showSpacecraftAsSprites);
@@ -1092,8 +1146,6 @@ try {
             sc->set_displayname(scp->displayName);
         }
 
-        message->set_allocated_settings(vizSettings);
-
         this->lastSettingsSendTime = now;
         this->settings.dataFresh = false;
     }
@@ -1206,6 +1258,19 @@ try {
 
             /* Write the SC sprite string */
             scp->set_spacecraftsprite(scIt->spacecraftSprite);
+
+            // A late broadcast subscriber needs a complete snapshot at each setup.
+            // Headless camera exposures can skip intervening recorded frames.
+            const bool dynamic = scIt->spriteStyleInMsg.isLinked() && scIt->spriteStyleInMsg.isWritten();
+            if (dynamic || scIt->hasSpriteStyle) {
+                const auto& style = dynamic ? scIt->spriteStyleInMsg() : scIt->spriteStyle;
+                if (!scIt->spriteStyleSent || message->has_settings() || (this->noDisplay && sendScene) ||
+                    !sameStyle(style, scIt->lastSpriteStyle)) {
+                    writeSpriteStyle(*scp->mutable_spritestyle(), style, this->bskLogger);
+                    scIt->lastSpriteStyle = style;
+                    scIt->spriteStyleSent = true;
+                }
+            }
 
             /*! Write RW output msg */
             for (size_t idx = 0; idx < (size_t)scIt->rwInMsgs.size(); idx++) {

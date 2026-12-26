@@ -414,16 +414,26 @@ Selecting this option brings up a settings panel that allows the user to specify
 
 Sprite Representation of Space Objects
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-Vizard is setup to show an attitude dependent 3D rendering of a spacecraft model by default.  In a planet centric
-or helio-centric view the spacecraft is enlarged such that the orientation can still be determined.  This is the
-default behavior if a single satellite is shown.  However, if multiple satellites are shown then seeing enlarged
-3D renderings can both be a large computation hit and confusing to the viewer.  Thus, if 2 or more spacecraft are shown,
-and the view point is planet- or sun-centric, then Vizard defaults to showing the spacecraft locations as 2D sprites.
+When several spacecraft are present, Vizard normally draws distant spacecraft
+as two-dimensional markers in planet and heliocentric views. A close-up still
+shows the three-dimensional spacecraft. The default marker is a white circle.
+When spacecraft labels are enabled, a nearby marker no longer hides another
+spacecraft's name. Earth and other solid bodies still block labels behind them.
 
-The default shape is a white circle.  Using ``View/Sprite Settings`` opens a control panel to custumize the use
-of sprites.  Different shape primitives and colors can be selected for some or all the spacecraft and planets.  Further,
-toggles are provided to over-ride the default behavior and switch between a 3D rendering or 2D sprite representation.
+Open **File > Settings > Sprites**. Move the **Spacecraft size** slider
+from 1 to 20 to resize the whole fleet immediately. The default is 5. Moving
+the slider overrides scripted sizes and saves your preference for recordings
+that omit the setting. Select the spacecraft and click **Use script** to
+resume their recorded sizes and styles.
 
-.. image:: ../_images/static/vizard-ImgSprite.jpg
+To edit colors, select one or more spacecraft, choose a geometric shape,
+then use the color buttons and sliders to set the fill, outline and blink rates.
+Zero width hides the outline. **Apply Sprite to Selected Objects** overrides the
+recording for your selection. **Allow blinking** controls all spacecraft, including scripted markers.
+
+See :ref:`vizardSpriteStyles` for a Basilisk example that updates these properties.
+
+.. image:: ../_images/static/vizard-sprite-styles.png
+   :alt: Sprite controls with a blue fill and an orange outline blinking at 1.75 Hz
    :align: center
    :width: 90 %

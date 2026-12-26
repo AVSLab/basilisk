@@ -42,12 +42,22 @@ message VizMessage{
         string modelDictionaryKey = 8; // "" will result in using the current default for the celestial body's given name, otherwise key will be matched if possible to available model in internal model dictionary
     }
 
+    // A complete appearance snapshot. An absent style retains the last sample within a run.
+    message SpriteStyle {
+        bytes fillColor = 1;                          // Four RGBA bytes, including explicit zero alpha.
+        bytes edgeColor = 2;                          // Four RGBA bytes.
+        double edgeWidth = 3;                         // [px] Outer outline thickness, zero disables.
+        double fillBlinkHz = 4;                       // [Hz] Presentation time, zero disables.
+        double edgeBlinkHz = 5;                       // [Hz] Presentation time, zero disables.
+        int32 size = 6;                               // [-] 1 through 20, or zero to inherit the global size.
+    }
+
     //Spacecraft message carry spacecraft position, velocity, and rotation data and proto messages for actuators and sensors
     message Spacecraft{
         //FIELDS 1-4 EVERY TIMESTEP,
         //FIELDS 5-8, 10-12, 17-18 EVERY TIMESTEP IF THESE COMPONENTS ARE PRESENT IN SIM
         //FIELDS 9, 13, 16, 19 NEED ONLY BE SENT IN FIRST MESSAGE
-        //FIELDS 14-15, 20, 21 OPTIONAL FIELDS THAT CAN BE UPDATED EVERY TIMESTEP IF DESIRED, BUT NEED NEVER BE INCLUDED
+        //FIELDS 14-15, 20-22 OPTIONAL FIELDS THAT CAN BE UPDATED EVERY TIMESTEP IF DESIRED, BUT NEED NEVER BE INCLUDED
         string spacecraftName = 1;
         repeated double position = 2;                 // [m] SCStatesMsg.r_BN_N
         repeated double velocity = 3;                 // [m/s] SCStatesMsg.v_BN_N
@@ -69,6 +79,7 @@ message VizMessage{
         string parentSpacecraftName = 19;             // Name of the main spacecraft body that this spacecraft object should be considered a component of. Required if this spacecraft object is a subcomponent of a larger craft (i.e. deployable solar panel)
         repeated int32 groundTrackLineColor = 20;     // (Optional) Send desired RGBA as values between 0 and 255, color can be changed at any time step
         string groundTrackBodyName = 21;                  // (Optional) Name of the celestial body to draw ground track on, otherwise ground track will default to spacecraft's dominant grav body
+        SpriteStyle spriteStyle = 22;                 // Overrides the default style. Send at setup and on change.
     }
 
     message ReactionWheel{ //ONLY REQUIRED IF RW HUD/PANEL DESIRED
@@ -353,6 +364,8 @@ message VizMessage{
         optional int32 heliocentricShadowLimit = 66;     // Maximum number of self-shadowed spacecraft in heliocentric view
         optional int32 spacecraftReflectionQuality = 67; // 0 off, 1 low, 2 medium (default), 3 high
         optional double planetshineMultiplier = 68;      // [-] 0 off, 1 normal (default), 2 double
+        SpriteStyle defaultSpriteStyle = 69;          // Appearance for geometric spacecraft sprites using the default.
+        optional int32 spacecraftSpriteSize = 70;     // [-] Global size from 1 through 20. Omit to keep the user preference.
     }
 
     message MultiShape{ //ONLY NEEDED IF MSM DESIRED
