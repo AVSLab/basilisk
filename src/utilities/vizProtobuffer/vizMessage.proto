@@ -96,6 +96,14 @@ message VizMessage{
         string statusText = 27;                       // Empty clears the second line.
         bytes statusColor = 28;                       // Four RGBA bytes, or empty for the default text color.
         int32 showLabel = 29;                         // -1 hide, 0 follow group, 1 show.
+
+        message CenterOfMassOffset {
+            double x = 1;
+            double y = 2;
+            double z = 3;
+        }
+        CenterOfMassOffset centerOfMass_B = 30;       // [m] B to aggregate C in body axes. Absence means unknown.
+        repeated double centerOfMassVelocity = 31;    // [m/s] Inertial v_CN_N when different from velocity (v_BN_N).
     }
 
     message LocationLink {
@@ -389,6 +397,8 @@ message VizMessage{
         optional double planetshineMultiplier = 68;      // [-] 0 off, 1 normal (default), 2 double
         SpriteStyle defaultSpriteStyle = 69;          // Appearance for geometric spacecraft sprites using the default.
         optional int32 spacecraftSpriteSize = 70;     // [-] Global size from 1 through 20. Omit to keep the user preference.
+        string mainCameraTrackingPoint = 71;          // "B" body origin, "C" aggregate center of mass, empty uses preference.
+        int32 showCenterOfMass = 72;                  // -1 hide, 0 use preference, 1 show.
     }
 
     message MultiShape{ //ONLY NEEDED IF MSM DESIRED

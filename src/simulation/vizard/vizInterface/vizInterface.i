@@ -86,6 +86,8 @@ struct RWConfigLogMsg_C;
 %include "architecture/msgPayloadDefC/VizSpriteStyleMsgPayload.h"
 %include "architecture/msgPayloadDefC/SCStatesMsgPayload.h"
 struct SCStatesMsg_C;
+%include "architecture/msgPayloadDefC/SCMassPropsMsgPayload.h"
+struct SCMassPropsMsg_C;
 %include "architecture/msgPayloadDefC/CameraImageMsgPayload.h"
 struct CameraImageMsg_C;
 %include "architecture/msgPayloadDefC/SpicePlanetStateMsgPayload.h"

@@ -1643,6 +1643,9 @@ def _handleSpacecraft(scSim, sc, scData, planetNameList, planetInfoList, spiceMs
     """
     scData.spacecraftName = sc.ModelTag
     scData.scStateInMsg.subscribeTo(sc.scStateOutMsg)
+    mass_msg = getattr(sc, "scMassOutMsg", None)
+    if mass_msg is not None:
+        scData.scMassInMsg.subscribeTo(mass_msg)
 
     gravBodies = list(getattr(getattr(sc, "gravField", None), "gravBodies", []))
     _registerGravBodies(scSim, gravBodies, planetNameList, planetInfoList, spiceMsgList)

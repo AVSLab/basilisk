@@ -303,6 +303,16 @@ default setting for that behavior.
       - string
       - If valid spacecraft or celestial body name is provided, the main camera will be targeted at
         that body at start.
+    * - ``mainCameraTrackingPoint``
+      - string
+      - In spacecraft view, track the body origin (``"B"``, factory default) or the aggregate
+        center of mass (``"C"``). Leave empty to keep the user preference.
+        See :ref:`vizardCenterOfMass`.
+    * - ``showCenterOfMass``
+      - int
+      - Show (``1``) or hide (``-1``) the marker for the initial tracking point.
+        Use ``0`` to keep the user preference. By default the marker is visible when
+        following C and hidden when following B.
     * - ``keyboardAngularRate``
       - pos. double
       - Non-dimensional angular rate at which the camera rotates with keyboard hot-keys.
@@ -374,6 +384,50 @@ with every message being sent.  The following live settings can be set directly 
     * - ``playbackMultiplier``
       - int
       - Sets playback speed (either frame rate or real time) to 2^playbackMultiplier
+
+.. _vizardCenterOfMass:
+
+Tracking the Center of Mass
+~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+In Vizard 2.5, use **Cameras → Tracking Point** to keep either the body origin B
+or the aggregate center of mass C centered as a spacecraft rotates or deploys an
+arm. To start with the desktop main camera following C and the marker visible,
+set these options after calling ``enableUnityVisualization()``.
+
+.. code-block:: python
+
+    viz.settings.mainCameraTrackingPoint = "C"
+    viz.settings.showCenterOfMass = 1
+    viz.settings.spacecraftCSon = 1  # Optional, shows the axes at B and a dashed line to C.
+
+Use **Cameras → Show CM Marker** or **View → Show Center of Mass** to toggle
+the symbol, its C label and the dashed line. The line appears when the body axes
+are on. Vizard remembers a separate choice for each tracking point. For example,
+switch to B and enable the marker to see C move relative to the body.
+Script settings apply at launch. Your changes during playback survive pauses,
+time jumps and spacecraft switches.
+
+**Which point do the orbits follow?** Both the osculating orbit and the actual
+trajectory follow C, whichever point the camera tracks. The osculating orbit
+uses the position and velocity of C at the displayed instant. The actual
+trajectory uses the recorded positions of C. The Hill and velocity frames also
+use the motion of C relative to the parent body.
+
+The model, body axes and instrument mounts stay referenced to B. When a
+spacecraft defines a **Body-Fixed Frame**, its origin stays at B as its mass
+distribution changes. Use **Spacecraft Relative** to measure motion relative
+to the chief spacecraft's C.
+
+For a standard Basilisk spacecraft, ``vizSupport`` connects ``scMassOutMsg``
+automatically. Each synchronized sample provides the body-frame displacement
+``c_B`` in meters. Basilisk supplies the inertial velocity ``v_CN_N`` from
+``scStateOutMsg`` when it differs from the velocity of B. If mass data is
+unavailable, including in older recordings, Vizard uses B and hides the marker.
+A zero displacement is valid, even if the two points have different velocities.
+
+Try ``useCMOffset=True`` in :ref:`scenarioBasicOrbit` for a fixed offset, then
+:ref:`scenarioRoboticArm` to see C move as two 150 kg links deploy.
 
 .. _vizardPlanetshine:
 

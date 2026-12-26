@@ -24,6 +24,10 @@ Release Notes
 
 **Version 2.5.0 (public beta)**
 
+- The desktop main camera can now :ref:`follow a spacecraft's center of mass <vizardCenterOfMass>`
+  as its components move. Both the osculating orbit and actual trajectory follow the
+  center of mass when available. An optional marker shows its location relative to the body origin.
+
 - :ref:`Live labels <vizardDynamicLabels>` can highlight individual spacecraft,
   stations and generic sensors. Show a changing status under a spacecraft name,
   or right-click an object to pin its label during playback.

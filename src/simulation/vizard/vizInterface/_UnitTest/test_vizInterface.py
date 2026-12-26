@@ -760,6 +760,110 @@ def test_camera_settings(limit, quality, glow, tmp_path):
     assert not second.HasField("settings")
 
 
+@pytest.mark.parametrize("point, visible", [("", 0), ("B", -1), ("C", 1)])
+def test_center_of_mass_tracking(point, visible, tmp_path):
+    """Record synchronized offsets, including a true zero and a missing sample.
+
+    :param point: Initial tracking point.
+    :param visible: Initial center of mass marker setting.
+    :param tmp_path: Temporary recording directory.
+    """
+    output = tmp_path / "tracking.bin"
+    viz = vizInterface.VizInterface()
+    viz.saveFile = True
+    viz.protoFilename = str(output)
+    assert viz.settings.mainCameraTrackingPoint == ""
+    assert viz.settings.showCenterOfMass == 0
+    viz.settings.mainCameraTrackingPoint = point
+    viz.settings.showCenterOfMass = visible
+    state = messaging.SCStatesMsg()
+    mass = messaging.SCMassPropsMsg()
+    craft = vizInterface.VizSpacecraftData()
+    craft.spacecraftName = "Hub"
+    craft.scStateInMsg.subscribeTo(state)
+    craft.scMassInMsg.subscribeTo(mass)
+    viz.scData.push_back(craft)
+    child = vizInterface.VizSpacecraftData()
+    child.spacecraftName = "Link"
+    child.parentSpacecraftName = "Hub"
+    child.scStateInMsg.subscribeTo(state)
+    viz.scData.push_back(child)
+    viz.Reset(0)
+    pose = messaging.SCStatesMsgPayload()
+    pose.r_BN_N = [1.5e11, 2.0, 3.0]  # [m]
+    pose.v_BN_N = [1.0, -5.0, 8.0]  # [m/s]
+    props = messaging.SCMassPropsMsgPayload()
+    for index in range(1, 6):
+        now = macros.sec2nano(index)  # [ns]
+        pose.v_CN_N = pose.v_BN_N if index == 3 else [3.0, -4.0, 5.0]  # [m/s]
+        state.write(pose, now)
+        if index in (2, 3, 5):
+            props.c_B = [0.0, 0.0, 0.0] if index == 2 else [0.125, -0.25, 1.0]  # [m]
+            mass.write(props, now)
+        viz.UpdateState(now)
+    del viz
+
+    frames = read_protobuf_messages(output)
+    assert len(frames) == 5
+    assert frames[0].settings.mainCameraTrackingPoint == point
+    assert frames[0].settings.showCenterOfMass == visible
+    assert not frames[1].HasField("settings")
+    assert [msg.spacecraft[0].HasField("centerOfMass_B") for msg in frames] == [False, True, True, False, True]
+    assert not any(msg.spacecraft[1].HasField("centerOfMass_B") for msg in frames)
+    assert not any(msg.spacecraft[1].centerOfMassVelocity for msg in frames)
+    # At index 1 the centers coincide, but their velocities differ.
+    assert [list(msg.spacecraft[0].centerOfMassVelocity) for msg in frames] == [
+        [], list(pose.v_CN_N), [], [], list(pose.v_CN_N)
+    ]
+    for index in (1, 2, 4):
+        sample = frames[index].spacecraft[0]
+        assert list(sample.position) == list(pose.r_BN_N)
+        assert list(sample.velocity) == list(pose.v_BN_N)
+        c = sample.centerOfMass_B
+        assert [c.x, c.y, c.z] == ([0.0] * 3 if index == 1 else list(props.c_B))
+
+
+@pytest.mark.parametrize("invalid_velocity", [False, True])
+def test_invalid_center_of_mass(tmp_path, invalid_velocity):
+    """Stop before a nonfinite mass offset can reach the camera.
+
+    :param tmp_path: Temporary recording directory.
+    :param invalid_velocity: Test the velocity instead of the offset.
+    """
+    pose = messaging.SCStatesMsgPayload()
+    payload = messaging.SCMassPropsMsgPayload()
+    if invalid_velocity:
+        pose.v_CN_N = [0.0, 0.0, float("inf")]  # [m/s]
+    else:
+        payload.c_B = [0.0, float("nan"), 0.0]  # [m]
+    state = messaging.SCStatesMsg().write(pose)
+    mass = messaging.SCMassPropsMsg().write(payload)
+    viz = vizInterface.VizInterface()
+    viz.saveFile = True
+    viz.protoFilename = str(tmp_path / "invalid-offset.bin")
+    craft = vizInterface.VizSpacecraftData()
+    craft.spacecraftName = "Hub"
+    craft.scStateInMsg.subscribeTo(state)
+    craft.scMassInMsg.subscribeTo(mass)
+    viz.scData.push_back(craft)
+    viz.Reset(0)
+    with pytest.raises(bskLogging.BasiliskError, match="Nonfinite center of mass.*for Hub"):
+        viz.UpdateState(macros.sec2nano(1.0))  # [ns]
+
+
+@pytest.mark.parametrize("name, value", [("mainCameraTrackingPoint", "Earth"), ("showCenterOfMass", 2)])
+def test_invalid_tracking_setting(name, value):
+    """Reject unsupported tracking points and invalid visibility flags.
+
+    :param name: Setting to check.
+    :param value: Invalid setting value.
+    """
+    viz = vizInterface.VizInterface()
+    setattr(viz.settings, name, value)
+    with pytest.raises(bskLogging.BasiliskError, match=name):
+        viz.Reset(0)
+
+
 @pytest.mark.parametrize("name, value", [
     ("spacecraftSpriteSize", 0), ("spacecraftSpriteSize", 21), ("spacecraftSpriteSize", -2),
     ("heliocentricShadowLimit", -2), ("heliocentricShadowLimit", 3), ("heliocentricShadowLimit", 33),
@@ -1048,6 +1152,11 @@ def checkSpacecraftStates(msgList, scState_dataRec, accuracy):
         msg_i = msgList[i]
         # Num spacecraft check
         assert len(msg_i.spacecraft) == 1, "Number of spacecraft mismatch"
+        # The standard spacecraft publishes a valid zero offset through vizSupport.
+        assert msg_i.spacecraft[0].HasField("centerOfMass_B")
+        assert not msg_i.spacecraft[0].centerOfMassVelocity
+        offset = msg_i.spacecraft[0].centerOfMass_B
+        assert (offset.x, offset.y, offset.z) == (0.0, 0.0, 0.0)
         # Position check
         protoPos = msg_i.spacecraft[0].position
         recPos = r_BN_N[i+1][0:3]
