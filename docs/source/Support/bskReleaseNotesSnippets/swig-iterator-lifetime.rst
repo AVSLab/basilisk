@@ -1,0 +1,1 @@
+- Fixed an import-order-dependent Python crash when iterating directly over vector properties such as ``viz.scData`` and ``planetElements``.
