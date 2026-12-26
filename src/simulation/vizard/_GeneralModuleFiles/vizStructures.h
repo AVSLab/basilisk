@@ -195,6 +195,7 @@ typedef struct
     bool isHidden = false;  //!< (Optional) True to hide Location, false to show (vizDefault)
     std::string label = ""; //!< (Optional) string to display on location label, if empty, then stationName is used.
                             //!< Send "NOLABEL" to delete label
+    int showLabel = 0;      //!< Label visibility override. -1 hides, 0 follows the group, 1 shows.
 } LocationPbMsg;
 
 /*! Structure defining generic sensor information
@@ -219,7 +220,7 @@ typedef struct
     ReadFunctor<DeviceCmdMsgPayload> genericSensorCmdInMsg; //!< [-] (Optional)  incoming sensor cmd state msg
     uint64_t genericSensorCmd =
         0; //!< [int] (optional) sensor cmd value, if cmd input msg is connected, then this is set from the message
-
+    int showLabel = 0; //!< Label visibility override. -1 hides, 0 follows the group, 1 shows.
 } GenericSensor;
 
 /*! @brief Geometry and appearance of an ellipsoid attached to a spacecraft. */
@@ -443,6 +444,11 @@ typedef struct
                                            //!< ground track will default to spacecraft's dominant grav body
     MultiShapeInfo msmInfo;                //!< (Optional) MSM configuration information
     std::vector<Ellipsoid*> ellipsoidList; //!< (Optional) ellipsoid about the spacecraft location
+
+    int showLabel = 0;                           //!< Label visibility override. -1 hides, 0 follows the group, 1 shows.
+    std::string displayLabel;                    //!< Display name only. Empty uses spacecraftName.
+    std::string statusText;                      //!< Optional second line of live text. Empty clears it.
+    int statusColor[4] = { 255, 255, 255, 255 }; //!< RGBA channels in [0, 255] for the second line.
 } VizSpacecraftData;
 
 /*! Structure defining various Vizard options

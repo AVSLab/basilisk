@@ -1,0 +1,2 @@
+- Added :ref:`dynamic labels <vizardDynamicLabels>` for spacecraft, locations and generic sensors in Vizard 2.5. See :ref:`scenarioDynamicLabels` for a fault and battery example.
+- Fixed ``vizSupport.changeLocation`` ignoring changes to ``label``.

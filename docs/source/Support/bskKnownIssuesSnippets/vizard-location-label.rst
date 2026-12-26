@@ -1,0 +1,1 @@
+- In Basilisk 2.13.0, ``vizSupport.changeLocation`` accepted ``label`` but left the previous text unchanged. This is fixed. In affected releases, set the initial label with ``vizSupport.addLocation``.

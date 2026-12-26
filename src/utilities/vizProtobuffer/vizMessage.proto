@@ -66,7 +66,7 @@ message VizMessage{
         //FIELDS 5-8, 10-12, 17-18 EVERY TIMESTEP IF THESE COMPONENTS ARE PRESENT IN SIM
         //FIELDS 9, 13, 16, 19 NEED ONLY BE SENT IN FIRST MESSAGE
         //FIELDS 14-15, 20-23 OPTIONAL FIELDS THAT CAN BE UPDATED EVERY TIMESTEP IF DESIRED, BUT NEED NEVER BE INCLUDED
-        //FIELDS 24-25 OPTIONAL, CURRENT TIMESTEP ONLY
+        //FIELDS 24-29 OPTIONAL, CURRENT TIMESTEP ONLY
         string spacecraftName = 1;
         repeated double position = 2;                 // [m] SCStatesMsg.r_BN_N
         repeated double velocity = 3;                 // [m/s] SCStatesMsg.v_BN_N
@@ -92,6 +92,10 @@ message VizMessage{
         ModelOutline modelOutline = 23;               // Optional 3D silhouette. Send at setup and on change.
         int32 showLocationCommLines = 24;             // Every frame. -1 hidden, 0 inherit, 1 access and activity, 2 active only.
         repeated LocationLink locationLinks = 25;     // Active links for this frame only. Absent pairs are idle.
+        string displayLabel = 26;                     // Empty uses spacecraftName. Never changes object identity.
+        string statusText = 27;                       // Empty clears the second line.
+        bytes statusColor = 28;                       // Four RGBA bytes, or empty for the default text color.
+        int32 showLabel = 29;                         // -1 hide, 0 follow group, 1 show.
     }
 
     message LocationLink {
@@ -139,8 +143,8 @@ message VizMessage{
     }
 
     message GenericSensor{ //ONLY REQUIRED IF GENERIC SENSOR HUD DESIRED
-        //FIELDS 2-4, 7-9 ONLY IN FIRST MESSAGE
-        //FIELDS 5,6 OPTIONAL, BUT CAN BE UPDATED IN EVERY MESSAGE
+        //FIELDS 2-4, 7-8 ONLY IN FIRST MESSAGE
+        //FIELDS 5,6,9,10 OPTIONAL, BUT CAN BE UPDATED IN EVERY MESSAGE
         repeated double position = 2;      // [m] position of the sensor in body frame
         repeated double fieldOfView = 3;   // [deg] Sensor will be assumed to be circular if Field of View has single entry, rectangular (width x height) if two values are provided, angle is measured edge-to-edge
         repeated double normalVector = 4;  // [] normal vector of the sensor bore sight axis
@@ -148,7 +152,8 @@ message VizMessage{
         int32 activityStatus = 6;          // (Optional) 0 for sensor inactive, 1 for sensor active, additional modes can be added and viz will attempt to use corresponding mode colors if they are provided in the color array
         double size = 7;                   // [m] (Optional) Value of 0 (protobuffer default) to show HUD at viz default size
         repeated int32 color = 8;          // (Optional) Send desired RGBA as values between 0 and 255, multiple colors can be populated in this field and will be assigned to the additional mode (Modes 0 and 1 will use the 0th color, Mode 2 will use the color indexed to 1, etc.
-        string label = 9;                  // (Optional) string to display on sensor label
+        optional string label = 9;         // Omit to use setup text. Empty restores the generated name.
+        int32 showLabel = 10;              // Current frame only. -1 hide, 0 follow group, 1 show.
     }
 
     message GenericStorage{ //ONLY REQUIRED IF GENERIC STORAGE PANEL DESIRED
@@ -413,7 +418,8 @@ message VizMessage{
         double range = 7;            // [m] Value of 0 (protobuffer default) to use viz default
         double markerScale = 8;      // (optional) Value will be multiplied by default marker scale, values less than 1.0 will decrease size, greater will increase
         bool isHidden = 9;           // (optional) True to hide Location, false to show (vizDefault)
-        string label = 10;           // (optional) Send string to display in label instead of stationName, send "NOLABEL" to delete label
+        optional string label = 10;  // Omit to keep text. Empty restores stationName. Legacy "NOLABEL" hides text.
+        optional int32 showLabel = 11; // Omit to keep the previous rule. -1 hide, 0 follow group, 1 show.
     }
 
     message Ellipsoid{ //ONLY NEEDED IF ELLIPSOID DESIRED

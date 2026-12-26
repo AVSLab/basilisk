@@ -366,6 +366,7 @@ Spacecraft Formation Flying
    :maxdepth: 1
 
    Basic Servicer/Debris Simulation <scenarioFormationBasic>
+   Showing Live Status Labels on Selected Objects <scenarioDynamicLabels>
    Observing Targets with Spacecraft Sprites and Outlines <scenarioSpriteObservation>
    Comparing Lit and Unlit Ellipsoids <scenarioEllipsoidLighting>
    Mean orbit element based relative motion control <scenarioFormationMeanOEFeedback>

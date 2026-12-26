@@ -24,6 +24,10 @@ Release Notes
 
 **Version 2.5.0 (public beta)**
 
+- :ref:`Live labels <vizardDynamicLabels>` can highlight individual spacecraft,
+  stations and generic sensors. Show a changing status under a spacecraft name,
+  or right-click an object to pin its label during playback.
+
 - :ref:`Ellipsoids <vizardEllipsoids>` can now use flat colors that stay
   independent of lighting. Choose lit or unlit rendering for each ellipsoid,
   with or without a grid.
