@@ -1,0 +1,1 @@
+- Added ``Ellipsoid.unlit`` to show :ref:`flat-color ellipsoids <vizardEllipsoids>` in Vizard 2.5 and a :ref:`lighting comparison example <scenarioEllipsoidLighting>`.
