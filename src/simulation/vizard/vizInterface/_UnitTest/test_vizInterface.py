@@ -179,6 +179,155 @@ def test_invalid_model_outline(options):
         vizSupport.modelOutline(**options)
 
 
+def test_location_link_activity(tmp_path, monkeypatch):
+    """Check direction, overlap, message ownership and the transition back to idle.
+
+    :param tmp_path: Directory for the test recording.
+    :param monkeypatch: Keep location declarations local to this test.
+    """
+    monkeypatch.setattr(vizSupport, "locationDict", {})
+    output = tmp_path / "links.bin"
+    state = messaging.SCStatesMsg().write(messaging.SCStatesMsgPayload())
+    viz = vizInterface.VizInterface()
+    viz.saveFile = True
+    viz.protoFilename = str(output)
+    viz.settings.showLocationCommLines = -1
+    for name, mode in (("Relay", 1), ("Legacy", 0), ("Silent", -1)):
+        craft = vizInterface.VizSpacecraftData()
+        craft.spacecraftName = name
+        craft.showLocationCommLines = mode
+        craft.scStateInMsg.subscribeTo(state)
+        viz.scData.push_back(craft)
+    for name in ("North", "South"):
+        vizSupport.addLocation(viz, name, "earth", r_GP_P=[1.0, 0, 0])  # [m]
+    tx = messaging.DataNodeUsageMsg()
+    rx = messaging.DataNodeUsageMsg()
+    vizSupport.addLocationLink(viz, 0, "North", [tx, rx], downlinkColor="lime",
+                               uplinkColor="cyan", duplexColor=[1, 2, 3, 255])
+    manual = vizSupport.addLocationLink(viz, 0, "South")
+    vizSupport.addLocationLink(viz, 2, "South", state=1)
+    gc.collect()
+    viz.Reset(0)
+    step = macros.sec2nano(1.0)  # [ns]
+    viz.UpdateState(step)
+    for i, (send, receive) in enumerate([(-10, 0), (-10, 10), (0, 10), (0, 0)], start=2):  # [bit/s]
+        tx.write(messaging.DataNodeUsageMsgPayload(baudRate=send), i * step)
+        rx.write(messaging.DataNodeUsageMsgPayload(baudRate=receive), i * step)
+        manual.state = 2 if i == 3 else 0
+        viz.UpdateState(i * step)
+    del viz
+
+    frames = read_protobuf_messages(output)
+    assert frames[0].settings.showLocationCommLines == -1
+    assert [[(link.stationName, link.state, list(link.color)) for link in frame.spacecraft[0].locationLinks]
+            for frame in frames] == [
+        [], [("North", 1, [0, 255, 0, 255])],
+        [("North", 3, [1, 2, 3, 255]), ("South", 2, [])],
+        [("North", 2, [0, 255, 255, 255])], [],
+    ]
+    for frame in frames:
+        assert [sc.showLocationCommLines for sc in frame.spacecraft] == [1, 0, -1]
+        assert not any(sc.locationLinks for sc in frame.spacecraft[1:])
+        legacy = frame.spacecraft[1]
+        assert "showLocationCommLines" not in [field.name for field, _ in legacy.ListFields()]
+
+
+def test_location_link_after_station_updates(tmp_path, monkeypatch):
+    """Resolve station identity independently of pending updates and other simulations.
+
+    :param tmp_path: Directory for the test recording.
+    :param monkeypatch: Isolate the legacy station dictionary.
+    """
+    monkeypatch.setattr(vizSupport, "locationDict", {})
+    viz = vizInterface.VizInterface()
+    viz.saveFile = True
+    output = tmp_path / "late-link.bin"
+    viz.protoFilename = str(output)
+    state = messaging.SCStatesMsg().write(messaging.SCStatesMsgPayload())
+    craft = vizInterface.VizSpacecraftData()
+    craft.scStateInMsg.subscribeTo(state)
+    viz.scData.push_back(craft)
+    vizSupport.addLocation(viz, "North", "earth", r_GP_P=[1.0, 0, 0])  # [m]
+    vizSupport.addLocation(viz, "South", "earth", r_GP_P=[0, 1.0, 0])  # [m]
+    vizSupport.changeLocation(viz, "North", color="red")
+    source = messaging.DataNodeUsageMsg_C()
+    source.write(messaging.DataNodeUsageMsgPayload(baudRate=10.0))  # [bit/s]
+    vizSupport.addLocationLink(viz, 0, "North", source)
+    del source
+    gc.collect()
+    viz.Reset(0)
+    step = macros.sec2nano(1.0)  # [ns]
+    viz.UpdateState(step)
+    assert len(viz.locations) == 0
+
+    other = vizInterface.VizInterface()
+    vizSupport.addLocation(other, "Other", "earth", r_GP_P=[0, 0, 1.0])  # [m]
+    with pytest.raises(ValueError, match="stationName"):
+        vizSupport.addLocationLink(viz, 0, "Other")
+    viz.scData[0].showLocationCommLines = 2
+    vizSupport.addLocationLink(viz, 0, "South", state=1)
+    gc.collect()
+    viz.UpdateState(2 * step)
+    del viz
+    first, second = read_protobuf_messages(output)
+    assert [(link.stationName, link.state) for link in first.spacecraft[0].locationLinks] == [("North", 2)]
+    assert second.spacecraft[0].showLocationCommLines == 2
+    assert [(link.stationName, link.state) for link in second.spacecraft[0].locationLinks] == [
+        ("North", 2), ("South", 1)
+    ]
+
+
+def test_location_link_validation(monkeypatch):
+    """Reject ambiguous links, invalid indices, colors and states.
+
+    :param monkeypatch: Isolate the station registry.
+    """
+    monkeypatch.setattr(vizSupport, "locationDict", {})
+    viz = vizInterface.VizInterface()
+    viz.scData.push_back(vizInterface.VizSpacecraftData())
+    vizSupport.addLocation(viz, "North", "earth", r_GP_P=[1.0, 0, 0])  # [m]
+    for _ in range(2):
+        vizSupport.addLocation(viz, "Duplicate", "earth", r_GP_P=[1.0, 0, 0])  # [m]
+    for index, name, options in [
+        (-1, "North", {}), (1, "North", {}), (0, "Missing", {}),
+        (0, "Duplicate", {}),
+        (0, "North", {"state": 4}), (0, "North", {"uplinkColor": [1, 2, 3]}),
+        (0, "North", {"dataNodeInMsg": []}), (0, "North", {"dataNodeInMsg": [None]}),
+        (0, "North", {"dataNodeInMsg": messaging.DataNodeUsageMsg(), "state": 1}),
+    ]:
+        with pytest.raises(ValueError):
+            vizSupport.addLocationLink(viz, index, name, **options)
+    vizSupport.addLocationLink(viz, 0, "North")
+    with pytest.raises(ValueError, match="already exists"):
+        vizSupport.addLocationLink(viz, 0, "North")
+
+
+@pytest.mark.parametrize("mode, activity", [(-2, 0), (3, 0), (1, -1), (2, 4)])
+def test_invalid_native_location_link(tmp_path, monkeypatch, mode, activity):
+    """Reject out-of-range values changed after link registration.
+
+    :param tmp_path: Private output directory.
+    :param monkeypatch: Isolate the station registry.
+    :param mode: Per-spacecraft visibility choice.
+    :param activity: Manual activity value.
+    """
+    monkeypatch.setattr(vizSupport, "locationDict", {})
+    state = messaging.SCStatesMsg().write(messaging.SCStatesMsgPayload())
+    viz = vizInterface.VizInterface()
+    viz.saveFile = True
+    viz.protoFilename = str(tmp_path / "invalid.bin")
+    craft = vizInterface.VizSpacecraftData()
+    craft.scStateInMsg.subscribeTo(state)
+    craft.showLocationCommLines = mode
+    viz.scData.push_back(craft)
+    vizSupport.addLocation(viz, "North", "earth", r_GP_P=[1.0, 0, 0])  # [m]
+    link = vizSupport.addLocationLink(viz, 0, "North")
+    link.state = activity
+    viz.Reset(0)
+    with pytest.raises(bskLogging.BasiliskError, match="showLocationCommLines|location link state"):
+        viz.UpdateState(macros.sec2nano(1.0))  # [ns]
+
+
 def test_model_outline_updates(tmp_path, monkeypatch):
     """Check legacy omission, sparse updates, full setup snapshots and explicit clear.
 

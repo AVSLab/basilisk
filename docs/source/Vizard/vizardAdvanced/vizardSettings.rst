@@ -198,10 +198,9 @@ default setting for that behavior.
         (protobuffer default) to use viz default.
     * - ``showLocationCommLines``
       - (-1,0,1)
-      - Flag to show (1) or hide (-1) a line when a spacecraft enters the FOV of a ground station or another
-        spacecraft. Value of 0 (protobuffer default) to use viz default. These can become computationally
-        expensive because they perform ray casting, so if obstruction detection is not necessary it would be
-        easier to use target lines (see live settings table).
+      - Show (1) or hide (-1) geometric access lines for the fleet.
+        Zero keeps the Vizard default. Use :ref:`per-spacecraft overrides <vizardLocationLinks>`
+        to show only selected spacecraft or active transfers.
     * - ``useSimpleLocationMarkers``
       - (-1,0,1)
       - Flag to use simplified Location markers (no cones, range, or communication lines) when the number of
@@ -1291,23 +1290,18 @@ The thruster information for each spacecraft can also be set directly by specify
 
 Adding Location or Communication Stations
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-The :ref:`groundLocation` is able to simulate a location on a celestial body like Earth.
-The location can also be fixed to a satellite.  Vizard will show a line between a satellite
-and this location including if the satellite is within the
-field of view of this location.  Vizard can illustrate this ground location using the
-``addLocation()`` method, such as::
+Use ``vizSupport.addLocation`` to place a station on a planet or spacecraft.
+Give each location a unique name. For example, if ``groundStation`` is a
+:ref:`groundLocation` on Earth, use its planet-fixed coordinates::
 
-    vizSupport.addLocation(viz, stationName="Boulder Station"
-                           , parentBodyName='earth'
-                           , r_GP_P=groundStation.r_LP_P_Init
-                           , fieldOfView=np.radians(160.)
-                           , color='pink'
-                           , range=1000.0
-                           )
+    vizSupport.addLocation(
+        viz, stationName="Boulder Station", parentBodyName=earth.displayName,
+        r_GP_P=groundStation.r_LP_P_Init,  # [m]
+        fieldOfView=np.radians(160.0),  # [rad]
+        color="pink",
+    )
 
-If you used the gravity factor to generate the planet states, you can pull the planet name
-by using ``earth.displayName`` as shown in :ref:`scenarioAttLocPoint`.
-Note, the ``stationName`` variable must be unique.
+See :ref:`scenarioAttLocPoint` for an example using the gravity factory.
 
 The following table lists all required and optional arguments that can be provided to ``addLocation``:
 
@@ -1378,6 +1372,70 @@ The following table lists all required and optional arguments that can be provid
 
 To change the location information on the fly use the ``changeLocation()`` method also defined in ``vizSupport.py``.
 This method accepts the same arguments as ``addLocation()`` shown in the table above.
+
+
+.. _vizardLocationLinks:
+
+Showing station access and activity
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+A line normally means the spacecraft is within the station’s field of view
+and range with a clear line of sight. Vizard 2.5 can also show which station
+is exchanging data with each spacecraft. Activity never bypasses the geometry
+checks.
+
+To hide the fleet’s lines and show only active transfers for the first
+spacecraft, add the station as above, then configure its link before
+``InitializeSimulation()``::
+
+    viz.settings.showLocationCommLines = -1
+    viz.scData[0].showLocationCommLines = 2
+    link = vizSupport.addLocationLink(
+        viz, spacecraftIndex=0, stationName="Boulder Station",
+        dataNodeInMsg=transmitter.nodeDataOutMsg,
+    )
+
+Choose a mode for each spacecraft with ``viz.scData[i].showLocationCommLines``.
+You can also change the mode between simulation steps. If the fleet starts
+with lines disabled, the first spacecraft set to mode 1 or 2 enables just
+the selected spacecraft. The Locations panel can then hide and restore
+these lines during playback.
+
+.. list-table::
+   :header-rows: 1
+   :widths: 12 88
+
+   * - Mode
+     - What appears
+   * - ``-1``
+     - No communication lines to this spacecraft.
+   * - ``0``
+     - Inherit the fleet setting. Existing recordings keep their station colors.
+   * - ``1``
+     - Show geometric access in a dimmer station color and highlight active transfers.
+   * - ``2``
+     - Show only active transfers. An idle or unregistered pair has no line.
+
+Use the exact station name and register each pair once. Both ``DataNodeUsageMsg``
+and ``DataNodeUsageMsg_C`` are supported. A negative rate means downlink (green), a positive rate means
+uplink (cyan), and zero means idle. Pass a list of messages for the same
+pair to show simultaneous sending and receiving (yellow). A transmitter
+that reports activity at *any* accessible station cannot identify the peer.
+For overlapping stations use a separate rate for each pair or set the state
+from your schedule.
+
+For manual control, omit ``dataNodeInMsg``. Update the returned object
+before the next simulation step. For example::
+
+    link = vizSupport.addLocationLink(viz, 0, "Boulder Station", downlinkColor="lime")
+    link.state = 1  # 0 idle, 1 downlink, 2 uplink, 3 both
+
+Set ``downlinkColor``, ``uplinkColor`` or ``duplexColor`` to a color name or
+four RGBA integers in [0, 255]. Lines stay opaque. For more than 100
+**locations**, set ``viz.settings.useSimpleLocationMarkers = -1`` to enable
+full station geometry. The spacecraft count does not affect this threshold.
+
+See :ref:`scenarioLocationLinks` for a two-station example with both control methods.
 
 
 Adding Generic Sensor Visualization

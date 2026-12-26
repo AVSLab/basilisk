@@ -66,6 +66,7 @@ message VizMessage{
         //FIELDS 5-8, 10-12, 17-18 EVERY TIMESTEP IF THESE COMPONENTS ARE PRESENT IN SIM
         //FIELDS 9, 13, 16, 19 NEED ONLY BE SENT IN FIRST MESSAGE
         //FIELDS 14-15, 20-23 OPTIONAL FIELDS THAT CAN BE UPDATED EVERY TIMESTEP IF DESIRED, BUT NEED NEVER BE INCLUDED
+        //FIELDS 24-25 OPTIONAL, CURRENT TIMESTEP ONLY
         string spacecraftName = 1;
         repeated double position = 2;                 // [m] SCStatesMsg.r_BN_N
         repeated double velocity = 3;                 // [m/s] SCStatesMsg.v_BN_N
@@ -89,6 +90,14 @@ message VizMessage{
         string groundTrackBodyName = 21;                  // (Optional) Name of the celestial body to draw ground track on, otherwise ground track will default to spacecraft's dominant grav body
         SpriteStyle spriteStyle = 22;                 // Overrides the default style. Send at setup and on change.
         ModelOutline modelOutline = 23;               // Optional 3D silhouette. Send at setup and on change.
+        int32 showLocationCommLines = 24;             // Every frame. -1 hidden, 0 inherit, 1 access and activity, 2 active only.
+        repeated LocationLink locationLinks = 25;     // Active links for this frame only. Absent pairs are idle.
+    }
+
+    message LocationLink {
+        string stationName = 1;                       // Matches Location.stationName exactly.
+        int32 state = 2;                              // Spacecraft sends (1), receives (2), or both (3).
+        bytes color = 3;                              // Optional four RGBA bytes for this active state.
     }
 
     message ReactionWheel{ //ONLY REQUIRED IF RW HUD/PANEL DESIRED

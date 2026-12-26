@@ -51,6 +51,7 @@ namespace std {
     %template(GravBodyInfoVector) vector<GravBodyInfo, allocator<GravBodyInfo> >;
     %template(GenericSensorVector) vector<GenericSensor *, allocator<GenericSensor *> >;
     %template(LightVector) vector<Light *, allocator<Light *> >;
+    %template(LocationLinkVector) vector<VizLocationLink *, allocator<VizLocationLink *> >;
     %template(TransceiverVector) vector<Transceiver *, allocator<Transceiver *> >;
     %template(GenericStorageVector) vector<GenericStorage *, allocator<GenericStorage *> >;
     %template(MultiShapeVector) vector<MultiShape *, allocator<MultiShape *> >;
