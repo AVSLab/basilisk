@@ -688,6 +688,40 @@ def test_sprite_icon_rejects_styling():
         vizSupport.setSprite("bskSat", edgeColor="orange")
 
 
+def test_always_show_as_sprite(tmp_path):
+    """Check per-sample sprite selection without losing the spacecraft state.
+
+    :param tmp_path: Directory for the test recording.
+    """
+    output = tmp_path / "forced-sprite.bin"
+    payload = messaging.SCStatesMsgPayload()
+    payload.v_BN_N = [0.0, 7500.0, 0.0]  # [m/s]
+    payload.sigma_BN = [0.1, 0.2, 0.3]  # [-]
+    state = messaging.SCStatesMsg().write(payload)
+    craft = vizInterface.VizSpacecraftData()
+    craft.spacecraftName = "RSO"
+    craft.scStateInMsg.subscribeTo(state)
+    assert not craft.alwaysShowAsSprite
+    viz = vizInterface.VizInterface()
+    viz.saveFile = True
+    viz.protoFilename = str(output)
+    viz.settings.showSpacecraftAsSprites = -1
+    viz.scData.push_back(craft)
+    viz.Reset(0)
+    choices = [False, True, True, False]
+    for index, forced in enumerate(choices, start=1):
+        viz.scData[0].alwaysShowAsSprite = forced
+        viz.UpdateState(macros.sec2nano(index))  # [ns]
+    del viz
+
+    samples = [frame.spacecraft[0] for frame in read_protobuf_messages(output)]
+    assert [sc.alwaysShowAsSprite for sc in samples] == choices
+    for sc in samples:
+        assert list(sc.velocity) == list(payload.v_BN_N)
+        assert list(sc.rotation) == list(payload.sigma_BN)
+        assert ("alwaysShowAsSprite" in {field.name for field, _ in sc.ListFields()}) == sc.alwaysShowAsSprite
+
+
 def test_sprite_style_updates_and_setup(tmp_path):
     """Send a complete snapshot at setup and only changed styles between setups.
 

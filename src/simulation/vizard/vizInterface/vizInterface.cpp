@@ -1359,8 +1359,8 @@ try {
                 }
             }
 
-            /* Write the SC sprite string */
             scp->set_spacecraftsprite(scIt->spacecraftSprite);
+            scp->set_alwaysshowassprite(scIt->alwaysShowAsSprite);
             scp->set_showlabel(visibility(scIt->showLabel, this->bskLogger, "showLabel"));
             scp->set_displaylabel(scIt->displayLabel);
             scp->set_statustext(scIt->statusText);

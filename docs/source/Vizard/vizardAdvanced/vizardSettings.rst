@@ -185,7 +185,8 @@ default setting for that behavior.
     * - ``showSpacecraftAsSprites``
       - (-1,0,1)
       - Show distant spacecraft as sprites (1) or keep the 3D models (-1).
-        The default (0) enables sprites for multiple spacecraft.
+        The default (0) enables sprites for multiple spacecraft. On the desktop,
+        :ref:`alwaysShowAsSprite <vizardAlwaysShowAsSprite>` takes priority for an individual spacecraft.
     * - ``showCelestialBodiesAsSprites``
       - (-1,0,1)
       - Flag to show celestial bodies as sprites if their visual size gets too small (1). Value of -1 or 0
@@ -1260,6 +1261,32 @@ Specifying the Spacecraft Sprite Representation
 Enable ``viz.settings.showSpacecraftAsSprites = 1`` and zoom out to see spacecraft
 as markers. Use ``CIRCLE``, ``SQUARE``, ``TRIANGLE`` or ``STAR`` for colored markers.
 The ``bskSat`` icon and logo textures keep their own artwork.
+
+.. _vizardAlwaysShowAsSprite:
+
+**Keeping one spacecraft visible as a sprite**
+
+In Vizard 2.5, set ``alwaysShowAsSprite`` on a spacecraft to keep it as a
+marker at every zoom level in the desktop view. For example, to draw the
+first spacecraft as a 3D model and the second as a small gray circle, use
+the following settings after calling ``enableUnityVisualization()``.
+
+.. code-block:: python
+
+    viz.settings.showSpacecraftAsSprites = -1
+    target = viz.scData[1]
+    target.spacecraftSprite = vizSupport.setSprite("CIRCLE", "gray", size=1)
+    target.alwaysShowAsSprite = True
+
+Set ``target.alwaysShowAsSprite = False`` to follow the fleet setting again.
+This is the default. You can change the flag during a run. Each sample
+records the choice, so seeking back restores the earlier view.
+
+You can still focus the camera on the sprite, hover to see its name, or
+right-click to change its :ref:`orbit lines and ground tracks <vizardLineVisibility>`.
+Labels and lines have independent settings. Attached parts follow the parent
+spacecraft. Instrument cameras still use the 3D model.
+See :ref:`scenarioOrbitLineVisibility` for a fleet of 100 markers and two imagers.
 
 **Choosing a size**
 

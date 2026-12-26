@@ -426,6 +426,7 @@ typedef struct
     bool hasSpriteStyle = false;                              //!< A style has been explicitly supplied.
     VizSpriteStyleMsgPayload lastSpriteStyle{};               //!< Last complete style sent for this spacecraft.
     bool spriteStyleSent = false;                             //!< Reset at the start of each run.
+    bool alwaysShowAsSprite = false;                          //!< Keep this spacecraft a sprite at any desktop zoom.
     std::string spacecraftSprite = ""; //!< Set sprite for this spacecraft only through shape name and optional int RGB
                                        //!< color values [0,255] Possible settings: "CIRCLE","SQUARE", "STAR",
                                        //!< "TRIANGLE" or "bskSat" for a 2D spacecraft sprite of the bskSat shape

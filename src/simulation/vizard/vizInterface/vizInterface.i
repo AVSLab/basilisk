@@ -67,6 +67,7 @@ namespace std {
 %}
 %include "vizInterface.h"
 %include "simulation/vizard/_GeneralModuleFiles/vizStructures.h"
+%include "simulation/vizard/_GeneralModuleFiles/vizSpriteProperties.swg"
 
 // Dan Padilha: Include the reactionWheelSupport to ensure that SWIG knows about the
 // RWModels enum, and can correctly interpret it as an integer and destroy it
@@ -83,7 +84,6 @@ struct CameraConfigMsg_C;
 %include "architecture/msgPayloadDefC/RWConfigLogMsgPayload.h"
 struct RWConfigLogMsg_C;
 %include "architecture/msgPayloadDefC/VizModelOutlineMsgPayload.h"
-%include "architecture/msgPayloadDefC/VizSpriteStyleMsgPayload.h"
 %include "architecture/msgPayloadDefC/SCStatesMsgPayload.h"
 struct SCStatesMsg_C;
 %include "architecture/msgPayloadDefC/SCMassPropsMsgPayload.h"
@@ -106,21 +106,6 @@ struct EpochMsg_C;
 import sys
 
 mod = sys.modules[__name__]
-
-# Preserve the historical string setters, including direct assignment to
-# viz.settings.defaultSpacecraftSprite. Plain strings clear any earlier style.
-def _spriteProperty(original):
-    def assign(self, value):
-        original.fset(self, value)
-        style = getattr(value, "spriteStyle", None)
-        if style is not None:
-            self.spriteStyle = style
-        self.hasSpriteStyle = style is not None
-    return property(original.fget, assign)
-
-VizSettings.defaultSpacecraftSprite = _spriteProperty(VizSettings.defaultSpacecraftSprite)
-VizSpacecraftData.spacecraftSprite = _spriteProperty(VizSpacecraftData.spacecraftSprite)
-
 
 # ------ Deprecated variable/structure list ------ #
 # Remove from here when support is expired.
