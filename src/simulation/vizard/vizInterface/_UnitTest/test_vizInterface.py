@@ -179,6 +179,49 @@ def test_invalid_model_outline(options):
         vizSupport.modelOutline(**options)
 
 
+def test_ellipsoid_lighting(tmp_path):
+    """Verify independent lighting flags, omission of false and switching back to lit.
+
+    :param tmp_path: Private directory for the Vizard recording.
+    """
+    output = tmp_path / "ellipsoids.bin"
+    state = messaging.SCStatesMsg().write(messaging.SCStatesMsgPayload())
+    viz = vizInterface.VizInterface()
+    viz.saveFile = True
+    viz.protoFilename = str(output)
+    craft = vizInterface.VizSpacecraftData()
+    craft.spacecraftName = "Test"
+    craft.scStateInMsg.subscribeTo(state)
+    plain, grid = vizInterface.Ellipsoid(), vizInterface.Ellipsoid()
+    for shape in (plain, grid):
+        assert shape.unlit is False
+        shape.isOn = 1
+        shape.semiMajorAxes = [2.0, 3.0, 4.0]  # [m]
+        shape.color = vizInterface.IntVector([213, 0, 50, 89])
+    grid.showGridLines = 1
+    craft.ellipsoidList = vizInterface.EllipsoidVector([plain, grid])
+    viz.scData.push_back(craft)
+    viz.Reset(0)
+    modes = [(False, False), (True, False), (False, True), (True, True), (False, False)]
+    step = macros.sec2nano(1.0)  # [ns]
+    for index, mode in enumerate(modes, start=1):
+        plain.unlit, grid.unlit = mode
+        viz.UpdateState(index * step)
+    del viz
+
+    frames = read_protobuf_messages(output)
+    assert len(frames) == len(modes)
+    for frame, mode in zip(frames, modes):
+        shapes = frame.spacecraft[0].ellipsoids
+        assert tuple(s.unlit for s in shapes) == mode
+        assert [s.showGridLines for s in shapes] == [0, 1]
+        for shape in shapes:
+            fields = {field.name for field, _ in shape.ListFields()}
+            assert ("unlit" in fields) == shape.unlit
+            assert list(shape.color) == [213, 0, 50, 89]
+    assert frames[0].spacecraft[0] == frames[-1].spacecraft[0]
+
+
 def test_location_link_activity(tmp_path, monkeypatch):
     """Check direction, overlap, message ownership and the transition back to idle.
 

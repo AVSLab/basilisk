@@ -24,6 +24,10 @@ Release Notes
 
 **Version 2.5.0 (public beta)**
 
+- :ref:`Ellipsoids <vizardEllipsoids>` can now use flat colors that stay
+  independent of lighting. Choose lit or unlit rendering for each ellipsoid,
+  with or without a grid.
+
 - :ref:`Station communication lines <vizardLocationLinks>` can show access or
   active transfers for individual spacecraft. Color indicates downlink,
   uplink or simultaneous traffic at the named station.
