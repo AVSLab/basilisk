@@ -68,13 +68,74 @@ numbers = messaging.DoubleVector([1.0, 2.0])  # [-]
 assert numbers.begin().value() == 1.0
 print("Iterator checks passed")
 '''
+    _check_iterators(script, tmp_path, simulation_first)
+
+
+@pytest.mark.parametrize("simulation_first", [False, True])
+@pytest.mark.parametrize("module", [
+    "planetEphemeris",
+    pytest.param("vizInterface", marks=pytest.mark.skipif(
+        not Basilisk.hasBuildFeature("vizInterface"), reason="Requires vizInterface")),
+])
+def test_temporary_vector_iterator_lifetime(module, simulation_first, tmp_path):
+    """Exercise iterator cleanup when it owns the last reference to a vector proxy."""
+    script = r'''
+import gc
+import sys
+import weakref
+
+if sys.argv[1] == "True":
+    from Basilisk.utilities import SimulationBaseClass
+
+if sys.argv[2] == "vizInterface":
+    from Basilisk.simulation import vizInterface
+    owner = vizInterface.VizInterface()
+    item = vizInterface.VizSpacecraftData()
+    item.spacecraftName = "observer"
+    field, attribute = "scData", "spacecraftName"
+else:
+    from Basilisk.simulation import planetEphemeris
+    owner = planetEphemeris.PlanetEphemeris()
+    item = planetEphemeris.ClassicElements()
+    item.e = 0.125  # [-]
+    field, attribute = "planetElements", "e"
+
+if sys.argv[1] == "False":
+    from Basilisk.utilities import SimulationBaseClass
+
+# Each attribute access creates a fresh proxy. Saving it in a local variable
+# would keep it alive past iterator destruction and mask the original crash.
+assert [entry for entry in getattr(owner, field)] == []
+getattr(owner, field).push_back(item)
+expected = getattr(item, attribute)
+assert [getattr(entry, attribute) for entry in getattr(owner, field)] == [expected]
+
+# The owner keeps the native vector alive. Check the Python proxy separately.
+vector = getattr(owner, field)
+proxy = weakref.ref(vector)
+original = iter(vector)
+copied = original.copy()
+del vector, original
+gc.collect()
+assert proxy() is not None
+assert getattr(next(copied), attribute) == expected
+del copied
+gc.collect()
+assert proxy() is None
+print("Iterator checks passed")
+'''
+    _check_iterators(script, tmp_path, simulation_first, module)
+
+
+def _check_iterators(script, tmp_path, *args):
+    """Run each case with a fresh SWIG type registry and isolate native crashes."""
     environment = os.environ.copy()
     package_parent = str(Path(Basilisk.__file__).resolve().parent.parent)
     environment["PYTHONPATH"] = os.pathsep.join(filter(None, [package_parent, environment.get("PYTHONPATH")]))
     environment["PYTHONMALLOC"] = "debug"
     environment["MPLCONFIGDIR"] = str(tmp_path / "matplotlib")
     result = subprocess.run(
-        [sys.executable, "-X", "faulthandler", "-c", script, str(simulation_first)],
+        [sys.executable, "-X", "faulthandler", "-c", script, *map(str, args)],
         env=environment, capture_output=True, text=True, timeout=120,  # [s]
     )
     assert result.returncode == 0, result.stdout + result.stderr
