@@ -3,10 +3,14 @@
  * Distributed under the ISC license; see LICENSE.
  */
 
-// value() creates Python objects; movement methods can set StopIteration via
-// the Python C API. Keep the GIL in every generated entry point, including the
-// arithmetic operators that call those movement methods. Apply this policy
-// before std_vector.i or another container declares SwigPyIterator.
+// SWIG shares the iterator type across modules. A threaded wrapper can copy
+// or destroy an iterator from a module that assumes the GIL is held when it
+// updates the Python reference count of the underlying container.
+// Apply these rules before std_vector.i or another container declares SwigPyIterator.
+%nothread swig::SwigPyIterator::~SwigPyIterator;
+%nothread swig::SwigPyIterator::copy;
+
+// value() creates Python objects. Movement and arithmetic can set StopIteration.
 %nothread swig::SwigPyIterator::value;
 %nothread swig::SwigPyIterator::incr;
 %nothread swig::SwigPyIterator::decr;
