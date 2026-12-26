@@ -164,6 +164,117 @@ def test_legacy_multishape_radius():
     assert shape.SerializeToString() == legacy
 
 
+@pytest.mark.parametrize("options", [
+    {"width": -1.0}, {"width": 8.1}, {"width": float("nan")},  # [px]
+    {"blinkHz": -1.0}, {"blinkHz": float("inf")},  # [Hz]
+    {"color": [255, 40, 3]}, {"color": [255, 256, 0, 255]},
+    {"useSpriteEdge": True, "color": "red"}, {"useSpriteEdge": 2},
+])
+def test_invalid_model_outline(options):
+    """Reject malformed widths, blink rates, colors and ambiguous inherited styles.
+
+    :param options: Invalid outline arguments.
+    """
+    with pytest.raises(ValueError):
+        vizSupport.modelOutline(**options)
+
+
+def test_model_outline_updates(tmp_path, monkeypatch):
+    """Check legacy omission, sparse updates, full setup snapshots and explicit clear.
+
+    :param tmp_path: Private recording directory.
+    :param monkeypatch: Isolate the custom model list from other scenarios.
+    """
+    monkeypatch.setattr(vizSupport, "customModelList", [])
+    output = tmp_path / "model-outline.bin"
+    state = messaging.SCStatesMsg().write(messaging.SCStatesMsgPayload())
+    updates = messaging.VizModelOutlineMsg()
+    viz = vizInterface.VizInterface()
+    viz.saveFile = True
+    viz.protoFilename = str(output)
+    for name in ("Target", "Other"):
+        craft = vizInterface.VizSpacecraftData()
+        craft.spacecraftName = name
+        craft.scStateInMsg.subscribeTo(state)
+        if name == "Target":
+            craft.modelOutlineInMsg = updates.addSubscriber()
+        viz.scData.push_back(craft)
+    vizSupport.createCustomModel(viz, "CUBE", simBodiesToModify=["Target"], outlineColor="red",
+                                 outlineWidth=4, outlineBlinkHz=1.5)
+    viz.Reset(0)
+    step = macros.sec2nano(1.0)  # [ns]
+    viz.UpdateState(step)
+    updates.write(vizSupport.modelOutline("orange", width=1), 2 * step)
+    viz.UpdateState(2 * step)
+    viz.UpdateState(3 * step)
+    viz.settings.dataFresh = True
+    viz.UpdateState(4 * step)
+    updates.write(vizSupport.modelOutline(), 5 * step)
+    viz.UpdateState(5 * step)
+    updates.write(vizSupport.modelOutline(useSpriteEdge=True), 6 * step)
+    viz.UpdateState(6 * step)
+    del viz
+
+    frames = read_protobuf_messages(output)
+    assert not frames[0].settings.customModels[-1].color
+    assert all(not frame.spacecraft[1].HasField("modelOutline") for frame in frames)
+    samples = [frame.spacecraft[0] for frame in frames]
+    assert [sc.modelOutline.width if sc.HasField("modelOutline") else None for sc in samples] == [4, 1, None, 1, 0, 0]
+    assert samples[0].modelOutline.color == bytes([255, 0, 0, 255])
+    assert samples[0].modelOutline.blinkHz == 1.5  # [Hz]
+    assert samples[1].modelOutline == samples[3].modelOutline
+    assert samples[4].modelOutline.color == bytes(4)
+    assert samples[5].modelOutline.useSpriteEdge
+
+
+def test_fleet_model_outline(monkeypatch):
+    """Keep base colors and per-spacecraft outlines independent when sharing models.
+
+    :param monkeypatch: Isolate the custom model list from other scenarios.
+    """
+    monkeypatch.setattr(vizSupport, "customModelList", [])
+    viz = vizInterface.VizInterface()
+    for name, parent in (("A", ""), ("Panel", "A"), ("B", "")):
+        craft = vizInterface.VizSpacecraftData()
+        craft.spacecraftName = name
+        craft.parentSpacecraftName = parent
+        viz.scData.push_back(craft)
+    vizSupport.createCustomModel(viz, "CUBE", simBodiesToModify=["ALL_SPACECRAFT"],
+                                 color="blue", outlineColor="red")
+    assert list(viz.settings.customModelList[0].color) == [0, 0, 255, 255]
+    assert list(viz.scData[0].modelOutline.color) == [255, 0, 0, 255]
+    assert viz.scData[1].modelOutline.width == 0  # [px] Attached parts follow their parent.
+    vizSupport.createCustomModel(viz, "CUBE", simBodiesToModify=["B"], outlineColor="orange", outlineWidth=0)
+    assert viz.scData[0].modelOutline.width == 2  # [px]
+    assert viz.scData[2].modelOutline.width == 0  # [px]
+
+
+@pytest.mark.parametrize("field, value", [
+    ("width", 9.0), ("width", float("inf")),  # [px]
+    ("blinkHz", -0.1), ("blinkHz", float("nan")),  # [Hz]
+    ("useSpriteEdge", 2), ("color", [-1, 0, 0, 0]),
+])
+def test_invalid_native_model_outline(field, value, tmp_path):
+    """Reject invalid outline payloads written directly from a source module.
+
+    :param field: Payload field to exercise.
+    :param value: Invalid field value.
+    :param tmp_path: Private recording directory.
+    """
+    state = messaging.SCStatesMsg().write(messaging.SCStatesMsgPayload())
+    viz = vizInterface.VizInterface()
+    viz.saveFile = True
+    viz.protoFilename = str(tmp_path / "bad-outline.bin")
+    craft = vizInterface.VizSpacecraftData()
+    craft.scStateInMsg.subscribeTo(state)
+    craft.modelOutline = vizSupport.modelOutline("blue")
+    setattr(craft.modelOutline, field, value)
+    viz.scData.push_back(craft)
+    viz.Reset(0)
+    with pytest.raises(bskLogging.BasiliskError, match="outline|RGBA"):
+        viz.UpdateState(macros.sec2nano(1.0))
+
+
 @pytest.mark.parametrize("shape", ["CIRCLE", "SQUARE", "STAR", "TRIANGLE"])
 def test_sprite_settings(shape, tmp_path):
     """Check legacy compatibility, explicit zero alpha and style presence.

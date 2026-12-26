@@ -78,11 +78,36 @@ std::string rgbaBytes(const int (&channels)[4], BSKLogger& logger)
     std::string bytes;
     for (int channel : channels) {
         if (channel < 0 || channel > 255) {
-            logger.bskLog(BSK_ERROR, "vizInterface: sprite RGBA channel %d outside [0, 255].", channel);
+            logger.bskLog(BSK_ERROR, "vizInterface: RGBA channel %d outside [0, 255].", channel);
         }
         bytes.push_back(static_cast<char>(channel));
     }
     return bytes;
+}
+
+bool sameOutline(const VizModelOutlineMsgPayload& a, const VizModelOutlineMsgPayload& b)
+{
+    return a.width == b.width && a.blinkHz == b.blinkHz && a.useSpriteEdge == b.useSpriteEdge &&
+           std::equal(std::begin(a.color), std::end(a.color), b.color);
+}
+
+void writeModelOutline(vizProtobufferMessage::VizMessage::ModelOutline& output,
+                       const VizModelOutlineMsgPayload& outline,
+                       BSKLogger& logger)
+{
+    if (!std::isfinite(outline.width) || outline.width < 0.0 || outline.width > 8.0) {
+        logger.bskLog(BSK_ERROR, "vizInterface: model outline width must be in [0, 8] pixels.");
+    }
+    if (!std::isfinite(outline.blinkHz) || outline.blinkHz < 0.0) {
+        logger.bskLog(BSK_ERROR, "vizInterface: model outline blink rate must be finite and nonnegative.");
+    }
+    if (outline.useSpriteEdge != 0 && outline.useSpriteEdge != 1) {
+        logger.bskLog(BSK_ERROR, "vizInterface: model outline useSpriteEdge must be 0 or 1.");
+    }
+    output.set_color(rgbaBytes(outline.color, logger));
+    output.set_width(outline.width);
+    output.set_blinkhz(outline.blinkHz);
+    output.set_usespriteedge(outline.useSpriteEdge != 0);
 }
 
 void validateSpriteSize(int size, int inherit, BSKLogger& logger)
@@ -481,6 +506,7 @@ try {
     std::vector<VizSpacecraftData>::iterator scIt;
     for (scIt = this->scData.begin(); scIt != this->scData.end(); scIt++) {
         scIt->spriteStyleSent = false;
+        scIt->modelOutlineSent = false;
         /* Check spacecraft input message */
         if (scIt->scStateInMsg.isLinked()) {
             scIt->scStateInMsgStatus = {};
@@ -1261,15 +1287,25 @@ try {
 
             // A late broadcast subscriber needs a complete snapshot at each setup.
             // Headless camera exposures can skip intervening recorded frames.
+            const bool snapshot = message->has_settings() || (this->noDisplay && sendScene);
             const bool dynamic = scIt->spriteStyleInMsg.isLinked() && scIt->spriteStyleInMsg.isWritten();
             if (dynamic || scIt->hasSpriteStyle) {
                 const auto& style = dynamic ? scIt->spriteStyleInMsg() : scIt->spriteStyle;
-                if (!scIt->spriteStyleSent || message->has_settings() || (this->noDisplay && sendScene) ||
-                    !sameStyle(style, scIt->lastSpriteStyle)) {
+                if (!scIt->spriteStyleSent || snapshot || !sameStyle(style, scIt->lastSpriteStyle)) {
                     writeSpriteStyle(*scp->mutable_spritestyle(), style, this->bskLogger);
                     scIt->lastSpriteStyle = style;
                     scIt->spriteStyleSent = true;
                 }
+            }
+
+            // An explicit zero after an active outline clears it. Keep legacy frames unchanged.
+            const bool updated = scIt->modelOutlineInMsg.isLinked() && scIt->modelOutlineInMsg.isWritten();
+            const auto& outline = updated ? scIt->modelOutlineInMsg() : scIt->modelOutline;
+            if ((updated || scIt->modelOutlineSent || !sameOutline(outline, {})) &&
+                (!scIt->modelOutlineSent || snapshot || !sameOutline(outline, scIt->lastModelOutline))) {
+                writeModelOutline(*scp->mutable_modeloutline(), outline, this->bskLogger);
+                scIt->lastModelOutline = outline;
+                scIt->modelOutlineSent = true;
             }
 
             /*! Write RW output msg */

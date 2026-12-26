@@ -96,7 +96,7 @@ def _spriteColor(color, *, allowRgb=False):
     if (len(rgba) != 4 and not (allowRgb and len(rgba) == 3)) or any(
         isinstance(v, bool) or not isinstance(v, (int, np.integer)) for v in rgba
     ):
-        raise ValueError("Sprite colors require four integer RGBA channels in [0, 255].")
+        raise ValueError("Sprite and outline colors require four integer RGBA channels in [0, 255].")
     return [int(v) for v in rgba]
 
 
@@ -125,6 +125,31 @@ def spriteStyle(color="white", *, edgeColor=None, edgeWidth=2.0, fillBlinkHz=0.0
         edgeWidth=edgeWidth if edgeColor is not None else 0.0,  # [px]
         fillBlinkHz=fillBlinkHz,  # [Hz]
         edgeBlinkHz=edgeBlinkHz,  # [Hz]
+    )
+
+
+def modelOutline(color=None, *, width=2.0, blinkHz=0.0, useSpriteEdge=False):
+    """Build a :ref:`VizModelOutlineMsgPayload` for the 3D spacecraft silhouette.
+
+    :param color: Color name or four RGBA integers. Omit to clear the outline unless following a sprite.
+    :param width: Outside width in display-scaled pixels from 0 to 8.
+    :param blinkHz: Nonnegative blink frequency in display time. Zero gives a steady line.
+    :param useSpriteEdge: Follow the sprite edge instead of specifying a separate outline.
+    :return: Complete outline for ``modelOutlineList`` or ``messaging.VizModelOutlineMsg.write()``.
+    """
+    if not isinstance(useSpriteEdge, bool):
+        raise ValueError("useSpriteEdge must be a Boolean.")
+    if not np.isfinite(width) or not 0 <= width <= 8:
+        raise ValueError("Outline width must be between 0 and 8 display pixels.")
+    if not np.isfinite(blinkHz) or blinkHz < 0:
+        raise ValueError("Outline blink rate must be finite and nonnegative.")
+    if useSpriteEdge and (color is not None or width != 2.0 or blinkHz != 0.0):
+        raise ValueError("Use the sprite edge or specify an independent outline.")
+    return messaging.VizModelOutlineMsgPayload(
+        color=_spriteColor(color) if color is not None else [0, 0, 0, 0],
+        width=float(width) if color is not None else 0.0,  # [px]
+        blinkHz=float(blinkHz) if color is not None else 0.0,  # [Hz]
+        useSpriteEdge=int(useSpriteEdge),
     )
 
 
@@ -743,6 +768,10 @@ def createCustomModel(
     normalMapPath="",
     shader=-1,
     color=None,
+    *,
+    outlineColor=None,
+    outlineWidth=2.0,
+    outlineBlinkHz=0.0,
 ):
     """Assign a GLB, OBJ or primitive model to one or more simulated bodies.
 
@@ -764,8 +793,11 @@ def createCustomModel(
     :param normalMapPath: Optional normal map used with ``customTexturePath``.
     :param shader: OBJ material shader. Use ``-1`` (default) or ``0`` for Unity
         Standard (Specular setup), or ``1`` for Unity Standard.
-    :param color: Optional list of four RGBA integers from 0 to 255 to override
-        the material's base color.
+    :param color: Optional color name or list of four RGBA integers to override the material's base color.
+    :param outlineColor: Optional color name or four RGBA integers for the spacecraft silhouette.
+        Set this on the parent spacecraft to include its attached parts.
+    :param outlineWidth: Outer width in display-scaled pixels from 0 to 8.
+    :param outlineBlinkHz: Outline blink frequency in display time. Zero gives a steady line.
     :raises ValueError: If the body list is empty or the shader is outside the range
         from ``-1`` to ``1``.
     :return: ``None``. The model assignment is added to the visualization settings.
@@ -794,7 +826,17 @@ def createCustomModel(
     vizElement.simBodiesToModify = vizInterface.StringVector(simBodiesToModify)
 
     if color is not None:
-        vizElement.color = vizInterface.IntVector(color)
+        vizElement.color = vizInterface.IntVector(toRGBA255(color) if isinstance(color, str) else color)
+
+    if outlineColor is not None:
+        outline = modelOutline(outlineColor, width=outlineWidth, blinkHz=outlineBlinkHz)
+        # Set the spacecraft state, not the shared model asset. Indexing returns a native reference.
+        for index in range(len(viz.scData)):
+            craft = viz.scData[index]
+            if not craft.parentSpacecraftName and (
+                simBodiesToModify[0] == "ALL_SPACECRAFT" or craft.spacecraftName in simBodiesToModify
+            ):
+                craft.modelOutline = outline
 
     customModelList.append(vizElement)
     # clear settings list to replace it with updated list
@@ -1318,6 +1360,8 @@ def _applyVisuals(
     transceiverList=None,
     spriteList=None,
     spriteStyleInMsgList=None,
+    modelOutlineList=None,
+    modelOutlineInMsgList=None,
     modelDictionaryKeyList=None,
     logoTextureList=None,
     oscOrbitColorList=None,
@@ -1377,6 +1421,10 @@ def _applyVisuals(
         scData.spacecraftSprite = spriteList
     if spriteStyleInMsgList is not None:
         scData.spriteStyleInMsg = spriteStyleInMsgList
+    if modelOutlineList is not None:
+        scData.modelOutline = modelOutlineList
+    if modelOutlineInMsgList is not None:
+        scData.modelOutlineInMsg = modelOutlineInMsgList
 
     if modelDictionaryKeyList is not None:
         scData.modelDictionaryKey = modelDictionaryKeyList
@@ -1409,7 +1457,8 @@ def _handleMJScene(viz, sc, scSim, c, planetNameList, planetInfoList, spiceMsgLi
                    modelDictionaryKeyList, logoTextureList, oscOrbitColorList,
                    trueOrbitColorList, trueOrbitColorInMsgList,
                    groundTrackColorList, groundTrackBodyNameList, msmInfoList,
-                   usedSpacecraftNames=None, spriteStyleInMsgList=None):
+                   usedSpacecraftNames=None, spriteStyleInMsgList=None,
+                   modelOutlineList=None, modelOutlineInMsgList=None):
     """Register all MJScene bodies with the vizInterface messenger.
 
     Each world-parented MuJoCo body is emitted as an individual Vizard
@@ -1458,6 +1507,8 @@ def _handleMJScene(viz, sc, scSim, c, planetNameList, planetInfoList, spiceMsgLi
             transceiverList=resolve(transceiverList),
             spriteList=resolve(spriteList),
             spriteStyleInMsgList=resolve(spriteStyleInMsgList),
+            modelOutlineList=resolve(modelOutlineList),
+            modelOutlineInMsgList=resolve(modelOutlineInMsgList),
             modelDictionaryKeyList=resolve(modelDictionaryKeyList),
             logoTextureList=resolve(logoTextureList),
             oscOrbitColorList=resolve(oscOrbitColorList),
@@ -1552,6 +1603,8 @@ def _handleSubComponents(
     transceiverList,
     spriteList,
     spriteStyleInMsgList=None,
+    modelOutlineList=None,
+    modelOutlineInMsgList=None,
     modelDictionaryKeyList,
     logoTextureList,
     oscOrbitColorList,
@@ -1653,6 +1706,10 @@ def _handleSubComponents(
         scData.spacecraftSprite = spriteList[c]
     if spriteStyleInMsgList and spriteStyleInMsgList[c] is not None:
         scData.spriteStyleInMsg = spriteStyleInMsgList[c]
+    if modelOutlineList and modelOutlineList[c] is not None:
+        scData.modelOutline = modelOutlineList[c]
+    if modelOutlineInMsgList and modelOutlineInMsgList[c] is not None:
+        scData.modelOutlineInMsg = modelOutlineInMsgList[c]
 
     if modelDictionaryKeyList and modelDictionaryKeyList[c] is not None:
         scData.modelDictionaryKey = modelDictionaryKeyList[c]
@@ -1706,6 +1763,8 @@ def enableUnityVisualization(
     broadcastStream=False,
     noDisplay=False,
     spriteStyleInMsgList=None,
+    modelOutlineList=None,
+    modelOutlineInMsgList=None,
 ):
     """
     This method creates an instance of the vizInterface() modules and sets up associated Vizard
@@ -1794,6 +1853,10 @@ def enableUnityVisualization(
     trueOrbitColorList:
         list of spacecraft true or actual orbit colors.  Can be 4 RGBA integer value (0-255) or
         ``None`` if default values should be used.  The array must be of the length of the spacecraft list
+    modelOutlineList:
+        Optional :func:`modelOutline` settings, one per spacecraft. Use ``None`` for no outline.
+    modelOutlineInMsgList:
+        Optional ``VizModelOutlineMsg`` subscribers. Each write replaces the complete outline.
     spriteStyleInMsgList:
         Optional ``VizSpriteStyleMsg`` subscribers, one per spacecraft. A written snapshot
         replaces the initial style. Use ``None`` for a spacecraft with no dynamic updates.
@@ -1893,6 +1956,11 @@ def enableUnityVisualization(
         spriteStyleInMsgList = ensure_correct_len_list(spriteStyleInMsgList, scListLength)
         # The native vector copies readers. Keep their Python publishers alive as well.
         object.__setattr__(scSim.vizMessenger, "_spriteReaders", spriteStyleInMsgList)
+    if modelOutlineList is not None:
+        modelOutlineList = ensure_correct_len_list(modelOutlineList, scListLength)
+    if modelOutlineInMsgList is not None:
+        modelOutlineInMsgList = ensure_correct_len_list(modelOutlineInMsgList, scListLength)
+        object.__setattr__(scSim.vizMessenger, "_outlineReaders", modelOutlineInMsgList)
     if modelDictionaryKeyList is not None:
         modelDictionaryKeyList = ensure_correct_len_list(
             modelDictionaryKeyList, scListLength
@@ -1943,6 +2011,8 @@ def enableUnityVisualization(
                 transceiverList=transceiverList,
                 spriteList=spriteList,
                 spriteStyleInMsgList=spriteStyleInMsgList,
+                modelOutlineList=modelOutlineList,
+                modelOutlineInMsgList=modelOutlineInMsgList,
                 modelDictionaryKeyList=modelDictionaryKeyList,
                 logoTextureList=logoTextureList,
                 oscOrbitColorList=oscOrbitColorList,
@@ -1978,6 +2048,8 @@ def enableUnityVisualization(
             transceiverList=transceiverList,
             spriteList=spriteList,
             spriteStyleInMsgList=spriteStyleInMsgList,
+            modelOutlineList=modelOutlineList,
+            modelOutlineInMsgList=modelOutlineInMsgList,
             modelDictionaryKeyList=modelDictionaryKeyList,
             logoTextureList=logoTextureList,
             oscOrbitColorList=oscOrbitColorList,

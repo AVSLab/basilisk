@@ -1034,9 +1034,17 @@ The same rules apply to replacement textures and normal maps.
       - OBJ materials only. Use ``-1`` (default) or ``0`` for Unity Standard
         (Specular setup), or ``1`` for Unity Standard.
     * - ``color``
-      - Four integers
-      - Optional red, green, blue and alpha values from 0 to 255 that
-        override the material's base color.
+      - String or four integers
+      - Optional color name or RGBA values from 0 to 255 that override the material's base color.
+    * - ``outlineColor``
+      - String or four integers
+      - Optional color name or RGBA values for the :ref:`3D outline <vizardModelOutlines>`.
+    * - ``outlineWidth``
+      - Float
+      - Width from 0 to 8 display-scaled pixels. Defaults to 2 when an outline color is supplied.
+    * - ``outlineBlinkHz``
+      - Float
+      - Blink rate in cycles per second of display time. Defaults to 0 for a steady outline.
 
 .. tip::
 
@@ -1044,6 +1052,82 @@ The same rules apply to replacement textures and normal maps.
     model's own materials. A custom texture replaces imported materials and
     can change the appearance of reflective surfaces. Vizard loads an OBJ's
     referenced ``.mtl`` file and textures automatically.
+
+
+.. _vizardModelOutlines:
+
+Highlighting a 3D spacecraft
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+In Vizard 2.5, use an outline to highlight a spacecraft while keeping its
+original colors, textures and reflections. Outlines are off by default.
+Give each spacecraft a ``modelOutline`` or ``None``. This example highlights
+only the target, even when both spacecraft use the built-in bskSat model.
+
+.. code-block:: python
+
+    targetOutline = vizSupport.modelOutline("springgreen", width=2)
+    viz = vizSupport.enableUnityVisualization(
+        scSim, simTaskName, [observer, target],
+        modelOutlineList=[None, targetOutline])
+
+.. figure:: /_images/static/vizard-bskSat-outline.png
+   :alt: Gold bskSat and its three solar panels with a thin green silhouette.
+   :align: center
+   :width: 75%
+
+   A two-pixel outline follows the visible edges of bskSat.
+
+For an imported model you can also set the outline when assigning the model.
+The following call sets the initial outline on the named spacecraft.
+
+.. code-block:: python
+
+    vizSupport.createCustomModel(
+        viz, modelPath="./Aura_27.obj", simBodiesToModify=[target.ModelTag],
+        outlineColor="orange", outlineWidth=2, outlineBlinkHz=1.0)
+
+Widths are measured outward in display-scaled pixels from 0 to 8. Start
+with 2. A width of 0 turns the outline off. A blink rate of 1 Hz gives
+one pulse per second, even in accelerated playback. Pausing or clearing
+**Allow blinking** under **File > Settings > Sprites** makes outlines steady.
+
+**Changing the outline during a simulation**
+
+Connect a message once and write a complete outline whenever the status changes.
+Each write replaces the previous outline, including one set by ``createCustomModel``.
+
+.. code-block:: python
+
+    from Basilisk.architecture import messaging
+
+    alert = messaging.VizModelOutlineMsg()
+    viz = vizSupport.enableUnityVisualization(
+        scSim, simTaskName, [observer, target],
+        modelOutlineInMsgList=[None, alert.addSubscriber()])
+
+    # When a target is detected
+    alert.write(vizSupport.modelOutline("orange", width=4, blinkHz=1.0))
+
+    # At a later simulation step, when the alert ends
+    alert.write(vizSupport.modelOutline())
+
+To carry the same status from a distant :ref:`sprite <vizardSpriteStyles>`
+to a close-up model, use ``vizSupport.modelOutline(useSpriteEdge=True)``.
+This follows the current edge color, width (up to 8 pixels) and blink rate.
+Without a sprite edge the model has no outline.
+
+The desktop main camera outlines visible, depth-writing spacecraft surfaces
+and attached parts. Openings in the mesh can have their own edges. A planet
+or a nearer spacecraft can hide the outline. Overlays, reflections, instrument
+images and depth images do not receive outlines. Older players ignore this option.
+
+In the default :ref:`scenarioSpriteObservation` recording, double-click any
+sprite to see its edge on the bskSat model. Double-click another visible
+sprite to switch targets directly from the close-up view.
+
+For a width comparison, record ``run(showModels=True)``. The observer and
+Target 1 cycle through 1, 2 and 4 pixels, then off, at 15-second intervals.
 
 
 .. _vizardSpriteStyles:
