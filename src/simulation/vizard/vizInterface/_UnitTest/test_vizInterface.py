@@ -222,6 +222,73 @@ def test_ellipsoid_lighting(tmp_path):
     assert frames[0].spacecraft[0] == frames[-1].spacecraft[0]
 
 
+LINE_FIELDS = (
+    "showOsculatingOrbitLine", "showTrueTrajectoryLine",
+    "showOsculatingGroundTrack", "showTrueTrajectoryGroundTrack",
+)
+
+
+def test_spacecraft_line_visibility(tmp_path):
+    """Check independent frame values and the zero-cost default on a second spacecraft.
+
+    :param tmp_path: Directory for the recording.
+    """
+    output = tmp_path / "lines.bin"
+    state = messaging.SCStatesMsg().write(messaging.SCStatesMsgPayload())
+    viz = vizInterface.VizInterface()
+    viz.saveFile = True
+    viz.protoFilename = str(output)
+    for name in ("Imager", "Target"):
+        craft = vizInterface.VizSpacecraftData()
+        craft.spacecraftName = name
+        craft.scStateInMsg.subscribeTo(state)
+        viz.scData.push_back(craft)
+    viz.settings.orbitLinesOn = 2
+    viz.settings.trueTrajectoryLinesOn = 3
+    viz.Reset(0)
+    modes = [(0, 0, 0, 0), (1, -1, 0, 1), (-1, 1, 1, -1), (0, 0, -1, 0), (0, 0, 0, 0)]
+    for index, values in enumerate(modes, start=1):
+        for field, value in zip(LINE_FIELDS, values):
+            setattr(viz.scData[0], field, value)
+        viz.UpdateState(macros.sec2nano(index))  # [ns]
+    del viz
+
+    frames = read_protobuf_messages(output)
+    assert len(frames) == len(modes)
+    assert frames[0].settings.orbitLinesOn == 2
+    assert frames[0].settings.trueTrajectoryLinesOn == 3
+    for frame, expected in zip(frames, modes):
+        imager, target = frame.spacecraft
+        assert tuple(getattr(imager, field) for field in LINE_FIELDS) == expected
+        assert not set(LINE_FIELDS).intersection(field.name for field, _ in target.ListFields())
+        # Each nonzero sint32 uses a two-byte tag and one byte for either sign.
+        assert imager.ByteSize() - target.ByteSize() == 3 * sum(value != 0 for value in expected)
+
+
+@pytest.mark.parametrize("field", LINE_FIELDS)
+@pytest.mark.parametrize("value", [-2, 2])
+def test_invalid_spacecraft_line_visibility(tmp_path, field, value):
+    """Reject invalid settings even after a valid first frame.
+
+    :param tmp_path: Directory for the recording.
+    :param field: Spacecraft line property under test.
+    :param value: Invalid visibility code.
+    """
+    state = messaging.SCStatesMsg().write(messaging.SCStatesMsgPayload())
+    viz = vizInterface.VizInterface()
+    viz.saveFile = True
+    viz.protoFilename = str(tmp_path / "invalid.bin")
+    craft = vizInterface.VizSpacecraftData()
+    craft.scStateInMsg.subscribeTo(state)
+    viz.scData.push_back(craft)
+    viz.Reset(0)
+    step = macros.sec2nano(1.0)  # [ns]
+    viz.UpdateState(step)
+    setattr(viz.scData[0], field, value)
+    with pytest.raises(bskLogging.BasiliskError, match=field):
+        viz.UpdateState(2 * step)
+
+
 def test_dynamic_labels(tmp_path):
     """Record overrides, labels and explicit clearing without changing object identities.
 

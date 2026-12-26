@@ -367,6 +367,7 @@ Spacecraft Formation Flying
 
    Basic Servicer/Debris Simulation <scenarioFormationBasic>
    Showing Live Status Labels on Selected Objects <scenarioDynamicLabels>
+   Selecting Orbit Lines and Ground Tracks in a Constellation <scenarioOrbitLineVisibility>
    Observing Targets with Spacecraft Sprites and Outlines <scenarioSpriteObservation>
    Comparing Lit and Unlit Ellipsoids <scenarioEllipsoidLighting>
    Mean orbit element based relative motion control <scenarioFormationMeanOEFeedback>

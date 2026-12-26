@@ -6,6 +6,10 @@ application.  This allows for the Basilisk simulation data to be recorded to a f
 live streaming of the simulation data.  It is possible to record the simulation data of a single spacecraft or a
 multitude of spacecraft.
 
+Set :ref:`orbit line and ground track visibility <vizardLineVisibility>` on
+each ``VizSpacecraftData`` entry. The four selections travel with each
+spacecraft state so file playback and live updates use the same sample.
+
 Module Assumptions and Limitations
 ----------------------------------
 The module is only able to read Basilisk simulation state messages that are accessible from the task group that
