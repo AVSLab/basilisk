@@ -19,6 +19,7 @@
 #include "architecture/msgPayloadDefC/FuelTankMsgPayload.h"
 #include "architecture/msgPayloadDefC/PowerStorageStatusMsgPayload.h"
 #include "architecture/msgPayloadDefC/RWConfigLogMsgPayload.h"
+#include "architecture/msgPayloadDefC/SCMassPropsMsgPayload.h"
 #include "architecture/msgPayloadDefC/SCStatesMsgPayload.h"
 #include "architecture/msgPayloadDefC/VizModelOutlineMsgPayload.h"
 #include "architecture/msgPayloadDefC/VizSpriteStyleMsgPayload.h"
@@ -384,11 +385,12 @@ typedef struct
     VizSpacecraftData
 //@endcond
 {
-    std::string spacecraftName = "bsk-Sat";       //!< Name of the spacecraft.
-    std::string parentSpacecraftName = "";        //!< Name of parent spacecraft object for multi-body spacecraft
-    ReadFunctor<SCStatesMsgPayload> scStateInMsg; //!< msg of incoming spacecraft data
-    MsgCurrStatus scStateInMsgStatus;             //!< (Private) status of the incoming spacecraft  data message
-    SCStatesMsgPayload scStateMsgBuffer;          //!< (Private) s/c state message data
+    std::string spacecraftName = "bsk-Sat";         //!< Name of the spacecraft.
+    std::string parentSpacecraftName = "";          //!< Name of parent spacecraft object for multi-body spacecraft
+    ReadFunctor<SCMassPropsMsgPayload> scMassInMsg; //!< Optional aggregate mass properties at the state sample time
+    ReadFunctor<SCStatesMsgPayload> scStateInMsg;   //!< msg of incoming spacecraft data
+    MsgCurrStatus scStateInMsgStatus;               //!< (Private) status of the incoming spacecraft  data message
+    SCStatesMsgPayload scStateMsgBuffer;            //!< (Private) s/c state message data
 
     std::vector<ReadFunctor<RWConfigLogMsgPayload>> rwInMsgs; //!< (Optional) Vector of incoming RW state messages.
     std::vector<MsgCurrStatus> rwInMsgStatus;                 //!< (Private) RW msg status vector
@@ -513,6 +515,8 @@ typedef struct
         0; //!< Value of 0 (protobuffer default) to use viz default or any value greater than or equal to 4
     int relativeOrbitRange =
         0; //!< [deg] Value of 0 (protobuffer default) to use viz default or any value greater than or equal to 1
+    std::string mainCameraTrackingPoint = ""; //!< Main camera tracking point: B, C or empty for user preference
+    int32_t showCenterOfMass = 0;             //!< Center of mass marker: -1 hide, 0 use preference, 1 show
     std::string mainCameraTarget = ""; //!< If valid spacecraft or celestial body name is provided, the main camera will
                                        //!< be targeted at that body at start
     int showHillFrame = 0;      //!< Value of 0 (protobuffer default) to use viz default, -1 for false, 1 for true

@@ -34,25 +34,26 @@ The following messages are set directly within ``vizInterface``.  Additional mes
 
 The ``VizSpacecraftData`` structure, defined in :ref:`vizStructures`, contains a range of input messages for each spacecraft added.
 
-.. list-table:: ``VizSpacecraftData`` input messages per spacecraft
-    :widths: 25 25 50
-    :header-rows: 1
+.. bsk-module-io:: VizSpacecraftData
+   :caption: Input messages per spacecraft
 
-    * - Parameter
-      - Default
-      - Description
-    * - scStateInMsg
-      - :ref:`SCStatesMsgPayload`
-      - msg of incoming spacecraft state data
-    * - rwInMsgs
-      - :ref:`RWConfigLogMsgPayload`
-      - (optional) Vector of incoming RW state messages
-    * - thrInMsgs
-      - :ref:`THROutputMsgPayload`
-      - (optional) vector of thruster input messages
-    * - cssInMsgs
-      - :ref:`CSSConfigLogMsgPayload`
-      - (optional) Vector of CSS config log messages
+   input scStateInMsg SCStatesMsgPayload
+      Spacecraft position and velocity at the body origin B and spacecraft attitude.
+
+   input scMassInMsg SCMassPropsMsgPayload
+      (optional) Aggregate mass properties for :ref:`vizardCenterOfMass`. The module sends
+      the body-frame offset ``c_B`` in meters when the mass and state timestamps match.
+      Supply ``v_CN_N`` on ``scStateInMsg`` for the osculating orbit of C. The module
+      omits the extra velocity vector when ``v_CN_N`` equals ``v_BN_N``.
+
+   input rwInMsgs RWConfigLogMsgPayload
+      (optional) Vector of reaction wheel state messages.
+
+   input thrInMsgs THROutputMsgPayload
+      (optional) Vector of thruster input messages.
+
+   input cssInMsgs CSSConfigLogMsgPayload
+      (optional) Vector of coarse sun sensor configuration messages.
 
 
 Handshaking Protocol

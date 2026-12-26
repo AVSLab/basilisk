@@ -117,13 +117,21 @@ Coordinate Frames
 ^^^^^^^^^^^^^^^^^
 A range of coordinate frames can be toggled on or off, including ``Camera Target CS``, ``All Spacecraft CS``, ``All Effector CS``, ``All Planet/Moon CS``, ``Hill Frame`` and ``Velocity Frame``.
 
+**Show Center of Mass** toggles the quartered circle and its C label on the focused
+spacecraft. With **Camera Target CS** enabled, a dashed line connects the body
+origin B to C. Turning off the marker hides all three elements.
+
 .. image:: ../_images/static/vizard-imgAxes.jpg
    :align: center
    :width: 90 %
 
 Orbit Lines
 ^^^^^^^^^^^
-Both ``Osculating Orbit Lines`` and ``True Trajectory Lines`` can be shown in a variety of frames as described below. Example scenarios highlight different orbit line view settings.
+Both ``Osculating Orbit Lines`` and ``True Trajectory Lines`` follow the aggregate
+center of mass C when the recording supplies it. Changing the camera tracking
+point moves the view and leaves the physical orbit unchanged. Hill and velocity
+frame directions use the motion of C relative to the parent body. A spacecraft
+used as a body-fixed reference keeps its frame origin at B, even as an arm deploys.
 
 Osculating Orbit Lines
 ~~~~~~~~~~~~~~~~~~~~~~
@@ -273,14 +281,17 @@ a keyboard short-cut assigned.
 - **Show FPS**: This toggles on the frames-per-second on the lower right of the screen
 
 
-``Camera`` Menu Item
---------------------
-The Camera menu item allows for custom camera views to be created into
-the visualization. The first item called *Changed Main Camera Target* brings up a list of simulation objects that
-can be made the focus of the simulation camera window.  This makes it easy to switch between an Earth-centric and a
-spacecraft centric simulation point of view.
+``Cameras`` Menu Item
+---------------------
+Use **Change Main Camera Target** to select a spacecraft or celestial body.
+In desktop spacecraft view, **Tracking Point** lets you follow **Body Origin (B)**
+or **Center of Mass (C)** without changing the camera direction or zoom.
+**Show CM Marker** is the same switch as **View → Show Center of Mass**.
+By default it is on for C and off for B. Vizard remembers your choice for each.
+If the current target has no mass data, Vizard follows B. See
+:ref:`vizardCenterOfMass` for the corresponding script options.
 
-Note that the ``Camera`` menu list contains 2 default camera options that can be turned on.  Selecting either camera
+The ``Cameras`` menu list contains 2 default camera options that can be turned on.  Selecting either camera
 1 or camera 2 will open a stand-alone camera view as shown below.  Finally, if more camera views are required,
 these can be added with the *Add Camera* menu option. Within a camera panel the user can
 select from which object the camera is

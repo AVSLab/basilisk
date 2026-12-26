@@ -1,0 +1,1 @@
+- Added :ref:`center of mass tracking <vizardCenterOfMass>` and an optional marker for Vizard 2.5. Try the offset option in :ref:`scenarioBasicOrbit` or deploy the two 150 kg links in :ref:`scenarioRoboticArm`.

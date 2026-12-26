@@ -77,31 +77,18 @@ terminal.
 Vizard Visualization Option
 ---------------------------
 
-If you wish to transmit the simulation data to the United based `Vizard <vizard>`_ Visualization application,
-then uncomment
-the following line from the python scenario script. This will cause the BSK simulation data
-to be stored in a binary file inside the _VizFiles sub-folder with the scenario folder. This file can be read in by
-`Vizard <vizard>`_ and played back after running the BSK simulation. ::
+To save this simulation for :ref:`Vizard <vizard>`, uncomment ``saveFile=__file__``
+in the call to ``vizSupport.enableUnityVisualization()`` and run the example.
+Open ``_VizFiles/scenarioBasicOrbit_UnityViz.bin`` in Vizard. This requires
+Basilisk to be built with :ref:`vizInterface` enabled.
 
-    vizSupport.enableUnityVisualization(scSim, simTaskName, simProcessName, gravBodies=gravFactory
-                                        # , saveFile=fileName
-                                        )
+To compare the body origin B and the center of mass C, set ``useCMOffset=True``.
+The rigid hub rotates at 0.1 degrees per second with C one meter along the
+positive third body axis from B. The orbit plots follow C. In Vizard 2.5,
+use **Cameras → Tracking Point** to switch between B and C. The axes
+stay at B as the spacecraft rotates.
 
-The vizInterface module must be built into BSK. This is done if the correct `CMake options <cmakeOptions>`_
-are selected. The default
-CMake will include this vizInterface module in the BSK build. See the BSK HTML documentation on more
-information of CMake options. By using the gravFactory support class to create and add planetary bodies
-the vizInterface module will automatically be able to find the correct celestial body ephemeris names.
-If these names are changed, then the vizSupport.py support library has to be customized. Currently Vizard
-supports playback of stored simulation data files, as well as streaming the data directly to Vizard.
-By default the Viz is running in realtime mode with a 1x
-speed up factor of the data playback. On the bottom right of the Vizard GUI this can be increased or decreased.
-Further, some display elements such as thruster or reaction wheel panels are only visible if such devices are
-being simulated in BSK.
-
-While Vizard has many visualization features that can be customized from within the application, many
-Vizard settings can also be scripted from the Basilisk python script.
-A complete discussion on these options and features can be found the the `Vizard Settings <vizardSettings>`_ page.
+See :ref:`vizardCenterOfMass` for the corresponding Vizard settings.
 
 
 Illustration of Simulation Results
@@ -233,7 +220,7 @@ from Basilisk.utilities.supportDataTools.dataFetcher import get_path, DataFile
 # always import the Basilisk messaging support
 
 
-def run(show_plots, orbitCase, useSphericalHarmonics, planetCase):
+def run(show_plots, orbitCase, useSphericalHarmonics, planetCase, useCMOffset=False):
     """
     At the end of the python script you can specify the following example parameters.
 
@@ -252,6 +239,7 @@ def run(show_plots, orbitCase, useSphericalHarmonics, planetCase):
         useSphericalHarmonics (Bool): False to use first order gravity approximation: :math:`\\frac{GMm}{r^2}`
 
         planetCase (str): {'Earth', 'Mars'}
+        useCMOffset (bool): Offset the hub center of mass and rotate about the first body axis.
     """
 
     # Create simulation variable names
@@ -368,24 +356,13 @@ def run(show_plots, orbitCase, useSphericalHarmonics, planetCase):
     # with circular or equatorial orbit, some angles are arbitrary
 
     # To set the spacecraft initial conditions, the following initial position and velocity variables are set:
-    scObject.hub.r_CN_NInit = rN  # m   - r_BN_N
-    scObject.hub.v_CN_NInit = vN  # m/s - v_BN_N
+    scObject.hub.r_CN_NInit = rN  # [m]
+    scObject.hub.v_CN_NInit = vN  # [m/s]
 
-    # These vectors specify the inertial position and velocity vectors relative to the planet of the
-    # spacecraft center of mass location.  Note that there are 2 points that can be tracked.  The user always
-    # specifies the spacecraft center of mass location with the above code.  If the simulation output should be
-    # about another body fixed point B, this can be done as well.  This is useful in particular with more challenging
-    # dynamics where the center of mass moves relative to the body.  The following vector would specify the location of
-    # the spacecraft hub center of mass (Bc) relative to this body fixed point, as in
-    #
-    #    scObject.hub.r_BcB_B = [[0.0], [0.0], [1.0]]
-    #
-
-    # If this vector is not specified, as in this tutorial scenario, then it defaults to zero.  If only a rigid hub
-    # is modeled, the Bc (hub center of mass) is the same as C (spacecraft center of mass).  If the spacecraft contains
-    # state effectors such as hinged panels, fuel slosh, imbalanced reaction wheels, etc., then the points
-    # Bc and C would not be the same.  Thus, in this simple simulation the body fixed point B and
-    # spacecraft center of mass are identical.
+    # With only a rigid hub, the hub center of mass Bc is also the system center of mass C.
+    if useCMOffset:
+        scObject.hub.r_BcB_B = [0.0, 0.0, 1.0]  # [m]
+        scObject.hub.omega_BN_BInit = [0.1 * macros.D2R, 0.0, 0.0]  # [rad/s]
 
     # set the simulation time
     n = np.sqrt(mu / oe.a / oe.a / oe.a)
@@ -424,9 +401,15 @@ def run(show_plots, orbitCase, useSphericalHarmonics, planetCase):
 
     if vizSupport.vizFound:
         viz = vizSupport.enableUnityVisualization(scSim, simTaskName, scObject,
-                                                  # saveFile=__file__
+                                                  # saveFile=__file__,
                                                   # liveStream=True
                                                   )
+
+        if useCMOffset:
+            viz.settings.mainCameraTrackingPoint = "C"
+            # viz.settings.showCenterOfMass = -1  # Hide the marker at launch.
+            viz.settings.spacecraftCSon = 1
+            viz.settings.forceStartAtSpacecraftLocalView = 1
 
     # The vizInterface module must be built into BSK.  This is done if the correct CMake options are selected.
     # The default CMake will include this vizInterface module in the BSK build.  See the BSK HTML documentation on
@@ -454,24 +437,16 @@ def run(show_plots, orbitCase, useSphericalHarmonics, planetCase):
     #   configure a simulation stop time and execute the simulation run
     scSim.ConfigureStopTime(simulationTime)
     scSim.ExecuteSimulation()
-    # Note that this module simulates both the translational and rotational motion of the spacecraft.
-    # In this scenario only the translational (i.e. orbital) motion is tracked.  This means the rotational motion
-    # remains at a default inertial frame orientation in this scenario.  There is no appreciable speed hit to
-    # simulate both the orbital and rotational motion for a single rigid body.  In the later scenarios
-    # the rotational motion is engaged by specifying rotational initial conditions, as well as rotation
-    # related effectors.  In this simple scenario only translational motion is setup and tracked.
-    # Further, the default spacecraft parameters, such as the unit mass and the principle inertia values are
-    # just fine for this orbit simulation as they don't impact the orbital dynamics in this case.
-    # This is true for all gravity force only orbital simulations. Later
-    # tutorials, such as scenarioAttitudeFeedback.py,
-    # illustrate how to over-ride default values with desired simulation values.
+    # The default hub keeps a fixed inertial attitude. With useCMOffset enabled, the
+    # hub rotates about C and the body origin B moves around the Keplerian orbit of C.
+    # Both cases use the same center of mass state for the orbit plots below.
 
     #   retrieve the logged data
     # the data is stored inside dataLog variable.  The time axis is stored separately from the data vector and
     # can be access through dataLog.times().  The message data is access directly through the message
     # variable names.
-    posData = dataRec.r_BN_N
-    velData = dataRec.v_BN_N
+    posData = dataRec.r_CN_N
+    velData = dataRec.v_CN_N
 
     np.set_printoptions(precision=16)
 
@@ -526,7 +501,7 @@ def plotOrbits(
             timeAxis * macros.NANO2SEC / P,
             posData[:, idx] / 1000.0,
             color=simHelpers.getLineColor(idx, 3),
-            label="$r_{BN," + str(idx) + "}$",
+            label="$r_{CN," + str(idx) + "}$",
         )
     plt.legend(loc="lower right")
     plt.xlabel("Time [orbits]")
@@ -638,4 +613,5 @@ if __name__ == "__main__":
         "LEO",  # orbit Case (LEO, GTO, GEO)
         False,  # useSphericalHarmonics
         "Earth",  # planetCase (Earth, Mars)
+        useCMOffset=False,  # Set True to compare B and C in Vizard.
     )
