@@ -133,6 +133,23 @@ point moves the view and leaves the physical orbit unchanged. Hill and velocity
 frame directions use the motion of C relative to the parent body. A spacecraft
 used as a body-fixed reference keeps its frame origin at B, even as an arm deploys.
 
+In Vizard 2.5 on the desktop, pause the pointer over a spacecraft sprite
+to preview its name. Right-click the sprite or model, or hold **Control**
+and click on macOS. Choose **Osculating orbit** then **Show**.
+The same menu offers **True trajectory**, **Osculating ground track** and
+**True ground track**.
+
+* **Show** and **Hide** override one line, even when you seek to a different time.
+* **Follow fleet** gives this spacecraft the same setting as the rest of the fleet.
+* **Use script** returns to the :ref:`recorded selection <vizardLineVisibility>`
+  at the current time. Your menu choices leave the recording unchanged.
+
+Each switch under **View** hides and restores its category without clearing
+individual choices. If you turned a category off, turn it back on to see
+your selections. If it started off, choosing **Show** on one spacecraft
+displays just that line. Reference frame options apply to all visible
+lines of that type.
+
 Osculating Orbit Lines
 ~~~~~~~~~~~~~~~~~~~~~~
 The osculating orbit is the instantaneous Keplerian orbit disregarding perturbations. These lines can be shown in the following modes:
@@ -430,6 +447,12 @@ as two-dimensional markers in planet and heliocentric views. A close-up still
 shows the three-dimensional spacecraft. The default marker is a white circle.
 When spacecraft labels are enabled, a nearby marker no longer hides another
 spacecraft's name. Earth and other solid bodies still block labels behind them.
+
+Small sprites have a minimum selectable diameter of 12 display points. This
+leaves their drawn size unchanged. A sprite directly under the pointer takes
+priority. In a gap between small sprites, Vizard picks the nearest visible
+center within reach. The hover name, context menu and double-click camera
+selection all use this rule. Pause playback to select a moving object more easily.
 
 Open **File > Settings > Sprites**. Move the **Spacecraft size** slider
 from 1 to 20 to resize the whole fleet immediately. The default is 5. Moving

@@ -1839,8 +1839,11 @@ def enableUnityVisualization(
     modelOutlineInMsgList=None,
 ):
     """
-    This method creates an instance of the vizInterface() modules and sets up associated Vizard
-    configuration setting messages.
+    Create a vizInterface module and configure Vizard for this simulation.
+
+    To show only the first spacecraft's osculating orbit in Vizard 2.5, set
+    ``viz.settings.orbitLinesOn = -1`` and ``viz.scData[0].showOsculatingOrbitLine = 1``
+    on the returned object. See :ref:`vizardLineVisibility` for all four line types.
 
     Parameters
     ----------

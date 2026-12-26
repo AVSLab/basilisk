@@ -104,6 +104,13 @@ message VizMessage{
         }
         CenterOfMassOffset centerOfMass_B = 30;       // [m] B to aggregate C in body axes. Absence means unknown.
         repeated double centerOfMassVelocity = 31;    // [m/s] Inertial v_CN_N when different from velocity (v_BN_N).
+
+        // Current frame only. -1 excludes the line, 0 follows the fleet, 1 includes it.
+        // The viewer's four View toggles remain independent master switches.
+        sint32 showOsculatingOrbitLine = 32;
+        sint32 showTrueTrajectoryLine = 33;
+        sint32 showOsculatingGroundTrack = 34;
+        sint32 showTrueTrajectoryGroundTrack = 35;
     }
 
     message LocationLink {
