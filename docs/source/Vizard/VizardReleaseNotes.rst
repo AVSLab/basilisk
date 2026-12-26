@@ -24,6 +24,10 @@ Release Notes
 
 **Version 2.5.0 (public beta)**
 
+- In **File > Settings > General**, set :ref:`model sizes <vizardSizeMultipliers>`
+  relative to the factory size. Enter ``2.0`` to double a size or reset an
+  individual row to ``1.0``. Existing recordings and preferences retain their sizes.
+
 - Keep selected spacecraft as :ref:`sprites at any zoom level <vizardAlwaysShowAsSprite>`
   in the desktop viewer, even when the rest of the fleet uses 3D models.
 

@@ -41,6 +41,7 @@ from Basilisk.architecture.swig_common_model import *
 %include "dataFileToViz.h"
 %include "simulation/vizard/_GeneralModuleFiles/vizStructures.h"
 %include "simulation/vizard/_GeneralModuleFiles/vizSpriteProperties.swg"
+%include "simulation/vizard/_GeneralModuleFiles/vizSizeFactors.swg"
 
 %include "architecture/msgPayloadDefC/SCStatesMsgPayload.h"
 struct SCStatesMsg_C;

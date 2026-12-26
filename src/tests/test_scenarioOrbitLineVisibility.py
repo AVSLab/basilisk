@@ -32,7 +32,7 @@ import scenarioOrbitLineVisibility as demo
 
 @pytest.mark.scenarioTest
 def test_scenarioOrbitLineVisibility(tmp_path, monkeypatch):
-    """Verify the imager handoff and the 100 persistent RSO sprites.
+    """Verify the doubled imager size, line handoff and 100 persistent RSO sprites.
 
     :param tmp_path: Temporary recording directory.
     :param monkeypatch: Enable recording without modifying the example.
@@ -67,6 +67,7 @@ def test_scenarioOrbitLineVisibility(tmp_path, monkeypatch):
         if not times:
             settings = frame.settings
             assert settings.showSpacecraftAsSprites == -1
+            assert settings.spacecraftSizeMultiplier == 10.0  # [-] Twice the factory scale
             assert settings.defaultSpacecraftSprite.startswith("CIRCLE ")
             assert settings.defaultSpriteStyle.size == 1
             assert settings.orbitLinesOn == settings.trueTrajectoryLinesOn == -1

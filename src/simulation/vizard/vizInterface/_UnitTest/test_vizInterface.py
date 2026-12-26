@@ -688,6 +688,76 @@ def test_sprite_icon_rejects_styling():
         vizSupport.setSprite("bskSat", edgeColor="orange")
 
 
+@pytest.mark.parametrize(
+    "factor, absolute, factory",
+    [
+        ("spacecraftPlanetViewSizeFactor", "spacecraftSizeMultiplier", 5.0),
+        ("spacecraftHelioViewSizeFactor", "spacecraftHelioViewSizeMultiplier", 5.0),
+        ("celestialBodyHelioViewSizeFactor", "celestialBodyHelioViewSizeMultiplier", 10.0),
+    ],
+)
+def test_model_size_factor(factor, absolute, factory):
+    """Check both names share one scale and invalid input leaves it unchanged.
+
+    :param factor: Python property for the relative size.
+    :param absolute: Corresponding legacy scale field.
+    :param factory: Absolute scale at factory size [-].
+    """
+    settings = vizInterface.VizSettings()
+    assert getattr(settings, factor) is None
+    for value in (0.5, 1, 2, np.float64(0.3)):
+        setattr(settings, factor, value)
+        assert getattr(settings, absolute) == value * factory
+        assert getattr(settings, factor) == pytest.approx(value)
+    setattr(settings, absolute, 2.0)
+    assert getattr(settings, factor) == 2.0 / factory
+    for invalid in (0, -1, True, "2", np.nan, np.inf, -np.inf, 1e38, 1e-50, 10**400):
+        with pytest.raises(ValueError):
+            setattr(settings, factor, invalid)
+        assert getattr(settings, absolute) == 2.0
+    setattr(settings, factor, None)
+    assert getattr(settings, absolute) == -1
+    assert getattr(settings, factor) is None
+    for unusable in (0, -1, np.nan, np.inf, -np.inf, 1e39, 1e-50):
+        setattr(settings, absolute, unusable)
+        assert getattr(settings, factor) is None
+
+
+def test_model_size_recording(tmp_path):
+    """Repeat setup snapshots and compare legacy scales with equivalent factors.
+
+    :param tmp_path: Private recording directory.
+    """
+    output = tmp_path / "model-size.bin"
+    viz = vizInterface.VizInterface()
+    viz.saveFile = True
+    viz.protoFilename = str(output)
+    viz.settings.spacecraftSizeMultiplier = 2.0  # [-] Legacy absolute scale
+    viz.Reset(0)
+    step = macros.sec2nano(1.0)  # [ns]
+    viz.UpdateState(step)
+    viz.settings.spacecraftPlanetViewSizeFactor = 2.0  # [-]
+    viz.settings.spacecraftHelioViewSizeFactor = 0.5  # [-]
+    viz.settings.celestialBodyHelioViewSizeFactor = 1.0  # [-]
+    for index in (2, 3):
+        viz.settings.dataFresh = True
+        viz.UpdateState(index * step)
+    viz.settings.spacecraftPlanetViewSizeFactor = None
+    viz.settings.dataFresh = True
+    viz.UpdateState(4 * step)
+    del viz
+
+    scales = [
+        (
+            frame.settings.spacecraftSizeMultiplier,
+            frame.settings.spacecraftHelioViewSizeMultiplier,
+            frame.settings.celestialBodyHelioViewSizeMultiplier,
+        )
+        for frame in read_protobuf_messages(output)
+    ]
+    assert scales == [(2, -1, -1), (10, 2.5, 10), (10, 2.5, 10), (-1, 2.5, 10)]
+
+
 def test_always_show_as_sprite(tmp_path):
     """Check per-sample sprite selection without losing the spacecraft state.
 
