@@ -31,7 +31,7 @@ import sys
 
 import numpy as np
 import pytest
-from Basilisk.utilities import macros
+from Basilisk.utilities import RigidBodyKinematics, macros, simHelpers
 
 # Get current file path
 filename = inspect.getframeinfo(inspect.currentframe()).filename
@@ -51,19 +51,25 @@ def test_scenarioRoboticArm(show_plots):
     # commanded joint angles set in the scenario (deg)
     commandedDeg = [-30.0, 45.0, 90.0, -20.0]  # deg
 
-    # capture the joint-angle recorders without rendering plots
     captured = {}
-
-    def capturePlotting(showPlots, scLog, thetaLog):
-        captured["thetaLog"] = thetaLog
-        return {}
-
     originalPlotting = scenarioRoboticArm.plotting
+
+    def capturePlotting(showPlots, scLog, thetaLog, massLog):
+        captured["thetaLog"] = thetaLog
+        np.testing.assert_allclose(massLog.massSC, 1300.0)  # [kg] hub plus two links
+        offset = massLog.c_B
+        assert np.linalg.norm(offset[-1] - offset[0]) > 0.4  # [m]
+        for sigma, delta, expected in zip(scLog.sigma_BN, scLog.r_CN_N - scLog.r_BN_N, offset):
+            np.testing.assert_allclose(RigidBodyKinematics.MRP2C(sigma) @ delta, expected, atol=1e-8)  # [m]
+        return originalPlotting(showPlots, scLog, thetaLog, massLog)
+
     scenarioRoboticArm.plotting = capturePlotting
     try:
-        scenarioRoboticArm.run(False)
+        figures = scenarioRoboticArm.run(show_plots)
     finally:
         scenarioRoboticArm.plotting = originalPlotting
+    for name, figure in figures.items():
+        simHelpers.saveScenarioFigure(name, figure, path)
 
     thetaLog = captured.get("thetaLog", [])
     if len(thetaLog) != len(commandedDeg):

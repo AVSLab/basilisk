@@ -37,9 +37,15 @@ The script is found in the folder ``basilisk/examples`` and executed by using::
 
     python3 scenarioRoboticArm.py
 
-The scenario outputs four plots: the time history of all angles, of all angle rates, of the hub's attitude and of the
-hub's angular velocity. The scenario also creates a comprehensive Vizard simulation which creates an appropriate
-to-scale model for the defined scenario.
+Each of the two moving links has a mass of 150 kg. The first four plots show the
+joint angles, joint rates, hub attitude and angular velocity. The fifth plot shows
+the vector from the body origin B to the aggregate center of mass C in body axes.
+As the links move, the center of mass moves relative to the hub.
+
+Vizard 2.5 starts with the main camera following C. To see the marker move
+relative to the hub, select **Body Origin (B)** under **Cameras → Tracking Point**
+and turn on **Show CM Marker**. Vizard remembers the marker setting for B and C
+separately.
 
 Illustration of Simulation Results
 ----------------------------------
@@ -58,6 +64,9 @@ Illustration of Simulation Results
    :align: center
 
 .. image:: /_images/Scenarios/scenarioRoboticArm_omega_BN_B.svg
+   :align: center
+
+.. image:: /_images/Scenarios/scenarioRoboticArm_c_B.svg
    :align: center
 
 """
@@ -105,13 +114,13 @@ def run(show_plots):
     mu = setUpGravity(scSim, scObject)
     defineInitialConditions(scObject, mu)
 
-    scLog, thetaLog = setUpRecorders(scSim, scObject, roboticArmEffector)
+    scLog, thetaLog, massLog = setUpRecorders(scSim, scObject, roboticArmEffector)
     if vizSupport.vizFound:
         setUpVizard(scSim, scObject, roboticArmEffector, scGeometry)
 
     runSimulation(scSim)
 
-    figureList = plotting(show_plots, scLog, thetaLog)
+    figureList = plotting(show_plots, scLog, thetaLog, massLog)
     return figureList
 
 
@@ -120,7 +129,7 @@ class geometryClass:
     lengthHub = 3
     widthHub = 3
     heightHub = 6
-    massLink = 50
+    massLink = 150  # [kg] per physical link
     heightLink = 3
     diameterLink = 0.6
 
@@ -400,7 +409,9 @@ def setUpRecorders(scSim, scObject, roboticArmEffector):
         thetaLog.append(outMsg.recorder())
         scSim.AddModelToTask(scSim.dynTaskName, thetaLog[-1])
 
-    return scLog, thetaLog
+    massLog = scObject.scMassOutMsg.recorder()
+    scSim.AddModelToTask(scSim.dynTaskName, massLog)
+    return scLog, thetaLog, massLog
 
 
 def setUpVizard(scSim, scObject, roboticArmEffector, scGeometry):
@@ -414,7 +425,7 @@ def setUpVizard(scSim, scObject, roboticArmEffector, scGeometry):
         scSim,
         scSim.dynTaskName,
         scBodyList,
-        # , saveFile=fileName
+        # saveFile=__file__,
     )
 
     vizSupport.createCustomModel(
@@ -447,6 +458,10 @@ def setUpVizard(scSim, scObject, roboticArmEffector, scGeometry):
         rotation=[np.pi / 2, 0, 0],
     )
     viz.settings.orbitLinesOn = -1
+    viz.settings.mainCameraTrackingPoint = "C"
+    # viz.settings.showCenterOfMass = -1  # Hide the marker at launch.
+    viz.settings.spacecraftCSon = 1
+    viz.settings.forceStartAtSpacecraftLocalView = 1
 
 
 def runSimulation(scSim):
@@ -455,7 +470,7 @@ def runSimulation(scSim):
     scSim.ExecuteSimulation()
 
 
-def plotting(show_plots, scLog, thetaLog):
+def plotting(show_plots, scLog, thetaLog, massLog):
     sigma_BN = scLog.sigma_BN
     omega_BN = scLog.omega_BN_B
     theta = []
@@ -529,6 +544,14 @@ def plotting(show_plots, scLog, thetaLog):
     plt.ylabel(r"$\omega_{B/N}$")
     pltName = fileName + "_omega_BN_B"
     figureList[pltName] = plt.figure(4)
+
+    fig, ax = plt.subplots()
+    ax.plot(massLog.times() * macros.NANO2MIN, massLog.c_B)
+    ax.legend(["Body X", "Body Y", "Body Z"])
+    ax.set_title("Center of Mass Relative to the Body Origin")
+    ax.set_xlabel("Time [min]")
+    ax.set_ylabel("Offset [m]")
+    figureList[fileName + "_c_B"] = fig
 
     if show_plots:
         plt.show()

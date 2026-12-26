@@ -199,6 +199,13 @@ void writeSpriteStyle(vizProtobufferMessage::VizMessage::SpriteStyle& output,
 void validateCameraSettings(const VizSettings& settings, BSKLogger& logger)
 {
     validateSpriteSize(settings.spacecraftSpriteSize, -1, logger);
+    const auto& point = settings.mainCameraTrackingPoint;
+    if (!point.empty() && point != "B" && point != "C") {
+        logger.bskLog(BSK_ERROR, "vizInterface: mainCameraTrackingPoint must be \"B\", \"C\" or empty.");
+    }
+    if (settings.showCenterOfMass < -1 || settings.showCenterOfMass > 1) {
+        logger.bskLog(BSK_ERROR, "vizInterface: showCenterOfMass must be -1, 0 or 1.");
+    }
     const int limit = settings.heliocentricShadowLimit;
     if (limit != -1 && limit != 0 && limit != 1 && limit != 4 && limit != 10 && limit != 16 && limit != 32) {
         logger.bskLog(
@@ -1090,6 +1097,8 @@ try {
         vizSettings->set_showvelocityframe(this->settings.showVelocityFrame);
         vizSettings->set_relativeorbitframe(this->settings.relativeOrbitFrame);
         vizSettings->set_maincameratarget(this->settings.mainCameraTarget);
+        vizSettings->set_maincameratrackingpoint(this->settings.mainCameraTrackingPoint);
+        vizSettings->set_showcenterofmass(this->settings.showCenterOfMass);
         vizSettings->set_spacecraftshadowbrightness(this->settings.spacecraftShadowBrightness);
         if (this->settings.heliocentricShadowLimit != -1) {
             vizSettings->set_heliocentricshadowlimit(this->settings.heliocentricShadowLimit);
@@ -1320,7 +1329,35 @@ try {
                 scp->add_velocity(scIt->scStateMsgBuffer.v_BN_N[i]);
                 scp->add_rotation(scIt->scStateMsgBuffer.sigma_BN[i]);
             }
-            //            scIt->scStateInMsgID.dataFresh = false;
+            // Retain the precision of the body-frame offset even at interplanetary distances.
+            auto& mass = scIt->scMassInMsg;
+            if (mass.isLinked() && mass.isWritten() && mass.timeWritten() == scIt->scStateInMsgStatus.lastTimeTag) {
+                const auto sample = mass();
+                const auto& c = sample.c_B;
+                if (!std::isfinite(c[0]) || !std::isfinite(c[1]) || !std::isfinite(c[2])) {
+                    this->bskLogger.bskLog(
+                        BSK_ERROR, "vizInterface: Nonfinite center of mass for %s.", scIt->spacecraftName.c_str());
+                }
+                auto* offset = scp->mutable_centerofmass_b();
+                offset->set_x(c[0]);
+                offset->set_y(c[1]);
+                offset->set_z(c[2]);
+
+                // C can move through B at nonzero speed. Use the integrated velocity even at zero offset.
+                const auto& state = scIt->scStateMsgBuffer;
+                const auto& vC = state.v_CN_N;
+                const auto& vB = state.v_BN_N;
+                if (vC[0] != vB[0] || vC[1] != vB[1] || vC[2] != vB[2]) {
+                    for (double component : vC) {
+                        if (!std::isfinite(component)) {
+                            this->bskLogger.bskLog(BSK_ERROR,
+                                                   "vizInterface: Nonfinite center of mass velocity for %s.",
+                                                   scIt->spacecraftName.c_str());
+                        }
+                        scp->add_centerofmassvelocity(component);
+                    }
+                }
+            }
 
             /* Write the SC sprite string */
             scp->set_spacecraftsprite(scIt->spacecraftSprite);
