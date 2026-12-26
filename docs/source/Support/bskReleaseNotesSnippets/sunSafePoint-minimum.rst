@@ -1,0 +1,1 @@
+- Updated :ref:`sunSafePoint` to track at a positive ``minUnitMag`` boundary and keep a zero vector in search mode.
