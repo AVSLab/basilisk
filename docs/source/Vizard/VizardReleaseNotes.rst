@@ -24,6 +24,10 @@ Release Notes
 
 **Version 2.5.0 (public beta)**
 
+- :ref:`Spacecraft sprites <vizardSpriteStyles>` support independent fill and outline colors,
+  optional blinking and live appearance updates from Basilisk. Choose a display-scaled
+  size for the fleet or resize individual markers during a run.
+
 - Vizard now uses :ref:`Unity 6.3 LTS <vizardUnityEditor>`. The macOS application
   requires macOS 12 (Monterey) or later.
 - The default BSKSat model now features gold thermal blankets and more detailed solar panels.

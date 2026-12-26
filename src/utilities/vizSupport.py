@@ -85,32 +85,89 @@ def toRGBA255(color, alpha=None):
     return answer
 
 
-def setSprite(shape, color=None):
+class _StyledSprite(str):
+    """Keep the legacy wire string separate from the optional appearance."""
+
+    spriteStyle: object
+
+
+def _spriteColor(color, *, allowRgb=False):
+    rgba = toRGBA255(color)
+    if (len(rgba) != 4 and not (allowRgb and len(rgba) == 3)) or any(
+        isinstance(v, bool) or not isinstance(v, (int, np.integer)) for v in rgba
+    ):
+        raise ValueError("Sprite colors require four integer RGBA channels in [0, 255].")
+    return [int(v) for v in rgba]
+
+
+def spriteStyle(color="white", *, edgeColor=None, edgeWidth=2.0, fillBlinkHz=0.0, edgeBlinkHz=0.0, size=None):
+    """Build a complete :ref:`VizSpriteStyleMsgPayload` for a geometric sprite.
+
+    :param color: Fill color name or four RGBA integers in [0, 255].
+    :param edgeColor: Outline color in the same format, or ``None`` for no outline.
+    :param edgeWidth: Outer outline width in display-scaled pixels.
+    :param size: Integer from 1 through 20, or ``None`` to follow the global spacecraft size.
+    :param fillBlinkHz: Fill blink frequency in display Hz. Zero disables blinking.
+    :param edgeBlinkHz: Outline blink frequency in display Hz. Zero disables blinking.
+    :return: A payload suitable for ``messaging.VizSpriteStyleMsg().write(...)``.
     """
-    Helper function to set the sprite shape and optional sprite color.
-    :param shape: Sprite shape, must be either "CIRCLE", "SQUARE", "TRIANGLE", "STAR", or "bskSat"
-    :param kwargs: RGBA color, can be either color name string or a 4D list of [0,255] values
-    :return: string of the protobuffer sprite setting
+    if size is not None and (
+        isinstance(size, bool) or not isinstance(size, (int, np.integer)) or not 1 <= size <= 20
+    ):
+        raise ValueError("Sprite size must be an integer from 1 through 20.")
+    for value in (edgeWidth, fillBlinkHz, edgeBlinkHz):
+        if not np.isfinite(value) or value < 0:
+            raise ValueError("Sprite widths and blink rates must be finite and nonnegative.")
+    return messaging.VizSpriteStyleMsgPayload(
+        size=int(size) if size is not None else 0,  # [-] Zero inherits the global size.
+        fillColor=_spriteColor(color),
+        edgeColor=_spriteColor(edgeColor) if edgeColor is not None else [0, 0, 0, 0],
+        edgeWidth=edgeWidth if edgeColor is not None else 0.0,  # [px]
+        fillBlinkHz=fillBlinkHz,  # [Hz]
+        edgeBlinkHz=edgeBlinkHz,  # [Hz]
+    )
+
+
+def setSprite(shape, color=None, *, edgeColor=None, edgeWidth=2.0, fillBlinkHz=0.0, edgeBlinkHz=0.0, size=None):
+    """Set a sprite for ``spriteList`` or ``viz.settings.defaultSpacecraftSprite``.
+
+    :param shape: ``CIRCLE``, ``SQUARE``, ``TRIANGLE``, ``STAR`` or the uncolored ``bskSat`` icon.
+    :param color: Fill color name or four RGBA integers in [0, 255].
+    :param edgeColor: Optional outline color in the same format.
+    :param edgeWidth: Outer outline width in display-scaled pixels.
+    :param size: Integer from 1 through 20, or ``None`` to follow the global spacecraft size.
+    :param fillBlinkHz: Fill frequency in display Hz, zero for steady.
+    :param edgeBlinkHz: Outline frequency in display Hz, zero for steady.
+    :return: The legacy sprite string with optional style information for Vizard 2.5.
     """
-    shapeList = ["CIRCLE", "SQUARE", "TRIANGLE", "STAR", "bskSat"]
+    if shape not in ("CIRCLE", "SQUARE", "TRIANGLE", "STAR", "bskSat"):
+        raise KeyError("Unknown sprite shape " + shape)
 
-    if shape not in shapeList:
-        raise KeyError(
-            "The setSprite() method was provided this unknown sprite shape primitive: "
-            + shape
-        )
+    styled = edgeColor is not None or fillBlinkHz != 0 or edgeBlinkHz != 0
+    if not np.isfinite(edgeWidth) or edgeWidth < 0:
+        raise ValueError("Sprite width must be finite and nonnegative.")
+    if shape == "bskSat" and (color is not None or styled):
+        raise ValueError("The bskSat icon does not support sprite colors or blinking.")
 
-    answer = shape
-
+    legacy = shape
+    needsStyle = styled or size is not None
     if color is not None:
-        if shape == "bskSat":
-            raise ValueError("cannot set a color for the bskSat sprite option")
+        # Preserve the three-channel form accepted by legacy sprite strings.
+        color = _spriteColor(color, allowRgb=not needsStyle)
+        legacy += " " + " ".join(map(str, color))
+    if not needsStyle:
+        return legacy
 
-        colorValues = toRGBA255(color)
-
-        answer += " " + " ".join(map(str, colorValues))
-
-    return answer
+    result = _StyledSprite(legacy)
+    result.spriteStyle = spriteStyle(
+        "white" if color is None else color,
+        edgeColor=edgeColor,
+        edgeWidth=edgeWidth,
+        fillBlinkHz=fillBlinkHz,
+        edgeBlinkHz=edgeBlinkHz,
+        size=size,
+    )
+    return result
 
 
 def lla2fixedframe(lla_GP, radEquator, radRatio):
@@ -1260,6 +1317,7 @@ def _applyVisuals(
     genericStorageList=None,
     transceiverList=None,
     spriteList=None,
+    spriteStyleInMsgList=None,
     modelDictionaryKeyList=None,
     logoTextureList=None,
     oscOrbitColorList=None,
@@ -1317,6 +1375,8 @@ def _applyVisuals(
 
     if spriteList is not None:
         scData.spacecraftSprite = spriteList
+    if spriteStyleInMsgList is not None:
+        scData.spriteStyleInMsg = spriteStyleInMsgList
 
     if modelDictionaryKeyList is not None:
         scData.modelDictionaryKey = modelDictionaryKeyList
@@ -1349,7 +1409,7 @@ def _handleMJScene(viz, sc, scSim, c, planetNameList, planetInfoList, spiceMsgLi
                    modelDictionaryKeyList, logoTextureList, oscOrbitColorList,
                    trueOrbitColorList, trueOrbitColorInMsgList,
                    groundTrackColorList, groundTrackBodyNameList, msmInfoList,
-                   usedSpacecraftNames=None):
+                   usedSpacecraftNames=None, spriteStyleInMsgList=None):
     """Register all MJScene bodies with the vizInterface messenger.
 
     Each world-parented MuJoCo body is emitted as an individual Vizard
@@ -1397,6 +1457,7 @@ def _handleMJScene(viz, sc, scSim, c, planetNameList, planetInfoList, spiceMsgLi
             genericStorageList=resolve(genericStorageList),
             transceiverList=resolve(transceiverList),
             spriteList=resolve(spriteList),
+            spriteStyleInMsgList=resolve(spriteStyleInMsgList),
             modelDictionaryKeyList=resolve(modelDictionaryKeyList),
             logoTextureList=resolve(logoTextureList),
             oscOrbitColorList=resolve(oscOrbitColorList),
@@ -1490,6 +1551,7 @@ def _handleSubComponents(
     genericStorageList,
     transceiverList,
     spriteList,
+    spriteStyleInMsgList=None,
     modelDictionaryKeyList,
     logoTextureList,
     oscOrbitColorList,
@@ -1589,6 +1651,8 @@ def _handleSubComponents(
 
     if spriteList and spriteList[c] is not None:
         scData.spacecraftSprite = spriteList[c]
+    if spriteStyleInMsgList and spriteStyleInMsgList[c] is not None:
+        scData.spriteStyleInMsg = spriteStyleInMsgList[c]
 
     if modelDictionaryKeyList and modelDictionaryKeyList[c] is not None:
         scData.modelDictionaryKey = modelDictionaryKeyList[c]
@@ -1641,6 +1705,7 @@ def enableUnityVisualization(
     liveStream=False,
     broadcastStream=False,
     noDisplay=False,
+    spriteStyleInMsgList=None,
 ):
     """
     This method creates an instance of the vizInterface() modules and sets up associated Vizard
@@ -1729,6 +1794,9 @@ def enableUnityVisualization(
     trueOrbitColorList:
         list of spacecraft true or actual orbit colors.  Can be 4 RGBA integer value (0-255) or
         ``None`` if default values should be used.  The array must be of the length of the spacecraft list
+    spriteStyleInMsgList:
+        Optional ``VizSpriteStyleMsg`` subscribers, one per spacecraft. A written snapshot
+        replaces the initial style. Use ``None`` for a spacecraft with no dynamic updates.
     trueOrbitColorInMsgList:
         list of color messages to read and provide the true orbit color at each time step.  This overwrites
         the values set with trueOrbitColorList.
@@ -1821,6 +1889,10 @@ def enableUnityVisualization(
         )
     if spriteList is not None:
         spriteList = ensure_correct_len_list(spriteList, scListLength)
+    if spriteStyleInMsgList is not None:
+        spriteStyleInMsgList = ensure_correct_len_list(spriteStyleInMsgList, scListLength)
+        # The native vector copies readers. Keep their Python publishers alive as well.
+        object.__setattr__(scSim.vizMessenger, "_spriteReaders", spriteStyleInMsgList)
     if modelDictionaryKeyList is not None:
         modelDictionaryKeyList = ensure_correct_len_list(
             modelDictionaryKeyList, scListLength
@@ -1870,6 +1942,7 @@ def enableUnityVisualization(
                 genericStorageList=genericStorageList,
                 transceiverList=transceiverList,
                 spriteList=spriteList,
+                spriteStyleInMsgList=spriteStyleInMsgList,
                 modelDictionaryKeyList=modelDictionaryKeyList,
                 logoTextureList=logoTextureList,
                 oscOrbitColorList=oscOrbitColorList,
@@ -1904,6 +1977,7 @@ def enableUnityVisualization(
             genericStorageList=genericStorageList,
             transceiverList=transceiverList,
             spriteList=spriteList,
+            spriteStyleInMsgList=spriteStyleInMsgList,
             modelDictionaryKeyList=modelDictionaryKeyList,
             logoTextureList=logoTextureList,
             oscOrbitColorList=oscOrbitColorList,

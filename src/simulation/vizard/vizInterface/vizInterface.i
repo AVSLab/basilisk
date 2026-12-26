@@ -81,6 +81,7 @@ namespace std {
 struct CameraConfigMsg_C;
 %include "architecture/msgPayloadDefC/RWConfigLogMsgPayload.h"
 struct RWConfigLogMsg_C;
+%include "architecture/msgPayloadDefC/VizSpriteStyleMsgPayload.h"
 %include "architecture/msgPayloadDefC/SCStatesMsgPayload.h"
 struct SCStatesMsg_C;
 %include "architecture/msgPayloadDefC/CameraImageMsgPayload.h"
@@ -101,6 +102,21 @@ struct EpochMsg_C;
 import sys
 
 mod = sys.modules[__name__]
+
+# Preserve the historical string setters, including direct assignment to
+# viz.settings.defaultSpacecraftSprite. Plain strings clear any earlier style.
+def _spriteProperty(original):
+    def assign(self, value):
+        original.fset(self, value)
+        style = getattr(value, "spriteStyle", None)
+        if style is not None:
+            self.spriteStyle = style
+        self.hasSpriteStyle = style is not None
+    return property(original.fget, assign)
+
+VizSettings.defaultSpacecraftSprite = _spriteProperty(VizSettings.defaultSpacecraftSprite)
+VizSpacecraftData.spacecraftSprite = _spriteProperty(VizSpacecraftData.spacecraftSprite)
+
 
 # ------ Deprecated variable/structure list ------ #
 # Remove from here when support is expired.
