@@ -111,7 +111,13 @@ void Update_sunSafePoint(sunSafePointConfig* configData, uint64_t callTime, int6
 
     /*! - Compute the current error vector if it is valid*/
     sNorm = v3Norm(navMsg.vehSunPntBdy);
-    if (sNorm > configData->minUnitMag) {
+    /* Round each square before summation so contraction cannot change visibility. */
+    const double* v = navMsg.vehSunPntBdy;
+    volatile double xx = v[0] * v[0];
+    volatile double yy = v[1] * v[1];
+    volatile double zz = v[2] * v[2];
+    const double magnitude = sqrt(xx + yy + zz);
+    if (magnitude > 0.0 && magnitude >= configData->minUnitMag) {
         /* a good sun direction vector is available */
         ctSNormalized = v3Dot(configData->sHatBdyCmd, navMsg.vehSunPntBdy) / sNorm;
         ctSNormalized = fabs(ctSNormalized) > 1.0 ? ctSNormalized / fabs(ctSNormalized) : ctSNormalized;

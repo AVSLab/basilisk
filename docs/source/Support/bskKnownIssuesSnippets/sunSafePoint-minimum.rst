@@ -1,0 +1,1 @@
+- In Basilisk 2.13.0, :ref:`sunSafePoint` can command the search rate when the measured Sun direction has exactly the minimum positive magnitude. The fix includes equality and rounds the squared components separately for the visibility decision. On affected versions, avoid relying on equality at the threshold.
