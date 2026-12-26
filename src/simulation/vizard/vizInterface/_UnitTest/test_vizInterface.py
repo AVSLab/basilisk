@@ -164,6 +164,159 @@ def test_legacy_multishape_radius():
     assert shape.SerializeToString() == legacy
 
 
+@pytest.mark.parametrize("shape", ["CIRCLE", "SQUARE", "STAR", "TRIANGLE"])
+def test_sprite_settings(shape, tmp_path):
+    """Check legacy compatibility, explicit zero alpha and style presence.
+
+    :param shape: Geometric sprite primitive.
+    :param tmp_path: Private recording directory.
+    """
+    output = tmp_path / "default-style.bin"
+    viz = vizInterface.VizInterface()
+    viz.saveFile = True
+    viz.protoFilename = str(output)
+    legacy = vizSupport.setSprite(shape, color="blue")
+    assert type(legacy) is str and legacy == shape + " 0 0 255 255"
+    assert vizSupport.setSprite(shape, [0, 0, 255]) == shape + " 0 0 255"
+    styled = vizSupport.setSprite(
+        shape, [1, 2, 3, 0], edgeColor="orange", edgeWidth=2.5, fillBlinkHz=0.75, edgeBlinkHz=1.5
+    )
+    viz.settings.defaultSpacecraftSprite = styled
+    assert viz.settings.hasSpriteStyle
+    viz.settings.defaultSpacecraftSprite = legacy
+    assert not viz.settings.hasSpriteStyle
+    viz.settings.defaultSpacecraftSprite = styled
+    viz.Reset(0)
+    viz.UpdateState(0)
+    viz.UpdateState(macros.sec2nano(1.0))
+    del viz
+    settings = read_protobuf_messages(output)[0].settings
+    assert settings.defaultSpacecraftSprite == shape + " 1 2 3 0"
+    style = settings.defaultSpriteStyle
+    assert style.fillColor == bytes([1, 2, 3, 0])
+    assert style.edgeColor == bytes([255, 165, 0, 255])
+    assert style.edgeWidth == 2.5  # [px]
+    assert style.fillBlinkHz == 0.75  # [Hz]
+    assert style.edgeBlinkHz == 1.5  # [Hz]
+
+
+@pytest.mark.parametrize("options", [
+    {"size": 0}, {"size": 21}, {"size": -1}, {"size": 2.5}, {"size": True},  # [-]
+    {"edgeWidth": -1},  # [px]
+    {"color": [False, 0, 255, 255]},
+    {"color": [False, 0, 255, 255], "size": 10},
+    {"edgeColor": [0, 0, 255, True]},
+    {"edgeColor": [0, 0, 255]},
+    {"edgeColor": [1, 2, 3, 257]},
+    {"fillBlinkHz": float("nan")},  # [Hz]
+    {"edgeBlinkHz": float("inf")},  # [Hz]
+])
+def test_invalid_sprite_settings(options):
+    """Reject invalid sizes, colors, widths and frequencies.
+
+    :param options: Keyword arguments with one invalid value.
+    """
+    with pytest.raises(ValueError):
+        vizSupport.setSprite("STAR", **options)
+
+
+def test_sprite_icon_rejects_styling():
+    """Keep the bskSat artwork independent of the geometric sprite colors."""
+    with pytest.raises(ValueError):
+        vizSupport.setSprite("bskSat", edgeColor="orange")
+
+
+def test_sprite_style_updates_and_setup(tmp_path):
+    """Send a complete snapshot at setup and only changed styles between setups.
+
+    :param tmp_path: Private recording directory.
+    """
+    output = tmp_path / "updates.bin"
+    state = messaging.SCStatesMsg().write(messaging.SCStatesMsgPayload())
+    updates = messaging.VizSpriteStyleMsg()
+    craft = vizInterface.VizSpacecraftData()
+    craft.scStateInMsg.subscribeTo(state)
+    craft.spacecraftSprite = vizSupport.setSprite("CIRCLE", "blue", size=10)
+    craft.spriteStyleInMsg = updates.addSubscriber()
+    viz = vizInterface.VizInterface()
+    viz.saveFile = True
+    viz.protoFilename = str(output)
+    viz.scData.push_back(craft)
+    viz.Reset(0)
+    step = macros.sec2nano(1.0)  # [ns]
+    viz.UpdateState(step)  # The subscriber has not been written yet.
+    for index in (2, 3):
+        updates.write(vizSupport.spriteStyle("red", size=20), index * step)
+        viz.UpdateState(index * step)
+    viz.settings.dataFresh = True  # The next setup must work for a late subscriber.
+    viz.UpdateState(4 * step)
+    updates.write(vizSupport.spriteStyle("red"), 5 * step)
+    viz.UpdateState(5 * step)
+    del viz
+
+    frames = read_protobuf_messages(output)
+    assert frames[3].HasField("settings")
+    samples = [frame.spacecraft[0] for frame in frames]
+    assert [sc.spriteStyle.size if sc.HasField("spriteStyle") else None for sc in samples] == [10, 20, None, 20, 0]
+    assert samples[0].spriteStyle.fillColor == bytes([0, 0, 255, 255])
+    assert samples[1].spriteStyle.fillColor == bytes([255, 0, 0, 255])
+    assert samples[3].spriteStyle == samples[1].spriteStyle
+    assert all(sc.spacecraftSprite == "CIRCLE 0 0 255 255" for sc in samples)
+
+
+@pytest.mark.parametrize("size", [None, 1, 20])
+def test_sprite_size(size, tmp_path):
+    """Check global and individual sprite sizes independently of the legacy string.
+
+    :param size: Requested size or ``None`` for the player preference.
+    :param tmp_path: Private recording directory.
+    """
+    output = tmp_path / "sprite-size.bin"
+    viz = vizInterface.VizInterface()
+    viz.saveFile = True
+    viz.protoFilename = str(output)
+    assert viz.settings.spacecraftSpriteSize == -1
+    if size is not None:
+        viz.settings.spacecraftSpriteSize = size
+    viz.settings.defaultSpacecraftSprite = vizSupport.setSprite("STAR", color="blue", size=size)
+    viz.Reset(0)
+    viz.UpdateState(0)
+    viz.UpdateState(macros.sec2nano(1.0))
+    del viz
+    settings = read_protobuf_messages(output)[0].settings
+    assert settings.defaultSpacecraftSprite == "STAR 0 0 255 255"
+    assert settings.HasField("spacecraftSpriteSize") == (size is not None)
+    assert settings.HasField("defaultSpriteStyle") == (size is not None)
+    if size is not None:
+        assert settings.spacecraftSpriteSize == settings.defaultSpriteStyle.size == size
+        assert vizSupport.setSprite("bskSat", size=size).spriteStyle.size == size
+    assert vizSupport.spriteStyle("green").size == 0
+
+
+@pytest.mark.parametrize("field, value, error", [
+    ("fillColor", [0, 256, 1, 0], "RGBA channel"),
+    ("size", 21, "spacecraftSpriteSize"),  # [-]
+    ("size", -1, "spacecraftSpriteSize"),  # [-]
+])
+def test_invalid_native_sprite_style(field, value, error, tmp_path):
+    """Catch out-of-range values supplied directly through the native payload.
+
+    :param field: Payload field to exercise.
+    :param value: Invalid value supplied by the publisher.
+    :param error: Expected error text.
+    :param tmp_path: Private recording directory.
+    """
+    viz = vizInterface.VizInterface()
+    viz.saveFile = True
+    viz.protoFilename = str(tmp_path / "bad-style.bin")
+    viz.settings.defaultSpacecraftSprite = vizSupport.setSprite("SQUARE", edgeColor="red")
+    setattr(viz.settings.spriteStyle, field, value)
+    viz.Reset(0)
+    with pytest.raises(bskLogging.BasiliskError, match=error):
+        viz.UpdateState(0)
+        viz.UpdateState(macros.sec2nano(1.0))
+
+
 @pytest.mark.parametrize("limit, quality, glow", [
     (None, None, None), (-1, -1, -1.0),
     (0, None, None), (1, None, None), (4, None, None), (10, None, None), (16, None, None), (32, None, None),
@@ -213,6 +366,7 @@ def test_camera_settings(limit, quality, glow, tmp_path):
 
 
 @pytest.mark.parametrize("name, value", [
+    ("spacecraftSpriteSize", 0), ("spacecraftSpriteSize", 21), ("spacecraftSpriteSize", -2),
     ("heliocentricShadowLimit", -2), ("heliocentricShadowLimit", 3), ("heliocentricShadowLimit", 33),
     ("spacecraftReflectionQuality", -2), ("spacecraftReflectionQuality", 4),
     ("planetshineMultiplier", -2), ("planetshineMultiplier", -0.5), ("planetshineMultiplier", 2.5),

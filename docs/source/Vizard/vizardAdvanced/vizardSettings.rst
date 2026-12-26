@@ -175,11 +175,16 @@ default setting for that behavior.
       - Set sprite for ALL spacecraft through shape name and optional int RGB color values [0,255].
         Possible settings: ``CIRCLE``, ``SQUARE``, ``STAR``, ``TRIANGLE`` or ``bskSat`` for a 2D spacecraft
         sprite of the bskSat shape.  Default value is empty yielding a white ``CIRCLE``.
-        To set this in python, use the helper function ``vizSupport.setSprite("STAR", color="red")``.
+        Use ``vizSupport.setSprite("STAR", color="red")``. See :ref:`vizardSpriteStyles`
+        for outlines, blinking and dynamic updates.
+    * - ``spacecraftSpriteSize``
+      - 1 to 20
+      - Set the size of all spacecraft markers. Omit it or use -1 to keep the viewer preference
+        (initially 5). See :ref:`vizardSpriteStyles` to size one spacecraft or resize it during a run.
     * - ``showSpacecraftAsSprites``
       - (-1,0,1)
-      - Flag to show spacecraft as sprites if their visual size gets too small (1). Value of -1 or 0
-        (protobuffer default) to use viz default.
+      - Show distant spacecraft as sprites (1) or keep the 3D models (-1).
+        The default (0) enables sprites for multiple spacecraft.
     * - ``showCelestialBodiesAsSprites``
       - (-1,0,1)
       - Flag to show celestial bodies as sprites if their visual size gets too small (1). Value of -1 or 0
@@ -1041,30 +1046,86 @@ The same rules apply to replacement textures and normal maps.
     referenced ``.mtl`` file and textures automatically.
 
 
+.. _vizardSpriteStyles:
+
 Specifying the Spacecraft Sprite Representation
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-In the spacecraft centric view a 3D model is rendered of the spacecraft.  However, in planet and heliocentric views
-the spacecraft is automatically represented as a 2D sprite (circle, triangle, etc.) if more than one
-spacecraft is being simulated.  The default sprite shape for all spacecraft can be set through the
-``defaultSpacecraftSprite`` value discussed above.  To specify a specific sprite shape, and optional color, for a
-specific spacecraft this can be done by setting the string variable ``spacecraftSprite`` inside the
-spacecraft data structure.
 
-The example scenario :ref:`scenarioFormationBasic` illustrates how to simulate multiple spacecraft.  To make
-a spacecraft use a specific sprite representation use::
+Enable ``viz.settings.showSpacecraftAsSprites = 1`` and zoom out to see spacecraft
+as markers. Use ``CIRCLE``, ``SQUARE``, ``TRIANGLE`` or ``STAR`` for colored markers.
+The ``bskSat`` icon and logo textures keep their own artwork.
 
-    viz = vizSupport.enableUnityVisualization(scSim, simTaskName, scObject
-                                              , spriteList=vizSupport.setSprite("STAR", color="red")
-                                              , saveFile=fileName,
-                                              )
+**Choosing a size**
 
-If you are using multiple spacecraft, then the sprite information list must have the same length as
-the number of spacecraft::
+In Vizard 2.5, choose an integer from 1 to 20. The default is 5. Each step adds
+3 display-scaled pixels to the marker diameter, before the outline. Size 10 is
+twice as wide as size 5. Resizing the window or zooming keeps the same marker
+size while the spacecraft is shown as a sprite.
 
-    viz = vizSupport.enableUnityVisualization(scSim, simTaskName, [scObject, scObject2, scObject3]
-                                              , spriteList=[None, vizSupport.setSprite("STAR", color="red"), None]
-                                              , saveFile=fileName,
-                                              )
+Set ``viz.settings.spacecraftSpriteSize`` for the fleet. Use ``size`` in
+``setSprite`` for an individual spacecraft. Here the blue circle is size 10
+and the two green stars are size 6.
+
+.. code-block:: python
+
+    marker = vizSupport.setSprite("CIRCLE", color="dodgerblue", size=10,
+                                  edgeColor="orange", edgeWidth=2, edgeBlinkHz=1.0)
+    viz = vizSupport.enableUnityVisualization(
+        scSim, simTaskName, [scObject, scObject2, scObject3],
+        spriteList=[None, marker, None])
+    viz.settings.spacecraftSpriteSize = 6
+    viz.settings.defaultSpacecraftSprite = vizSupport.setSprite("STAR", color="green")
+    viz.settings.showSpacecraftAsSprites = 1
+
+Use one entry per spacecraft or a single sprite for a single spacecraft.
+Pass the result of ``setSprite`` directly. Converting it to plain text retains
+only the shape and fill that older players understand.
+
+* ``color`` and ``edgeColor`` accept color names or lists of four RGBA integers
+  from 0 through 255. Omitting the outline color disables the outline.
+* ``edgeWidth`` is measured outward in display-scaled pixels. It defaults to 2 when
+  an outline color is supplied. Zero disables the outline.
+* ``fillBlinkHz`` and ``edgeBlinkHz`` independently control brightness in cycles
+  per second of display time. Both default to zero. At 1 Hz the alert pulses
+  once per second even during accelerated playback. Pausing shows steady colors.
+
+**Changing size during a run**
+
+Connect a ``VizSpriteStyleMsg`` once. Write a new style whenever the size or
+color should change. In :ref:`scenarioSpriteObservation`, the white square
+alternates between sizes 10 and 20 every 15 seconds.
+
+.. code-block:: python
+
+    from Basilisk.architecture import messaging
+
+    status = messaging.VizSpriteStyleMsg()
+    viz = vizSupport.enableUnityVisualization(
+        scSim, simTaskName, scObject,
+        spriteList=vizSupport.setSprite("SQUARE", "white", size=10),
+        spriteStyleInMsgList=status.addSubscriber())
+    viz.settings.showSpacecraftAsSprites = 1
+
+    # Before running the first interval
+    status.write(vizSupport.spriteStyle("white", size=10))
+
+    # After advancing the simulation, before running the next interval
+    status.write(vizSupport.spriteStyle("white", size=20))
+
+The shape stays fixed. Each write replaces the fill, outline, blink rates and
+size. Repeat the colors and rates you want to keep. Omit ``size`` in a new
+style to return to the fleet size. Between writes the last style stays active.
+
+With multiple spacecraft, use a list of subscribers and ``None`` entries just
+as for ``spriteList``. Vizard restores the appropriate appearance when seeking
+or restarting. Older players use the initial shape and fill.
+
+**Changing size in Vizard**
+
+Open **File > Settings > Sprites**. Move **Spacecraft size** to resize all
+spacecraft immediately, including those with scripted sizes. To resume
+scripted updates, select one or more spacecraft and click **Use script**.
+Turn off **Allow blinking** to suppress blinking across the fleet.
 
 
 Specifying the Simulation Epoch Date and Time Information

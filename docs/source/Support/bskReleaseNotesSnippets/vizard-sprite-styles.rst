@@ -1,0 +1,1 @@
+- Added :ref:`dynamic spacecraft sprite styles <vizardSpriteStyles>` with adjustable sizes, outlines and blinking for Vizard 2.5 and a :ref:`target observation example <scenarioSpriteObservation>`.
