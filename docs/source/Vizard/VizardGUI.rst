@@ -11,16 +11,50 @@ User Guide
        :align: right
        :scale: 50 %
 
+.. _vizardStartupPanel:
+
 Startup Panel
 -------------
 
-When starting up the Vizard software a panel is presented where the user can select which simulation to visualize. To play back a previously recorded BSK simulation press the `Select` button and navigate to the binary BSK recording file. After a file has been selected press the `Start Visualization` button.
+Vizard opens on **Playback**. Choose **Live** to connect to a running
+Basilisk simulation. You can switch tabs without losing the file you
+selected or the address you entered. Vizard uses only the visible tab
+when you start.
 
-.. image:: ../_images/static/vizard-img2.jpg
+**Play a recording**
+
+#. On **Playback**, click **Browse…** or the filename field.
+#. Select a Basilisk message file ending in ``.bin``. Hover over the
+   filename to check its full path.
+#. Click **Start visualization**.
+
+.. image:: /_images/static/vizard-startup-playback.png
+   :alt: Playback tab with a Basilisk recording selected and the Start visualization button.
    :align: center
-   :width: 90 %
+   :width: 414px
 
-To live stream data from a running Basilisk simulation to Vizard, refer to the :ref:`vizardLiveComm` page.
+**Connect to a simulation**
+
+#. On **Live**, enter the full **Socket address**. For example, use
+   ``tcp://localhost:5556`` for a two-way simulation running on the same
+   computer with the default port.
+#. Choose **Receive & reply** for two-way communication with Basilisk.
+   To watch a broadcast, choose **Receive only** and use the broadcast
+   address (by default, ``tcp://localhost:5570`` on the same computer).
+#. Choose **Live display** to see the 3D scene. **No display** runs the
+   connection without drawing the scene on screen.
+#. Click **Connect**. If no frame arrives within ten seconds, check that
+   Basilisk is running and that the address and connection type match.
+   You can then try again.
+
+.. image:: /_images/static/vizard-startup-live.png
+   :alt: Live tab with Receive & reply and Live display selected for a local simulation.
+   :align: center
+   :width: 414px
+
+Use **Tab** and **Shift+Tab** to move between controls and **Return** to
+activate the focused control. Pressing **Return** in the socket field
+connects. See :ref:`vizardLiveComm` for help setting up the Basilisk side.
 
 View Modes
 ----------
@@ -94,6 +128,54 @@ axes being modeled.
 
 ``File`` Menu Item
 ------------------
+
+.. _vizardInterfaceSize:
+
+Desktop interface size
+^^^^^^^^^^^^^^^^^^^^^^
+Open **File > Settings > General > Interface**. Set **Menu and panel size**
+to **125%** to make the controls easier to read. Choose **Reset** for
+**100%**. Vizard remembers this choice for future simulations. The
+:ref:`startup panel <vizardStartupPanel>` stays at **100%** and follows the
+display's pixel density. The camera, spacecraft sprites and scene labels
+have separate size controls.
+
+Once the 3D scene opens, you can also use the keyboard to change the
+interface size. Click outside any text field first.
+
+.. list-table::
+   :header-rows: 1
+
+   * - Action
+     - macOS
+     - Windows and Linux
+   * - Enlarge
+     - Command and + or =
+     - Ctrl and + or =
+   * - Reduce
+     - Command and minus
+     - Ctrl and minus
+   * - Reset to 100%
+     - Command and 0
+     - Ctrl and 0
+
+By default, resizing the window leaves menu text the same size. When you
+move the window between monitors, Vizard follows the display scale.
+Linux uses an estimate based on the reported display density.
+
+In a narrow window, look under **More…** for items that no longer fit
+on the menu bar. For example, choose **More… > Skybox > Black** to hide
+the stars when **Skybox** moves into that menu. Scroll inside a tall menu
+to reach its last entries. Submenus open beside the selected row, on the
+right when possible. If neither side has room, the submenu replaces the menu.
+
+Playback controls move to two rows when needed. If a dialog is too large,
+Vizard reduces its size until it fits. Enlarge the window to restore the
+selected size.
+
+If the size reads **Script**, the scenario requested window-relative
+sizing with ``customGUIReferenceHeight``. Select a percentage to override
+it or choose **Script** to return to the scenario's setting.
 
 Settings Panel
 ^^^^^^^^^^^^^^
@@ -243,12 +325,6 @@ This opens up a panel which displays all the raw protobuffer message states.  Yo
 what type of messages to how with toggles on the left side.  The messages are updated in realtime
 as the simulation progresses.  Note, if a message is sent only once on start-up, it is only shown
 on the first simulation frame.  This panel is useful when debugging protobuffer communication features.
-
-Adjust GUI Scale
-^^^^^^^^^^^^^^^^^
-This brings up a panel where a global GUI scale factor can be set.  This is useful increase or decrease,
-the Vizard font, panel and GUI element sizes.  The Vizard default values switch automatically with the screen
-resolution.  If a specific value is set in this panel than this over-rides the auto-setting.
 
 Model Inventory Panel
 ^^^^^^^^^^^^^^^^^^^^^

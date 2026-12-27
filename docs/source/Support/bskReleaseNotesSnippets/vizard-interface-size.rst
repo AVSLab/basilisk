@@ -1,0 +1,1 @@
+- Vizard 2.5 keeps :ref:`desktop menu text <vizardInterfaceSize>` at a consistent size as you resize the window. Set a preferred percentage in **File > Settings > General > Interface**.

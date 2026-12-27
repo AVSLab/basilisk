@@ -40,9 +40,9 @@ Unity, see :ref:`vizardDownload`.
    resources are missing, select **StartUpCanvas > Panel > VersionText** in
    the startup scene hierarchy to open the importer.
 
-#. **Test the local installation.** Press the Unity ``Play`` button and, in the Game
-   window, use ``Select`` to open a Basilisk scenario ``.bin`` file and confirm the
-   setup works.
+#. **Test the local installation.** Press **Play** in Unity. In the Game window,
+   choose **Playback** and click **Browse…**. Select a Basilisk ``.bin`` recording
+   and click **Start visualization**. Check that the 3D scene opens.
 #. **Optional: Install a C# IDE.** A C# IDE is recommended for script editing. Both
    Visual Studio and JetBrains Rider provide optional packages for Unity development.
 
