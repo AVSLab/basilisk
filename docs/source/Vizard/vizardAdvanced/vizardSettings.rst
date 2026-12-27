@@ -2278,7 +2278,12 @@ have orbit lines. Attached parts share their parent spacecraft's motion.
 An **osculating orbit** uses the current position and velocity to compute
 an ideal orbit. A **true trajectory** connects positions from the simulation.
 A **ground track** projects either path onto a body's surface. Each of the
-four lines has its own switch.
+four lines has its own switch. On irregular bodies, Vizard uses the
+loaded shape for both :ref:`ground tracks <vizardGroundTracks>` and their
+markers. No additional shape data is needed in the recording.
+In :ref:`scenarioAsteroidArrival`, ``viz.scData[0].groundTrackBodyName``
+selects ``"bennu"`` for the recorded ground track. The osculating ground
+track uses the spacecraft's orbital parent.
 
 .. list-table::
    :header-rows: 1

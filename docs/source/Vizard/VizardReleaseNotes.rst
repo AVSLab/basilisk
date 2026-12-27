@@ -24,6 +24,9 @@ Release Notes
 
 **Version 2.5.0 (public beta)**
 
+- Recorded and osculating :ref:`ground tracks <vizardGroundTracks>` and
+  their markers follow the shape of irregular bodies such as Bennu.
+
 - Vizard now opens directly on the :ref:`startup panel <vizardStartupPanel>`.
   Switch between **Playback** and **Live** without losing your entries.
   The panel stays at **100%** regardless of the interface size chosen for
