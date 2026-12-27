@@ -25,6 +25,7 @@
 #include <algorithm>
 #include <cmath>
 #include <iostream>
+#include <limits>
 
 namespace {
 /*! @brief Evaluate the circular-segment area divided by its squared radius.
@@ -269,6 +270,15 @@ double Eclipse::computePercentIllumination(double planetRadius, Eigen::Vector3d 
         const double y = std::sqrt(std::max(0.0, (small - x) * (small + x)));
         const double smallAngle = std::atan2(y, x);
         const double largeAngle = std::atan2(y, c - x);
+        // Compute the crescent directly when the gap is resolved. Scale by cos(b)
+        // for the sensitivity of asin. Allow 15 eps for the two radii, 10 for
+        // the separation and 7 for evaluating the scaled gap.
+        const double roundoff = 32.0 * std::numeric_limits<double>::epsilon(); // [-]
+        if (a < b && x < 0.0 && (c - (b - a)) * std::cos(b) > roundoff) {
+            const double solarCap = a * a * circularSegmentFactor(std::atan2(y, -x));
+            const double planetCap = b * b * circularSegmentFactor(largeAngle);
+            return std::clamp((solarCap - planetCap) / (M_PI * a * a), 0.0, 1.0);
+        }
         // Add two segment areas without subtracting large sector/triangle terms.
         area = small * small * circularSegmentFactor(smallAngle) + large * large * circularSegmentFactor(largeAngle);
         illuminationFraction = 1 - area / (M_PI * a * a);

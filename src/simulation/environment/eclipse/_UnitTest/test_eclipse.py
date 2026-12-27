@@ -573,6 +573,7 @@ The ``illuminationFactor`` of the eclipse output message is compared to the anal
     ([416572.5417065085, 998098.1231553757, 0.0], 5.377317289458809e-05),
     ([411986.0992195054, 1000000.0000000001, 0.0], 0.5004136231731278),
     ([407390.9739575249, 1001880.801436999, 0.0], 0.9999464357937793),
+    ([108696035.50819269, 500005.29004788824, 0.0], 3.3458366113852195e-18),
 ])  # Planet position [m], visible fraction [-].
 @pytest.mark.parametrize("perturbation", [-1, 0, 1])
 def test_partial_eclipse_disk_overlap(planet_position, expected, perturbation):
@@ -581,9 +582,10 @@ def test_partial_eclipse_disk_overlap(planet_position, expected, perturbation):
     Apparent planet radii of 0.001, 0.0046, and 1.18 rad bracket the Sun's
     0.0046 rad radius. Each set samples 0.1%, 50%, and 99.9% of the partial
     eclipse interval between internal and external tangency. References use
-    the exact binary64 positions below and the disk-intersection area formula
-    evaluated with 90-digit arithmetic. Moving the position components by one
-    representable step must preserve the visible fraction to absolute 5e-13.
+    the exact binary64 positions above and the disk-intersection area formula
+    evaluated with 90-digit arithmetic. The last case adds a thin crescent
+    just beyond internal contact. For each one-step perturbation, require
+    absolute error at most 5e-13 and relative error at most 1%.
     """
     sun_position = [151087489356.38785, 0.0, 0.0]  # [m]
     position = np.asarray(planet_position)
@@ -611,7 +613,7 @@ def test_partial_eclipse_disk_overlap(planet_position, expected, perturbation):
 
     actual = recorder.illuminationFactor[-1]
     assert 0.0 <= actual <= 1.0
-    assert actual == pytest.approx(expected, rel=0.0, abs=5e-13)
+    assert actual == pytest.approx(expected, rel=0.0, abs=min(5e-13, 0.01 * expected))
 
 
 def test_shadow_vs_illumination_alias_and_deprecation_behavior():

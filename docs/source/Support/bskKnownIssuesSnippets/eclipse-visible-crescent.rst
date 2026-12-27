@@ -1,0 +1,1 @@
+- In Basilisk 2.13.0, :ref:`eclipse` can report zero illumination just outside total eclipse. This can delay Sun acquisition when a sensor accepts any positive signal. The fix computes the visible crescent directly when the gap exceeds the estimated roundoff.
