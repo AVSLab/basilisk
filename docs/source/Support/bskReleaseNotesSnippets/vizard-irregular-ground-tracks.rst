@@ -1,0 +1,1 @@
+- :ref:`scenarioAsteroidArrival` now illustrates how Vizard 2.5 draws :ref:`ground tracks <vizardGroundTracks>` on Bennu's irregular surface.
