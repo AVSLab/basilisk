@@ -1,0 +1,1 @@
+- Fixed :ref:`eclipse` rounding a thin visible solar crescent to zero near total eclipse.
