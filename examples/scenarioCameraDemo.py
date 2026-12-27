@@ -96,9 +96,9 @@ SciPy, and Matplotlib with a GUI backend.
    and let it load at the startup screen before connecting. The base installation
    can stream camera images on its own.
 
-#. In **Socket Address**, enter the address printed by the script
-   (default ``tcp://127.0.0.1:5556``). Select **Receive & Reply** for two-way
-   DirectComm, choose **Live Display**, and click **Start Visualization**.
+#. Choose **Live**. In **Socket address**, enter the address printed by the
+   script (default ``tcp://127.0.0.1:5556``). Select **Receive & reply** for
+   two-way DirectComm, choose **Live display** and click **Connect**.
    If playback is paused, press Play to start the camera stream.
 
 The default run advances the dynamics every 0.1 s (10 Hz) and requests a pair

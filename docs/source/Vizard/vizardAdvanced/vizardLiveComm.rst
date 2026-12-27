@@ -91,8 +91,11 @@ viewer disconnects, the live exchange raises ``BasiliskError``. In headless mode
 ``viz.headlessTimeoutMs`` limits each subsequent exchange to 30 seconds by
 default. See :ref:`vizInterface` for deferred startup and failure handling.
 
-Once BSK is configured to livestream, an instance of Vizard can be attached by copying the port address
-into the "*Socket Address*" field. Make sure that the "*DirectComm*" option is selected.
+On Vizard's :ref:`startup panel <vizardStartupPanel>`, choose **Live**.
+For a local simulation using the default port, enter ``tcp://localhost:5556``
+in **Socket address**. For a remote simulation, replace ``localhost`` with
+the host name or IP address of the computer running Basilisk.
+Select **Receive & reply** and click **Connect**.
 
 The communication protocol and port number can be changed using:
 
@@ -389,8 +392,11 @@ settings. However, no interactions with panels will have any effect on the BSK s
 
 Attaching a "Receive Only" Vizard Instance
 ------------------------------------------
-Once BSK is configured to broadcast, an instance of Vizard can be attached by copying the port address
-into the "*Socket Address*" box. Make sure that the "*Receive Only*" option is selected.
+On Vizard's :ref:`startup panel <vizardStartupPanel>`, choose **Live**.
+For a local broadcast using the default port, enter ``tcp://localhost:5570``
+in **Socket address**. For a remote broadcast, replace ``localhost`` with
+the host name or IP address of the computer running Basilisk.
+Select **Receive only** and click **Connect**.
 
 The communication protocol and port number can be changed from Python using:
 
@@ -415,7 +421,7 @@ BSK assembles the full ``broadcastStream`` address as::
     * - ``pubComProtocol``
       - string
       - ``tcp``
-      - Transport protocol to use for the 2-way connection. See all protocol options
+      - Transport protocol to use for the broadcast. See all protocol options
         `here <http://api.zeromq.org/3-2:zmq-connect>`__.
     * - ``pubComAddress``
       - string

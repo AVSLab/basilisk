@@ -333,8 +333,10 @@ default setting for that behavior.
       -
       -
     * - ``customGUIReferenceHeight``
-      - pos. double
-      - [pixels] GUI height in pixels, must be > 300. Use 0 or -1 for viz default.
+      - double
+      - [pixels] Leave unset or use 0 or -1 for the user's :ref:`desktop interface size <vizardInterfaceSize>`.
+        A value above 300 requests the legacy mode in which the interface scales with
+        window height. For example, 768 gives a scale of 2 at a height of 1536 pixels.
     * - ``show24hrClock``
       - (-1,0,1)
       - Flag to make mission date/time use a 24h clock instead of a 12h clock with AM/PM (1). Value of -1 or 0
