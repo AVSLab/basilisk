@@ -18,6 +18,7 @@
 #
 
 import numpy as np
+import pytest
 from Basilisk.architecture import messaging
 from Basilisk.fswAlgorithms import forceTorqueThrForceMapping
 from Basilisk.utilities import SimulationBaseClass
@@ -189,6 +190,64 @@ def test_forceTorqueThrForceMapping4():
     [testResults, testMessage] = forceTorqueThrForceMappingTestFunction(rcsLocationData, rcsDirectionData,
                                                                         requested_torque, requested_force, CoM_B,
                                                                         True)
+    assert testResults < 1, testMessage
+
+
+@pytest.mark.parametrize("missingAxis", [0, 1, 2])
+def test_forceTorqueThrForceMappingMissingForceAxis(missingAxis):
+    r"""
+    **Test Description**
+
+    No thruster has a force component along ``missingAxis``. The requested torque and the requested force along the
+    other two axes must still be produced, whichever axis is missing.
+
+    """
+    # The thrusters of test 1 have no force along the third axis: relabel the axes to move the missing one
+    axes = np.roll([0, 1, 2], missingAxis - 2)
+    rcsLocationData = np.array([[-0.86360, -0.82550, 1.79070],
+                                [-0.82550, -0.86360, 1.79070],
+                                [0.82550, 0.86360, 1.79070],
+                                [0.86360, 0.82550, 1.79070],
+                                [-0.86360, -0.82550, -1.79070],
+                                [-0.82550, -0.86360, -1.79070],
+                                [0.82550, 0.86360, -1.79070],
+                                [0.86360, 0.82550, -1.79070]])
+    rcsDirectionData = np.array([[1.0, 0.0, 0.0],
+                                 [0.0, 1.0, 0.0],
+                                 [0.0, -1.0, 0.0],
+                                 [-1.0, 0.0, 0.0],
+                                 [1.0, 0.0, 0.0],
+                                 [0.0, 1.0, 0.0],
+                                 [0.0, -1.0, 0.0],
+                                 [-1.0, 0.0, 0.0]])
+    requestedTorque = np.array([0.4, 0.2, 0.4])
+    requestedForce = np.array([0.9, 1.1, 0.0])
+    inverseAxes = np.argsort(axes)
+
+    [testResults, testMessage] = forceTorqueThrForceMappingTestFunction(rcsLocationData[:, inverseAxes].tolist(),
+                                                                        rcsDirectionData[:, inverseAxes].tolist(),
+                                                                        requestedTorque[inverseAxes].tolist(),
+                                                                        requestedForce[inverseAxes].tolist(),
+                                                                        [0.1, 0.1, 0.1], True)
+    assert testResults < 1, testMessage
+
+
+def test_forceTorqueThrForceMappingNoTorque():
+    r"""
+    **Test Description**
+
+    All thrust axes pass through the center of mass, so no torque can be produced. The requested force must still be
+    produced.
+
+    """
+    CoM_B = np.array([0.1, 0.1, 0.1])
+    rcsDirectionData = np.vstack([np.eye(3), -np.eye(3)])
+    rcsLocationData = CoM_B - rcsDirectionData
+
+    [testResults, testMessage] = forceTorqueThrForceMappingTestFunction(rcsLocationData.tolist(),
+                                                                        rcsDirectionData.tolist(),
+                                                                        [0.0, 0.0, 0.0], [0.9, 1.1, 1.0],
+                                                                        CoM_B.tolist(), True)
     assert testResults < 1, testMessage
 
 
