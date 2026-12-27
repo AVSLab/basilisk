@@ -170,15 +170,18 @@ void Update_forceTorqueThrForceMapping(forceTorqueThrForceMappingConfig* configD
         }
     }
 
-    /* Create the DG w/ zero rows removed */
+    /* Create the DG and the requested force and torque w/ zero rows removed */
     double DG_full[6 * MAX_EFF_CNT];
     vSetZero(DG_full, (size_t)6 * MAX_EFF_CNT);
+    double forceTorqueReduced_B[6]; /* [N or Nm] requested force and torque along the controllable axes */
+    vSetZero(forceTorqueReduced_B, (size_t)6);
     uint32_t row_idx = 0;
     for (uint32_t i = 0; i < 6; i++) {
         if (!zeroRows[i]) {
             for (uint32_t j = 0; j < MAX_EFF_CNT; j++) {
                 DG_full[MXINDEX(MAX_EFF_CNT, row_idx, j)] = DG[i][j];
             }
+            forceTorqueReduced_B[row_idx] = forceTorque_B[i];
             row_idx++;
         }
     }
@@ -188,7 +191,7 @@ void Update_forceTorqueThrForceMapping(forceTorqueThrForceMappingConfig* configD
     mMinimumNormInverse(DG_full, (size_t)6 - numZeroes, (size_t)MAX_EFF_CNT, DGT_DGDGT_inv);
 
     /* Compute the force for each thruster */
-    mMultV(DGT_DGDGT_inv, (size_t)configData->numThrusters, (size_t)6 - numZeroes, forceTorque_B, force_B);
+    mMultV(DGT_DGDGT_inv, (size_t)configData->numThrusters, (size_t)6 - numZeroes, forceTorqueReduced_B, force_B);
 
     /* Find the minimum force */
     double min_force = force_B[0];

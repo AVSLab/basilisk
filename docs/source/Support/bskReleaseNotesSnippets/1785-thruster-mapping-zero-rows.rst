@@ -1,0 +1,1 @@
+- Fixed :ref:`forceTorqueThrForceMapping`, which mapped the requested force and torque to the wrong axes if the thrusters could not act along one of the axes, unless that was only the third force axis.

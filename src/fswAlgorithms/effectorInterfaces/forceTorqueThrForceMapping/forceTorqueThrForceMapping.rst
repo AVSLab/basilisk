@@ -80,7 +80,7 @@ The total force and torque on the spacecraft may be represented as:
     \end{bmatrix} = [D]\mathbf{F}
 
 The force required by each thruster can computed by the following equation. Any rows within the :math:`[D]` matrix
-that contain only zeros are removed beforehand.
+that contain only zeros are removed beforehand, together with the matching components of the requested force and torque.
 
 .. math::
     :label: eq:soln
