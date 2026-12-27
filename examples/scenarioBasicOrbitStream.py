@@ -36,20 +36,22 @@ with ``liveStream`` and ``broadcastStream`` argument using::
                                         , liveStream=True
                                         , broadcastStream=True)
 
-When starting Basilisk simulation it prints now to the terminal that it is waiting for Vizard connections::
+When the simulation starts, Basilisk prints a message in the terminal::
 
     Waiting for Vizard at tcp://0.0.0.0:5556
 
-Basilisk will bind to all network interfaces. Open the Vizard application and enter ``tcp://localhost:5556``
-in the connection field (or the appropriate IP if connecting from a different machine/container).
-Select "Direct Communication" mode as well as "Live Streaming".  After this the Basilisk simulation resumes
-and will live stream the data to Vizard.
+Open Vizard and choose **Live**. If Basilisk is running on the same
+computer, enter ``tcp://localhost:5556`` in **Socket address**. Otherwise,
+replace ``localhost`` with the address of the computer running Basilisk.
+Select **Receive & reply** and **Live display**, then click **Connect**.
+The simulation resumes and streams data to Vizard.
 
-.. figure:: /_images/static/vizard-ImgStream.jpg
+.. figure:: /_images/static/vizard-startup-live.png
    :align: center
-   :scale: 50 %
+   :width: 414px
+   :alt: Vizard Live tab with a local socket address and two-way communication selected.
 
-   Vizard Direct Communication Panel Illustration
+   Live settings for a two-way connection to Basilisk on the same computer.
 
 
 For live streaming, the simulation runs at 50 times real time::

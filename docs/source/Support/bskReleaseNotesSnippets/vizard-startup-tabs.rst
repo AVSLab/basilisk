@@ -1,0 +1,1 @@
+- Vizard 2.5 opens with separate **Playback** and **Live** tabs on the :ref:`startup panel <vizardStartupPanel>`. The panel stays at **100%** when you change the size of the simulation controls.
