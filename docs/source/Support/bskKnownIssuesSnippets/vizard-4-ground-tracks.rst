@@ -1,0 +1,1 @@
+- Vizard 2.4.0 projects ground tracks onto a reference sphere, so the lines can float above or disappear inside irregular bodies. Vizard 2.5 follows the loaded shape for both tracks and their markers. Open the existing recording with the appropriate model bundle installed. See `Vizard issue 4 <https://github.com/AVSLab/vizard/issues/4>`__.

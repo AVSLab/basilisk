@@ -116,6 +116,45 @@ def test_scenarioBskScenarios(show_plots, scenarioCase):
 
 
 @pytest.mark.scenarioTest
+def test_asteroid_arrival_ground_track(monkeypatch, tmp_path):
+    """Verify the Bennu model, reference radius and initial ground-track selection in the recording.
+
+    :param monkeypatch: Enable recording without editing the example.
+    :param tmp_path: Temporary output directory for the visualization file.
+    """
+    import gc
+    import scenarioAsteroidArrival as arrival
+
+    if not arrival.vizSupport.vizFound:
+        pytest.skip("Requires vizInterface")
+    from Basilisk.utilities.vizProtobuffer import vizMessage_pb2
+    from google.protobuf import proto
+
+    output = tmp_path / "scenarioAsteroidArrival_UnityViz.bin"
+    enable = arrival.vizSupport.enableUnityVisualization
+
+    def record(*args, **kwargs):
+        """Keep the user's existing visualization file intact."""
+        kwargs["saveFile"] = str(output)
+        return enable(*args, **kwargs)
+
+    monkeypatch.setattr(arrival.vizSupport, "enableUnityVisualization", record)
+    arrival.run(False)
+    gc.collect()
+    with output.open("rb") as recording:
+        frame = proto.parse_length_prefixed(vizMessage_pb2.VizMessage, recording)
+    assert frame is not None
+    body = next(body for body in frame.celestialBodies if body.bodyName == "bennu")
+    assert body.modelDictionaryKey == "Bennu"
+    assert body.radiusEq == pytest.approx(0.2825)  # [km]
+    assert frame.spacecraft[0].groundTrackBodyName == body.bodyName
+    assert frame.settings.truePathFixedFrame == body.bodyName
+    assert frame.settings.trueTrajectoryLinesOn == 5
+    assert frame.settings.showTruePathGroundTrackLines == 1
+    assert frame.settings.showOsculatingGroundTrackLines == -1
+
+
+@pytest.mark.scenarioTest
 def test_solar_array_deployment(monkeypatch):
     """Check the initial hub reaction and each element's translation across all four phases."""
     import scenarioDeployingSolarArrays

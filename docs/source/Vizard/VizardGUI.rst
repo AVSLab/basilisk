@@ -284,6 +284,39 @@ The true trajectory lines can be shown in the following modes:
    :width: 50 %
 
 
+.. _vizardGroundTracks:
+
+Ground Tracks
+~~~~~~~~~~~~~
+To see which terrain a spacecraft passes over, open **View** and choose
+one of the following options.
+
+* **True Trajectory Ground Tracks** uses the positions and body orientations
+  in the recording or live stream.
+* **Osculating Ground Tracks** uses the instantaneous orbit and the body's
+  rotation. It shows where the spacecraft would pass if it stayed on that
+  orbit. A future maneuver can change the actual path.
+
+The marker shows the point below the spacecraft at the selected time.
+On an irregular body, Vizard follows the loaded shape automatically. It
+projects toward the center and uses the first surface encountered from
+outside. This is a radial projection, so it can skip terrain under an
+overhang. A small offset keeps the line visible above the surface.
+The body hides the far side.
+
+Try :ref:`scenarioAsteroidArrival` at **04:09:20**. Switch between the
+two tracks and rotate the view to look along Bennu's edge. If you see
+a spherical track, check that the asteroid model bundle is installed.
+Vizard uses the reference sphere while the model loads and whenever
+surface data is unavailable. Existing recordings work without changes.
+
+.. figure:: /_images/static/vizard-bennu-recorded.png
+   :alt: Cyan ground track following Bennu's ridges and disappearing behind the asteroid.
+   :align: center
+   :width: 90 %
+
+   The recorded ground track on Bennu at 04:09:20 with the orbit lines hidden.
+
 Edit Pointing Vector
 ^^^^^^^^^^^^^^^^^^^^
 This allows a line to be drawn from the spacecraft aimed at another
