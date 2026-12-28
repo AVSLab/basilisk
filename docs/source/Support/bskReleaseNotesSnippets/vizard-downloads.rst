@@ -1,0 +1,1 @@
+- The :ref:`Vizard download page <vizardDownload>` lists the official release and public beta side by side for macOS, Linux, and Windows.
