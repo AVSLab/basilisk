@@ -21,6 +21,28 @@ Release Notes
     - Continue to refine and improve the interactive information panels
     - Save streamed data to file to avoid unbounded memory usage when viewing live data
 
+**Version 2.4.1 (Dec 2026)**
+
+- Improved rendering performance for simulations with many spacecraft.
+- Smoothed osculating orbits in spacecraft view and kept them aligned as the camera moves.
+  Fixed orbit lines that showed through asteroids.
+- Kept ground tracks aligned with rotating bodies during playback and live streaming.
+- Fixed camera targeting in scenes without celestial bodies and preserved the viewing direction
+  when returning to spacecraft view.
+- Corrected spacecraft scaling, camera clipping and shadows during docking.
+- Ground station links now use physical antenna positions, range and line of sight regardless
+  of spacecraft display scale.
+- You can now launch Vizard with ``-directComm`` or ``-opNavMode`` before starting Basilisk.
+  Vizard waits indefinitely for the first simulation frame. Connections started from the GUI
+  wait up to 10 seconds.
+- Fixed duplicate broadcast messages after connection retries. Vizard now reports incompatible
+  scene changes when reconnecting.
+- Fixed HD atmosphere loading for Earth, Mars and Venus. OpNav cameras now capture the requested
+  simulation frame.
+- On macOS, the file browser once again preselects the last recording. Custom models now load
+  from Windows-style relative paths.
+
+
 **Version 2.4.0 (May 2026)**
 
 - Vizard is now open-source and available on https://github.com/AVSLab/vizard/tree/master

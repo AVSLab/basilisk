@@ -23,7 +23,7 @@ About Vizard
 
     **Open Source License:** Vizard is distributed under the `ISC License <https://opensource.org/license/isc>`_.
 
-    **Status:** Version 2.4.0 (Released May 2026)
+    **Status:** Version 2.4.1 (Released Dec 2026)
 
     **Logo:** :download:`PNG <../_images/static/basiliskVizardLogo.png>`
 
