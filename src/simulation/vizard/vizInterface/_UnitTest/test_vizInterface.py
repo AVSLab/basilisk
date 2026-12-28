@@ -289,6 +289,187 @@ def test_invalid_spacecraft_line_visibility(tmp_path, field, value):
         viz.UpdateState(2 * step)
 
 
+@pytest.mark.parametrize("broadcast", [False, True])
+@pytest.mark.parametrize("device", ["reaction wheel", "thruster", "coarse sun sensor", "state"])
+def test_missing_scene_input(tmp_path, device, broadcast):
+    """Reject an incomplete layout before publishing any part of the first frame.
+
+    :param tmp_path: Directory for the test recording.
+    :param device: Input that has not published a sample yet.
+    :param broadcast: Also publish the recorded scene over a local socket.
+    """
+    state = messaging.SCStatesMsg()
+    craft = vizInterface.VizSpacecraftData()
+    craft.spacecraftName = "bus"
+    craft.scStateInMsg.subscribeTo(state)
+    if device != "state":
+        state.write(messaging.SCStatesMsgPayload())
+    if device == "reaction wheel":
+        # Skipping the first mount would assign wheel 1 to slot 0.
+        missing = messaging.RWConfigLogMsg()
+        ready = messaging.RWConfigLogMsg().write(messaging.RWConfigLogMsgPayload())
+        craft.rwInMsgs = messaging.RWConfigLogMsgInMsgsVector([missing.addSubscriber(), ready.addSubscriber()])
+    elif device == "thruster":
+        missing = messaging.THROutputMsg()
+        craft.thrInMsgs = messaging.THROutputMsgInMsgsVector([missing.addSubscriber()])
+        craft.thrInfo = vizInterface.ThrClusterVector([vizInterface.ThrClusterMap()])
+    elif device == "coarse sun sensor":
+        missing = messaging.CSSConfigLogMsg()
+        craft.cssInMsgs = messaging.CSSConfigLogMsgInMsgsVector([missing.addSubscriber()])
+
+    output = tmp_path / "incomplete.bin"
+    previous = b"previous recording"
+    output.write_bytes(previous)
+    viz = vizInterface.VizInterface()
+    viz.saveFile = True
+    viz.broadcastStream = broadcast
+    viz.pubComAddress = "127.0.0.1"
+    viz.pubPortNumber = "*"
+    viz.protoFilename = str(output)
+    viz.scData.push_back(craft)
+    viz.Reset(0)
+    viz.UpdateState(0)  # [ns] No scene is due at initialization.
+    if device == "reaction wheel":
+        viz.settings.dataFresh = False  # Clearing a settings update cannot suppress the initial setup.
+    reason = "bus has no state" if device == "state" else f"{device} 0 on spacecraft bus"
+    with pytest.raises(bskLogging.BasiliskError, match=reason):
+        viz.UpdateState(macros.sec2nano(1.0))  # [ns]
+    assert output.read_bytes() == previous
+
+
+def test_wheel_ready_at_first_frame(tmp_path):
+    """Allow publication after initialization and retain device order until reset.
+
+    :param tmp_path: Directory for the test recording.
+    """
+    state = messaging.SCStatesMsg().write(messaging.SCStatesMsgPayload())
+    wheels = [messaging.RWConfigLogMsg() for _ in range(2)]
+    craft = vizInterface.VizSpacecraftData()
+    craft.scStateInMsg.subscribeTo(state)
+    craft.rwInMsgs = messaging.RWConfigLogMsgInMsgsVector([wheel.addSubscriber() for wheel in wheels])
+    output = tmp_path / "wheels.bin"
+    viz = vizInterface.VizInterface()
+    viz.saveFile = True
+    viz.protoFilename = str(output)
+    viz.scData.push_back(craft)
+    viz.Reset(0)
+    step = macros.sec2nano(1.0)  # [ns]
+    payload = messaging.RWConfigLogMsgPayload()
+    payload.gsHat_B = [1, 0, 0]  # [-]
+    payload.Omega = 2.0  # [rad/s]
+    wheels[1].write(payload)
+    viz.UpdateState(0)  # [ns]
+    payload.gsHat_B = [0, 1, 0]  # [-]
+    payload.Omega = 9.0  # [rad/s]
+    wheels[0].write(payload, step)
+    viz.UpdateState(step)
+    viz.UpdateState(2 * step)
+    del viz
+    setup, sample = read_protobuf_messages(output)
+    assert [list(w.spinAxisVector) for w in setup.spacecraft[0].reactionWheels] == [[0, 1, 0], [1, 0, 0]]
+    assert not sample.HasField("settings")
+    assert [w.wheelSpeed for w in sample.spacecraft[0].reactionWheels] == [9.0, 2.0]
+    assert all(not w.spinAxisVector for w in sample.spacecraft[0].reactionWheels)
+
+
+def test_device_setup_and_readings(tmp_path):
+    """Keep every device slot and its current reading between complete setup frames.
+
+    :param tmp_path: Directory for the test recording.
+    """
+    output = tmp_path / "devices.bin"
+    state = messaging.SCStatesMsg().write(messaging.SCStatesMsgPayload())
+    craft = vizInterface.VizSpacecraftData()
+    craft.scStateInMsg.subscribeTo(state)
+    craft.modelDictionaryKey = "3USat"
+    craft.logoTexture = "mission"
+    wheel = messaging.RWConfigLogMsgPayload()
+    wheel.gsHat_B = [0, 1, 0]  # [-]
+    wheel.Omega_max = 100.0  # [rad/s]
+    wheels = [messaging.RWConfigLogMsg().write(wheel) for _ in range(2)]
+    craft.rwInMsgs = messaging.RWConfigLogMsgInMsgsVector([msg.addSubscriber() for msg in wheels])
+    thruster = messaging.THROutputMsgPayload()
+    thruster.thrusterLocation = [2, 0, 0]  # [m]
+    thruster.thrusterDirection = [1, 0, 0]  # [-]
+    thruster.maxThrust = 5.0  # [N]
+    thruster_msg = messaging.THROutputMsg().write(thruster)
+    craft.thrInMsgs = messaging.THROutputMsgInMsgsVector([thruster_msg.addSubscriber()])
+    group = vizInterface.ThrClusterMap()
+    group.thrTag = "main"
+    group.color = [255, 0, 0, 255]
+    craft.thrInfo = vizInterface.ThrClusterVector([group])
+    css = messaging.CSSConfigLogMsgPayload()
+    css.nHat_B = [0, 0, 1]  # [-]
+    css.maxSignal = 1.0  # [-]
+    css_msg = messaging.CSSConfigLogMsg().write(css)
+    craft.cssInMsgs = messaging.CSSConfigLogMsgInMsgsVector([css_msg.addSubscriber()])
+    light = vizInterface.Light()
+    light.label = "lamp"
+    light.normalVector = [1, 0, 0]  # [-]
+    craft.lightList = vizInterface.LightVector([light])
+    radio = vizInterface.Transceiver()
+    radio.label = "antenna"
+    radio.normalVector = [0, 0, 1]  # [-]
+    craft.transceiverList = vizInterface.TransceiverVector([radio])
+    shape = vizInterface.MultiShape()
+    shape.dimensions = [1, 2, 3]  # [m]
+    craft.msmInfo.msmList = vizInterface.MultiShapeVector([shape])
+    storage = vizInterface.GenericStorage()
+    storage.units = "J"
+    craft.genericStorageList = vizInterface.GenericStorageVector([storage])
+
+    viz = vizInterface.VizInterface()
+    viz.saveFile = True
+    viz.protoFilename = str(output)
+    viz.scData.push_back(craft)
+    viz.Reset(0)
+    step = macros.sec2nano(1.0)  # [ns]
+    viz.UpdateState(step)
+    wheel.Omega = 9.0  # [rad/s]
+    wheel.u_current = 0.25  # [N*m]
+    wheels[1].write(wheel, 2 * step)
+    thruster.thrustForce = 2.0  # [N]
+    thruster_msg.write(thruster, 2 * step)
+    css.signal = 0.25  # [-]
+    css_msg.write(css, 2 * step)
+    light.lightOn = 1
+    radio.transceiverState = 2
+    radio.animationSpeed = 4
+    shape.isOn = 1
+    shape.currentValue = 0.5  # [C]
+    storage.currentValue = 42.0  # [J]
+    storage.maxValue = 100.0  # [J]
+    viz.UpdateState(2 * step)
+    viz.settings.dataFresh = True
+    viz.UpdateState(3 * step)
+    del viz
+
+    first, sample, refreshed = read_protobuf_messages(output)
+    assert first.HasField("settings") and refreshed.HasField("settings")
+    assert not sample.HasField("settings") and not sample.HasField("epoch")
+    assert sample.ByteSize() < refreshed.ByteSize()
+    for setup in (first.spacecraft[0], refreshed.spacecraft[0]):
+        assert setup.modelDictionaryKey == "3USat" and setup.logoTexture == "mission"
+        assert setup.reactionWheels[1].maxSpeed == 100.0
+        assert list(setup.reactionWheels[0].spinAxisVector) == [0, 1, 0]
+        assert setup.thrusters[0].thrusterTag == "main" and setup.thrusters[0].maxThrust == 5.0
+        assert list(setup.CSS[0].normalVector) == [0, 0, 1]
+        assert setup.lights[0].label == "lamp" and setup.transceivers[0].label == "antenna"
+        assert list(setup.multiShapes[0].dimensions) == [1, 2, 3]
+        assert setup.storageDevices[0].units == "J"
+
+    types = vizMessage_pb2.VizMessage
+    sc = sample.spacecraft[0]
+    assert not sc.modelDictionaryKey and not sc.logoTexture
+    assert list(sc.reactionWheels) == [types.ReactionWheel(), types.ReactionWheel(wheelSpeed=9, wheelTorque=0.25)]
+    assert list(sc.thrusters) == [types.Thruster(currentThrust=2, color=[255, 0, 0, 255])]
+    assert list(sc.CSS) == [types.CoarseSunSensor(currentMsmt=0.25)]
+    assert list(sc.lights) == [types.Light(lightOn=1)]
+    assert list(sc.transceivers) == [types.Transceiver(transmitStatus=2, animationSpeed=4)]
+    assert list(sc.multiShapes) == [types.MultiShape(isOn=1, currentValue=0.5)]
+    assert list(sc.storageDevices) == [types.GenericStorage(currentValue=42, maxValue=100)]
+
+
 def test_dynamic_labels(tmp_path):
     """Record overrides, labels and explicit clearing without changing object identities.
 
@@ -329,7 +510,11 @@ def test_dynamic_labels(tmp_path):
     viz.UpdateState(3 * step)
     del sc, viz
     first, active, cleared = read_protobuf_messages(output)
-    assert first.spacecraft[0] == cleared.spacecraft[0]
+    initial = first.spacecraft[0]
+    assert list(initial.genericSensors[0].normalVector) == [1.0, 0.0, 0.0]
+    for field in ("position", "normalVector", "fieldOfView"):
+        initial.genericSensors[0].ClearField(field)
+    assert initial == cleared.spacecraft[0]
     sample = active.spacecraft[0]
     assert sample.spacecraftName == "SDA_4" and sample.displayLabel == "Observer"
     assert sample.statusText == "RW friction" and sample.showLabel == 1
@@ -827,7 +1012,8 @@ def test_sprite_style_updates_and_setup(tmp_path):
     assert samples[0].spriteStyle.fillColor == bytes([0, 0, 255, 255])
     assert samples[1].spriteStyle.fillColor == bytes([255, 0, 0, 255])
     assert samples[3].spriteStyle == samples[1].spriteStyle
-    assert all(sc.spacecraftSprite == "CIRCLE 0 0 255 255" for sc in samples)
+    sprite = "CIRCLE 0 0 255 255"
+    assert [sc.spacecraftSprite for sc in samples] == [sprite, "", "", sprite, ""]
 
 
 @pytest.mark.parametrize("size", [None, 1, 20])
@@ -1068,7 +1254,7 @@ def test_invalid_camera_setting(name, value, tmp_path):
     with pytest.raises(bskLogging.BasiliskError, match=f"Invalid {name} "):
         viz.UpdateState(first_write)
     del viz
-    assert output_file.read_bytes() == b""
+    assert not output_file.exists()
 
 
 def test_vizInterface_closes_output_files(tmp_path):
@@ -1082,15 +1268,23 @@ def test_vizInterface_closes_output_files(tmp_path):
     first_output = tmp_path / "first.bin"
     second_output = tmp_path / "second.bin"
     reset_time = 0  # [ns]
+    first_frame = macros.sec2nano(1.0)  # [ns]
+    previous = b"previous recording"
+    first_output.write_bytes(previous)
 
     viz = vizInterface.VizInterface()
     viz.saveFile = True
     viz.protoFilename = str(first_output)
     viz.Reset(reset_time)
+    assert first_output.read_bytes() == previous
+    viz.UpdateState(first_frame)
+    assert read_protobuf_messages(first_output)[0].HasField("settings")
 
     viz.protoFilename = str(second_output)
     viz.Reset(reset_time)
     first_output.unlink()
+    assert not second_output.exists()
+    viz.UpdateState(first_frame)
 
     del viz
     second_output.unlink()
@@ -1349,6 +1543,8 @@ def checkCelestialBodies(msgList):
         msg_i = msgList[i]
         # Number of celestial bodies check
         assert len(msg_i.celestialBodies) == 1, "Celestial bodies mismatch"
+        assert (msg_i.celestialBodies[0].mu > 0) == (i == 0)
+        assert (msg_i.celestialBodies[0].radiusEq > 0) == (i == 0)
         # Central body checks
         assert msg_i.celestialBodies[0].position == [0.0, 0.0, 0.0], "Celestial body position mismatch"
         assert msg_i.celestialBodies[0].velocity == [0.0, 0.0, 0.0], "Celestial body velocity mismatch"

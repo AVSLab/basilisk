@@ -24,6 +24,10 @@ Release Notes
 
 **Version 2.5.0 (public beta)**
 
+- Open :ref:`compact recordings <vizardSetupFrames>` from Basilisk 2.14 and
+  older recordings without conversion. When you join a broadcast, Vizard
+  uses the next setup to restore the scene for the first buffered samples.
+
 - Recorded and osculating :ref:`ground tracks <vizardGroundTracks>` and
   their markers follow the shape of irregular bodies such as Bennu.
 
