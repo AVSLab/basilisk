@@ -1,0 +1,1 @@
+- :ref:`Vizard 2.4.1 <vizardReleaseNotes>` improves rendering performance for large spacecraft fleets, fixes orbit and ground track displays, and lets command-line DirectComm and OpNav sessions wait for Basilisk without timing out.
