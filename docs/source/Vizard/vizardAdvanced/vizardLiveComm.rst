@@ -344,7 +344,24 @@ To enable broadcasting use the ``broadcastStream`` flag:
     BSK blindly broadcasts to a port, regardless of whether there are subscribers present or not. This means
     that unlike ``liveStream`` mode, BSK will not wait for a Vizard connection to begin executing.
 
-Vizard can also run both ``liveStream`` and ``broadcastStream`` modes simultaneously:
+To let students join a running simulation and save a replay, enable both
+outputs in the same call.
+
+.. code-block:: python
+
+    viz = vizSupport.enableUnityVisualization(
+        scSim, dynTaskName, scObject, broadcastStream=True, saveFile="lesson.bin"
+    )
+    viz.broadcastSettingsSendDelay = 2.0  # [s] Wall time between setup frames
+
+Students select **Receive only**. Each viewer needs a :ref:`setup frame <vizardSetupFrames>`
+to build the scene. Basilisk repeats it on the broadcast, including the epoch,
+current station definitions and map regions. The interval uses elapsed wall
+time, so a paused simulation sends nothing until it advances. Set the interval
+to zero to include setup in every broadcast frame. The file keeps the original
+setup and subsequent changes, regardless of the broadcast interval.
+
+You can also run both ``liveStream`` and ``broadcastStream`` modes simultaneously.
 
 .. code-block:: python
 
@@ -397,6 +414,23 @@ For a local broadcast using the default port, enter ``tcp://localhost:5570``
 in **Socket address**. For a remote broadcast, replace ``localhost`` with
 the host name or IP address of the computer running Basilisk.
 Select **Receive only** and click **Connect**.
+
+We recommend **Vizard 2.5 or later** for compact broadcasts. When you
+join mid-run, you can rewind to the first sample your viewer received.
+Vizard uses the next setup to fill in missing station definitions, map
+regions, sprite styles and model outlines. Measurements and event dialogs
+keep their original times.
+
+Keep the default two-second setup interval for normal use. If you join
+between :ref:`setup frames <vizardSetupFrames>`, the startup panel waits
+up to ten seconds from the first telemetry frame for the full scene.
+Even a spacecraft without devices needs its model and parent information.
+If the wait times out, resume the simulation or shorten the interval and
+reconnect.
+
+Basilisk marks compact broadcast frames with ``requiresSetup``. Older
+senders omit this flag. For those senders, Vizard can still start after
+three seconds if the available data includes all required device mounts.
 
 The communication protocol and port number can be changed from Python using:
 

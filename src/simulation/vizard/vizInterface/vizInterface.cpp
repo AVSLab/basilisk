@@ -23,7 +23,6 @@
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
-#include <ctime>
 #include <fstream>
 #include <iterator>
 #include <limits>
@@ -307,8 +306,7 @@ VizInterface::VizInterface()
     this->noDisplay = false;
     this->FrameNumber = -1;
 
-    this->lastSettingsSendTime = std::time(nullptr); // [s]
-    this->broadcastSettingsSendDelay = 2;            // real-time seconds
+    this->broadcastSettingsSendDelay = 2; // real-time seconds
 
     this->reqComProtocol = "tcp";
     this->reqComAddress = "0.0.0.0";
@@ -619,7 +617,7 @@ try {
             for (size_t thrCounter = 0; thrCounter < scIt->thrInMsgs.size(); thrCounter++) {
                 if (scIt->thrInMsgs.at(thrCounter).isLinked()) {
                     scIt->thrMsgStatus.push_back(thrStatus);
-                    THROutputMsgPayload logMsg;
+                    THROutputMsgPayload logMsg = {};
                     scIt->thrOutputMessage.push_back(logMsg);
                 } else {
                     bskLogger.bskError("vizInterface: TH(%zu) msg requested but not found.", thrCounter);
@@ -668,7 +666,10 @@ try {
 
     this->FrameNumber = -1;
     this->startupFramesSent = 0;
+    this->lastSettingsSendTime.reset();
     this->settings.dataFresh = true; // reset flag to transmit Vizard settings
+    this->broadcastLocations.clear();
+    this->broadcastMaps.clear();
 
     this->epochMsgBuffer.year = EPOCH_YEAR;
     this->epochMsgBuffer.month = EPOCH_MONTH;
@@ -679,10 +680,8 @@ try {
     this->epochMsgStatus = {};
     this->epochMsgStatus.dataFresh = true;
 
+    // Keep any previous recording until the first scene is ready to write.
     this->openConnections();
-    if (this->saveFile && !this->requesterSocket) {
-        this->openRecording();
-    }
 } catch (...) {
     this->closeConnection();
     throw;
@@ -857,6 +856,210 @@ void VizInterface::ReadBSKMessages()
     return;
 }
 
+// Vizard identifies devices by list position. Skipping an unwritten input
+// would silently assign later readings to a different mount.
+void VizInterface::validateSceneInputs()
+{
+    for (const auto& craft : this->scData) {
+        if (!craft.scStateInMsgStatus.hasRead) {
+            this->bskLogger.bskError(
+                "vizInterface: spacecraft %s has no state. Publish it before the first visualization frame.",
+                craft.spacecraftName.c_str());
+        }
+        const auto check = [&](const std::vector<MsgCurrStatus>& inputs, const char* device) {
+            for (size_t i = 0; i < inputs.size(); ++i) {
+                if (!inputs[i].hasRead) {
+                    this->bskLogger.bskError("vizInterface: %s %zu on spacecraft %s has no data. "
+                                             "Publish it before the first visualization frame.",
+                                             device,
+                                             i,
+                                             craft.spacecraftName.c_str());
+                }
+            }
+        };
+        check(craft.rwInMsgStatus, "reaction wheel");
+        check(craft.thrMsgStatus, "thruster");
+        check(craft.cssConfLogInMsgStatus, "coarse sun sensor");
+    }
+}
+
+// Ordinary frames keep all device slots and readings. Complete only setup frames.
+void VizInterface::addSceneSetup(vizProtobufferMessage::VizMessage& frame)
+{
+    for (size_t iCraft = 0; iCraft < this->scData.size(); ++iCraft) {
+        const auto& craft = this->scData[iCraft];
+        auto* scp = frame.mutable_spacecraft(static_cast<int>(iCraft));
+        scp->set_parentspacecraftname(craft.parentSpacecraftName);
+        scp->set_spacecraftsprite(craft.spacecraftSprite);
+        scp->set_modeldictionarykey(craft.modelDictionaryKey);
+        scp->set_logotexture(craft.logoTexture);
+
+        if (craft.spriteStyleSent && !scp->has_spritestyle()) {
+            writeSpriteStyle(*scp->mutable_spritestyle(), craft.lastSpriteStyle, this->bskLogger);
+        }
+        if (craft.modelOutlineSent && !scp->has_modeloutline()) {
+            writeModelOutline(*scp->mutable_modeloutline(), craft.lastModelOutline, this->bskLogger);
+        }
+
+        for (size_t idx = 0; idx < craft.rwInMsgs.size(); idx++) {
+            auto* rwheel = scp->mutable_reactionwheels(static_cast<int>(idx));
+            rwheel->set_maxspeed(craft.rwInMessage[idx].Omega_max);
+            rwheel->set_maxtorque(craft.rwInMessage[idx].u_max);
+            for (int i = 0; i < 3; i++) {
+                rwheel->add_position(craft.rwInMessage[idx].rWB_B[i]);
+                rwheel->add_spinaxisvector(craft.rwInMessage[idx].gsHat_B[i]);
+            }
+        }
+        for (size_t idx = 0; idx < craft.thrInMsgs.size(); idx++) {
+            auto* thr = scp->mutable_thrusters(static_cast<int>(idx));
+            thr->set_maxthrust(craft.thrOutputMessage[idx].maxThrust);
+            thr->set_thrustertag(craft.thrInfo[idx].thrTag);
+            for (int i = 0; i < 3; i++) {
+                thr->add_position(craft.thrOutputMessage[idx].thrusterLocation[i] - craft.thrInfo[idx].thrOffset[i]);
+                thr->add_thrustvector(craft.thrOutputMessage[idx].thrusterDirection[i]);
+            }
+        }
+        for (size_t idx = 0; idx < craft.cssInMsgs.size(); idx++) {
+            auto* css = scp->mutable_css(static_cast<int>(idx));
+            for (int j = 0; j < 3; j++) {
+                css->add_normalvector(craft.cssInMessage[idx].nHat_B[j]);
+                css->add_position(craft.cssInMessage[idx].r_B[j]);
+            }
+            css->set_maxmsmt(craft.cssInMessage[idx].maxSignal);
+            css->set_minmsmt(craft.cssInMessage[idx].minSignal);
+            css->set_cssgroupid(craft.cssInMessage[idx].CSSGroupID);
+            css->set_fieldofview(craft.cssInMessage[idx].fov * 2 * R2D); /* must be edge to edge fov in degrees */
+        }
+        for (size_t idx = 0; idx < craft.genericSensorList.size(); idx++) {
+            auto* gs = scp->mutable_genericsensors(static_cast<int>(idx));
+            for (int j = 0; j < 3; j++) {
+                gs->add_position(craft.genericSensorList[idx]->r_SB_B[j]);
+                gs->add_normalvector(craft.genericSensorList[idx]->normalVector[j]);
+            }
+            for (uint64_t j = 0; j < craft.genericSensorList[idx]->fieldOfView.size(); j++) {
+                gs->add_fieldofview(craft.genericSensorList[idx]->fieldOfView[j] * R2D);
+            }
+            gs->set_size(craft.genericSensorList[idx]->size);
+            for (uint64_t j = 0; j < craft.genericSensorList[idx]->color.size(); j++) {
+                gs->add_color(craft.genericSensorList[idx]->color[j]);
+            }
+        }
+        for (size_t idx = 0; idx < craft.transceiverList.size(); idx++) {
+            auto* tr = scp->mutable_transceivers(static_cast<int>(idx));
+            for (int j = 0; j < 3; j++) {
+                tr->add_position(craft.transceiverList[idx]->r_SB_B[j]);
+                tr->add_normalvector(craft.transceiverList[idx]->normalVector[j]);
+            }
+            tr->set_fieldofview(craft.transceiverList[idx]->fieldOfView * R2D);
+            tr->set_label(craft.transceiverList[idx]->label);
+            for (uint64_t j = 0; j < craft.transceiverList[idx]->color.size(); j++) {
+                tr->add_color(craft.transceiverList[idx]->color[j]);
+            }
+        }
+        for (size_t idx = 0; idx < craft.genericStorageList.size(); idx++) {
+            auto* gsd = scp->mutable_storagedevices(static_cast<int>(idx));
+            gsd->set_label(craft.genericStorageList[idx]->label);
+            gsd->set_units(craft.genericStorageList[idx]->units);
+            for (uint64_t j = 0; j < craft.genericStorageList[idx]->color.size(); j++) {
+                gsd->add_color(craft.genericStorageList[idx]->color[j]);
+            }
+            for (uint64_t j = 0; j < craft.genericStorageList[idx]->thresholds.size(); j++) {
+                gsd->add_thresholds(craft.genericStorageList[idx]->thresholds[j]);
+            }
+        }
+        for (size_t idx = 0; idx < craft.lightList.size(); idx++) {
+            auto* ld = scp->mutable_lights(static_cast<int>(idx));
+            ld->set_label(craft.lightList[idx]->label);
+            for (uint64_t j = 0; j < 3; j++) {
+                ld->add_position(craft.lightList[idx]->position[j]);
+                ld->add_normalvector(craft.lightList[idx]->normalVector[j]);
+            }
+            ld->set_fieldofview(craft.lightList[idx]->fieldOfView * R2D);
+            ld->set_range(craft.lightList[idx]->range);
+            ld->set_intensity(craft.lightList[idx]->intensity);
+            ld->set_showlightmarker(craft.lightList[idx]->showLightMarker);
+            ld->set_markerdiameter(craft.lightList[idx]->markerDiameter);
+            for (uint64_t j = 0; j < craft.lightList[idx]->color.size(); j++) {
+                ld->add_color(craft.lightList[idx]->color[j]);
+            }
+            ld->set_gammasaturation(craft.lightList[idx]->gammaSaturation);
+            ld->set_showlensflare(craft.lightList[idx]->showLensFlare);
+            ld->set_lensflarebrightness(craft.lightList[idx]->lensFlareBrightness);
+            ld->set_lensflarefadespeed(craft.lightList[idx]->lensFlareFadeSpeed);
+        }
+        for (size_t idx = 0; idx < craft.msmInfo.msmList.size(); idx++) {
+            auto* msmp = scp->mutable_multishapes(static_cast<int>(idx));
+            for (uint64_t j = 0; j < 3; j++) {
+                msmp->add_position(craft.msmInfo.msmList[idx]->position[j]);
+            }
+            writeLegacyRadius(*msmp, craft.msmInfo.msmList[idx]->radius);
+            msmp->set_maxvalue(craft.msmInfo.msmList[idx]->maxValue);
+            for (uint64_t j = 0; j < craft.msmInfo.msmList[idx]->positiveColor.size(); j++) {
+                msmp->add_positivecolor(craft.msmInfo.msmList[idx]->positiveColor[j]);
+            }
+            for (uint64_t j = 0; j < craft.msmInfo.msmList[idx]->negativeColor.size(); j++) {
+                msmp->add_negativecolor(craft.msmInfo.msmList[idx]->negativeColor[j]);
+            }
+            msmp->set_neutralopacity(craft.msmInfo.msmList[idx]->neutralOpacity);
+            msmp->set_shape(craft.msmInfo.msmList[idx]->shape);
+            for (int j = 0; j < 3; j++) {
+                msmp->add_dimensions(craft.msmInfo.msmList[idx]->dimensions[j]);
+            }
+            for (int j = 0; j < 3; j++) {
+                msmp->add_rotation(craft.msmInfo.msmList[idx]->rotation[j]);
+            }
+        }
+    }
+
+    int bodyIndex = 0;
+    for (size_t k = 0; k < this->gravBodyInformation.size(); ++k) {
+        if (this->spiceInMsgStatus[k].dataFresh) {
+            auto* spice = frame.mutable_celestialbodies(bodyIndex++);
+            spice->set_mu(this->gravBodyInformation.at(k).mu / 1e9);                 /* must be in km^3/s^2 */
+            spice->set_radiuseq(this->gravBodyInformation.at(k).radEquator / 1000.); /* must be in km */
+            spice->set_radiusratio(this->gravBodyInformation.at(k).radiusRatio);
+            spice->set_modeldictionarykey(this->gravBodyInformation.at(k).modelDictionaryKey);
+        }
+    }
+}
+
+// Match Vizard's inheritance rules for partial station and map commands.
+// One-shot dialogs never enter this cache.
+void VizInterface::rememberBroadcastOverlays(const vizProtobufferMessage::VizMessage& frame)
+{
+    for (const auto& update : frame.locations()) {
+        auto& station = this->broadcastLocations[update.stationname()];
+        auto next = update;
+        if (next.parentbodyname().empty()) {
+            next.set_parentbodyname(station.parentbodyname());
+        }
+        if (next.markerscale() <= 0) {
+            next.set_markerscale(station.markerscale());
+        }
+        if (next.fieldofview() < 0.0001 || next.fieldofview() > 179.9999) { // [deg]
+            next.set_fieldofview(station.fieldofview());
+        }
+        station.Swap(&next);
+    }
+    for (const auto& update : frame.quadmaps()) {
+        auto& map = this->broadcastMaps[update.id()];
+        map.set_id(update.id());
+        map.set_ishidden(update.ishidden());
+        if (!update.parentbodyname().empty()) {
+            map.set_parentbodyname(update.parentbodyname());
+        }
+        if (!update.label().empty()) {
+            map.set_label(update.label());
+        }
+        if (!update.vertices().empty()) {
+            map.mutable_vertices()->CopyFrom(update.vertices());
+        }
+        if (!update.color().empty()) {
+            map.mutable_color()->CopyFrom(update.color());
+        }
+    }
+}
+
 /*! The method in which the vizInterface writes a protobuffer with the information from the simulation.
  @param CurrentSimNanos The current sim time in nanoseconds
  */
@@ -874,15 +1077,27 @@ try {
     }
     auto message = std::make_unique<vizProtobufferMessage::VizMessage>();
 
-    /*! Send the Vizard settings according to interval set by broadcastSettingsSendDelay field */
-    const auto now = std::time(nullptr); // [s]
-    if (this->broadcastStream &&
-        static_cast<double>(now - this->lastSettingsSendTime) >= this->broadcastSettingsSendDelay) {
-        this->settings.dataFresh = true;
+    // Only the publisher needs periodic setup. Do not mark the shared settings
+    // fresh, since the same simulation step can also be recorded or sent directly.
+    const auto now = Clock::now();
+    const bool setup =
+        !this->lastSettingsSendTime || this->settings.dataFresh || (this->saveFile && !this->outputStream.is_open());
+    if (setup) {
+        this->validateSceneInputs();
     }
-    if (this->settings.dataFresh) {
+    const bool refresh =
+        this->broadcastStream && !setup &&
+        std::chrono::duration<double>(now - *this->lastSettingsSendTime).count() >= this->broadcastSettingsSendDelay;
+    // A periodic copy must also carry persistent overlays consumed on earlier steps.
+    const bool separateBroadcast = refresh || (this->broadcastStream && setup &&
+                                               (!this->broadcastLocations.empty() || !this->broadcastMaps.empty()));
+    std::unique_ptr<vizProtobufferMessage::VizMessage> broadcastSetup;
+    if (separateBroadcast) {
+        broadcastSetup = std::make_unique<vizProtobufferMessage::VizMessage>();
+    }
+    if (setup || refresh) {
         validateCameraSettings(this->settings, this->bskLogger);
-        auto* vizSettings = message->mutable_settings();
+        auto* vizSettings = refresh ? broadcastSetup->mutable_settings() : message->mutable_settings();
 
         // define the viz ambient light setting
         vizSettings->set_ambient(this->settings.ambient);
@@ -1267,15 +1482,15 @@ try {
     message->set_allocated_currenttime(time);
 
     /*! write epoch msg */
-    if (this->epochMsgStatus.dataFresh) {
-        vizProtobufferMessage::VizMessage::EpochDateTime* epoch = new vizProtobufferMessage::VizMessage::EpochDateTime;
+    if (this->epochMsgStatus.dataFresh || setup || refresh) {
+        auto* epoch =
+            refresh && !this->epochMsgStatus.dataFresh ? broadcastSetup->mutable_epoch() : message->mutable_epoch();
         epoch->set_year(this->epochMsgBuffer.year);
         epoch->set_month(this->epochMsgBuffer.month);
         epoch->set_day(this->epochMsgBuffer.day);
         epoch->set_hours(this->epochMsgBuffer.hours);
         epoch->set_minutes(this->epochMsgBuffer.minutes);
         epoch->set_seconds(this->epochMsgBuffer.seconds);
-        message->set_allocated_epoch(epoch);
         this->epochMsgStatus.dataFresh = false;
     }
 
@@ -1319,295 +1534,183 @@ try {
 
     std::vector<VizSpacecraftData>::iterator scIt;
     for (scIt = scData.begin(); scIt != scData.end(); scIt++) {
-        /*! Write spacecraft state output msg */
-        if (scIt->scStateInMsg.isLinked() && scIt->scStateInMsgStatus.dataFresh) {
-            vizProtobufferMessage::VizMessage::Spacecraft* scp = message->add_spacecraft();
-            scp->set_spacecraftname(scIt->spacecraftName);
-            scp->set_parentspacecraftname(scIt->parentSpacecraftName);
-            for (int i = 0; i < 3; i++) {
-                scp->add_position(scIt->scStateMsgBuffer.r_BN_N[i]);
-                scp->add_velocity(scIt->scStateMsgBuffer.v_BN_N[i]);
-                scp->add_rotation(scIt->scStateMsgBuffer.sigma_BN[i]);
+        vizProtobufferMessage::VizMessage::Spacecraft* scp = message->add_spacecraft();
+        scp->set_spacecraftname(scIt->spacecraftName);
+        for (int i = 0; i < 3; i++) {
+            scp->add_position(scIt->scStateMsgBuffer.r_BN_N[i]);
+            scp->add_velocity(scIt->scStateMsgBuffer.v_BN_N[i]);
+            scp->add_rotation(scIt->scStateMsgBuffer.sigma_BN[i]);
+        }
+        // Retain the precision of the body-frame offset even at interplanetary distances.
+        auto& mass = scIt->scMassInMsg;
+        if (mass.isLinked() && mass.isWritten() && mass.timeWritten() == scIt->scStateInMsgStatus.lastTimeTag) {
+            const auto sample = mass();
+            const auto& c = sample.c_B;
+            if (!std::isfinite(c[0]) || !std::isfinite(c[1]) || !std::isfinite(c[2])) {
+                this->bskLogger.bskLog(
+                    BSK_ERROR, "vizInterface: Nonfinite center of mass for %s.", scIt->spacecraftName.c_str());
             }
-            // Retain the precision of the body-frame offset even at interplanetary distances.
-            auto& mass = scIt->scMassInMsg;
-            if (mass.isLinked() && mass.isWritten() && mass.timeWritten() == scIt->scStateInMsgStatus.lastTimeTag) {
-                const auto sample = mass();
-                const auto& c = sample.c_B;
-                if (!std::isfinite(c[0]) || !std::isfinite(c[1]) || !std::isfinite(c[2])) {
-                    this->bskLogger.bskLog(
-                        BSK_ERROR, "vizInterface: Nonfinite center of mass for %s.", scIt->spacecraftName.c_str());
-                }
-                auto* offset = scp->mutable_centerofmass_b();
-                offset->set_x(c[0]);
-                offset->set_y(c[1]);
-                offset->set_z(c[2]);
+            auto* offset = scp->mutable_centerofmass_b();
+            offset->set_x(c[0]);
+            offset->set_y(c[1]);
+            offset->set_z(c[2]);
 
-                // C can move through B at nonzero speed. Use the integrated velocity even at zero offset.
-                const auto& state = scIt->scStateMsgBuffer;
-                const auto& vC = state.v_CN_N;
-                const auto& vB = state.v_BN_N;
-                if (vC[0] != vB[0] || vC[1] != vB[1] || vC[2] != vB[2]) {
-                    for (double component : vC) {
-                        if (!std::isfinite(component)) {
-                            this->bskLogger.bskLog(BSK_ERROR,
-                                                   "vizInterface: Nonfinite center of mass velocity for %s.",
-                                                   scIt->spacecraftName.c_str());
-                        }
-                        scp->add_centerofmassvelocity(component);
+            // C can move through B at nonzero speed. Use the integrated velocity even at zero offset.
+            const auto& state = scIt->scStateMsgBuffer;
+            const auto& vC = state.v_CN_N;
+            const auto& vB = state.v_BN_N;
+            if (vC[0] != vB[0] || vC[1] != vB[1] || vC[2] != vB[2]) {
+                for (double component : vC) {
+                    if (!std::isfinite(component)) {
+                        this->bskLogger.bskLog(BSK_ERROR,
+                                               "vizInterface: Nonfinite center of mass velocity for %s.",
+                                               scIt->spacecraftName.c_str());
                     }
+                    scp->add_centerofmassvelocity(component);
                 }
             }
+        }
 
-            scp->set_spacecraftsprite(scIt->spacecraftSprite);
-            scp->set_alwaysshowassprite(scIt->alwaysShowAsSprite);
-            scp->set_showlabel(visibility(scIt->showLabel, this->bskLogger, "showLabel"));
-            scp->set_displaylabel(scIt->displayLabel);
-            scp->set_statustext(scIt->statusText);
-            if (!scIt->statusText.empty()) {
-                scp->set_statuscolor(rgbaBytes(scIt->statusColor, this->bskLogger));
+        scp->set_alwaysshowassprite(scIt->alwaysShowAsSprite);
+        scp->set_showlabel(visibility(scIt->showLabel, this->bskLogger, "showLabel"));
+        scp->set_displaylabel(scIt->displayLabel);
+        scp->set_statustext(scIt->statusText);
+        if (!scIt->statusText.empty()) {
+            scp->set_statuscolor(rgbaBytes(scIt->statusColor, this->bskLogger));
+        }
+        writeLocationLinks(*scp, *scIt, this->bskLogger);
+
+        // Headless camera exposures can skip intervening recorded frames.
+        const bool snapshot = this->noDisplay && sendScene;
+        const bool dynamic = scIt->spriteStyleInMsg.isLinked() && scIt->spriteStyleInMsg.isWritten();
+        if (dynamic || scIt->hasSpriteStyle) {
+            const auto& style = dynamic ? scIt->spriteStyleInMsg() : scIt->spriteStyle;
+            if (!scIt->spriteStyleSent || snapshot || !sameStyle(style, scIt->lastSpriteStyle)) {
+                writeSpriteStyle(*scp->mutable_spritestyle(), style, this->bskLogger);
+                scIt->lastSpriteStyle = style;
+                scIt->spriteStyleSent = true;
             }
-            writeLocationLinks(*scp, *scIt, this->bskLogger);
+        }
 
-            // A late broadcast subscriber needs a complete snapshot at each setup.
-            // Headless camera exposures can skip intervening recorded frames.
-            const bool snapshot = message->has_settings() || (this->noDisplay && sendScene);
-            const bool dynamic = scIt->spriteStyleInMsg.isLinked() && scIt->spriteStyleInMsg.isWritten();
-            if (dynamic || scIt->hasSpriteStyle) {
-                const auto& style = dynamic ? scIt->spriteStyleInMsg() : scIt->spriteStyle;
-                if (!scIt->spriteStyleSent || snapshot || !sameStyle(style, scIt->lastSpriteStyle)) {
-                    writeSpriteStyle(*scp->mutable_spritestyle(), style, this->bskLogger);
-                    scIt->lastSpriteStyle = style;
-                    scIt->spriteStyleSent = true;
-                }
-            }
+        // An explicit zero after an active outline clears it. Keep legacy frames unchanged.
+        const bool updated = scIt->modelOutlineInMsg.isLinked() && scIt->modelOutlineInMsg.isWritten();
+        const auto& outline = updated ? scIt->modelOutlineInMsg() : scIt->modelOutline;
+        if ((updated || scIt->modelOutlineSent || !sameOutline(outline, {})) &&
+            (!scIt->modelOutlineSent || snapshot || !sameOutline(outline, scIt->lastModelOutline))) {
+            writeModelOutline(*scp->mutable_modeloutline(), outline, this->bskLogger);
+            scIt->lastModelOutline = outline;
+            scIt->modelOutlineSent = true;
+        }
 
-            // An explicit zero after an active outline clears it. Keep legacy frames unchanged.
-            const bool updated = scIt->modelOutlineInMsg.isLinked() && scIt->modelOutlineInMsg.isWritten();
-            const auto& outline = updated ? scIt->modelOutlineInMsg() : scIt->modelOutline;
-            if ((updated || scIt->modelOutlineSent || !sameOutline(outline, {})) &&
-                (!scIt->modelOutlineSent || snapshot || !sameOutline(outline, scIt->lastModelOutline))) {
-                writeModelOutline(*scp->mutable_modeloutline(), outline, this->bskLogger);
-                scIt->lastModelOutline = outline;
-                scIt->modelOutlineSent = true;
-            }
+        /*! Write RW output msg */
+        for (size_t idx = 0; idx < (size_t)scIt->rwInMsgs.size(); idx++) {
+            vizProtobufferMessage::VizMessage::ReactionWheel* rwheel = scp->add_reactionwheels();
+            rwheel->set_wheelspeed(scIt->rwInMessage[idx].Omega);
+            rwheel->set_wheeltorque(scIt->rwInMessage[idx].u_current);
+        }
 
-            /*! Write RW output msg */
-            for (size_t idx = 0; idx < (size_t)scIt->rwInMsgs.size(); idx++) {
-                if (scIt->rwInMsgs[idx].isLinked() && scIt->rwInMsgStatus[idx].dataFresh) {
-                    vizProtobufferMessage::VizMessage::ReactionWheel* rwheel = scp->add_reactionwheels();
-                    rwheel->set_wheelspeed(scIt->rwInMessage[idx].Omega);
-                    rwheel->set_maxspeed(scIt->rwInMessage[idx].Omega_max);
-                    rwheel->set_wheeltorque(scIt->rwInMessage[idx].u_current);
-                    rwheel->set_maxtorque(scIt->rwInMessage[idx].u_max);
-                    for (int i = 0; i < 3; i++) {
-                        rwheel->add_position(scIt->rwInMessage[idx].rWB_B[i]);
-                        rwheel->add_spinaxisvector(scIt->rwInMessage[idx].gsHat_B[i]);
-                    }
-                    // rwInMsgID[idx].dataFresh = false;
-                }
-            }
-
-            /*! Write Thr output msg */
-            for (size_t idx = 0; idx < (size_t)scIt->thrInMsgs.size(); idx++) {
-                if (scIt->thrInMsgs[idx].isLinked() && scIt->thrMsgStatus[idx].dataFresh) {
-                    vizProtobufferMessage::VizMessage::Thruster* thr = scp->add_thrusters();
-                    thr->set_maxthrust(scIt->thrOutputMessage[idx].maxThrust);
-                    thr->set_currentthrust(scIt->thrOutputMessage[idx].thrustForce);
-                    thr->set_thrustertag(scIt->thrInfo[idx].thrTag);
-                    if (scIt->thrInfo[idx].color[0] >= 0) {
-                        for (int i = 0; i < 4; i++) {
-                            thr->add_color(scIt->thrInfo[idx].color[i]);
-                        }
-                    }
-                    for (int i = 0; i < 3; i++) {
-                        thr->add_position(scIt->thrOutputMessage[idx].thrusterLocation[i] -
-                                          scIt->thrInfo[idx].thrOffset[i]);
-                        thr->add_thrustvector(scIt->thrOutputMessage[idx].thrusterDirection[i]);
-                    }
-                    // thrMsgID[idx].dataFresh = false;
+        /*! Write Thr output msg */
+        for (size_t idx = 0; idx < (size_t)scIt->thrInMsgs.size(); idx++) {
+            vizProtobufferMessage::VizMessage::Thruster* thr = scp->add_thrusters();
+            thr->set_currentthrust(scIt->thrOutputMessage[idx].thrustForce);
+            if (scIt->thrInfo[idx].color[0] >= 0) {
+                for (int i = 0; i < 4; i++) {
+                    thr->add_color(scIt->thrInfo[idx].color[i]);
                 }
             }
+        }
 
-            // Write CSS output msg
-            for (size_t idx = 0; idx < (size_t)scIt->cssInMsgs.size(); idx++) {
-                if (scIt->cssInMsgs[idx].isLinked() && scIt->cssConfLogInMsgStatus[idx].dataFresh) {
-                    vizProtobufferMessage::VizMessage::CoarseSunSensor* css = scp->add_css();
-                    for (int j = 0; j < 3; j++) {
-                        css->add_normalvector(scIt->cssInMessage[idx].nHat_B[j]);
-                        css->add_position(scIt->cssInMessage[idx].r_B[j]);
-                    }
-                    css->set_currentmsmt(scIt->cssInMessage[idx].signal);
-                    css->set_maxmsmt(scIt->cssInMessage[idx].maxSignal);
-                    css->set_minmsmt(scIt->cssInMessage[idx].minSignal);
-                    css->set_cssgroupid(scIt->cssInMessage[idx].CSSGroupID);
-                    css->set_fieldofview(scIt->cssInMessage[idx].fov * 2 *
-                                         R2D); /* must be edge to edge fov in degrees */
+        // Write CSS output msg
+        for (size_t idx = 0; idx < (size_t)scIt->cssInMsgs.size(); idx++) {
+            vizProtobufferMessage::VizMessage::CoarseSunSensor* css = scp->add_css();
+            css->set_currentmsmt(scIt->cssInMessage[idx].signal);
+        }
 
-                    // cssConfLogInMsgId[idx].dataFresh = false;
-                }
+        // Write generic sensor messages
+        for (size_t idx = 0; idx < (size_t)scIt->genericSensorList.size(); idx++) {
+            vizProtobufferMessage::VizMessage::GenericSensor* gs = scp->add_genericsensors();
+            gs->set_ishidden(scIt->genericSensorList[idx]->isHidden);
+            gs->set_label(scIt->genericSensorList[idx]->label);
+            gs->set_showlabel(visibility(scIt->genericSensorList[idx]->showLabel, this->bskLogger, "showLabel"));
+            gs->set_activitystatus((int)scIt->genericSensorList[idx]->genericSensorCmd);
+        }
+
+        // Write Ellipsoid messages
+        for (size_t idx = 0; idx < (size_t)scIt->ellipsoidList.size(); idx++) {
+            vizProtobufferMessage::VizMessage::Ellipsoid* el = scp->add_ellipsoids();
+            el->set_ison(scIt->ellipsoidList[idx]->isOn);
+            el->set_usebodyframe(scIt->ellipsoidList[idx]->useBodyFrame);
+            for (int j = 0; j < 3; j++) {
+                el->add_position(scIt->ellipsoidList[idx]->position[j]);
+                el->add_semimajoraxes(scIt->ellipsoidList[idx]->semiMajorAxes[j]);
             }
-
-            // Write generic sensor messages
-            for (size_t idx = 0; idx < (size_t)scIt->genericSensorList.size(); idx++) {
-                vizProtobufferMessage::VizMessage::GenericSensor* gs = scp->add_genericsensors();
-
-                for (int j = 0; j < 3; j++) {
-                    gs->add_position(scIt->genericSensorList[idx]->r_SB_B[j]);
-                    gs->add_normalvector(scIt->genericSensorList[idx]->normalVector[j]);
-                }
-                for (uint64_t j = 0; j < scIt->genericSensorList[idx]->fieldOfView.size(); j++) {
-                    gs->add_fieldofview(scIt->genericSensorList[idx]->fieldOfView[j] * R2D);
-                }
-                gs->set_ishidden(scIt->genericSensorList[idx]->isHidden);
-                gs->set_size(scIt->genericSensorList[idx]->size);
-                gs->set_label(scIt->genericSensorList[idx]->label);
-                gs->set_showlabel(visibility(scIt->genericSensorList[idx]->showLabel, this->bskLogger, "showLabel"));
-                for (uint64_t j = 0; j < scIt->genericSensorList[idx]->color.size(); j++) {
-                    gs->add_color(scIt->genericSensorList[idx]->color[j]);
-                }
-                gs->set_activitystatus((int)scIt->genericSensorList[idx]->genericSensorCmd);
+            for (uint64_t j = 0; j < scIt->ellipsoidList[idx]->color.size(); j++) {
+                el->add_color(scIt->ellipsoidList[idx]->color[j]);
             }
+            el->set_showgridlines(scIt->ellipsoidList[idx]->showGridLines);
+            el->set_unlit(scIt->ellipsoidList[idx]->unlit);
+        }
 
-            // Write Ellipsoid messages
-            for (size_t idx = 0; idx < (size_t)scIt->ellipsoidList.size(); idx++) {
-                vizProtobufferMessage::VizMessage::Ellipsoid* el = scp->add_ellipsoids();
-                el->set_ison(scIt->ellipsoidList[idx]->isOn);
-                el->set_usebodyframe(scIt->ellipsoidList[idx]->useBodyFrame);
-                for (int j = 0; j < 3; j++) {
-                    el->add_position(scIt->ellipsoidList[idx]->position[j]);
-                    el->add_semimajoraxes(scIt->ellipsoidList[idx]->semiMajorAxes[j]);
-                }
-                for (uint64_t j = 0; j < scIt->ellipsoidList[idx]->color.size(); j++) {
-                    el->add_color(scIt->ellipsoidList[idx]->color[j]);
-                }
-                el->set_showgridlines(scIt->ellipsoidList[idx]->showGridLines);
-                el->set_unlit(scIt->ellipsoidList[idx]->unlit);
+        // Write transceiver messages
+        for (size_t idx = 0; idx < (size_t)scIt->transceiverList.size(); idx++) {
+            vizProtobufferMessage::VizMessage::Transceiver* tr = scp->add_transceivers();
+            tr->set_ishidden(scIt->transceiverList[idx]->isHidden);
+            tr->set_transmitstatus(scIt->transceiverList[idx]->transceiverState);
+            tr->set_animationspeed(scIt->transceiverList[idx]->animationSpeed);
+        }
+
+        // Write generic storage device messages
+        for (size_t idx = 0; idx < (size_t)scIt->genericStorageList.size(); idx++) {
+            vizProtobufferMessage::VizMessage::GenericStorage* gsd = scp->add_storagedevices();
+            gsd->set_currentvalue(scIt->genericStorageList[idx]->currentValue);
+            gsd->set_maxvalue(scIt->genericStorageList[idx]->maxValue);
+        }
+
+        // Write light device messages
+        for (size_t idx = 0; idx < (size_t)scIt->lightList.size(); idx++) {
+            vizProtobufferMessage::VizMessage::Light* ld = scp->add_lights();
+            /* light on integer can only be 1, 0 or -1*/
+            if (scIt->lightList[idx]->lightOn > 1) {
+                scIt->lightList[idx]->lightOn = 1;
+            } else if (scIt->lightList[idx]->lightOn < 0) {
+                scIt->lightList[idx]->lightOn = -1;
             }
+            ld->set_lighton(scIt->lightList[idx]->lightOn);
+        }
 
-            // Write transceiver messages
-            for (size_t idx = 0; idx < (size_t)scIt->transceiverList.size(); idx++) {
-                vizProtobufferMessage::VizMessage::Transceiver* tr = scp->add_transceivers();
+        scp->set_showosculatingorbitline(
+            visibility(scIt->showOsculatingOrbitLine, this->bskLogger, "showOsculatingOrbitLine"));
+        scp->set_showtruetrajectoryline(
+            visibility(scIt->showTrueTrajectoryLine, this->bskLogger, "showTrueTrajectoryLine"));
+        scp->set_showosculatinggroundtrack(
+            visibility(scIt->showOsculatingGroundTrack, this->bskLogger, "showOsculatingGroundTrack"));
+        scp->set_showtruetrajectorygroundtrack(
+            visibility(scIt->showTrueTrajectoryGroundTrack, this->bskLogger, "showTrueTrajectoryGroundTrack"));
 
-                for (int j = 0; j < 3; j++) {
-                    tr->add_position(scIt->transceiverList[idx]->r_SB_B[j]);
-                    tr->add_normalvector(scIt->transceiverList[idx]->normalVector[j]);
-                }
-                tr->set_fieldofview(scIt->transceiverList[idx]->fieldOfView * R2D);
-                tr->set_ishidden(scIt->transceiverList[idx]->isHidden);
-                tr->set_label(scIt->transceiverList[idx]->label);
-                for (uint64_t j = 0; j < scIt->transceiverList[idx]->color.size(); j++) {
-                    tr->add_color(scIt->transceiverList[idx]->color[j]);
-                }
-                tr->set_transmitstatus(scIt->transceiverList[idx]->transceiverState);
-                tr->set_animationspeed(scIt->transceiverList[idx]->animationSpeed);
-            }
+        /* set spacecraft osculating orbit line color */
+        for (size_t i = 0; i < scIt->oscOrbitLineColor.size(); i++) {
+            scp->add_oscorbitlinecolor(scIt->oscOrbitLineColor[i]);
+        }
 
-            // Write generic storage device messages
-            for (size_t idx = 0; idx < (size_t)scIt->genericStorageList.size(); idx++) {
-                vizProtobufferMessage::VizMessage::GenericStorage* gsd = scp->add_storagedevices();
+        /* set spacecraft true orbit line color */
+        for (size_t i = 0; i < scIt->trueTrajectoryLineColor.size(); i++) {
+            scp->add_truetrajectorylinecolor(scIt->trueTrajectoryLineColor[i]);
+        }
 
-                gsd->set_label(scIt->genericStorageList[idx]->label);
-                gsd->set_currentvalue(scIt->genericStorageList[idx]->currentValue);
-                gsd->set_maxvalue(scIt->genericStorageList[idx]->maxValue);
-                gsd->set_units(scIt->genericStorageList[idx]->units);
-                for (uint64_t j = 0; j < scIt->genericStorageList[idx]->color.size(); j++) {
-                    gsd->add_color(scIt->genericStorageList[idx]->color[j]);
-                }
-                for (uint64_t j = 0; j < scIt->genericStorageList[idx]->thresholds.size(); j++) {
-                    gsd->add_thresholds(scIt->genericStorageList[idx]->thresholds[j]);
-                }
-            }
+        /* set spacecraft ground track line color */
+        for (size_t i = 0; i < scIt->groundTrackLineColor.size(); i++) {
+            scp->add_groundtracklinecolor(scIt->groundTrackLineColor[i]);
+        }
 
-            // Write light device messages
-            for (size_t idx = 0; idx < (size_t)scIt->lightList.size(); idx++) {
-                vizProtobufferMessage::VizMessage::Light* ld = scp->add_lights();
+        /* set spacecraft celestialbody on which to draw a ground track */
+        scp->set_groundtrackbodyname(scIt->groundTrackBodyName);
 
-                ld->set_label(scIt->lightList[idx]->label);
-                for (uint64_t j = 0; j < 3; j++) {
-                    ld->add_position(scIt->lightList[idx]->position[j]);
-                    ld->add_normalvector(scIt->lightList[idx]->normalVector[j]);
-                }
-                /* light on integer can only be 1, 0 or -1*/
-                if (scIt->lightList[idx]->lightOn > 1) {
-                    scIt->lightList[idx]->lightOn = 1;
-                } else if (scIt->lightList[idx]->lightOn < 0) {
-                    scIt->lightList[idx]->lightOn = -1;
-                }
-                ld->set_lighton(scIt->lightList[idx]->lightOn);
-                ld->set_fieldofview(scIt->lightList[idx]->fieldOfView * R2D);
-                ld->set_range(scIt->lightList[idx]->range);
-                ld->set_intensity(scIt->lightList[idx]->intensity);
-                ld->set_showlightmarker(scIt->lightList[idx]->showLightMarker);
-                ld->set_markerdiameter(scIt->lightList[idx]->markerDiameter);
-                for (uint64_t j = 0; j < scIt->lightList[idx]->color.size(); j++) {
-                    ld->add_color(scIt->lightList[idx]->color[j]);
-                }
-                ld->set_gammasaturation(scIt->lightList[idx]->gammaSaturation);
-                ld->set_showlensflare(scIt->lightList[idx]->showLensFlare);
-                ld->set_lensflarebrightness(scIt->lightList[idx]->lensFlareBrightness);
-                ld->set_lensflarefadespeed(scIt->lightList[idx]->lensFlareFadeSpeed);
-            }
+        // Write Multi-Shape-Model messages
+        for (size_t idx = 0; idx < (size_t)scIt->msmInfo.msmList.size(); idx++) {
+            vizProtobufferMessage::VizMessage::MultiShape* msmp = scp->add_multishapes();
 
-            /* Write the SC sprite string */
-            scp->set_modeldictionarykey(scIt->modelDictionaryKey);
-
-            /* Write the sc logoTexture string */
-            scp->set_logotexture(scIt->logoTexture);
-
-            scp->set_showosculatingorbitline(
-                visibility(scIt->showOsculatingOrbitLine, this->bskLogger, "showOsculatingOrbitLine"));
-            scp->set_showtruetrajectoryline(
-                visibility(scIt->showTrueTrajectoryLine, this->bskLogger, "showTrueTrajectoryLine"));
-            scp->set_showosculatinggroundtrack(
-                visibility(scIt->showOsculatingGroundTrack, this->bskLogger, "showOsculatingGroundTrack"));
-            scp->set_showtruetrajectorygroundtrack(
-                visibility(scIt->showTrueTrajectoryGroundTrack, this->bskLogger, "showTrueTrajectoryGroundTrack"));
-
-            /* set spacecraft osculating orbit line color */
-            for (size_t i = 0; i < scIt->oscOrbitLineColor.size(); i++) {
-                scp->add_oscorbitlinecolor(scIt->oscOrbitLineColor[i]);
-            }
-
-            /* set spacecraft true orbit line color */
-            for (size_t i = 0; i < scIt->trueTrajectoryLineColor.size(); i++) {
-                scp->add_truetrajectorylinecolor(scIt->trueTrajectoryLineColor[i]);
-            }
-
-            /* set spacecraft ground track line color */
-            for (size_t i = 0; i < scIt->groundTrackLineColor.size(); i++) {
-                scp->add_groundtracklinecolor(scIt->groundTrackLineColor[i]);
-            }
-
-            /* set spacecraft celestialbody on which to draw a ground track */
-            scp->set_groundtrackbodyname(scIt->groundTrackBodyName);
-
-            // Write Multi-Shape-Model messages
-            for (size_t idx = 0; idx < (size_t)scIt->msmInfo.msmList.size(); idx++) {
-                vizProtobufferMessage::VizMessage::MultiShape* msmp = scp->add_multishapes();
-
-                msmp->set_ison(scIt->msmInfo.msmList[idx]->isOn);
-                for (uint64_t j = 0; j < 3; j++) {
-                    msmp->add_position(scIt->msmInfo.msmList[idx]->position[j]);
-                }
-                writeLegacyRadius(*msmp, scIt->msmInfo.msmList[idx]->radius);
-                msmp->set_currentvalue(scIt->msmInfo.msmList[idx]->currentValue);
-                msmp->set_maxvalue(scIt->msmInfo.msmList[idx]->maxValue);
-                for (uint64_t j = 0; j < scIt->msmInfo.msmList[idx]->positiveColor.size(); j++) {
-                    msmp->add_positivecolor(scIt->msmInfo.msmList[idx]->positiveColor[j]);
-                }
-                for (uint64_t j = 0; j < scIt->msmInfo.msmList[idx]->negativeColor.size(); j++) {
-                    msmp->add_negativecolor(scIt->msmInfo.msmList[idx]->negativeColor[j]);
-                }
-                msmp->set_neutralopacity(scIt->msmInfo.msmList[idx]->neutralOpacity);
-                msmp->set_shape(scIt->msmInfo.msmList[idx]->shape);
-                for (int j = 0; j < 3; j++) {
-                    msmp->add_dimensions(scIt->msmInfo.msmList[idx]->dimensions[j]);
-                }
-                for (int j = 0; j < 3; j++) {
-                    msmp->add_rotation(scIt->msmInfo.msmList[idx]->rotation[j]);
-                }
-            }
+            msmp->set_ison(scIt->msmInfo.msmList[idx]->isOn);
+            msmp->set_currentvalue(scIt->msmInfo.msmList[idx]->currentValue);
         }
     }
 
@@ -1657,10 +1760,6 @@ try {
         if (this->spiceInMsgStatus[k].dataFresh) {
             vizProtobufferMessage::VizMessage::CelestialBody* spice = message->add_celestialbodies();
             spice->set_bodyname(this->gravBodyInformation.at(k).bodyName);
-            spice->set_mu(this->gravBodyInformation.at(k).mu / 1e9);                 /* must be in km^3/s^2 */
-            spice->set_radiuseq(this->gravBodyInformation.at(k).radEquator / 1000.); /* must be in km */
-            spice->set_radiusratio(this->gravBodyInformation.at(k).radiusRatio);
-            spice->set_modeldictionarykey(this->gravBodyInformation.at(k).modelDictionaryKey);
             for (int i = 0; i < 3; i++) {
                 spice->add_position(this->spiceMessage[k].PositionVector[i]);
                 spice->add_velocity(this->spiceMessage[k].VelocityVector[i]);
@@ -1668,16 +1767,55 @@ try {
                     spice->add_rotation(this->spiceMessage[k].J20002Pfix[i][j]);
                 }
             }
-            //                spiceInMsgID[k].dataFresh = false;
         }
     }
 
+    if (setup) {
+        this->addSceneSetup(*message);
+    }
+    const auto serialize = [this](const auto& frame) {
+        std::string data;
+        if (!frame.SerializeToString(&data)) {
+            this->bskLogger.bskError("Could not serialize Vizard SIM_UPDATE.");
+        }
+        return data;
+    };
+    // Share the serialized bytes unless the broadcast needs its own setup.
     std::string serializedMessage;
-    if (!message->SerializeToString(&serializedMessage)) {
-        bskLogger.bskError("Could not serialize Vizard SIM_UPDATE.");
+    if (this->saveFile || sendScene || !separateBroadcast) {
+        serializedMessage = serialize(*message);
     }
     if (this->broadcastStream) {
-        this->broadcast("SIM_UPDATE", serializedMessage);
+        this->rememberBroadcastOverlays(*message);
+        if (separateBroadcast) {
+            broadcastSetup->MergeFrom(*message);
+            if (refresh) {
+                this->addSceneSetup(*broadcastSetup);
+            }
+            broadcastSetup->clear_locations();
+            broadcastSetup->clear_quadmaps();
+            for (const auto& entry : this->broadcastLocations) {
+                *broadcastSetup->add_locations() = entry.second;
+            }
+            for (const auto& entry : this->broadcastMaps) {
+                *broadcastSetup->add_quadmaps() = entry.second;
+            }
+            this->broadcast("SIM_UPDATE", serialize(*broadcastSetup));
+        } else if (setup) {
+            this->broadcast("SIM_UPDATE", serializedMessage);
+        } else {
+            // Append just the protobuf flag for subscribers. The file and
+            // direct connection reuse the original serialized frame.
+            static const std::string setupRequired = [] {
+                vizProtobufferMessage::VizMessage flag;
+                flag.set_requiressetup(true);
+                return flag.SerializeAsString();
+            }();
+            const auto originalSize = serializedMessage.size();
+            serializedMessage.append(setupRequired);
+            this->broadcast("SIM_UPDATE", serializedMessage);
+            serializedMessage.resize(originalSize);
+        }
     }
     auto& pending = this->pendingSceneChanges;
     if (this->noDisplay && !sendScene) {
@@ -1704,7 +1842,13 @@ try {
             bskLogger.bskError("Could not serialize Vizard SIM_UPDATE changes for %s.", this->requestEndpoint.c_str());
         }
         // Protobuf merges concatenated field streams. Reuse the frame without replaying events in the file.
-        scene.append(serializedMessage);
+        if (pending.has_settings()) {
+            // The deferred setup belongs to the direct connection only.
+            this->addSceneSetup(*message);
+            scene.append(serialize(*message));
+        } else {
+            scene.append(serializedMessage);
+        }
         this->exchangeFrame(scene, CurrentSimNanos);
         pending.Clear();
     } else if (sendScene) {
