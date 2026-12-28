@@ -6,16 +6,31 @@ Download
 
 .. image:: /_images/static/basiliskVizardLogo.png
        :align: right
-       :scale: 50 %
+       :width: 22 %
+       :alt: Vizard logo
 
-Download Vizard for your platform. You can run the application without installing
-Unity. On a Mac, Vizard 2.5 requires macOS 12 (Monterey) or later and supports
-both Apple silicon and Intel processors.
+Choose the official release for everyday use or the public beta to try new
+features. See the :ref:`Vizard release notes <vizardReleaseNotes>` for changes
+in each version.
 
-- :download:`Vizard macOS (Universal) <https://hanspeterschaub.info/bskFiles/Vizard_macOS.zip>`
-- :download:`Vizard Linux <https://hanspeterschaub.info/bskFiles/Vizard_Linux.zip>`
-- :download:`Vizard Windows <https://hanspeterschaub.info/bskFiles/Vizard_Windows64.zip>`
+.. list-table::
+    :header-rows: 1
+    :widths: 50 50
 
+    * - Official release 2.4.1
+      - Public beta 2.5.0-b8
+    * - :download:`macOS 11 or later <https://hanspeterschaub.info/bskFiles/Vizard_macOS.zip>`
+      - :download:`macOS 12 or later <https://hanspeterschaub.info/bskFiles/Vizard_macOS-beta.zip>`
+    * - :download:`Linux <https://hanspeterschaub.info/bskFiles/Vizard_Linux.zip>`
+      - :download:`Linux <https://hanspeterschaub.info/bskFiles/Vizard_Linux-beta.zip>`
+    * - :download:`Windows (64-bit) <https://hanspeterschaub.info/bskFiles/Vizard_Windows64.zip>`
+      - :download:`Windows (64-bit) <https://hanspeterschaub.info/bskFiles/Vizard_Windows64-beta.zip>`
+
+You can run either version without installing Unity. Both macOS downloads
+support Apple silicon and Intel processors.
+
+Optional asset bundles
+----------------------
 
 .. warning::
 
