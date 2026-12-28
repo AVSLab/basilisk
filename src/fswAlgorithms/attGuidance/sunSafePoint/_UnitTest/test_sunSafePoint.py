@@ -297,38 +297,68 @@ def sunSafePointTestFunction(show_plots, case):
     return [testFailCount, ''.join(testMessages)]
 
 
-@pytest.mark.parametrize("minimum, vector, tracking", [
-    (0.0, [0.0, 0.0, 0.0], False),
-    (0.1, [np.nextafter(0.1, 0.0), 0.0, 0.0], False),
-    (0.1, [0.1, 0.0, 0.0], True),
-    (0.1, [np.nextafter(0.1, 1.0), 0.0, 0.0], True),
-    # Fusing the first square into the sum rounds the norm one step below 0.1.
-    (0.1, [float.fromhex("0x1.99920ccb8ddb7p-4"), float.fromhex("0x1.3a92a30553261p-10"), 0.0], True),
-])
-def test_minimum_magnitude(minimum, vector, tracking):
-    """Track at the positive minimum and search when the direction is unavailable."""
-    sim = SimulationBaseClass.SimBaseClass()
-    process = sim.CreateNewProcess("process")
-    process.addTask(sim.CreateNewTask("task", mc.sec2nano(0.5)))  # [s]
+_SEARCH_RATE = np.array([0.0, 0.0, 0.1])  # [rad/s]
+
+
+def _run_guidance(command, vector, minimum, spin_rate=0.0):
+    """Run one guidance update with the default alignment tolerance."""
     module = sunSafePoint.sunSafePoint()
-    module.sHatBdyCmd = [0.0, 0.0, 1.0]  # [-]
+    module.sHatBdyCmd = command
     module.minUnitMag = minimum
-    module.smallAngle = 0.01 * mc.D2R  # [rad]
-    module.omega_RN_B = [0.0, 0.0, 0.1]  # [rad/s]
+    module.sunAxisSpinRate = spin_rate
+    module.omega_RN_B = _SEARCH_RATE
+
     data = messaging.NavAttMsgPayload()
     data.vehSunPntBdy = vector
     sun = messaging.NavAttMsg().write(data)
     imu = messaging.NavAttMsg().write(messaging.NavAttMsgPayload())
     module.sunDirectionInMsg.subscribeTo(sun)
     module.imuInMsg.subscribeTo(imu)
-    log = module.attGuidanceOutMsg.recorder()
-    sim.AddModelToTask("task", module)
-    sim.AddModelToTask("task", log)
-    sim.InitializeSimulation()
-    sim.ConfigureStopTime(0)
-    sim.ExecuteSimulation()
-    np.testing.assert_array_equal(log.omega_RN_B[0], [0.0, 0.0, 0.0 if tracking else 0.1])
-    assert bool(np.linalg.norm(log.sigma_BR[0]) > 0.0) == tracking
+    module.SelfInit()
+    module.Reset(0)  # [ns]
+    module.UpdateState(0)  # [ns]
+    return module.attGuidanceOutMsg.read()
+
+
+@pytest.mark.parametrize("minimum, vector, tracking", [
+    (0.0, [0.0, 0.0, 0.0], False),
+    (0.0, [1.0, 0.0, 0.0], True),
+    (0.1, [np.nextafter(0.1, 0.0), 0.0, 0.0], False),
+    (0.1, [0.1, 0.0, 0.0], True),
+    (0.1, [np.nextafter(0.1, 1.0), 0.0, 0.0], True),
+    (0.1, [0.06, 0.08, 0.0], True),
+    (0.375, [0.125, 0.25, 0.25], True),
+    (0.1, [np.inf, 0.0, 0.0], False),
+    (0.1, [np.nan, 0.0, 0.0], False),
+])
+def test_minimum_magnitude(minimum, vector, tracking):
+    """Track a finite nonzero Sun vector at or above the minimum, otherwise search."""
+    command = [0.0, 0.0, 1.0]  # [-]
+    spin_rate = 0.02  # [rad/s]
+    output = _run_guidance(command, vector, minimum, spin_rate)
+
+    if tracking:
+        expected_rate = spin_rate * np.array(vector) / np.linalg.norm(vector)
+        assert np.linalg.norm(output.sigma_BR) > 0.0
+    else:
+        expected_rate = _SEARCH_RATE
+        np.testing.assert_array_equal(output.sigma_BR, np.zeros(3))
+
+    rate_tolerance = 1e-12  # [rad/s]
+    np.testing.assert_allclose(output.omega_RN_B, expected_rate, rtol=0, atol=rate_tolerance)
+    np.testing.assert_allclose(output.omega_BR_B, -expected_rate, rtol=0, atol=rate_tolerance)
+
+
+@pytest.mark.parametrize("command, vector, expected_sigma", [
+    ([0, 0, 1], [0, 0, 0.1], [0, 0, 0]),
+    ([0, 0, 1], [0, 0, -0.1], [0, 1, 0]),
+    ([1, 1, 0], [-1, -1, 0], [0, 0, -1]),
+])
+def test_collinear_directions(command, vector, expected_sigma):
+    """Use the precomputed half-turn axis for opposite directions even with zero tolerance."""
+    output = _run_guidance(command, vector, 0.1)  # [-]
+    np.testing.assert_allclose(output.sigma_BR, expected_sigma, rtol=0, atol=1e-12)
+    np.testing.assert_array_equal(output.omega_RN_B, np.zeros(3))
 
 
 #
