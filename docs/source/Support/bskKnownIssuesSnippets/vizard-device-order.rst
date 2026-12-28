@@ -1,0 +1,1 @@
+- In Basilisk 2.13.0, a reaction wheel, thruster or coarse sun sensor that first publishes after visualization starts can change the device order seen by Vizard. Schedule each input to publish before the first visualization frame. Basilisk 2.14 checks these inputs before sending the first :ref:`setup frame <vizardSetupFrames>`.

@@ -1,0 +1,1 @@
+- In Basilisk 2.13.0, viewers joining a Vizard broadcast after the first frame can miss the epoch, stations and map regions. Basilisk 2.14 includes them in periodic :ref:`setup frames <vizardSetupFrames>`. With the older publisher, open a recording made from the start of the run to see the full scene.

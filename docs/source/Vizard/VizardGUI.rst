@@ -28,6 +28,9 @@ when you start.
    filename to check its full path.
 #. Click **Start visualization**.
 
+Use **Vizard 2.5 or later** for :ref:`compact recordings <vizardSetupFrames>`
+from Basilisk 2.14. You can still open older ``.bin`` files without conversion.
+
 .. image:: /_images/static/vizard-startup-playback.png
    :alt: Playback tab with a Basilisk recording selected and the Start visualization button.
    :align: center

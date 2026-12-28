@@ -33,6 +33,7 @@
 #include <future>
 #include <iostream>
 #include <iterator>
+#include <memory>
 #include <stdexcept>
 #include <string>
 #include <thread>
@@ -497,7 +498,7 @@ TEST(VizInterfaceConnection, RejectUnusableHeadlessConfiguration)
 }
 
 /*! @brief The publisher must release its port on reset, explicit close, partial startup and destruction. */
-TEST(VizInterfaceConnection, ReuseBroadcastPort)
+std::string availablePublisherEndpoint()
 {
     std::string endpoint;
     {
@@ -507,6 +508,12 @@ TEST(VizInterfaceConnection, ReuseBroadcastPort)
         endpoint = probe.get(zmq::sockopt::last_endpoint);
         probe.unbind(endpoint);
     }
+    return endpoint;
+}
+
+TEST(VizInterfaceConnection, ReuseBroadcastPort)
+{
+    const auto endpoint = availablePublisherEndpoint();
     {
         VizInterface viz;
         viz.broadcastStream = true;
@@ -531,6 +538,220 @@ TEST(VizInterfaceConnection, ReuseBroadcastPort)
     zmq::socket_t probe(context, zmq::socket_type::pub);
     EXPECT_NO_THROW(probe.bind(endpoint));
 }
+
+// Join after the first scene has already gone by. Force refreshes and then
+// suppress them to exercise both paths without a wall-clock sleep.
+enum class BroadcastOutputs
+{
+    Publisher,
+    Recording,
+    RecordingAndDirect
+};
+
+class VizInterfaceBroadcast : public testing::TestWithParam<BroadcastOutputs>
+{};
+
+TEST_P(VizInterfaceBroadcast, LateJoinAndIndependentRecording)
+{
+    using Frame = vizProtobufferMessage::VizMessage;
+    const auto endpoint = availablePublisherEndpoint();
+    Message<SCStatesMsgPayload> state;
+    SCStatesMsgPayload payload{};
+    state.write(&payload, 0, 0);
+    Message<EpochMsgPayload> epoch;
+    std::unique_ptr<MockVizard> peer;
+    VizInterface viz;
+    if (GetParam() == BroadcastOutputs::RecordingAndDirect) {
+        peer = std::make_unique<MockVizard>();
+        configurePeer(viz, *peer);
+        viz.liveStream = true;
+    }
+    viz.epochInMsg.subscribeTo(&epoch);
+    viz.broadcastStream = true;
+    viz.pubComAddress = "127.0.0.1";
+    viz.pubPortNumber = endpoint.substr(endpoint.rfind(':') + 1);
+    viz.saveFile = GetParam() != BroadcastOutputs::Publisher;
+    viz.protoFilename = "broadcast-" + viz.pubPortNumber + ".bin";
+    viz.broadcastSettingsSendDelay = 0; // [s]
+    auto& craft = viz.scData.emplace_back();
+    craft.spacecraftName = "bus";
+    craft.modelDictionaryKey = "3USat";
+    craft.scStateInMsg.subscribeTo(&state);
+    craft.hasSpriteStyle = true;
+    craft.spriteStyle.size = 8; // [px]
+    GenericStorage storage{};
+    storage.label = "Battery";
+    storage.units = "J";
+    craft.genericStorageList.push_back(&storage);
+    LocationPbMsg station{};
+    station.stationName = "A";
+    station.parentBodyName = "bus";
+    station.gHat_P[0] = 1;   // [-]
+    station.markerScale = 2; // [-]
+    QuadMap map{};
+    map.ID = 7;
+    map.parentBodyName = "bus";
+    map.vertices = { 0, 0, 0, 0, 1, 0, 1, 1, 0, 1, 0, 0 }; // [m]
+    map.color = { 10, 20, 30, 255 };
+    VizEventDialog dialog{};
+    dialog.displayString = "Start";
+    viz.Reset(0);
+    viz.locations.push_back(station);
+    viz.quadMaps.push_back(&map);
+    viz.vizEventDialogs.push_back(&dialog);
+    viz.UpdateState(stepDuration);
+
+    // Partial updates inherit the geometry, even if nobody is listening yet.
+    station.label = "Ready";
+    station.markerScale = 0; // [-] Inherit the previous scale.
+    station.parentBodyName.clear();
+    viz.locations.push_back(station);
+    QuadMap change{};
+    change.ID = map.ID;
+    change.isHidden = true;
+    viz.quadMaps.push_back(&change);
+    viz.UpdateState(2 * stepDuration);
+
+    zmq::context_t context;
+    zmq::socket_t subscriber(context, zmq::socket_type::sub);
+    subscriber.set(zmq::sockopt::subscribe, "SIM_UPDATE");
+    subscriber.set(zmq::sockopt::rcvtimeo, 20); // [ms]
+    subscriber.connect(endpoint);
+    auto receive = [&subscriber](Frame& frame) {
+        zmq::message_t topic, data;
+        if (!subscriber.recv(topic))
+            return false;
+        require(topic.to_string() == "SIM_UPDATE" && subscriber.get(zmq::sockopt::rcvmore), "Missing broadcast topic");
+        require(subscriber.recv(data).has_value() && frame.ParseFromString(data.to_string()), "Missing scene");
+        return true;
+    };
+    uint64_t step = 2;
+    auto advance = [&] {
+        storage.currentValue = static_cast<double>(++step); // [J]
+        viz.UpdateState(step * stepDuration);
+    };
+    Frame snapshot;
+    do {
+        advance();
+        ASSERT_LT(step, 100u) << "SUB did not connect to the publisher";
+    } while (!receive(snapshot));
+    subscriber.set(zmq::sockopt::rcvtimeo, 2000); // [ms]
+    while (snapshot.currenttime().simtimeelapsed() < static_cast<double>(step * stepDuration)) {
+        // A slow connection may have delivered a previous attempt.
+        ASSERT_TRUE(receive(snapshot));
+    }
+    ASSERT_TRUE(snapshot.has_settings());
+    EXPECT_FALSE(snapshot.requiressetup());
+    ASSERT_TRUE(snapshot.has_epoch());
+    ASSERT_EQ(snapshot.spacecraft_size(), 1);
+    EXPECT_EQ(snapshot.spacecraft(0).modeldictionarykey(), "3USat");
+    EXPECT_EQ(snapshot.spacecraft(0).spritestyle().size(), 8);
+    ASSERT_EQ(snapshot.spacecraft(0).storagedevices_size(), 1);
+    EXPECT_EQ(snapshot.spacecraft(0).storagedevices(0).units(), "J");
+    EXPECT_EQ(snapshot.spacecraft(0).storagedevices(0).currentvalue(), step);
+    ASSERT_EQ(snapshot.locations_size(), 1);
+    EXPECT_EQ(snapshot.locations(0).parentbodyname(), "bus");
+    EXPECT_EQ(snapshot.locations(0).markerscale(), 2);
+    EXPECT_EQ(snapshot.locations(0).label(), "Ready");
+    ASSERT_EQ(snapshot.quadmaps_size(), 1);
+    EXPECT_TRUE(snapshot.quadmaps(0).ishidden());
+    EXPECT_EQ(snapshot.quadmaps(0).vertices_size(), 12);
+    EXPECT_EQ(snapshot.quadmaps(0).color_size(), 4);
+    EXPECT_EQ(snapshot.vizeventdialogs_size(), 0);
+
+    viz.broadcastSettingsSendDelay = 3600; // [s]
+    advance();
+    Frame telemetry;
+    ASSERT_TRUE(receive(telemetry));
+    EXPECT_FALSE(telemetry.has_settings());
+    EXPECT_TRUE(telemetry.requiressetup());
+    EXPECT_FALSE(telemetry.has_epoch());
+    EXPECT_EQ(telemetry.locations_size(), 0);
+    EXPECT_EQ(telemetry.quadmaps_size(), 0);
+    ASSERT_EQ(telemetry.spacecraft_size(), 1);
+    ASSERT_EQ(telemetry.spacecraft(0).storagedevices_size(), 1);
+    EXPECT_TRUE(telemetry.spacecraft(0).storagedevices(0).units().empty());
+    EXPECT_EQ(telemetry.spacecraft(0).storagedevices(0).currentvalue(), step);
+
+    // Genuine changes on a refresh step must reach all outputs.
+    EpochMsgPayload date{};
+    date.year = 2050; // [year]
+    epoch.write(&date, 0, (step + 1) * stepDuration);
+    viz.broadcastSettingsSendDelay = 0; // [s]
+    craft.spriteStyle.size = 12;        // [px]
+    advance();
+    ASSERT_TRUE(receive(snapshot));
+    ASSERT_EQ(snapshot.spacecraft_size(), 1);
+    EXPECT_TRUE(snapshot.has_settings());
+    EXPECT_EQ(snapshot.epoch().year(), date.year);
+    EXPECT_EQ(snapshot.spacecraft(0).spritestyle().size(), 12);
+    viz.closeConnection();
+    if (!viz.saveFile) {
+        return;
+    }
+    if (peer) {
+        peer->stop();
+        ASSERT_TRUE(peer->error.empty()) << peer->error;
+        ASSERT_EQ(peer->scenes.size(), step);
+    }
+
+    std::ifstream file(viz.protoFilename, std::ios::binary);
+    const std::string recording(std::istreambuf_iterator<char>(file), {});
+    file.close();
+    std::remove(viz.protoFilename.c_str());
+    google::protobuf::io::CodedInputStream stream(reinterpret_cast<const uint8_t*>(recording.data()),
+                                                  static_cast<int>(recording.size()));
+    for (uint64_t i = 1; i <= step; ++i) {
+        uint32_t size;
+        std::string bytes;
+        Frame saved;
+        ASSERT_TRUE(stream.ReadVarint32(&size));
+        ASSERT_TRUE(stream.ReadString(&bytes, static_cast<int>(size)));
+        ASSERT_TRUE(saved.ParseFromString(bytes));
+        ASSERT_EQ(saved.spacecraft_size(), 1);
+        EXPECT_EQ(saved.has_settings(), i == 1);
+        EXPECT_FALSE(saved.requiressetup());
+        EXPECT_EQ(saved.has_epoch(), i == 1 || i == step);
+        if (peer) {
+            EXPECT_EQ(peer->scenes[i - 1], bytes);
+        }
+        EXPECT_EQ(saved.locations_size(), i <= 2 ? 1 : 0);
+        EXPECT_EQ(saved.quadmaps_size(), i <= 2 ? 1 : 0);
+        if (i == 2) {
+            ASSERT_EQ(saved.quadmaps_size(), 1);
+            EXPECT_EQ(saved.quadmaps(0).vertices_size(), 0);
+        }
+        EXPECT_EQ(saved.vizeventdialogs_size(), i == 1 ? 1 : 0);
+        const auto& sc = saved.spacecraft(0);
+        EXPECT_EQ(sc.has_spritestyle(), i == 1 || i == step);
+        EXPECT_EQ(sc.modeldictionarykey().empty(), i != 1);
+        ASSERT_EQ(sc.storagedevices_size(), 1);
+        EXPECT_EQ(sc.storagedevices(0).units().empty(), i != 1);
+        if (i > 2) {
+            EXPECT_EQ(sc.storagedevices(0).currentvalue(), i);
+        }
+        if (i == step - 1) {
+            telemetry.clear_requiressetup();
+            EXPECT_EQ(bytes, telemetry.SerializeAsString());
+        }
+        if (i == step) {
+            EXPECT_EQ(saved.epoch().year(), date.year);
+            EXPECT_EQ(sc.spritestyle().size(), 12);
+        }
+    }
+    EXPECT_EQ(stream.CurrentPosition(), recording.size());
+}
+
+INSTANTIATE_TEST_SUITE_P(
+    Modes,
+    VizInterfaceBroadcast,
+    testing::Values(BroadcastOutputs::Publisher, BroadcastOutputs::Recording, BroadcastOutputs::RecordingAndDirect),
+    [](const testing::TestParamInfo<BroadcastOutputs>& info) {
+        if (info.param == BroadcastOutputs::Publisher) {
+            return "BroadcastOnly";
+        }
+        return info.param == BroadcastOutputs::Recording ? "WithRecording" : "WithRecordingAndDirect";
+    });
 
 /*! @brief Reuse subscribed outputs and read a new epoch even if its timestamp did not change. */
 TEST(VizInterfaceMessages, LegacyRadiusAndModernDimensions)
@@ -581,11 +802,21 @@ TEST(VizInterfaceMessages, LiveModelSizeSnapshots)
     VizInterface viz;
     configurePeer(viz, peer);
     viz.liveStream = true;
+    Message<SCStatesMsgPayload> state;
+    SCStatesMsgPayload payload{};
+    state.write(&payload, 0, 0);
+    auto& craft = viz.scData.emplace_back();
+    craft.scStateInMsg.subscribeTo(&state);
+    craft.modelDictionaryKey = "3USat";
+    GenericStorage battery{};
+    battery.units = "J";
+    craft.genericStorageList.push_back(&battery);
     viz.settings.spacecraftSizeMultiplier = 10.0;             // [-] 2x in Planet View
     viz.settings.spacecraftHelioViewSizeMultiplier = 2.5;     // [-] 0.5x in Solar System View
     viz.settings.celestialBodyHelioViewSizeMultiplier = 10.0; // [-] 1x in Solar System View
     viz.Reset(0);
     viz.UpdateState(stepDuration);
+    battery.currentValue = 42; // [J]
     viz.UpdateState(2 * stepDuration);
     viz.settings.dataFresh = true;
     viz.UpdateState(3 * stepDuration);
@@ -597,6 +828,12 @@ TEST(VizInterfaceMessages, LiveModelSizeSnapshots)
         vizProtobufferMessage::VizMessage frame;
         ASSERT_TRUE(frame.ParseFromString(peer.scenes[index]));
         ASSERT_EQ(frame.has_settings(), index != 1);
+        ASSERT_EQ(frame.spacecraft_size(), 1);
+        const auto& sc = frame.spacecraft(0);
+        EXPECT_EQ(sc.modeldictionarykey(), index == 1 ? "" : "3USat");
+        ASSERT_EQ(sc.storagedevices_size(), 1);
+        EXPECT_EQ(sc.storagedevices(0).units(), index == 1 ? "" : "J");
+        EXPECT_EQ(sc.storagedevices(0).currentvalue(), index == 0 ? 0 : 42);
         if (frame.has_settings()) {
             EXPECT_DOUBLE_EQ(frame.settings().spacecraftsizemultiplier(), 10.0);
             EXPECT_DOUBLE_EQ(frame.settings().spacecrafthelioviewsizemultiplier(), 2.5);
@@ -692,6 +929,12 @@ TEST(VizInterfaceMessages, HeadlessRecording)
         VizInterface viz;
         configurePeer(viz, peer);
         configureCamera(viz, camera, 15 * stepDuration);
+        Message<SCStatesMsgPayload> state;
+        SCStatesMsgPayload payload{};
+        state.write(&payload, 0, 0);
+        auto& craft = viz.scData.emplace_back();
+        craft.scStateInMsg.subscribeTo(&state);
+        craft.modelDictionaryKey = "3USat";
         Message<EpochMsgPayload> epoch;
         viz.epochInMsg.subscribeTo(&epoch);
         VizEventDialog dialog;
@@ -742,12 +985,16 @@ TEST(VizInterfaceMessages, HeadlessRecording)
             EXPECT_EQ(parsed.vizeventdialogs_size(), step == 12 ? 1 : 0);
             EXPECT_EQ(parsed.has_settings(), step == 1 || step == 12);
             EXPECT_EQ(parsed.has_epoch(), step == 1 || step == 12);
+            ASSERT_EQ(parsed.spacecraft_size(), 1);
+            EXPECT_EQ(parsed.spacecraft(0).modeldictionarykey().empty(), !parsed.has_settings());
             if (step == 15) {
                 ASSERT_LT(sent, peer.scenes.size());
                 vizProtobufferMessage::VizMessage scene;
                 ASSERT_TRUE(scene.ParseFromString(peer.scenes[sent++]));
                 EXPECT_EQ(scene.epoch().year(), 2050); // [year]
                 EXPECT_TRUE(scene.has_settings());
+                ASSERT_EQ(scene.spacecraft_size(), 1);
+                EXPECT_EQ(scene.spacecraft(0).modeldictionarykey(), "3USat");
                 ASSERT_EQ(scene.vizeventdialogs_size(), 1);
                 EXPECT_EQ(scene.vizeventdialogs(0).displaystring(), "Ready");
             } else if (step <= 11 || step == 30) {

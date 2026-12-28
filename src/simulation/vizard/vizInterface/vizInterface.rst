@@ -134,9 +134,13 @@ those pixels until it publishes the next image for that camera, resets
 or is destroyed. A reset clears the previous images and user input while
 keeping existing subscriptions.
 
-When recording a two-way session, the module opens the recording for writing
-only after the first successful exchange. A failed startup leaves an existing
-recording intact. Recording and broadcasting continue at the task rate even
+In every mode, the module opens the recording only when the first validated
+frame is ready to write. A two-way session also waits for the first successful
+exchange. If initialization or validation fails before that first write,
+an existing recording remains intact. A successful run replaces the file,
+so choose a new filename to keep both runs.
+
+Recording and broadcasting continue at the task rate even
 when no sensor exposure is due. Changes made between headless exposures
 appear in the recording at their original times. The next scene sent to
 Vizard includes the latest settings and epoch, along with any pending
@@ -151,6 +155,48 @@ User Guide
 The ``vizInterface`` module can be directly configured, or setup using the helper methods in :ref:`vizSupport`.
 More information can be found in :ref:`vizardSettings` page.  The :ref:`scenarioFormationBasic` illustrates and
 discusses how to configure ``vizInterface`` for use with multiple satellites.
+
+.. _vizardSetupFrames:
+
+What each frame contains
+~~~~~~~~~~~~~~~~~~~~~~~~
+The first frame of a recording or two-way connection describes the scene
+and includes the first measurements. For example, it gives the location,
+spin axis and limits of a reaction wheel, along with its speed and torque.
+Later frames keep the wheel in the same slot and report its speed and torque.
+This saves space without dropping samples or changing numerical precision.
+
+We recommend **Vizard 2.5 or later** for compact recordings and streams.
+Vizard 2.4 can read the messages but may combine thruster groups or lose
+storage labels after the first frame. Open older recordings directly in
+Vizard 2.5 without converting them.
+
+* **Recording** (``saveFile``). Open the file normally. Vizard reads the
+  setup before seeking and includes it when you save a selected time range.
+* **Two-way connection** (``liveStream`` or ``noDisplay``). A new run starts
+  with a complete setup. In headless mode, setup changes between camera
+  exposures reach Vizard with the next scene.
+* **Broadcast** (``broadcastStream``). A viewer that joins later receives a
+  complete scene on the next setup frame. The default interval is two
+  seconds of wall time. If you also save a file, only the broadcast
+  receives the periodic copies.
+
+Keep the device list and order fixed within a run. Schedule the spacecraft
+and device modules to run before ``vizInterface``. Each spacecraft state
+and each configured reaction wheel, thruster and coarse sun sensor input
+must have published at least once by the first outgoing frame. A zero
+reading is valid. If a sample is missing, Basilisk stops and identifies
+the spacecraft and missing input. Slower devices can keep their last
+reading on later frames.
+
+If you read the binary file yourself, keep the first frame's spacecraft
+models, parent names, celestial body constants and device configurations.
+Match devices by spacecraft and list index. A device entry with no fields
+can mean that its readings are zero. Use the current frame for measurements,
+positions, attitudes, camera parameters and label changes. If you change
+a supported setting during a run, ``viz.settings.dataFresh = True``
+sends a fresh setup with the next frame. You do not need to set it for
+normal telemetry.
 
 .. _vizardCameraCadence:
 

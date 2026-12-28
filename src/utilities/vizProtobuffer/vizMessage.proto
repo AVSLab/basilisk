@@ -470,6 +470,7 @@ message VizMessage{
     repeated Location locations = 9;               // CHECKED EVERY MESSAGE
     LiveVizSettingsPb liveSettings = 10;           // CHECKED EVERY MESSAGE
     repeated VizEventDialog vizEventDialogs = 11;  // CHECKED EVERY MESSAGE
+    bool requiresSetup = 12;                       // Compact broadcast telemetry. Wait for a settings frame before building the scene.
 }
 
 message VizInput{ // Message sent from Vizard to BSK containing user inputs since last send

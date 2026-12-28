@@ -1,0 +1,3 @@
+- :ref:`vizInterface` writes smaller recordings and two-way updates by sending model and device setup once per run. Periodic :ref:`setup frames <vizardSetupFrames>` let viewers join an active broadcast without adding redundant setup to a simultaneous recording. We recommend Vizard 2.5 or later for these files and streams.
+- :ref:`vizInterface` preserves an existing recording if the simulation fails before the first frame is ready to write, including when recording and broadcasting together.
+- Publish spacecraft states and configured reaction wheel, thruster and coarse sun sensor inputs before the first outgoing :ref:`vizInterface` frame. Basilisk now reports missing inputs before they can shift device readings to the wrong mount.

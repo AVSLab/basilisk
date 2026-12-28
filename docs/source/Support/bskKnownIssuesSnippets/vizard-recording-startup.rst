@@ -1,0 +1,1 @@
+- In Basilisk 2.13.0, resetting a recording without a two-way connection can empty an existing file before the first frame is ready. Choose a different output filename for each run. Basilisk 2.14 delays opening the file until the first frame is ready to write.

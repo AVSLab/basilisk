@@ -23,7 +23,9 @@
 #include <cstddef>
 #include <cstdint>
 #include <fstream>
+#include <map>
 #include <memory>
+#include <optional>
 #include <string>
 #include <vector>
 #include <zmq.h>
@@ -132,6 +134,9 @@ class VizInterface : public SysModel
 
     void openConnections();
     void openRecording();
+    void validateSceneInputs();
+    void addSceneSetup(vizProtobufferMessage::VizMessage& frame);
+    void rememberBroadcastOverlays(const vizProtobufferMessage::VizMessage& frame);
     void broadcast(const char* topic, const std::string& data);
     void exchangeFrame(const std::string& data, uint64_t currentSimNanos);
     bool pollSocket(short events, int timeoutMs = -1);
@@ -140,10 +145,13 @@ class VizInterface : public SysModel
     void receivePong();
     void requestError(const char* reason);
 
-    std::vector<MsgCurrStatus> spiceInMsgStatus;          //!< status of the incoming planets' spice data messages
-    std::vector<SpicePlanetStateMsgPayload> spiceMessage; //!< Spice message copies
-    std::ofstream outputStream;                           //!< Output file stream owned by this module
-    int64_t lastSettingsSendTime; //!< System time stamp when settings message was last sent to broadcast socket
+    std::vector<MsgCurrStatus> spiceInMsgStatus;           //!< status of the incoming planets' spice data messages
+    std::vector<SpicePlanetStateMsgPayload> spiceMessage;  //!< Spice message copies
+    std::ofstream outputStream;                            //!< Output file stream owned by this module
+    std::optional<Clock::time_point> lastSettingsSendTime; //!< Empty until this run sends its first setup.
+    // Latest persistent overlays for subscribers joining an active broadcast.
+    std::map<std::string, vizProtobufferMessage::VizMessage::Location> broadcastLocations;
+    std::map<int32_t, vizProtobufferMessage::VizMessage::QuadMap> broadcastMaps;
 
     void receiveUserInput(uint64_t CurrentSimNanos); //!< request user input from Vizard, save as
     void requestImage(size_t camCounter,
