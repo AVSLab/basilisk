@@ -93,61 +93,40 @@ void Reset_sunSafePoint(sunSafePointConfig* configData, uint64_t callTime, int64
 */
 void Update_sunSafePoint(sunSafePointConfig* configData, uint64_t callTime, int64_t moduleID)
 {
-    NavAttMsgPayload navMsg;
-    double sNorm;         /*!< --- Norm of measured direction vector */
-    double e_hat[3];      /*!< --- Eigen Axis */
-    double omega_BN_B[3]; /*!< r/s inertial body angular velocity vector in B frame components */
-    double omega_RN_B[3]; /*!< r/s local copy of the desired reference frame rate */
-
-    NavAttMsgPayload localImuDataInBuffer;
-    configData->attGuidanceOutBuffer = AttGuidMsg_C_zeroMsgPayload();
-
-    /*! - Read the current sun body vector estimate*/
-    navMsg = NavAttMsg_C_read(&configData->sunDirectionInMsg);
-    localImuDataInBuffer = NavAttMsg_C_read(&configData->imuInMsg);
-
-    v3Copy(localImuDataInBuffer.omega_BN_B, omega_BN_B);
+    NavAttMsgPayload sunInBuffer = NavAttMsg_C_read(&configData->sunDirectionInMsg);
+    NavAttMsgPayload imuInBuffer = NavAttMsg_C_read(&configData->imuInMsg);
+    AttGuidMsgPayload* guidOutBuffer = &configData->attGuidanceOutBuffer;
+    *guidOutBuffer = AttGuidMsg_C_zeroMsgPayload();
 
     /* The minimum is inclusive, but a zero vector has no direction. */
-    sNorm = v3Norm(navMsg.vehSunPntBdy);
+    const double sNorm = v3Norm(sunInBuffer.vehSunPntBdy);
     if (isfinite(sNorm) && sNorm > 0.0 && sNorm >= configData->minUnitMag) {
         /* The cross and dot products share the same scale, even for a non-unit Sun vector. */
-        v3Cross(navMsg.vehSunPntBdy, configData->sHatBdyCmd, e_hat);
-        const double axisNorm = v3Norm(e_hat);
-        configData->sunAngleErr = atan2(axisNorm, v3Dot(navMsg.vehSunPntBdy, configData->sHatBdyCmd));
+        double rotationAxis_B[3];
+        v3Cross(sunInBuffer.vehSunPntBdy, configData->sHatBdyCmd, rotationAxis_B);
+        const double axisNorm = v3Norm(rotationAxis_B);
+        configData->sunAngleErr = atan2(axisNorm, v3Dot(sunInBuffer.vehSunPntBdy, configData->sHatBdyCmd));
 
         const double smallAngle = fmax(0.0, configData->smallAngle);
         if (configData->sunAngleErr <= smallAngle) {
-            /* sun heading and desired body axis are essentially aligned.  Set attitude error to zero. */
-            v3SetZero(configData->attGuidanceOutBuffer.sigma_BR);
+            v3SetZero(guidOutBuffer->sigma_BR);
         } else {
             if (M_PI - configData->sunAngleErr <= smallAngle) {
                 /* Opposite directions have no unique rotation axis. */
                 v3Copy(configData->eHat180_B, configData->sunMnvrVec);
             } else {
-                v3Scale(1.0 / axisNorm, e_hat, configData->sunMnvrVec);
+                v3Scale(1.0 / axisNorm, rotationAxis_B, configData->sunMnvrVec);
             }
-            v3Scale(
-                tan(configData->sunAngleErr * 0.25), configData->sunMnvrVec, configData->attGuidanceOutBuffer.sigma_BR);
-            MRPswitch(configData->attGuidanceOutBuffer.sigma_BR, 1.0, configData->attGuidanceOutBuffer.sigma_BR);
+            v3Scale(tan(configData->sunAngleErr * 0.25), configData->sunMnvrVec, guidOutBuffer->sigma_BR);
+            MRPswitch(guidOutBuffer->sigma_BR, 1.0, guidOutBuffer->sigma_BR);
         }
 
-        /* rate tracking error are the body rates to bring spacecraft to rest */
-        v3Scale(configData->sunAxisSpinRate / sNorm, navMsg.vehSunPntBdy, omega_RN_B);
-        v3Subtract(omega_BN_B, omega_RN_B, configData->attGuidanceOutBuffer.omega_BR_B);
-        v3Copy(omega_RN_B, configData->attGuidanceOutBuffer.omega_RN_B);
-
+        v3Scale(configData->sunAxisSpinRate / sNorm, sunInBuffer.vehSunPntBdy, guidOutBuffer->omega_RN_B);
     } else {
-        /* no proper sun direction vector is available */
-        v3SetZero(configData->attGuidanceOutBuffer.sigma_BR);
-
-        /* specify a body-fixed constant search rotation rate */
-        v3Subtract(omega_BN_B, configData->omega_RN_B, configData->attGuidanceOutBuffer.omega_BR_B);
-        v3Copy(configData->omega_RN_B, configData->attGuidanceOutBuffer.omega_RN_B);
+        /* Search at the configured body-fixed rate. */
+        v3Copy(configData->omega_RN_B, guidOutBuffer->omega_RN_B);
     }
 
-    /* write the Guidance output message */
-    AttGuidMsg_C_write(&configData->attGuidanceOutBuffer, &configData->attGuidanceOutMsg, moduleID, callTime);
-
-    return;
+    v3Subtract(imuInBuffer.omega_BN_B, guidOutBuffer->omega_RN_B, guidOutBuffer->omega_BR_B);
+    AttGuidMsg_C_write(guidOutBuffer, &configData->attGuidanceOutMsg, moduleID, callTime);
 }
