@@ -577,8 +577,10 @@ TEST_P(VizInterfaceBroadcast, LateJoinAndIndependentRecording)
     craft.spacecraftName = "bus";
     craft.modelDictionaryKey = "3USat";
     craft.scStateInMsg.subscribeTo(&state);
+    craft.spacecraftSprite = "CIRCLE 0 0 255 255";
     craft.hasSpriteStyle = true;
-    craft.spriteStyle.size = 8; // [px]
+    craft.spriteStyle.size = 8;          // [-]
+    craft.spriteStyle.fillBlinkHz = 1.5; // [Hz]
     GenericStorage storage{};
     storage.label = "Battery";
     storage.units = "J";
@@ -661,6 +663,7 @@ TEST_P(VizInterfaceBroadcast, LateJoinAndIndependentRecording)
 
     viz.broadcastSettingsSendDelay = 3600; // [s]
     advance();
+    const auto telemetryStep = step;
     Frame telemetry;
     ASSERT_TRUE(receive(telemetry));
     EXPECT_FALSE(telemetry.has_settings());
@@ -678,13 +681,31 @@ TEST_P(VizInterfaceBroadcast, LateJoinAndIndependentRecording)
     date.year = 2050; // [year]
     epoch.write(&date, 0, (step + 1) * stepDuration);
     viz.broadcastSettingsSendDelay = 0; // [s]
-    craft.spriteStyle.size = 12;        // [px]
+    craft.spriteStyle.size = 12;        // [-]
     advance();
+    const auto styledStep = step;
     ASSERT_TRUE(receive(snapshot));
     ASSERT_EQ(snapshot.spacecraft_size(), 1);
     EXPECT_TRUE(snapshot.has_settings());
     EXPECT_EQ(snapshot.epoch().year(), date.year);
     EXPECT_EQ(snapshot.spacecraft(0).spritestyle().size(), 12);
+
+    // A plain replacement reaches all outputs once. The following broadcast
+    // setup must replay the replacement even though the recording stays sparse.
+    craft.hasSpriteStyle = false;
+    craft.spacecraftSprite = "CIRCLE 255 255 0 255";
+    const auto plainStep = step + 1;
+    Frame::SpriteStyle plain;
+    plain.set_fillcolor("\xff\xff\x00\xff", 4);
+    plain.set_edgecolor(std::string(4, '\0'));
+    for (int i = 0; i < 2; ++i) {
+        advance();
+        ASSERT_TRUE(receive(snapshot));
+        ASSERT_TRUE(snapshot.has_settings());
+        ASSERT_EQ(snapshot.spacecraft_size(), 1);
+        EXPECT_EQ(snapshot.spacecraft(0).spacecraftsprite(), "CIRCLE 0 0 255 255");
+        EXPECT_EQ(snapshot.spacecraft(0).spritestyle().SerializeAsString(), plain.SerializeAsString());
+    }
     viz.closeConnection();
     if (!viz.saveFile) {
         return;
@@ -711,7 +732,7 @@ TEST_P(VizInterfaceBroadcast, LateJoinAndIndependentRecording)
         ASSERT_EQ(saved.spacecraft_size(), 1);
         EXPECT_EQ(saved.has_settings(), i == 1);
         EXPECT_FALSE(saved.requiressetup());
-        EXPECT_EQ(saved.has_epoch(), i == 1 || i == step);
+        EXPECT_EQ(saved.has_epoch(), i == 1 || i == styledStep);
         if (peer) {
             EXPECT_EQ(peer->scenes[i - 1], bytes);
         }
@@ -723,20 +744,23 @@ TEST_P(VizInterfaceBroadcast, LateJoinAndIndependentRecording)
         }
         EXPECT_EQ(saved.vizeventdialogs_size(), i == 1 ? 1 : 0);
         const auto& sc = saved.spacecraft(0);
-        EXPECT_EQ(sc.has_spritestyle(), i == 1 || i == step);
+        EXPECT_EQ(sc.has_spritestyle(), i == 1 || i == styledStep || i == plainStep);
         EXPECT_EQ(sc.modeldictionarykey().empty(), i != 1);
         ASSERT_EQ(sc.storagedevices_size(), 1);
         EXPECT_EQ(sc.storagedevices(0).units().empty(), i != 1);
         if (i > 2) {
             EXPECT_EQ(sc.storagedevices(0).currentvalue(), i);
         }
-        if (i == step - 1) {
+        if (i == telemetryStep) {
             telemetry.clear_requiressetup();
             EXPECT_EQ(bytes, telemetry.SerializeAsString());
         }
-        if (i == step) {
+        if (i == styledStep) {
             EXPECT_EQ(saved.epoch().year(), date.year);
             EXPECT_EQ(sc.spritestyle().size(), 12);
+        }
+        if (i == plainStep) {
+            EXPECT_EQ(sc.spritestyle().SerializeAsString(), plain.SerializeAsString());
         }
     }
     EXPECT_EQ(stream.CurrentPosition(), recording.size());
@@ -935,6 +959,9 @@ TEST(VizInterfaceMessages, HeadlessRecording)
         auto& craft = viz.scData.emplace_back();
         craft.scStateInMsg.subscribeTo(&state);
         craft.modelDictionaryKey = "3USat";
+        craft.spacecraftSprite = "CIRCLE";
+        craft.hasSpriteStyle = true;
+        craft.spriteStyle.size = 8; // [-]
         Message<EpochMsgPayload> epoch;
         viz.epochInMsg.subscribeTo(&epoch);
         VizEventDialog dialog;
@@ -955,6 +982,8 @@ TEST(VizInterfaceMessages, HeadlessRecording)
                     epoch.write(&date, 0, step * stepDuration);
                     viz.settings.dataFresh = true;
                     viz.vizEventDialogs.push_back(&dialog);
+                    craft.hasSpriteStyle = false;
+                    craft.spacecraftSprite = "CIRCLE 255 255 0";
                 }
                 viz.UpdateState(step * stepDuration);
             }
@@ -995,6 +1024,9 @@ TEST(VizInterfaceMessages, HeadlessRecording)
                 EXPECT_TRUE(scene.has_settings());
                 ASSERT_EQ(scene.spacecraft_size(), 1);
                 EXPECT_EQ(scene.spacecraft(0).modeldictionarykey(), "3USat");
+                EXPECT_EQ(scene.spacecraft(0).spacecraftsprite(), "CIRCLE");
+                EXPECT_EQ(scene.spacecraft(0).spritestyle().fillcolor(), std::string("\xff\xff\x00\xff", 4));
+                EXPECT_EQ(scene.spacecraft(0).spritestyle().size(), 0);
                 ASSERT_EQ(scene.vizeventdialogs_size(), 1);
                 EXPECT_EQ(scene.vizeventdialogs(0).displaystring(), "Ready");
             } else if (step <= 11 || step == 30) {

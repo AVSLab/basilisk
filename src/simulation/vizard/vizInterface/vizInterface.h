@@ -136,6 +136,7 @@ class VizInterface : public SysModel
     void openRecording();
     void validateSceneInputs();
     void addSceneSetup(vizProtobufferMessage::VizMessage& frame);
+    void writeSpriteUpdate(size_t index, vizProtobufferMessage::VizMessage::Spacecraft& output, bool snapshot);
     void rememberBroadcastOverlays(const vizProtobufferMessage::VizMessage& frame);
     void broadcast(const char* topic, const std::string& data);
     void exchangeFrame(const std::string& data, uint64_t currentSimNanos);
@@ -149,6 +150,13 @@ class VizInterface : public SysModel
     std::vector<SpicePlanetStateMsgPayload> spiceMessage;  //!< Spice message copies
     std::ofstream outputStream;                            //!< Output file stream owned by this module
     std::optional<Clock::time_point> lastSettingsSendTime; //!< Empty until this run sends its first setup.
+    // Vizard compares the entire legacy sprite string when validating a live setup.
+    struct SpriteState
+    {
+        std::string initial;
+        std::optional<std::string> lastPlain;
+    };
+    std::vector<SpriteState> spriteStates;
     // Latest persistent overlays for subscribers joining an active broadcast.
     std::map<std::string, vizProtobufferMessage::VizMessage::Location> broadcastLocations;
     std::map<int32_t, vizProtobufferMessage::VizMessage::QuadMap> broadcastMaps;

@@ -27,6 +27,7 @@
 #include <iterator>
 #include <limits>
 #include <memory>
+#include <sstream>
 #include <string>
 #include <string_view>
 
@@ -70,6 +71,35 @@ bool sameStyle(const VizSpriteStyleMsgPayload& a, const VizSpriteStyleMsgPayload
     return a.size == b.size && a.edgeWidth == b.edgeWidth && a.fillBlinkHz == b.fillBlinkHz &&
            a.edgeBlinkHz == b.edgeBlinkHz && std::equal(std::begin(a.fillColor), std::end(a.fillColor), b.fillColor) &&
            std::equal(std::begin(a.edgeColor), std::end(a.edgeColor), b.edgeColor);
+}
+
+/*! @brief Convert a legacy sprite string to a steady fill at the fleet size.
+ *  @param sprite Shape with optional RGB or RGBA channels.
+ *  @param logger Logger for invalid channel lists.
+ *  @return A complete replacement appearance with no outline or blinking.
+ */
+VizSpriteStyleMsgPayload plainSpriteStyle(const std::string& sprite, BSKLogger& logger)
+{
+    VizSpriteStyleMsgPayload style{};
+    std::fill_n(style.fillColor, 4, 255);
+    std::istringstream input(sprite);
+    std::string shape;
+    input >> shape;
+    size_t count = 0;
+    while (input >> std::ws && !input.eof()) {
+        if (count == std::size(style.fillColor) || !(input >> style.fillColor[count])) {
+            logger.bskError("vizInterface: Invalid sprite color in '%s'. Expected RGB or RGBA.", sprite.c_str());
+        }
+        ++count;
+    }
+    if (count == 1 || count == 2) {
+        logger.bskError("vizInterface: Incomplete sprite color in '%s'. Expected RGB or RGBA.", sprite.c_str());
+    }
+    // Only legacy strings treat zero alpha as opaque. Style messages preserve zero alpha.
+    if (style.fillColor[3] == 0) {
+        style.fillColor[3] = 255;
+    }
+    return style;
 }
 
 template<typename Channels>
@@ -568,6 +598,8 @@ try {
         bskLogger.bskError("vizInterface: register each camera using addCamMsgToModule.");
     }
 
+    this->spriteStates.clear();
+    this->spriteStates.reserve(this->scData.size());
     std::vector<VizSpacecraftData>::iterator scIt;
     for (scIt = this->scData.begin(); scIt != this->scData.end(); scIt++) {
         scIt->spriteStyleSent = false;
@@ -883,6 +915,45 @@ void VizInterface::validateSceneInputs()
     }
 }
 
+/*! @brief Send changed styles and complete snapshots for headless camera exposures.
+ *  @param index Spacecraft index in the current scene.
+ *  @param output Outgoing spacecraft sample.
+ *  @param snapshot Include an unchanged style when the viewer may have skipped samples.
+ */
+void VizInterface::writeSpriteUpdate(size_t index, vizProtobufferMessage::VizMessage::Spacecraft& output, bool snapshot)
+{
+    auto& craft = this->scData[index];
+    const auto& sprite = craft.spacecraftSprite;
+    if (index == this->spriteStates.size()) {
+        // The first transmitted frame can include edits made after Reset.
+        this->spriteStates.push_back({ sprite, std::nullopt });
+    }
+    auto& state = this->spriteStates[index];
+    const bool dynamic = craft.spriteStyleInMsg.isLinked() && craft.spriteStyleInMsg.isWritten();
+    VizSpriteStyleMsgPayload style{};
+    if (dynamic || craft.hasSpriteStyle) {
+        state.lastPlain.reset();
+        style = dynamic ? craft.spriteStyleInMsg() : craft.spriteStyle;
+    } else if (!craft.spriteStyleSent && sprite == state.initial) {
+        return; // Unchanged legacy sprites never need a style payload.
+    } else if (state.lastPlain == sprite) {
+        if (!snapshot) {
+            return;
+        }
+        style = craft.lastSpriteStyle;
+    } else {
+        // Missing styles inherit in Vizard. Replace a previous style with a
+        // steady fill and remember it for subsequent setups and late joins.
+        style = plainSpriteStyle(sprite, this->bskLogger);
+        state.lastPlain = sprite;
+    }
+    if (!craft.spriteStyleSent || snapshot || !sameStyle(style, craft.lastSpriteStyle)) {
+        writeSpriteStyle(*output.mutable_spritestyle(), style, this->bskLogger);
+        craft.lastSpriteStyle = style;
+        craft.spriteStyleSent = true;
+    }
+}
+
 // Ordinary frames keep all device slots and readings. Complete only setup frames.
 void VizInterface::addSceneSetup(vizProtobufferMessage::VizMessage& frame)
 {
@@ -890,7 +961,7 @@ void VizInterface::addSceneSetup(vizProtobufferMessage::VizMessage& frame)
         const auto& craft = this->scData[iCraft];
         auto* scp = frame.mutable_spacecraft(static_cast<int>(iCraft));
         scp->set_parentspacecraftname(craft.parentSpacecraftName);
-        scp->set_spacecraftsprite(craft.spacecraftSprite);
+        scp->set_spacecraftsprite(this->spriteStates.at(iCraft).initial);
         scp->set_modeldictionarykey(craft.modelDictionaryKey);
         scp->set_logotexture(craft.logoTexture);
 
@@ -1532,8 +1603,8 @@ try {
     }
     this->quadMaps.clear(); // QuadMaps should only send to Vizard once
 
-    std::vector<VizSpacecraftData>::iterator scIt;
-    for (scIt = scData.begin(); scIt != scData.end(); scIt++) {
+    for (size_t iCraft = 0; iCraft < scData.size(); ++iCraft) {
+        auto* scIt = &scData[iCraft];
         vizProtobufferMessage::VizMessage::Spacecraft* scp = message->add_spacecraft();
         scp->set_spacecraftname(scIt->spacecraftName);
         for (int i = 0; i < 3; i++) {
@@ -1582,15 +1653,7 @@ try {
 
         // Headless camera exposures can skip intervening recorded frames.
         const bool snapshot = this->noDisplay && sendScene;
-        const bool dynamic = scIt->spriteStyleInMsg.isLinked() && scIt->spriteStyleInMsg.isWritten();
-        if (dynamic || scIt->hasSpriteStyle) {
-            const auto& style = dynamic ? scIt->spriteStyleInMsg() : scIt->spriteStyle;
-            if (!scIt->spriteStyleSent || snapshot || !sameStyle(style, scIt->lastSpriteStyle)) {
-                writeSpriteStyle(*scp->mutable_spritestyle(), style, this->bskLogger);
-                scIt->lastSpriteStyle = style;
-                scIt->spriteStyleSent = true;
-            }
-        }
+        this->writeSpriteUpdate(iCraft, *scp, snapshot);
 
         // An explicit zero after an active outline clears it. Keep legacy frames unchanged.
         const bool updated = scIt->modelOutlineInMsg.isLinked() && scIt->modelOutlineInMsg.isWritten();

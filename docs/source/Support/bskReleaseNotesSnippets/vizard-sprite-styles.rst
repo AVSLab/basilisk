@@ -1,1 +1,2 @@
 - Added :ref:`dynamic spacecraft sprite styles <vizardSpriteStyles>` with adjustable sizes, outlines and blinking for Vizard 2.5 and a :ref:`target observation example <scenarioSpriteObservation>`.
+- Assigning a :ref:`plain spacecraft sprite <vizardPlainSprite>` of the same shape now clears the previous outline, blinking and custom size in recordings and live streams. This Basilisk fix works with the Vizard 2.5.0-b8 player.
