@@ -591,12 +591,37 @@ def test_partial_eclipse_disk_overlap(planet_position, expected, perturbation):
     position = np.asarray(planet_position)
     if perturbation:
         position = np.nextafter(position, np.copysign(np.inf, perturbation))
+    actual = _disk_illumination(sun_position, position.tolist())
+    assert 0.0 <= actual <= 1.0
+    assert actual == pytest.approx(expected, rel=0.0, abs=min(5e-13, 0.01 * expected))
+
+
+def test_eclipse_internal_contact():
+    """A common tangent along +x gives exact internal contact at y = 1e6 m."""
+    sun = [155000000000.0, 695000000.0, 0.0]  # [m]
+    radius = 1.0e6  # [m]
+    for y in [np.nextafter(radius, 0.0), radius]:
+        assert _disk_illumination(sun, [1400000.0, y, 0.0]) == 0.0
+
+
+def test_eclipse_crescent_transition():
+    """Illumination must not drop as the crescent clears the roundoff guard."""
+    sun = [155000000000.0, 695000000.0, 0.0]  # [m]
+    # Sample both sides without assuming which input first clears the guard.
+    offsets = [0.0, 1.0e-8, 1.23e-8, 1.25e-8, 1.5e-8, 0.001]  # [m]
+    values = [_disk_illumination(sun, [1400000.0, 1.0e6 + dy, 0.0]) for dy in offsets]
+    assert np.all(np.diff(values) >= 0.0)
+    # Disk intersection evaluated at 90 digits for the final binary64 position.
+    assert values[-1] == pytest.approx(3.8301167607553485e-11, rel=0.01, abs=0.0)
+
+
+def _disk_illumination(sun_position, planet_position):
     sun_payload = messaging.SpicePlanetStateMsgPayload()
     sun_payload.PositionVector = sun_position
     sun_msg = messaging.SpicePlanetStateMsg().write(sun_payload)
     planet_payload = messaging.SpicePlanetStateMsgPayload()
     planet_payload.PlanetName = "custom"
-    planet_payload.PositionVector = position.tolist()
+    planet_payload.PositionVector = planet_position
     planet_msg = messaging.SpicePlanetStateMsg().write(planet_payload)
     spacecraft_msg = messaging.SCStatesMsg().write(messaging.SCStatesMsgPayload())
 
@@ -611,9 +636,7 @@ def test_partial_eclipse_disk_overlap(planet_position, expected, perturbation):
     module.UpdateState(0)
     recorder.UpdateState(0)
 
-    actual = recorder.illuminationFactor[-1]
-    assert 0.0 <= actual <= 1.0
-    assert actual == pytest.approx(expected, rel=0.0, abs=min(5e-13, 0.01 * expected))
+    return recorder.illuminationFactor[-1]
 
 
 def test_shadow_vs_illumination_alias_and_deprecation_behavior():

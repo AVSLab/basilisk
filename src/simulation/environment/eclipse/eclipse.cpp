@@ -281,7 +281,7 @@ double Eclipse::computePercentIllumination(double planetRadius, Eigen::Vector3d 
         }
         // Add two segment areas without subtracting large sector/triangle terms.
         area = small * small * circularSegmentFactor(smallAngle) + large * large * circularSegmentFactor(largeAngle);
-        illuminationFraction = 1 - area / (M_PI * a * a);
+        illuminationFraction = 1 - area / (a * a * M_PI);
     }
     return std::clamp(illuminationFraction, 0.0, 1.0);
 }
