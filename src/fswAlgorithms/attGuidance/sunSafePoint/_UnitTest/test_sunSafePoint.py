@@ -38,6 +38,7 @@ path = os.path.dirname(os.path.abspath(filename))
 
 
 # Import all of the modules that we are going to be called in this simulation
+from Basilisk.utilities import RigidBodyKinematics as rbk
 from Basilisk.utilities import SimulationBaseClass
 from Basilisk.utilities import unitTestSupport                  # general support file with common unit test functions
 from Basilisk.fswAlgorithms import sunSafePoint                   # import the module that is to be tested
@@ -338,8 +339,10 @@ def test_minimum_magnitude(minimum, vector, tracking):
     output = _run_guidance(command, vector, minimum, spin_rate)
 
     if tracking:
-        expected_rate = spin_rate * np.array(vector) / np.linalg.norm(vector)
-        assert np.linalg.norm(output.sigma_BR) > 0.0
+        sun_direction = np.array(vector) / np.linalg.norm(vector)
+        rotated_command = rbk.MRP2C(output.sigma_BR) @ command
+        np.testing.assert_allclose(rotated_command, sun_direction, rtol=0, atol=1e-12)
+        expected_rate = spin_rate * sun_direction
     else:
         expected_rate = _SEARCH_RATE
         np.testing.assert_array_equal(output.sigma_BR, np.zeros(3))
