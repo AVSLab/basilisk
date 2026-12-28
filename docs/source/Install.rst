@@ -75,6 +75,8 @@ versions.
    This requires a C++ compiler toolchain and standard build tools
    to be installed on your system.
 
+.. _bskInstall-nightly:
+
 Nightly Builds
 --------------
 

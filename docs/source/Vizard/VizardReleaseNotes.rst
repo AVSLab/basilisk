@@ -4,6 +4,29 @@
 Release Notes
 =============
 
+.. _vizard250b8:
+
+.. warning::
+
+   Use **Vizard 2.5.0-b8 or later** for recordings and live streams that use
+   :ref:`compact frames <vizardSetupFrames>`. Vizard 2.4, including 2.4.1,
+   may combine separate thruster groups or lose storage labels after the
+   first frame.
+
+Version 2.5.0-b8 (public beta)
+------------------------------
+
+The first public beta of Vizard 2.5 lets you pick a spacecraft in a
+crowded scene, show just its orbit and watch its status change during
+playback.
+
+**To open an existing recording**, :ref:`download the beta <vizardDownload>`
+and select the ``.bin`` file on the **Playback** tab. You do not need to
+install Basilisk or convert the recording.
+
+For the new scripting options and examples, use the latest code from
+Basilisk's ``develop`` branch or :ref:`install the nightly wheels <bskInstall-nightly>`.
+
 .. sidebar:: In Progress Features
 
     .. image:: /_images/static/basiliskVizardLogo.png
@@ -17,40 +40,6 @@ Release Notes
     - Visualize aerobraking maneuvers
     - Continue to refine and improve the interactive information panels
     - Save streamed data to file to avoid unbounded memory usage when viewing live data
-
-
-.. _vizard250b8:
-
-Version 2.5.0-b8 (public beta)
-------------------------------
-
-The first public beta of Vizard 2.5 lets you pick a spacecraft in a
-crowded scene, show just its orbit and watch its status change during
-playback.
-
-**To open an existing recording**, :ref:`download the beta <vizardDownload>`
-and select the ``.bin`` file on the **Playback** tab. You do not need to
-install Basilisk or convert the recording.
-
-**To use the new scripting options and examples**, use the Basilisk tag
-``support/vizard-2.5.0-b8``. It pins the code tested with this beta.
-The ``feature/vizard_2_5_0`` branch will continue to change as development
-proceeds. In a Basilisk clone with ``AVSLab/basilisk`` as ``origin``, run
-
-.. code-block:: bash
-
-   git fetch origin tag support/vizard-2.5.0-b8
-   git switch --detach support/vizard-2.5.0-b8
-
-Then :ref:`build Basilisk from source <bskInstall-build>` with
-:ref:`vizInterface` enabled (the default).
-
-**Try the orbit controls.** In :ref:`scenarioOrbitLineVisibility`,
-uncomment ``saveFile=__file__,`` and run the example. Open
-``examples/_VizFiles/scenarioOrbitLineVisibility_UnityViz.bin`` in Vizard.
-Drag the time slider past 15 minutes to see the two imaging satellites
-swap line types. Hover over one of the 100 gray markers to see its name,
-then right-click it and choose **Osculating orbit > Show**.
 
 Desktop controls
 ~~~~~~~~~~~~~~~~
@@ -145,10 +134,8 @@ Recordings and live streams
   samples it buffered while waiting. If you also record the broadcast,
   the file omits those periodic copies.
 
-**Compatibility.** Use Vizard 2.5 or later for compact files and streams.
-Vizard 2.4 can group thrusters incorrectly or lose storage labels. The
-beta uses :ref:`Unity 6.3 LTS <vizardUnityEditor>` and requires macOS 12
-(Monterey) or later on a Mac.
+**System requirements.** The beta uses :ref:`Unity 6.3 LTS <vizardUnityEditor>`.
+On a Mac, it requires macOS 12 (Monterey) or later.
 
 .. note::
 
