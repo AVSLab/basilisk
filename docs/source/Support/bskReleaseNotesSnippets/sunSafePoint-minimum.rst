@@ -1,1 +1,1 @@
-- Updated :ref:`sunSafePoint` to track at a positive ``minUnitMag`` boundary and keep a zero vector in search mode.
+- :ref:`sunSafePoint <sunSafePoint>` now tracks when the Sun vector magnitude equals a positive ``minUnitMag``. It also reports a 180-degree pointing error for opposite directions even when ``smallAngle`` is zero.
