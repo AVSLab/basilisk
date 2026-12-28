@@ -94,7 +94,6 @@ void Reset_sunSafePoint(sunSafePointConfig* configData, uint64_t callTime, int64
 void Update_sunSafePoint(sunSafePointConfig* configData, uint64_t callTime, int64_t moduleID)
 {
     NavAttMsgPayload navMsg;
-    double ctSNormalized;
     double sNorm;         /*!< --- Norm of measured direction vector */
     double e_hat[3];      /*!< --- Eigen Axis */
     double omega_BN_B[3]; /*!< r/s inertial body angular velocity vector in B frame components */
@@ -109,35 +108,25 @@ void Update_sunSafePoint(sunSafePointConfig* configData, uint64_t callTime, int6
 
     v3Copy(localImuDataInBuffer.omega_BN_B, omega_BN_B);
 
-    /*! - Compute the current error vector if it is valid*/
+    /* The minimum is inclusive, but a zero vector has no direction. */
     sNorm = v3Norm(navMsg.vehSunPntBdy);
-    /* Round each square before summation so contraction cannot change visibility. */
-    const double* v = navMsg.vehSunPntBdy;
-    volatile double xx = v[0] * v[0];
-    volatile double yy = v[1] * v[1];
-    volatile double zz = v[2] * v[2];
-    const double magnitude = sqrt(xx + yy + zz);
-    if (magnitude > 0.0 && magnitude >= configData->minUnitMag) {
-        /* a good sun direction vector is available */
-        ctSNormalized = v3Dot(configData->sHatBdyCmd, navMsg.vehSunPntBdy) / sNorm;
-        ctSNormalized = fabs(ctSNormalized) > 1.0 ? ctSNormalized / fabs(ctSNormalized) : ctSNormalized;
-        configData->sunAngleErr = safeAcos(ctSNormalized);
+    if (isfinite(sNorm) && sNorm > 0.0 && sNorm >= configData->minUnitMag) {
+        /* The cross and dot products share the same scale, even for a non-unit Sun vector. */
+        v3Cross(navMsg.vehSunPntBdy, configData->sHatBdyCmd, e_hat);
+        const double axisNorm = v3Norm(e_hat);
+        configData->sunAngleErr = atan2(axisNorm, v3Dot(navMsg.vehSunPntBdy, configData->sHatBdyCmd));
 
-        /*
-            Compute the heading error relative to the sun direction vector
-         */
-        if (configData->sunAngleErr < configData->smallAngle) {
+        const double smallAngle = fmax(0.0, configData->smallAngle);
+        if (configData->sunAngleErr <= smallAngle) {
             /* sun heading and desired body axis are essentially aligned.  Set attitude error to zero. */
             v3SetZero(configData->attGuidanceOutBuffer.sigma_BR);
         } else {
-            if (M_PI - configData->sunAngleErr < configData->smallAngle) {
-                /* the commanded body vector nearly is opposite the sun heading */
-                v3Copy(configData->eHat180_B, e_hat);
+            if (M_PI - configData->sunAngleErr <= smallAngle) {
+                /* Opposite directions have no unique rotation axis. */
+                v3Copy(configData->eHat180_B, configData->sunMnvrVec);
             } else {
-                /* normal case where sun and commanded body vectors are not aligned */
-                v3Cross(navMsg.vehSunPntBdy, configData->sHatBdyCmd, e_hat);
+                v3Scale(1.0 / axisNorm, e_hat, configData->sunMnvrVec);
             }
-            v3Normalize(e_hat, configData->sunMnvrVec);
             v3Scale(
                 tan(configData->sunAngleErr * 0.25), configData->sunMnvrVec, configData->attGuidanceOutBuffer.sigma_BR);
             MRPswitch(configData->attGuidanceOutBuffer.sigma_BR, 1.0, configData->attGuidanceOutBuffer.sigma_BR);
