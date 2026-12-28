@@ -1175,7 +1175,10 @@ The following call sets the initial outline on the named spacecraft.
 
     vizSupport.createCustomModel(
         viz, modelPath="./Aura_27.obj", simBodiesToModify=[target.ModelTag],
-        outlineColor="orange", outlineWidth=2, outlineBlinkHz=1.0)
+        outlineColor="orange",
+        outlineWidth=2,  # [px]
+        outlineBlinkHz=1.0,  # [Hz]
+    )
 
 Widths are measured outward in display-scaled pixels from 0 to 8. Start
 with 2. A width of 0 turns the outline off. A blink rate of 1 Hz gives
@@ -1197,7 +1200,11 @@ Each write replaces the previous outline, including one set by ``createCustomMod
         modelOutlineInMsgList=[None, alert.addSubscriber()])
 
     # When a target is detected
-    alert.write(vizSupport.modelOutline("orange", width=4, blinkHz=1.0))
+    alert.write(vizSupport.modelOutline(
+        "orange",
+        width=4,  # [px]
+        blinkHz=1.0,  # [Hz]
+    ))
 
     # At a later simulation step, when the alert ends
     alert.write(vizSupport.modelOutline())
@@ -1334,8 +1341,11 @@ and the two green stars are size 6.
 
 .. code-block:: python
 
-    marker = vizSupport.setSprite("CIRCLE", color="dodgerblue", size=10,
-                                  edgeColor="orange", edgeWidth=2, edgeBlinkHz=1.0)
+    marker = vizSupport.setSprite(
+        "CIRCLE", color="dodgerblue", size=10, edgeColor="orange",
+        edgeWidth=2,  # [px]
+        edgeBlinkHz=1.0,  # [Hz]
+    )
     viz = vizSupport.enableUnityVisualization(
         scSim, simTaskName, [scObject, scObject2, scObject3],
         spriteList=[None, marker, None])
@@ -1385,6 +1395,27 @@ style to return to the fleet size. Between writes the last style stays active.
 With multiple spacecraft, use a list of subscribers and ``None`` entries just
 as for ``spriteList``. Vizard restores the appropriate appearance when seeking
 or restarting. Older players use the initial shape and fill.
+
+.. _vizardPlainSprite:
+
+**Returning to a plain sprite**
+
+To turn the blue circle in the size example into a steady yellow circle
+at the fleet size, assign a plain sprite between simulation steps. Keep
+the same shape for the entire run.
+
+.. code-block:: python
+
+    viz.scData[1].spacecraftSprite = vizSupport.setSprite("CIRCLE", "yellow")
+
+The next sample clears the outline, blinking and custom size. This
+requires a Basilisk build with the sprite reset fix added after the
+``support/vizard-2.5.0-b8`` tag. It works with the Vizard 2.5.0-b8 player.
+
+A connected ``VizSpriteStyleMsg`` takes precedence after its first write.
+If you use the ``status`` message from the previous example, call
+``status.write(vizSupport.spriteStyle("yellow"))`` instead. This also
+works with the tagged Basilisk code.
 
 **Changing size in Vizard**
 

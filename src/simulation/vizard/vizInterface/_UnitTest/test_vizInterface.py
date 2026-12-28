@@ -735,8 +735,11 @@ def test_model_outline_updates(tmp_path, monkeypatch):
         if name == "Target":
             craft.modelOutlineInMsg = updates.addSubscriber()
         viz.scData.push_back(craft)
-    vizSupport.createCustomModel(viz, "CUBE", simBodiesToModify=["Target"], outlineColor="red",
-                                 outlineWidth=4, outlineBlinkHz=1.5)
+    vizSupport.createCustomModel(
+        viz, "CUBE", simBodiesToModify=["Target"], outlineColor="red",
+        outlineWidth=4,  # [px]
+        outlineBlinkHz=1.5,  # [Hz]
+    )
     viz.Reset(0)
     step = macros.sec2nano(1.0)  # [ns]
     viz.UpdateState(step)
@@ -826,7 +829,10 @@ def test_sprite_settings(shape, tmp_path):
     assert type(legacy) is str and legacy == shape + " 0 0 255 255"
     assert vizSupport.setSprite(shape, [0, 0, 255]) == shape + " 0 0 255"
     styled = vizSupport.setSprite(
-        shape, [1, 2, 3, 0], edgeColor="orange", edgeWidth=2.5, fillBlinkHz=0.75, edgeBlinkHz=1.5
+        shape, [1, 2, 3, 0], edgeColor="orange",
+        edgeWidth=2.5,  # [px]
+        fillBlinkHz=0.75,  # [Hz]
+        edgeBlinkHz=1.5,  # [Hz]
     )
     viz.settings.defaultSpacecraftSprite = styled
     assert viz.settings.hasSpriteStyle
@@ -977,6 +983,99 @@ def test_always_show_as_sprite(tmp_path):
         assert ("alwaysShowAsSprite" in {field.name for field, _ in sc.ListFields()}) == sc.alwaysShowAsSprite
 
 
+@pytest.mark.parametrize("plain, fill", [
+    (vizSupport.setSprite("CIRCLE", "blue"), [0, 0, 255, 255]),
+    (vizSupport.setSprite("CIRCLE", "yellow"), [255, 255, 0, 255]),
+    ("CIRCLE", [255, 255, 255, 255]),
+    ("CIRCLE 10 20 30", [10, 20, 30, 255]),
+    ("CIRCLE 10 20 30 0", [10, 20, 30, 255]),
+    ("CIRCLE 10 20 30 40", [10, 20, 30, 40]),
+])
+def test_plain_sprite_replaces_style(tmp_path, plain, fill):
+    """Replace a style once, repeat the replacement on setup and clear it on reset.
+
+    :param tmp_path: Private recording directory.
+    :param plain: Legacy sprite string assigned after the first sample.
+    :param fill: Expected RGBA channels using Vizard's legacy alpha convention.
+    """
+    state = messaging.SCStatesMsg().write(messaging.SCStatesMsgPayload())
+    craft = vizInterface.VizSpacecraftData()
+    craft.scStateInMsg.subscribeTo(state)
+    styled = vizSupport.setSprite(
+        "CIRCLE", "blue", size=10, edgeColor="red",
+        fillBlinkHz=0.75,  # [Hz]
+        edgeBlinkHz=1.5,  # [Hz]
+    )
+    craft.spacecraftSprite = styled
+    viz = vizInterface.VizInterface()
+    viz.scData.push_back(craft)
+    other = vizInterface.VizSpacecraftData()
+    other.spacecraftName = "Other"
+    other.scStateInMsg.subscribeTo(state)
+    other.spacecraftSprite = "STAR"
+    viz.scData.push_back(other)
+    viz.saveFile = True
+    output = tmp_path / "transition.bin"
+    viz.protoFilename = str(output)
+    step = macros.sec2nano(1.0)  # [ns]
+    viz.Reset(0)
+    viz.UpdateState(step)
+    viz.scData[0].spacecraftSprite = plain
+    assert not viz.scData[0].hasSpriteStyle
+    viz.settings.dataFresh = True
+    viz.UpdateState(2 * step)
+    viz.UpdateState(3 * step)
+    viz.settings.dataFresh = True
+    viz.UpdateState(4 * step)
+    viz.scData[0].spacecraftSprite = styled
+    viz.UpdateState(5 * step)
+    viz.scData[0].spacecraftSprite = plain
+    viz.UpdateState(6 * step)
+    restarted = tmp_path / "restarted.bin"
+    viz.protoFilename = str(restarted)
+    viz.Reset(0)
+    viz.UpdateState(step)
+    del viz
+
+    frames = read_protobuf_messages(output)
+    assert all(not frame.spacecraft[1].HasField("spriteStyle") for frame in frames)
+    assert frames[3].spacecraft[1].spacecraftSprite == "STAR"
+    samples = [frame.spacecraft[0] for frame in frames]
+    # Vizard b8 compares the entire initial sprite string on subsequent live setups.
+    assert [s.spacecraftSprite for s in samples] == [styled, styled, "", styled, "", ""]
+    expected = vizMessage_pb2.VizMessage.SpriteStyle(fillColor=bytes(fill), edgeColor=bytes(4))
+    assert samples[1].spriteStyle == samples[3].spriteStyle == samples[5].spriteStyle == expected
+    assert not samples[2].HasField("spriteStyle")
+    assert samples[4].spriteStyle == samples[0].spriteStyle
+    assert samples[4].spriteStyle.size == 10
+    first = read_protobuf_messages(restarted)[0].spacecraft[0]
+    assert first.spacecraftSprite == plain
+    assert not first.HasField("spriteStyle")
+
+
+@pytest.mark.parametrize("channels", ["12 34", "red", "0 1 2 3 4", "256 0 0"])
+def test_invalid_plain_sprite_color(tmp_path, channels):
+    """Reject malformed color channels when replacing a style from a raw string.
+
+    :param tmp_path: Private recording directory.
+    :param channels: Invalid RGB or RGBA values following the sprite shape.
+    """
+    state = messaging.SCStatesMsg().write(messaging.SCStatesMsgPayload())
+    craft = vizInterface.VizSpacecraftData()
+    craft.scStateInMsg.subscribeTo(state)
+    craft.spacecraftSprite = vizSupport.setSprite("STAR", size=10)
+    viz = vizInterface.VizInterface()
+    viz.scData.push_back(craft)
+    viz.saveFile = True
+    viz.protoFilename = str(tmp_path / "bad-color.bin")
+    step = macros.sec2nano(1.0)  # [ns]
+    viz.Reset(0)
+    viz.UpdateState(step)
+    viz.scData[0].spacecraftSprite = "STAR " + channels
+    with pytest.raises(bskLogging.BasiliskError, match="RGBA"):
+        viz.UpdateState(2 * step)
+
+
 def test_sprite_style_updates_and_setup(tmp_path):
     """Send a complete snapshot at setup and only changed styles between setups.
 
@@ -999,6 +1098,8 @@ def test_sprite_style_updates_and_setup(tmp_path):
     for index in (2, 3):
         updates.write(vizSupport.spriteStyle("red", size=20), index * step)
         viz.UpdateState(index * step)
+    # A written style message takes precedence over a new plain configuration.
+    viz.scData[0].spacecraftSprite = vizSupport.setSprite("CIRCLE", "yellow")
     viz.settings.dataFresh = True  # The next setup must work for a late subscriber.
     viz.UpdateState(4 * step)
     updates.write(vizSupport.spriteStyle("red"), 5 * step)
