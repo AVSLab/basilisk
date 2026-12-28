@@ -4,9 +4,6 @@
 Release Notes
 =============
 
-.. Note::
-    Earth, Mars, and Venus HD Atmosphere materials depend on the PlanetShader Unity Asset and were moved to a remote addressable bundle in preparation for Vizard 2.4 release as open source code. You will need to download the Vizard_HD_Materials bundle for your platform and install it following the instructions for CustomModels.
-
 .. sidebar:: In Progress Features
 
     .. image:: /_images/static/basiliskVizardLogo.png
@@ -22,72 +19,145 @@ Release Notes
     - Save streamed data to file to avoid unbounded memory usage when viewing live data
 
 
-**Version 2.5.0 (public beta)**
+.. _vizard250b8:
 
-- Open :ref:`compact recordings <vizardSetupFrames>` from Basilisk 2.14 and
-  older recordings without conversion. When you join a broadcast, Vizard
-  uses the next setup to restore the scene for the first buffered samples.
+Version 2.5.0-b8 (public beta)
+------------------------------
 
-- Recorded and osculating :ref:`ground tracks <vizardGroundTracks>` and
-  their markers follow the shape of irregular bodies such as Bennu.
+The first public beta of Vizard 2.5 lets you pick a spacecraft in a
+crowded scene, show just its orbit and watch its status change during
+playback.
 
-- Vizard now opens directly on the :ref:`startup panel <vizardStartupPanel>`.
-  Switch between **Playback** and **Live** without losing your entries.
-  The panel stays at **100%** regardless of the interface size chosen for
-  the simulation.
+**To open an existing recording**, :ref:`download the beta <vizardDownload>`
+and select the ``.bin`` file on the **Playback** tab. You do not need to
+install Basilisk or convert the recording.
 
-- Keep :ref:`desktop menus and panels <vizardInterfaceSize>` readable when resizing
-  the window or switching displays. Choose a saved percentage in **File > Settings >
-  General > Interface** or use the keyboard shortcuts.
+**To use the new scripting options and examples**, use the Basilisk tag
+``support/vizard-2.5.0-b8``. It pins the code tested with this beta.
+The ``feature/vizard_2_5_0`` branch will continue to change as development
+proceeds. In a Basilisk clone with ``AVSLab/basilisk`` as ``origin``, run
 
-- In **File > Settings > General**, set :ref:`model sizes <vizardSizeMultipliers>`
-  relative to the factory size. Enter ``2.0`` to double a size or reset an
-  individual row to ``1.0``. Existing recordings and preferences retain their sizes.
+.. code-block:: bash
 
-- Keep selected spacecraft as :ref:`sprites at any zoom level <vizardAlwaysShowAsSprite>`
-  in the desktop viewer, even when the rest of the fleet uses 3D models.
+   git fetch origin tag support/vizard-2.5.0-b8
+   git switch --detach support/vizard-2.5.0-b8
 
-- Select :ref:`orbit lines and ground tracks <vizardLineVisibility>` separately
-  for each spacecraft. Change the selection during a simulation or right-click
-  a spacecraft in the desktop viewer to override it. On macOS, Control-click
-  also opens the menu. Hover over a small sprite to check its name before
-  selecting it.
+Then :ref:`build Basilisk from source <bskInstall-build>` with
+:ref:`vizInterface` enabled (the default).
 
-- The desktop main camera can now :ref:`follow a spacecraft's center of mass <vizardCenterOfMass>`
-  as its components move. Both the osculating orbit and actual trajectory follow the
-  center of mass when available. An optional marker shows its location relative to the body origin.
+**Try the orbit controls.** In :ref:`scenarioOrbitLineVisibility`,
+uncomment ``saveFile=__file__,`` and run the example. Open
+``examples/_VizFiles/scenarioOrbitLineVisibility_UnityViz.bin`` in Vizard.
+Drag the time slider past 15 minutes to see the two imaging satellites
+swap line types. Hover over one of the 100 gray markers to see its name,
+then right-click it and choose **Osculating orbit > Show**.
 
-- :ref:`Live labels <vizardDynamicLabels>` can highlight individual spacecraft,
-  stations and generic sensors. Show a changing status under a spacecraft name,
-  or right-click an object to pin its label during playback.
+Desktop controls
+~~~~~~~~~~~~~~~~
 
-- :ref:`Ellipsoids <vizardEllipsoids>` can now use flat colors that stay
-  independent of lighting. Choose lit or unlit rendering for each ellipsoid,
-  with or without a grid.
+- Vizard opens directly on the :ref:`startup panel <vizardStartupPanel>`.
+  Switch between **Playback** and **Live** without losing your file
+  selection or socket address.
+- :ref:`Menus and panels <vizardInterfaceSize>` keep their text size as
+  you resize the window and adapt to the display scale when you move
+  between monitors. Look under **More…** in narrow windows. Change the
+  saved size with keyboard shortcuts or in **File > Settings > General >
+  Interface**. The startup panel stays at **100%**.
+- Small sprites are easier to select. Hover to preview a name, then
+  right-click the sprite or model to open its menu. On macOS you can
+  also Control-click.
+- In **File > Settings > General > Model Size**, set :ref:`size factors
+  <vizardSizeMultipliers>` relative to the factory defaults. Enter
+  ``2.0`` to double a size or ``1.0`` to reset it. Existing recordings
+  and preferences retain their sizes.
 
-- :ref:`Station communication lines <vizardLocationLinks>` can show access or
-  active transfers for individual spacecraft. Color indicates downlink,
-  uplink or simultaneous traffic at the named station.
+Orbits, ground tracks and camera tracking
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-- :ref:`3D spacecraft outlines <vizardModelOutlines>` can highlight built-in and
-  imported models. Set the color, width and blink rate from Basilisk or follow
-  the spacecraft's sprite edge as the view changes.
+- Choose the :ref:`lines for each spacecraft <vizardLineVisibility>`
+  independently. Show or hide the osculating orbit, true trajectory
+  and either ground track. Your menu choices survive time jumps.
+  Choose **Use script** to restore the selection at the current time.
+- Recorded and osculating :ref:`ground tracks <vizardGroundTracks>` and their
+  markers now follow the surface of irregular bodies. Install the
+  :ref:`Asteroids bundle <vizardDownload>` and try :ref:`scenarioAsteroidArrival` to
+  see the tracks follow Bennu's ridges.
+- Use **Cameras > Tracking Point** to follow the body origin or the
+  :ref:`center of mass <vizardCenterOfMass>`. When mass data is available,
+  both the orbit and the trajectory follow the center of mass regardless
+  of the camera choice. In :ref:`scenarioRoboticArm`, select **Body Origin (B)**
+  and turn on **Show CM Marker** to see the center of mass move as the
+  arm deploys.
 
-- :ref:`Spacecraft sprites <vizardSpriteStyles>` support independent fill and outline colors,
-  optional blinking and live appearance updates from Basilisk. Choose a display-scaled
-  size for the fleet or resize individual markers during a run.
+Spacecraft, labels and communications
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-- Vizard now uses :ref:`Unity 6.3 LTS <vizardUnityEditor>`. The macOS application
-  requires macOS 12 (Monterey) or later.
-- The default BSKSat model now features gold thermal blankets and more detailed solar panels.
-- Adaptive camera clipping improves shadow detail as you zoom between spacecraft and planetary views.
-- In heliocentric view, each spacecraft receives sunlight from its own direction to the Sun.
-  The :ref:`vizardHeliocentricShadowLimit` controls how many spacecraft show detailed self-shadows.
-- Reflective surfaces on built-in and imported spacecraft can show nearby planets and rings.
-  Adjust the detail with :ref:`vizardSpacecraftReflections`.
-- :ref:`vizardPlanetshine` simulates sunlight reflected onto spacecraft by nearby planets and moons.
-- Basilisk scripts can set the initial shadow limit, reflection quality and planet glow.
-  Changes made during playback take precedence.
+- Set ``alwaysShowAsSprite`` to keep selected spacecraft as
+  :ref:`markers at every zoom level <vizardAlwaysShowAsSprite>` while
+  other spacecraft appear as 3D models.
+- Change :ref:`sprite <vizardSpriteStyles>` size, fill, outline and
+  blinking during a simulation. :ref:`3D outlines <vizardModelOutlines>`
+  can match the sprite edge as you zoom in. Try :ref:`scenarioSpriteObservation`.
+- Show :ref:`live labels <vizardDynamicLabels>` for individual spacecraft,
+  locations and generic sensors. Pin a label from the right-click menu
+  or add changing status text below a spacecraft name. See
+  :ref:`scenarioDynamicLabels` for a fault alert and a battery reading.
+- Distinguish :ref:`station access from active data transfers
+  <vizardLocationLinks>` for each spacecraft. In :ref:`scenarioLocationLinks`,
+  line colors distinguish downlink, uplink and simultaneous traffic.
+- Curved pulses on the transceiver display show whether a spacecraft is
+  transmitting, receiving or doing both.
+- Use :ref:`unlit ellipsoids <vizardEllipsoids>` to keep status colors
+  visible in shadow, with or without grid lines. Compare the two lighting
+  modes in :ref:`scenarioEllipsoidLighting`.
+
+Models and lighting
+~~~~~~~~~~~~~~~~~~~
+
+- The default bskSat model has gold thermal blankets, more detailed solar
+  panels and subtle shading around hinges and antenna hardware.
+- :ref:`Custom GLB and OBJ models <vizardCustomModels>` can use baked
+  ambient occlusion to shade recesses. OBJ materials also support metallic
+  surfaces, roughness and emission. The guide includes downloadable
+  MeshSat models with a moving solar wing.
+- In close-up views, reflective surfaces can :ref:`mirror planets and rings
+  <vizardSpacecraftReflections>`. :ref:`Planet Glow <vizardPlanetshine>`
+  lights the shaded side of a spacecraft with sunlight reflected from
+  nearby planets and moons, even in recordings without a Sun message.
+- Camera clipping and shadow detail adapt as you zoom. In heliocentric
+  view, each spacecraft receives sunlight from its own direction to the
+  Sun. Set the :ref:`shadow limit <vizardHeliocentricShadowLimit>` to
+  control how many spacecraft cast detailed shadows on themselves.
+  Basilisk can set the initial shadow limit, reflection quality and
+  planet glow. Changes you make during playback take precedence.
+
+Recordings and live streams
+~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+- Basilisk sends model and device setup at the start of a recording
+  or two-way connection and reuses it for later samples.
+  :ref:`Compact frames <vizardSetupFrames>` reduce
+  file size without dropping samples or reducing precision. Vizard
+  preserves the setup when you seek or save a selected time range.
+- Broadcasts repeat the setup so viewers can join a running simulation.
+  The default interval is two seconds of wall time, regardless of the
+  simulation speed. Vizard applies the next setup to the
+  samples it buffered while waiting. If you also record the broadcast,
+  the file omits those periodic copies.
+
+**Compatibility.** Use Vizard 2.5 or later for compact files and streams.
+Vizard 2.4 can group thrusters incorrectly or lose storage labels. The
+beta uses :ref:`Unity 6.3 LTS <vizardUnityEditor>` and requires macOS 12
+(Monterey) or later on a Mac.
+
+.. note::
+
+   For the HD atmospheres of Earth, Mars and Venus, :ref:`download the
+   HD Materials bundle <vizardDownload>` for your platform and install
+   it in the ``CustomModels`` folder.
+
+Release history
+---------------
 
 **Version 2.4.1 (Dec 2026)**
 
