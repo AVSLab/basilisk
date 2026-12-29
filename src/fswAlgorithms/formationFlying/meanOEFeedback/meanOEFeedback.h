@@ -34,12 +34,12 @@ typedef struct
     NavTransMsg_C deputyTransInMsg;    //!< deputy orbit input message
     CmdForceInertialMsg_C forceOutMsg; //!< deputy control force output message
 
-    double K[36];               //!< Lyapunov Gain (6*6)
-    double targetDiffOeMean[6]; //!< target mean orbital element difference
-    uint8_t oeType;             //!< 0: classic (default), 1: equinoctial
-    double mu;                  //!< [m^3/s^2] gravitational constant
-    double req;                 //!< [m] equatorial planet radius
-    double J2;                  //!< [] J2 planet oblateness parameter
+    double K[36];               //!< [N*m/s] Row-major 6 by 6 Lyapunov gain matrix
+    double targetDiffOeMean[6]; //!< Target mean element differences (deputy minus chief), starting with (a_d - a_c)/a_c
+    uint8_t oeType;             //!< 0 for classical elements (default), 1 for equinoctial elements
+    double mu;                  //!< [m^3/s^2] Central body's gravitational parameter
+    double req;                 //!< [m] Central body's equatorial radius
+    double J2;                  //!< [-] Second zonal harmonic coefficient, zero for two-body elements
     BSKLogger* bskLogger;       //!< BSK Logging
 } meanOEFeedbackConfig;
 

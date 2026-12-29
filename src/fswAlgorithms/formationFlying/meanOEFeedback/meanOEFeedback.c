@@ -44,9 +44,7 @@ static void validateOeType(const meanOEFeedbackConfig* configData)
     }
 }
 
-/*! This method initializes the configData for this module.
- It checks to ensure that the inputs are sane and then creates the
- output message
+/*! @brief Initialize the deputy's inertial force output message.
 
  @param configData The configuration data associated with this module
  @param moduleID The Basilisk module identifier
@@ -57,9 +55,7 @@ void SelfInit_meanOEFeedback(meanOEFeedbackConfig* configData, int64_t moduleID)
     CmdForceInertialMsg_C_init(&configData->forceOutMsg);
 }
 
-/*! This method performs a complete reset of the module.  Local module variables that retain
- time varying states between function calls are reset to their default values.  The local copy of the
- message output buffer should be cleared.
+/*! @brief Check the navigation message connections, orbital element type and central body parameters.
 
  @param configData The configuration data associated with the module
  @param callTime The clock time at which the function was called (nanoseconds)
@@ -91,7 +87,7 @@ void Reset_meanOEFeedback(meanOEFeedbackConfig* configData, uint64_t callTime, i
     return;
 }
 
-/*! Add a description of what this main Update() routine does for this module
+/*! @brief Compute the deputy's inertial force command from the mean orbital element errors.
 
  @param configData The configuration data associated with the module
  @param callTime The clock time at which the function was called (nanoseconds)
@@ -258,16 +254,13 @@ static void calc_B_cl(double mu, ClassicElements oe_cl, double B[6][3])
     return;
 }
 
-/*! This function calculates Control Matrix (often called B matrix) derived from Gauss' Planetary Equation.
- Especially, this function assumes using nonsingular orbital elements, which help to avoid singularity.
- The B matrix description is provided in
- "Naasz, B. J., Karlgaard, C. D., & Hall, C. D. (2002). Application of several control techniques for
- the ionospheric observation nanosatellite formation."
- Be careful, our definition of equinoctial orbital elements are different from the one used in this paper.
+/*! @brief Compute the equinoctial control matrix from Gauss's planetary equations.
+ @note Basilisk uses mean longitude at the current time. Naasz, Karlgaard and Hall (2002)
+ use mean longitude at epoch in their control law.
 
- @param mu
- @param oe_eq nonsingular orbital elements
- @param B
+ @param[in] mu Central body's gravitational parameter [m^3/s^2]
+ @param[in] oe_eq Deputy's mean equinoctial elements
+ @param[out] B Control matrix with radial, transverse and orbit-normal columns [s/m]
  */
 static void calc_B_eq(double mu, equinoctialElements oe_eq, double B[6][3])
 {
@@ -286,9 +279,9 @@ static void calc_B_eq(double mu, equinoctialElements oe_eq, double B[6][3])
     double r = r_h * h;
     double p = p_r * r;
 
-    // sabstitute into Bmatrix
-    B[0][0] = 2.0 * pow(a, 2) / h * (P2 * sin(L) - P1 * cos(L)) / a; // nomalization
-    B[0][1] = 2.0 * pow(a, 2) * p_r / h / a;                         // nomalization
+    // Normalize the semimajor axis row by the deputy's semimajor axis.
+    B[0][0] = 2.0 * pow(a, 2) / h * (P2 * sin(L) - P1 * cos(L)) / a;
+    B[0][1] = 2.0 * pow(a, 2) * p_r / h / a;
     B[0][2] = 0;
 
     B[1][0] = -p * cos(L) / h;
