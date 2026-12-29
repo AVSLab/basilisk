@@ -213,6 +213,105 @@ def _equinoctial_force(eccentricity, inclination, j2, chief_anomaly, deputy_anom
     return np.asarray(recorder.forceRequestInertial)
 
 
+@pytest.mark.parametrize("longitude_error", [0.01, -0.01])  # [rad]
+def test_equinoctial_circular_longitude_force(longitude_error):
+    """Check the signed radial force for a deputy ahead of or behind the chief on a circular equatorial orbit."""
+    radius = 7e6  # [m]
+    mu = 3.986004418e14  # [m^3/s^2]
+    speed = np.sqrt(mu / radius)
+    gain = 1e7  # [N*m/s]
+
+    # Put the chief on the inertial x axis so the negative case crosses the longitude wrap.
+    chief = messaging.NavTransMsgPayload()
+    chief.r_BN_N = [radius, 0.0, 0.0]  # [m]
+    chief.v_BN_N = [0.0, speed, 0.0]  # [m/s]
+    radial_N = np.array([np.cos(longitude_error), np.sin(longitude_error), 0.0])
+    deputy = messaging.NavTransMsgPayload()
+    deputy.r_BN_N = radius * radial_N
+    deputy.v_BN_N = speed * np.array([-radial_N[1], radial_N[0], 0.0])
+    chief_msg = messaging.NavTransMsg().write(chief)
+    deputy_msg = messaging.NavTransMsg().write(deputy)
+
+    module = meanOEFeedback.meanOEFeedback()
+    module.oeType = 1
+    module.mu = mu
+    module.req = orbitalMotion.REQ_EARTH * 1e3  # [m]
+    module.J2 = 0.0  # [-]
+    module.K = np.diag([0.0] * 5 + [gain]).ravel().tolist()
+    module.targetDiffOeMean = [0.0] * 6
+    module.chiefTransInMsg.subscribeTo(chief_msg)
+    module.deputyTransInMsg.subscribeTo(deputy_msg)
+    module.SelfInit()
+    module.Reset(0)
+    module.UpdateState(0)
+
+    # In the circular limit B[5][0] = -2a/h = -2/speed (issue #1772).
+    expected_N = (2.0 * gain * longitude_error / speed) * radial_N
+    actual_N = module.forceOutMsg.read().forceRequestInertial
+    np.testing.assert_allclose(actual_N, expected_N, rtol=0.0, atol=1e-10)  # [N]
+
+
+@pytest.mark.parametrize("semi_major_axis, eccentricity, inclination, anomaly", [
+    (7e6, 0.0, 0.0, 0.01),
+    (7e6, 1e-6, 0.3, 0.7),
+    (8e6, 0.15, 0.7, 1.2),
+    (12e6, 0.4, 1.8, 2.9),
+])  # [m, -, rad, rad]
+def test_equinoctial_control_matrix_finite_difference(semi_major_axis, eccentricity, inclination, anomaly):
+    """Check the equinoctial control matrix against velocity perturbations at fixed position."""
+    module = meanOEFeedback.meanOEFeedback()
+    module.oeType = 1
+    module.mu = orbitalMotion.MU_EARTH * 1e9  # [m^3/s^2]
+    module.req = orbitalMotion.REQ_EARTH * 1e3  # [m]
+    module.J2 = 0.0  # [-] Use two-body elements for the velocity derivatives.
+    module.K = np.eye(6).ravel().tolist()  # [N*m/s]
+
+    elements = orbitalMotion.ClassicElements()
+    elements.a = semi_major_axis
+    elements.e = eccentricity
+    elements.i = inclination
+    elements.Omega = 0.3  # [rad]
+    elements.omega = 0.4  # [rad]
+    elements.f = anomaly
+    r_BN_N, v_BN_N = orbitalMotion.elem2rv(module.mu, elements)
+    dcm_HN = orbitalMotion.hillFrameChecked(r_BN_N, v_BN_N)
+
+    payload = messaging.NavTransMsgPayload()
+    payload.r_BN_N, payload.v_BN_N = r_BN_N, v_BN_N
+    nav_msg = messaging.NavTransMsg().write(payload)
+    module.chiefTransInMsg.subscribeTo(nav_msg)
+    module.deputyTransInMsg.subscribeTo(nav_msg)
+    module.SelfInit()
+    module.Reset(0)
+
+    # Identical states give an error of -target. With unit gain, each unit
+    # target makes the Hill-frame force equal to one row of the control matrix.
+    actual = np.empty((6, 3))
+    for row, target in enumerate(np.eye(6)):
+        module.targetDiffOeMean = target.tolist()
+        module.UpdateState(0)
+        actual[row] = dcm_HN @ module.forceOutMsg.read().forceRequestInertial
+
+    def normalized_elements(velocity_N):
+        """Return the six elements with semimajor axis normalized by its unperturbed value."""
+        classical = orbitalMotion.rv2elem(module.mu, r_BN_N, velocity_N)
+        eq = orbitalMotion.EquinoctialElements()
+        orbitalMotion.clElem2eqElemChecked(classical, eq)
+        return np.array([eq.a / semi_major_axis, eq.P1, eq.P2, eq.Q1, eq.Q2, eq.l])
+
+    # A normal perturbation on a circular orbit induces eccentricity (step / speed)**2.
+    # Keep it above the 1e-12 circularity threshold in rv2elem so the periapsis is resolved.
+    step = 0.02  # [m/s]
+    expected = np.empty_like(actual)
+    for column, axis_N in enumerate(dcm_HN):
+        delta_v_N = step * axis_N
+        difference = normalized_elements(v_BN_N + delta_v_N) - normalized_elements(v_BN_N - delta_v_N)
+        difference[5] = np.arctan2(np.sin(difference[5]), np.cos(difference[5]))
+        expected[:, column] = difference / (2.0 * step)
+
+    np.testing.assert_allclose(actual, expected, rtol=0.0, atol=2e-12)  # [s/m]
+
+
 @pytest.mark.parametrize("eccentricity", [0.0, 0.1])
 @pytest.mark.parametrize("inclination", [0.0, 1e-8])  # [rad]
 @pytest.mark.parametrize("j2", [0.0, orbitalMotion.J2_EARTH])
