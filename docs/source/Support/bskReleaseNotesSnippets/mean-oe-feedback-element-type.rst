@@ -1,0 +1,1 @@
+- :ref:`meanOEFeedback` now rejects ``oeType`` values other than 0 or 1 at reset and at every update.
