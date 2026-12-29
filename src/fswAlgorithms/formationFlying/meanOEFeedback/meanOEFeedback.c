@@ -34,6 +34,16 @@ static void calc_B_cl(double mu, ClassicElements oe_cl, double B[6][3]);
 static void calc_B_eq(double mu, equinoctialElements oe_eq, double B[6][3]);
 static double adjust_range(double lower, double upper, double angle);
 
+/*! @brief Reject unsupported orbital element sets before computing a force.
+ @param configData The configuration data associated with this module
+ */
+static void validateOeType(const meanOEFeedbackConfig* configData)
+{
+    if (configData->oeType != 0 && configData->oeType != 1) {
+        _bskError(configData->bskLogger, "meanOEFeedback: oeType must be 0 or 1 (classical or equinoctial).");
+    }
+}
+
 /*! This method initializes the configData for this module.
  It checks to ensure that the inputs are sane and then creates the
  output message
@@ -67,6 +77,7 @@ void Reset_meanOEFeedback(meanOEFeedbackConfig* configData, uint64_t callTime, i
         _bskError(configData->bskLogger, "Error: meanOEFeedback.deputyTransInMsg wasn't connected.");
     }
 
+    validateOeType(configData);
     if (configData->mu <= 0.0) {
         _bskError(configData->bskLogger, "Error in meanOEFeedback: mu must be set to a positive value.");
     }
@@ -93,6 +104,9 @@ void Update_meanOEFeedback(meanOEFeedbackConfig* configData, uint64_t callTime, 
     NavTransMsgPayload deputyTransMsg;
     // out
     CmdForceInertialMsgPayload forceMsg;
+
+    // The element type can change after reset.
+    validateOeType(configData);
 
     /*! - Read the input messages */
     chiefTransMsg = NavTransMsg_C_read(&configData->chiefTransInMsg);
@@ -154,7 +168,7 @@ static void calc_LyapunovFeedback(meanOEFeedbackConfig* configData,
         oed[5] = adjust_range(-M_PI, M_PI, oed[5]);
         // calculate control matrix B
         calc_B_cl(configData->mu, oe_cl_mean_d, B);
-    } else if (configData->oeType == 1) {
+    } else {
         // mean classic oe to mean equinoctial oe
         equinoctialElements oe_eq_mean_c, oe_eq_mean_d;
         clElem2eqElemChecked(&oe_cl_mean_c, &oe_eq_mean_c);
