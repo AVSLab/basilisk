@@ -21,18 +21,18 @@ r"""
 Overview
 --------
 
-This script sets up a formation flying scenario with two spacecraft. The deputy spacecraft keeps a given
-mean orbital element difference based on Lyapunov control theory.
+Two spacecraft fly in formation around Earth. The deputy uses Lyapunov
+feedback to maintain prescribed mean orbital element differences relative
+to the chief. To run the scenario from ``basilisk/examples``, use::
 
-This script is found in the folder ``basilisk/examples`` and executed by using::
+    python3 scenarioFormationMeanOEFeedback.py
 
-      python3 scenarioFormationMeanOEFeedback.py
-
-The simulation layout is shown in the following illustration. Two spacecraft are orbiting the earth at
-close distance. Only :math:`J_2` gravity perturbation is included. Each spacecraft sends a :ref:`simpleNav`
-output message of type :ref:`NavAttMsgPayload` message at a certain period
-to :ref:`meanOEFeedback`, where mean orbital element difference is calculated and necessary control force is output to
-extForceTorque module.
+The simulation uses the GGM03S gravity field through degree two, with
+Earth's orientation supplied by SPICE. Every 15 seconds, :ref:`simpleNav`
+provides each spacecraft's inertial position and velocity in a
+:ref:`NavTransMsgPayload`. The :ref:`meanOEFeedback` controller applies
+a first-order :math:`J_2` correction to obtain mean elements, then sends
+an inertial force command to the deputy's :ref:`extForceTorque` module.
 
 .. image:: /_images/static/test_scenarioFormationMeanOEFeedback.svg
    :align: center
@@ -40,24 +40,19 @@ extForceTorque module.
 
 Illustration of Simulation Results
 ----------------------------------
+The plots show the measured deputy minus chief mean element differences.
+The controller subtracts the target differences from these values to form
+the feedback errors.
 
-::
-
-    show_plots = True, useClassicElem = True
-
-In this case, target orbital element difference is set based on classical orbital element.
-This resulting feedback control error is shown below.
-
+With ``useClassicElem = True``, the final three curves show differences in
+the longitude of the ascending node, argument of periapsis and mean anomaly.
 
 .. image:: /_images/Scenarios/scenarioFormationMeanOEFeedback11.svg
    :align: center
 
-::
-
-    show_plots = True, useClassicElem = False
-
-In this case, target orbital element difference is set based on equinoctial orbital element.
-This resulting feedback control error is shown below.
+With ``useClassicElem = False``, the final three curves show differences in
+the equinoctial components :math:`Q_1` and :math:`Q_2` and in mean longitude
+:math:`\ell`. The mean longitude target is :math:`10^{-4}` rad.
 
 .. image:: /_images/Scenarios/scenarioFormationMeanOEFeedback20.svg
    :align: center
