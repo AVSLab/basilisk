@@ -293,7 +293,9 @@ static void calc_B_eq(double mu, equinoctialElements oe_eq, double B[6][3])
     B[4][1] = 0;
     B[4][2] = 1.0 / 2.0 * r_h * (1 + Q1 * Q1 + Q2 * Q2) * cos(L);
 
-    B[5][0] = -p * a / (h * (a + b)) * ((P1 * sin(L) + P2 * cos(L)) + 2.0 * b / a);
+    // For Omega + omega + M, the separate -2*r*b/(a*h) term gives the circular limit -2*a/h.
+    // This corrects the radial term printed in Naasz et al., Eqs. (62) and (69) (issue #1772).
+    B[5][0] = -p * a / (h * (a + b)) * (P1 * sin(L) + P2 * cos(L)) - 2.0 * r * b / (a * h);
     B[5][1] = r_h * a * (1.0 + p_r) / (a + b) * (P2 * sin(L) - P1 * cos(L));
     B[5][2] = r_h * (Q2 * sin(L) - Q1 * cos(L));
     return;
