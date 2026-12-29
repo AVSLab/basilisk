@@ -213,6 +213,73 @@ def _equinoctial_force(eccentricity, inclination, j2, chief_anomaly, deputy_anom
     return np.asarray(recorder.forceRequestInertial)
 
 
+@pytest.fixture
+def two_body_controller():
+    """Connect both inputs to the same elliptic state with the J2 correction disabled."""
+    module = meanOEFeedback.meanOEFeedback()
+    module.oeType = 1
+    module.mu = orbitalMotion.MU_EARTH * 1e9  # [m^3/s^2]
+    module.req = orbitalMotion.REQ_EARTH * 1e3  # [m]
+    module.J2 = 0.0  # [-]
+    module.K = np.eye(6).ravel().tolist()  # [N*m/s]
+    module.targetDiffOeMean = [0.0] * 6
+    state = messaging.NavTransMsgPayload()
+    state.r_BN_N = [7e6, 0.0, 0.0]  # [m]
+    state.v_BN_N = [0.0, 7500.0, 1000.0]  # [m/s]
+    nav_msg = messaging.NavTransMsg().write(state)
+    module.chiefTransInMsg.subscribeTo(nav_msg)
+    module.deputyTransInMsg.subscribeTo(nav_msg)
+    module.SelfInit()
+    return module
+
+
+@pytest.mark.parametrize("oe_type", [2, 255])
+def test_invalid_oe_type_at_reset(two_body_controller, oe_type):
+    """Reject unsupported element types during initialization."""
+    module = two_body_controller
+    module.oeType = oe_type
+    with pytest.raises(bskLogging.BasiliskError, match="oeType must be 0 or 1"):
+        module.Reset(0)
+
+
+@pytest.mark.parametrize("oe_type", [2, 255])
+def test_invalid_oe_type_at_update(two_body_controller, oe_type):
+    """Changing to an unsupported element type must leave the last force message untouched."""
+    module = two_body_controller
+    module.targetDiffOeMean = [0.0] * 5 + [0.01]  # [rad] Target mean longitude difference
+    command = messaging.CmdForceInertialMsgReader()
+    command.subscribeTo(module.forceOutMsg)
+    module.Reset(0)
+    previous_time = macros.sec2nano(0.5)  # [ns]
+    module.UpdateState(previous_time)
+    assert command.isWritten()
+    assert command.timeWritten() == previous_time
+    previous_force = np.array(command().forceRequestInertial)
+    assert np.all(np.isfinite(previous_force))
+    assert np.linalg.norm(previous_force) > 0.0  # [N]
+
+    module.oeType = oe_type
+    with pytest.raises(bskLogging.BasiliskError, match="oeType must be 0 or 1"):
+        module.UpdateState(macros.sec2nano(1.0))  # [ns]
+    assert command.isWritten()
+    assert command.timeWritten() == previous_time
+    np.testing.assert_array_equal(command().forceRequestInertial, previous_force)
+
+
+@pytest.mark.parametrize("input_name", ["chiefTransInMsg", "deputyTransInMsg"])
+def test_two_body_rejects_hyperbolic_orbit(two_body_controller, input_name):
+    """Both orbits must remain elliptic even when the J2 correction is disabled."""
+    module = two_body_controller
+    state = messaging.NavTransMsgPayload()
+    state.r_BN_N = [7e6, 0.0, 0.0]  # [m]
+    state.v_BN_N = [0.0, 12000.0, 0.0]  # [m/s] above escape speed
+    hyperbolic_msg = messaging.NavTransMsg().write(state)
+    getattr(module, input_name).subscribeTo(hyperbolic_msg)
+    module.Reset(0)
+    with pytest.raises(bskLogging.BasiliskError, match="invalid mean-element mapping"):
+        module.UpdateState(0)
+
+
 @pytest.mark.parametrize("longitude_error", [0.01, -0.01])  # [rad]
 def test_equinoctial_circular_longitude_force(longitude_error):
     """Check the signed radial force for a deputy ahead of or behind the chief on a circular equatorial orbit."""
