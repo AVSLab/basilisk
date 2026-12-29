@@ -148,9 +148,10 @@ def meanOEFeedbackTestFunction(show_plots, useClassicElem, accuracy):
                        1849.776420721693,
                        136.08637181261676]]  # [N]
     else:
-        trueVector = [[-1655.365545843777,
-                       1788.6184649718475,
-                       52.54814236471713]]  # [N]
+        # The equinoctial reference also includes the radial feedback correction (issue #1772).
+        trueVector = [[-2585.4193402487354,
+                       1788.0604326505622,
+                       52.54803075824636]]  # [N]
 
     # compare the meanOEFeedback results to the truth values
     for i in range(0, len(trueVector)):
