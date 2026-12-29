@@ -1,0 +1,1 @@
+- Fixed the radial force commanded by :ref:`meanOEFeedback` for a mean longitude error in equinoctial mode (``oeType = 1``, issue #1772).
