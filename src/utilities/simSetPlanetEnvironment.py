@@ -52,11 +52,11 @@ def centeredDipoleMagField(magFieldModule, name):
 
     """
     if name == "earth":
-        # The following parameters are from the 2020 IGRF model
-        # (https://www.ngdc.noaa.gov/IAGA/vmod/igrf.html)
-        magFieldModule.g10 = -30926.00/1e9     # Tesla
-        magFieldModule.g11 =  -2318.00/1e9     # Tesla
-        magFieldModule.h11 =   5817.00/1e9     # Tesla
+        # The following parameters are from IGRF-14 at epoch 2025.0
+        # (https://www.ngdc.noaa.gov/IAGA/vmod/coeffs/igrf14coeffs.txt)
+        magFieldModule.g10 = -29350.0/1e9     # Tesla
+        magFieldModule.g11 =  -1410.3/1e9     # Tesla
+        magFieldModule.h11 =   4545.5/1e9     # Tesla
         magFieldModule.planetRadius = 6371.2*1000   # meters
 
     elif name == "mercury":
@@ -130,5 +130,3 @@ def convertToIgrfDipoleCoefficients(nominalField, tilt, longitudeOfTilt, magFiel
     magFieldModule.g10 = nominalField*np.cos(theta_m)
 
     return
-
-

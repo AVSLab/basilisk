@@ -66,6 +66,22 @@ def test_module(show_plots, useDefault, useMinReach, useMaxReach, usePlanetEphem
     assert testResults < 1, testMessage
 
 
+def test_earth_dipole_coefficients():
+    """Verify Earth dipole parameters against IGRF-14 at epoch 2025.0."""
+    model = magneticFieldCenteredDipole.MagneticFieldCenteredDipole()
+    simSetPlanetEnvironment.centeredDipoleMagField(model, "earth")
+
+    # IGRF-14 degree-one coefficients, converted from nT to T.
+    # https://www.ngdc.noaa.gov/IAGA/vmod/coeffs/igrf14coeffs.txt
+    np.testing.assert_allclose(
+        [model.g10, model.g11, model.h11],
+        np.array([-29350.0, -1410.3, 4545.5]) * 1e-9,
+        rtol=0.0,
+        atol=1e-15,
+    )
+    assert model.planetRadius == 6371200.0
+
+
 def run(show_plots, useDefault, useMinReach, useMaxReach, usePlanetEphemeris):
     testFailCount = 0                       # zero unit test result counter
     testMessages = []                       # create empty array to store test log messages
