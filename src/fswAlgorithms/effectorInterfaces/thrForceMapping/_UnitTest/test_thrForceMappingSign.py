@@ -140,6 +140,27 @@ def test_on_pulsing_nearly_cancelling_thrusts():
     np.testing.assert_allclose(mapping @ forces, target, atol=1e-13, rtol=0.0)  # [N*m]
 
 
+@pytest.mark.parametrize("threshold", [0.0, 4.0])  # [rad]
+@pytest.mark.parametrize("third_limit, fourth_limit, keep_first", [
+    (2.0, 0.4, True),
+    (5.0 / 3.0, 0.4, True),
+    (1.1, 2.0, False),
+    (2.0, 2.0, False),
+])  # [N] individual jet limits
+def test_on_pulsing_second_pass_limits(threshold, third_limit, fourth_limit, keep_first):
+    """Retain a feasible first pass when the selected subset would introduce saturation."""
+    mapping = np.array([[-2.0, 0.0, 1.0, 1.0, 2.0],
+                        [2.0, 1.0, 0.0, 1.0, 1.0],
+                        [0.0, 0.0, 0.0, 0.0, 0.0]])  # [m]
+    target = np.array([2.0, 1.0, 0.0])  # [N*m]
+    limits = np.array([2.0, 2.0, third_limit, fourth_limit, 2.0])  # [N]
+    first = np.array([0.0, 2.0 / 3.0, 5.0 / 3.0, 1.0 / 3.0, 0.0])  # [N]
+    second = np.array([0.0, 0.0, 1.0, 1.0, 0.0])  # [N]
+    forces, _ = run_mapping(mapping, target, np.eye(3)[:2], limits, threshold, on_pulsing=True, second=True)
+    np.testing.assert_allclose(forces, first if keep_first else second, atol=1e-12, rtol=0.0)  # [N]
+    np.testing.assert_allclose(mapping @ np.minimum(forces, limits), target, atol=1e-12, rtol=0.0)  # [N*m]
+
+
 def test_on_pulsing_singular_second_pass(capfd):
     """Retain the first solution if the selected jet alone cannot span the two control axes."""
     mapping = np.array([[1.0, 0.0, -1.0], [0.0, 1.0, -1.0], [0.0, 0.0, 0.0]])  # [m]
