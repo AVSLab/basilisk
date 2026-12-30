@@ -42,9 +42,9 @@ measurements. The magnetic models measurements are shown as vector components wi
 
 The dynamics simulation is setup using a :ref:`Spacecraft` module. The magnetometers are defined as Three Axis
 Magnetometers based on :ref:`scenarioTAM`. The bounds for each magnetometer can be individually activated, and a bias
-in the sensor z-direction can be individually activated. The Centered Dipole Model can be utilized for Jupiter
-or Earth, but only the parameters for Earth are defined in this simulation. The World Magnetic Model (WMM) is specific
-to Earth.
+in the sensor z-direction can be individually activated. This scenario compares Earth's centered dipole
+with the World Magnetic Model (WMM). In the elliptical case, a second dipole acts below 1.3 Earth radii.
+It has the same axis and reference radius as the first dipole and half its strength.
 
 Illustration of Simulation Results
 ----------------------------------
@@ -195,26 +195,19 @@ def run(show_plots, orbitCase, useBias1, useBias2, useBounds1, useBounds2):
     #
     # create the centered dipole magnetic field
     #
-    magModule1 = magneticFieldCenteredDipole.MagneticFieldCenteredDipole()  # default is Earth centered dipole module
+    magModule1 = magneticFieldCenteredDipole.MagneticFieldCenteredDipole()
     magModule1.ModelTag = "CenteredDipole"
     simSetPlanetEnvironment.centeredDipoleMagField(magModule1, 'earth')
 
     if orbitCase == 'elliptical':
-        # Note that more then one magnetic field can be attached to a planet.
-        # In the elliptic Earth orbit scenario
-        # a second magnetic field module `magModule2` is created with a
-        # different custom dipole model.  It is connected to the
-        # same spacecraft state message as the first magnetic field model.
-
+        # Use the same dipole axis at half strength below 1.3 Earth radii.
         magModule2 = magneticFieldCenteredDipole.MagneticFieldCenteredDipole()
         magModule2.ModelTag = "CenteredDipole2"
         magModule2.addSpacecraftToModel(scObject.scStateOutMsg)
-        # set the 2nd magnetic field through custom dipole settings
-        magModule2.g10 = -30926.00 / 1e9 * 0.5  # Tesla
-        magModule2.g11 = -2318.00 / 1e9 * 0.5  # Tesla
-        magModule2.h11 = 5817.00 / 1e9 * 0.5  # Tesla
-        magModule2.planetRadius = 6371.2 * 1000  # meters
-        # set the reach variables such that the fields do not overlap
+        magModule2.g10 = 0.5*magModule1.g10  # [T]
+        magModule2.g11 = 0.5*magModule1.g11  # [T]
+        magModule2.h11 = 0.5*magModule1.h11  # [T]
+        magModule2.planetRadius = magModule1.planetRadius  # [m]
         magModule2.envMaxReach = req * 1.3
         magModule1.envMinReach = magModule2.envMaxReach
         scSim.AddModelToTask(simTaskName, magModule2)
