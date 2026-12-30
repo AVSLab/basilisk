@@ -36,36 +36,24 @@ class Results_thrForceMapping():
 
         self.Lr_B = self.Lr_B + Lr_offset
         Lr_Bar = np.dot(self.C, self.Lr_B)
-        F = self.mapToForce(D, Lr_Bar)
-
-        # Subtract off minimum force (remove null space contribution)
+        DNew = D
         if self.thrForceSign > 0:
-            #F = self.subtractPairwiseNullSpace(F, D)
-            F = self.subtractMin(F, self.numThrusters)
-
-        # Identify any negative forces
-        t = (F[:]*self.thrForceSign > self.epsilon)
-
-        # Recompute the D Matrix with negative forces removed and compute Force
-        if self.thrForceSign < 0 or self.use2ndLoop:
-            DNew = np.array([])
-            for i in range(0,len(F)):
-                if t[i]:
-                    DNew = np.append(DNew, np.cross((self.rData[i,:] - self.COM), self.gData[i]))
-            DNew = np.reshape(DNew, (3, (len(DNew) // 3)), order='F')
-            FNew = self.mapToForce(DNew, Lr_Bar)
-            if (self.thrForceSign > 0):
-                FNew = self.subtractMin(FNew,len(DNew[0])) # Produced negative forces when doing 2nd loop, dropped thruster, and COM offset
-            # Remove minumum force
-            count = 0
-            for i in range(0,len(F)):
-                if t[i]:
-                    F[i] = FNew[count]
-                    count += 1
-                else:
-                    F[i] = 0.0
+            F = np.zeros(D.shape[1])
+            first = self.onPulsingForces(D[:, :self.numThrusters], Lr_Bar)
+            if first is not None:
+                F[:self.numThrusters] = first
+                if self.use2ndLoop and np.any(first > 0.0):
+                    selected = np.flatnonzero(first > 0.0)
+                    DNew = D[:, selected]
+                    second = self.onPulsingForces(DNew, Lr_Bar)
+                    if second is not None:
+                        F[selected] = second
         else:
-            DNew = D
+            F = self.mapToForce(D, Lr_Bar)
+            selected = -F > self.epsilon
+            DNew = D[:, selected]
+            F[:] = 0.0  # [N]
+            F[selected] = self.mapToForce(DNew, Lr_Bar)
 
         # Clamp numerical sign noise before deciding whether the off-pulsing allocation needs repair.
         if self.thrForceSign < 0:
@@ -128,7 +116,10 @@ class Results_thrForceMapping():
                 LrEffector_B = thrForce * DT[i, :]
                 tauActual_B += LrEffector_B
 
-            tauActual_B = tauActual_B / np.linalg.norm(tauActual_B)
+            magnitude = np.linalg.norm(tauActual_B)
+            if magnitude == 0.0:
+                return np.pi / 2.0  # [rad] zero thrust for an unsupported request
+            tauActual_B = tauActual_B / magnitude
 
             if np.dot(BLr_B_hat, tauActual_B) < 1.0:
                 returnAngle = np.arccos(np.dot(BLr_B_hat, tauActual_B))
@@ -182,6 +173,33 @@ class Results_thrForceMapping():
                 F[i] = 0.0
 
         return F
+
+    def onPulsingForces(self, D, target):
+        """Use an orthonormal null-space basis to check an on-pulsing allocation.
+
+        :param D: active body torque map [m]
+        :param target: torque request in control axes [N*m]
+        :return: forces [N] or ``None`` if the allocation cannot be used
+        """
+        controlled = np.any(self.C != 0.0, axis=1)
+        mapping = self.C[controlled] @ D
+        if np.linalg.det(mapping @ mapping.T) <= self.epsilon:
+            return None
+        forces = np.linalg.lstsq(mapping, target[controlled], rcond=None)[0]
+        tolerance = 64.0 * np.finfo(float).eps * np.max(np.abs(forces))  # [N]
+        negative = forces < -tolerance
+        if np.any(negative):
+            _, _, vh = np.linalg.svd(mapping, full_matrices=True)
+            basis = vh[mapping.shape[0]:]
+            direction = basis.T @ basis.sum(axis=1)
+            if np.any(direction[negative] <= np.sqrt(np.finfo(float).eps)):
+                return None
+            forces += np.max(-forces[negative] / direction[negative]) * direction
+        if np.any(negative) or np.any(forces < 0.0):
+            forces[np.abs(forces) <= tolerance] = 0.0  # [N]
+        if np.any(forces < 0.0):
+            return None
+        return forces
 
     def subtractMin(self, F, size):
         minValue = 0.0

@@ -55,8 +55,8 @@ import numpy as np
 @pytest.mark.parametrize(["useCOMOffset","dropThruster", "use2ndLoop"],[
                          (False, 0, False),
                          (False, 1, True),
-                         (False, 2, True), # Any time we drop a thruster we should recompute the solution
-                         (True, 0, False)]) # We don't handle the case where there is a dropped thruster and and COM offset--see performance analysis.
+                         (False, 2, True),
+                         (True, 0, False)])
 @pytest.mark.parametrize("asymmetricDrop", [False])
 @pytest.mark.parametrize("numControlAxis", [1, 2, 3])
 @pytest.mark.parametrize("saturateThrusters", [0,1,2])
@@ -76,6 +76,16 @@ def test_module(show_plots, useDVThruster, useCOMOffset, dropThruster, asymmetri
                                                    numControlAxis, saturateThrusters, misconfigThruster, use2ndLoop,
                                                    "leading")
     assert testResults < 1, testMessage
+
+
+@pytest.mark.parametrize("drop_thruster", [1, 2])
+@pytest.mark.parametrize("second_pass", [False, True])
+def test_on_pulsing_dropped_thrusters_with_com_offset(show_plots, drop_thruster, second_pass):
+    """Compare both on-pulsing passes with an SVD reference after losing jets with an offset CoM."""
+    failures, message = thrusterForceTest(
+        show_plots, useDVThruster=False, useCOMOffset=True, dropThruster=drop_thruster, asymmetricDrop=False,
+        numControlAxis=3, saturateThrusters=0, misconfigThruster=False, use2ndLoop=second_pass)
+    assert failures == 0, message
 
 
 @pytest.mark.parametrize("useDVThruster", [True, False])

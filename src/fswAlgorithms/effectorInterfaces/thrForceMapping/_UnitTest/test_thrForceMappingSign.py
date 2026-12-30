@@ -14,7 +14,7 @@
 # ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF
 # OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
 
-"""Validate off-pulsing sign repair independently of the legacy reference model."""
+"""Validate on-pulsing and off-pulsing allocations independently of the legacy reference model."""
 
 import numpy as np
 import pytest
@@ -25,8 +25,8 @@ from Basilisk.fswAlgorithms import thrForceMapping
 from Basilisk.utilities import SimulationBaseClass, fswSetupThrusters, macros
 
 
-def run_mapping(mapping, target, axes, limits, threshold=4.0, request=None):  # [rad]
-    """Run an off-pulsing allocation for a prescribed body-frame torque map.
+def run_mapping(mapping, target, axes, limits, threshold=4.0, request=None, *, on_pulsing=False, second=False):  # [rad]
+    """Run an allocation for a prescribed body-frame torque map.
 
     :param mapping: torque map with one column per thruster [m]
     :param target: nominal-thrust-compensated body torque [N*m]
@@ -34,13 +34,16 @@ def run_mapping(mapping, target, axes, limits, threshold=4.0, request=None):  # 
     :param limits: maximum thrust per thruster [N]
     :param threshold: saturation scaling angle threshold [rad]
     :param request: optional exact input torque, avoiding compensation roundoff in boundary tests [N*m]
+    :param on_pulsing: command positive forces from an initially off state
+    :param second: enable a second solve using only selected thrusters
     :return: signed forces [N] and reported torque angle [rad]
     """
     sim = SimulationBaseClass.SimBaseClass()
     sim.CreateNewProcess("process").addTask(sim.CreateNewTask("task", macros.sec2nano(1.0)))  # [s]
     module = thrForceMapping.thrForceMapping()
-    module.ModelTag = "offPulsingSignTest"
-    module.thrForceSign = -1
+    module.ModelTag = "thrusterSignTest"
+    module.thrForceSign = 1 if on_pulsing else -1
+    module.use2ndLoop = int(second)
     module.epsilon = 1e-12  # [N*m] zero-torque threshold; also used by the legacy determinant test
     module.angErrThresh = threshold
     module.controlAxes_B = axes.ravel().tolist() + [0.0] * (9 - axes.size)
@@ -58,7 +61,9 @@ def run_mapping(mapping, target, axes, limits, threshold=4.0, request=None):  # 
         fswSetupThrusters.create(position, direction, limit)
     thrusters = fswSetupThrusters.writeConfigMessage()
     vehicle = messaging.VehicleConfigMsg().write(messaging.VehicleConfigMsgPayload())
-    torque_request = target + mapping @ limits if request is None else np.asarray(request)
+    torque_request = target if on_pulsing else target + mapping @ limits
+    if request is not None:
+        torque_request = np.asarray(request)
     torque = messaging.CmdTorqueBodyMsg().write(
         messaging.CmdTorqueBodyMsgPayload(torqueRequestBody=torque_request.tolist())
     )
@@ -72,6 +77,88 @@ def run_mapping(mapping, target, axes, limits, threshold=4.0, request=None):  # 
     sim.ConfigureStopTime(0)  # [ns]
     sim.ExecuteSimulation()
     return np.array(recorder.thrForce[-1, :len(limits)]), module.outTorqAngErr
+
+
+@pytest.mark.parametrize("second", [False, True])
+def test_on_pulsing_unbalanced(second):
+    """Check torque magnitude for the 13-jet layout in issue #1787 even when the angle error is zero."""
+    arms = np.vstack((np.zeros((3, 3)), -np.eye(3)[[1, 2, 0]]))  # [m]
+    columns = np.cross(arms, np.vstack((np.eye(3), np.eye(3))))
+    mapping = np.vstack((columns, -columns, [0.0, 0.0, 1.0])).T  # [m]
+    target = np.array([0.0, 0.0, 1.0])  # [N*m]
+    limits = np.full(13, 20.0)  # [N]
+    forces, angle = run_mapping(mapping, target, np.eye(3), limits, on_pulsing=True, second=second)
+    assert np.all((forces >= 0.0) & (forces < limits))
+    np.testing.assert_allclose(mapping @ forces, target, rtol=0.0, atol=1e-12)  # [N*m]
+    assert angle == pytest.approx(0.0, abs=1e-12)  # [rad]
+
+
+@pytest.mark.parametrize("second, expected", [
+    (False, [0.3, 0.1, 0.4, 0.0]),
+    (True, [0.25, 0.0, 0.375, 0.0]),
+])  # [N]
+def test_on_pulsing_selected_subset(second, expected):
+    """Recompute the projected offset when a balanced first pass leaves an unbalanced subset."""
+    mapping = np.array([[0.0, 0.0, 0.0, 0.0], [1.0, -1.0, 2.0, -2.0], [1.0, 0.0, 0.0, 0.0]])  # [m]
+    target = np.array([0.0, 1.0, 0.0])  # [N*m]
+    axes = np.eye(3)[1:2]
+    limits = np.full(4, 5.0)  # [N]
+    forces, _ = run_mapping(mapping, target, axes, limits, on_pulsing=True, second=second)
+    np.testing.assert_allclose(forces, expected, rtol=0.0, atol=1e-12)  # [N]
+    np.testing.assert_allclose(axes @ mapping @ forces, axes @ target, rtol=0.0, atol=1e-12)  # [N*m]
+
+
+@pytest.mark.parametrize("angle", [0.0, np.pi / 4.0])  # [rad]
+@pytest.mark.parametrize("extra_jet", [False, True], ids=["balanced", "unbalanced"])
+def test_on_pulsing_control_basis(angle, extra_jet):
+    """Keep the same allocation in two equivalent bases with nearly dependent map rows."""
+    c, s = np.cos(angle), np.sin(angle)
+    axes = np.array([[c, s, 0.0], [-s, c, 0.0]])
+    mapping = np.array([[1.0, 1.0, -1.0, -1.0], [1.0, 1.05, -1.0, -1.05], [0.0, 0.0, 0.0, 0.0]])  # [m]
+    if extra_jet:
+        # Duplicating one jet also exercises refinement of the projected null direction.
+        mapping = np.column_stack((mapping, mapping[:, 0]))
+        expected = [1.0 / 3.0, 0.5, 1.0 / 6.0, 0.0, 1.0 / 3.0]  # [N]
+    else:
+        expected = [0.5, 0.5, 0.0, 0.0]  # [N]
+    limits = np.ones(mapping.shape[1])  # [N]
+    target = np.array([1.0, 1.025, 0.0])  # [N*m]
+    forces, _ = run_mapping(mapping, target, axes, limits, on_pulsing=True)
+    np.testing.assert_allclose(forces, expected, atol=1e-10, rtol=0.0)  # [N]
+    np.testing.assert_allclose(mapping @ forces, target, atol=1e-10, rtol=0.0)  # [N*m]
+
+
+def test_on_pulsing_nearly_cancelling_thrusts():
+    """Preserve a small torque when the projected offset produces large opposing contributions."""
+    mapping = np.zeros((3, 5))
+    mapping[0] = [1.999, 1.0, 1.0, 1.0, -1.0]  # [m]
+    target = np.array([-0.001, 0.0, 0.0])  # [N*m]
+    limits = np.full(5, 2.0)  # [N]
+    expected = [0.0, 0.4995, 0.4995, 0.4995, 1.4995]  # [N]
+    forces, _ = run_mapping(mapping, target, np.eye(3)[:1], limits, on_pulsing=True)
+    np.testing.assert_allclose(forces, expected, atol=1e-10, rtol=0.0)  # [N]
+    np.testing.assert_allclose(mapping @ forces, target, atol=1e-13, rtol=0.0)  # [N*m]
+
+
+def test_on_pulsing_singular_second_pass(capfd):
+    """Retain the first solution if the selected jet alone cannot span the two control axes."""
+    mapping = np.array([[1.0, 0.0, -1.0], [0.0, 1.0, -1.0], [0.0, 0.0, 0.0]])  # [m]
+    target = np.array([1.0, 0.0, 0.0])  # [N*m]
+    limits = np.full(3, 5.0)  # [N]
+    forces, _ = run_mapping(mapping, target, np.eye(3)[:2], limits, on_pulsing=True, second=True)
+    np.testing.assert_allclose(forces, [1.0, 0.0, 0.0], atol=1e-12)  # [N]
+    assert "Keeping the first allocation" in capfd.readouterr().out
+
+
+def test_on_pulsing_unsupported_direction(capfd):
+    """Report an unusable projected direction even when a different nonnegative allocation exists."""
+    mapping = np.zeros((3, 8))
+    mapping[0] = [-1.0, 4.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0]  # [m]
+    target = np.array([-1.0, 0.0, 0.0])  # [N*m]
+    limits = np.full(8, 5.0)  # [N]
+    forces, _ = run_mapping(mapping, target, np.eye(3)[:1], limits, on_pulsing=True, second=True)
+    np.testing.assert_array_equal(forces, np.zeros(8))
+    assert "Commanding zero thrust" in capfd.readouterr().out
 
 
 def dv_case(request):

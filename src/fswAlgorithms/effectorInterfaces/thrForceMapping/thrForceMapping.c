@@ -23,6 +23,7 @@
 #include "fswAlgorithms/effectorInterfaces/thrForceMapping/thrForceMapping.h"
 #include "architecture/utilities/linearAlgebra.h"
 #include "architecture/utilities/macroDefinitions.h"
+#include "fswAlgorithms/effectorInterfaces/_GeneralModuleFiles/thrusterForceOffset.h"
 #include <float.h>
 #include <math.h>
 #include <string.h>
@@ -30,6 +31,13 @@
 #define CONTROL_AXES_ORTHO_TOL 1e-6 /* [-] max |cos| between two control axes before they are flagged non-orthogonal */
 #define SIGN_SOLVE_TOL (64.0 * DBL_EPSILON) /* [-] relative gradient and rank tolerance after normalization */
 #define SIGN_SOLVE_MAX_STEPS (6 * MAX_EFF_CNT)
+
+static int solveThrusterForces(thrForceMappingConfig* configData,
+                               double D[3][MAX_EFF_CNT],
+                               double Lr_B_Bar[3],
+                               uint32_t numForces,
+                               double F[MAX_EFF_CNT],
+                               int onPulsing);
 
 static int findNonpositiveForce(thrForceMappingConfig* configData,
                                 double D[3][MAX_EFF_CNT],
@@ -128,7 +136,6 @@ void Reset_thrForceMapping(thrForceMappingConfig* configData, uint64_t callTime,
  */
 void Update_thrForceMapping(thrForceMappingConfig* configData, uint64_t callTime, int64_t moduleID)
 {
-    uint32_t counterPosForces;   /* []      counter for number of positive thruster forces */
     double F[MAX_EFF_CNT];       /* [N]     vector of commanded thruster forces */
     double Fbar[MAX_EFF_CNT];    /* [N]     vector of intermediate thruster forces */
     double D[3][MAX_EFF_CNT];    /* [m]     mapping matrix from thruster forces to body torque */
@@ -136,8 +143,7 @@ void Update_thrForceMapping(thrForceMappingConfig* configData, uint64_t callTime
     double C[3][3];              /* [m]     control mapping matrix*/
     double Lr_B[3];              /* [Nm]    commanded ADCS control torque */
     double Lr_offset[3];
-    double LrLocal[3];             /* [Nm]    Torque provided by indiviual thruster */
-    int thrusterUsed[MAX_EFF_CNT]; /* []      Array of flags indicating if this thruster is used for the Lr_j */
+    double LrLocal[3];                        /* [Nm]    Torque provided by indiviual thruster */
     double rThrusterRelCOM_B[MAX_EFF_CNT][3]; /* [m]     local copy of the thruster locations relative to COM */
     double Lr_B_Bar[3];                       /* [Nm]    Control torque that we actually control*/
     double LrReduced_B[3]; /* [Nm]    reduced control torque [C]^T [C] Lr_B in body frame components */
@@ -199,40 +205,37 @@ void Update_thrForceMapping(thrForceMappingConfig* configData, uint64_t callTime
     /*! - map the reduced control torque back into body frame components to compare it with [D] F */
     m33tMultV3(RECAST3X3 C, Lr_B_Bar, LrReduced_B);
 
-    /*! - 1st iteration of finding a set of force vectors to implement the control torque */
-    findMinimumNormForce(configData, D, Lr_B_Bar, configData->numThrusters, F);
-
-    /*! - Remove forces components that are contributing to the RCS Null space (this is due to the geometry of the
-     * thrusters) */
-    if (configData->thrForceSign > 0) {
-        substractMin(F, configData->numThrusters);
-    }
-
-    if (configData->thrForceSign < 0 || configData->use2ndLoop) {
-        counterPosForces = 0;
-        memset(thrusterUsed, 0x0, MAX_EFF_CNT * sizeof(int));
+    const int onPulsing = configData->thrForceSign > 0;
+    if (!solveThrusterForces(configData, D, Lr_B_Bar, configData->numThrusters, F, onPulsing)) {
+        _bskLog(configData->bskLogger,
+                BSK_WARNING,
+                "thrForceMapping could not preserve the controlled torque with nonnegative thrust. "
+                "Commanding zero thrust.");
+        vSetZero(F, MAX_EFF_CNT);
+    } else if (!onPulsing || configData->use2ndLoop) {
+        uint32_t selected[MAX_EFF_CNT];
+        uint32_t count = 0;
         for (uint32_t i = 0; i < configData->numThrusters; i++) {
             if (F[i] * configData->thrForceSign > 0) {
-                thrusterUsed[i] = 1; /* Eq. 11 */
+                selected[count] = i;
                 for (uint32_t j = 0; j < 3; j++) {
-                    Dbar[j][counterPosForces] = D[j][i]; /* Eq. 12 */
+                    Dbar[j][count] = D[j][i];
                 }
-                counterPosForces += 1;
+                count++;
             }
         }
 
-        findMinimumNormForce(configData, Dbar, Lr_B_Bar, counterPosForces, Fbar);
-        if (configData->thrForceSign > 0) {
-            substractMin(Fbar, counterPosForces);
-        }
-        uint32_t c = 0;
-        for (uint32_t i = 0; i < configData->numThrusters; i++) {
-            if (thrusterUsed[i]) {
-                F[i] = Fbar[c];
-                c += 1;
-            } else {
-                F[i] = 0.0;
+        /* The selected thrusters have their own map and may have lost rank or a usable null direction. */
+        if (solveThrusterForces(configData, Dbar, Lr_B_Bar, count, Fbar, onPulsing)) {
+            vSetZero(F, configData->numThrusters);
+            for (uint32_t j = 0; j < count; j++) {
+                F[selected[j]] = Fbar[j];
             }
+        } else {
+            _bskLog(configData->bskLogger,
+                    BSK_WARNING,
+                    "thrForceMapping second pass could not preserve the controlled torque with nonnegative thrust. "
+                    "Keeping the first allocation.");
         }
     }
 
@@ -667,10 +670,10 @@ static int findNonpositiveForce(thrForceMappingConfig* configData,
     return converged;
 }
 
-/*!
- Take a stack of force values find the smallest value, and subtract if from all force values.  Here the smallest values
- will become zero, while other forces increase.  This assumes that the thrusters are aligned such that if all
- thrusters are firing, then no torque or force is applied.  This ensures only positive force values are computed.
+/*! @brief Shift signed forces uniformly for a balanced thruster set.
+ * @param[in,out] F Thruster forces [N].
+ * @param size Number of thrusters.
+ * @note This legacy helper preserves the controlled outputs only if the active map has zero row sums.
  */
 void substractMin(double* F, uint32_t size)
 {
@@ -687,22 +690,35 @@ void substractMin(double* F, uint32_t size)
     return;
 }
 
-/*!
- Use a least square inverse to determine the smallest set of thruster forces that yield the desired torque vector.  Note
- that this routine does not constrain yet the forces to be either positive or negative
+/*! @brief Compute the signed minimum-norm thruster forces.
+ * @param configData Module configuration, including the control axes.
+ * @param D Mapping from thruster forces to body torque [m].
+ * @param Lr_B Requested torque projected onto the control axes [N m].
+ * @param numForces Number of active thrusters.
+ * @param[out] F Signed forces [N].
  */
 void findMinimumNormForce(thrForceMappingConfig* configData,
                           double D[3][MAX_EFF_CNT],
-                          double Lr_B_Bar[3],
+                          double Lr_B[3],
                           uint32_t numForces,
                           double F[MAX_EFF_CNT])
 {
+    (void)solveThrusterForces(configData, D, Lr_B, numForces, F, 0);
+}
 
+/* Keep the public minimum-norm calculation signed. Only on-pulsing needs a null-space correction. */
+static int solveThrusterForces(thrForceMappingConfig* configData,
+                               double D[3][MAX_EFF_CNT],
+                               double Lr_B_Bar[3],
+                               uint32_t numForces,
+                               double F[MAX_EFF_CNT],
+                               int onPulsing)
+{
     uint32_t i, j, k;          /* []     counters */
-    double C[3][3];            /* [m^2]  (C) matrix */
-    double CD[3][MAX_EFF_CNT]; /* [m^2]  [C].[D] matrix -- Thrusters in body frame mapped on control axes */
+    double C[3][3];            /* [-] control axes */
+    double CD[3][MAX_EFF_CNT]; /* [m]    [C].[D] matrix -- Thrusters in body frame mapped on control axes */
     double CDCDT[3][3];        /* [m^2]  [CD].[CD]^T matrix */
-    double CDCDTInv[3][3];     /* [m^2]  ([CD].[CD]^T)^-1 matrix */
+    double CDCDTInv[3][3];     /* [1/m^2]  ([CD].[CD]^T)^-1 matrix */
     double CDCDTInvLr[3];
 
     vSetZero(F, MAX_EFF_CNT); /* zero the output force vector */
@@ -731,13 +747,16 @@ void findMinimumNormForce(thrForceMappingConfig* configData,
         m33SetZero(CDCDTInv);
     }
 
-    m33MultV3(CDCDTInv,
-              Lr_B_Bar,
-              CDCDTInvLr); /* If fewer than 3 control axes, then the 1's along the diagonal of DDTInv will not conflict
-                              with the mapping, as Lr_B_Bar contains the nessessary 0s to inhibit projection */
-    mtMultV(CD, 3, MAX_EFF_CNT, CDCDTInvLr, F); /* Eq. 15 */
+    if (onPulsing) {
+        double inverse[MAX_EFF_CNT * 3];
+        mtMultM(CD, 3, MAX_EFF_CNT, CDCDTInv, 3, 3, inverse);
+        mMultV(inverse, numForces, 3, Lr_B_Bar, F);
+        return applyThrusterForceOffset(3, numForces, CD, inverse, Lr_B_Bar, F);
+    }
 
-    return;
+    m33MultV3(CDCDTInv, Lr_B_Bar, CDCDTInvLr);
+    mtMultV(CD, 3, MAX_EFF_CNT, CDCDTInvLr, F); /* Eq. 15 */
+    return 1;
 }
 
 /*!
