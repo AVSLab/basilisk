@@ -1,0 +1,1 @@
+- Fixed on-pulsing in :ref:`forceTorqueThrForceMapping` and :ref:`thrForceMapping` so that making thruster commands nonnegative preserves the controlled force and torque on unbalanced layouts (issue #1787).
