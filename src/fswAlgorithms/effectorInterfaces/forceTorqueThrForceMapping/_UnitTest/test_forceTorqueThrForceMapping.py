@@ -194,10 +194,12 @@ def test_forceTorqueThrForceMapping4():
 
 
 @pytest.mark.parametrize("missingAxis", [0, 1, 2], ids=["X", "Y", "Z"])
-def test_forceTorqueThrForceMappingMissingForceAxis(missingAxis):
+@pytest.mark.parametrize("unavailableForce", [0.0, 1.0], ids=["zero", "nonzero"])  # [N]
+def test_forceTorqueThrForceMappingMissingForceAxis(missingAxis, unavailableForce):
     """Ignore the unavailable force component while preserving the other forces and all torques.
 
     :param missingAxis: Index of the body axis along which no thruster can produce force.
+    :param unavailableForce: Force requested along that axis in newtons.
     """
     # Cycle the columns so the original Z axis occupies the requested position.
     axes = np.roll([0, 1, 2], missingAxis-2)
@@ -221,17 +223,23 @@ def test_forceTorqueThrForceMappingMissingForceAxis(missingAxis):
     np.testing.assert_array_equal(np.flatnonzero(~directions.any(axis=0)), [missingAxis])
     CoM_B = [0.1, 0.1, 0.1]  # [m]
     requestedTorque = [0.4, 0.2, -0.1]  # [N*m]
-    requestedForce = np.array([0.3, -0.7, 0.0])[axes]  # [N]
+    expectedForce = np.array([0.3, -0.7, 0.0])[axes]  # [N]
+    requestedForce = expectedForce.copy()
+    requestedForce[missingAxis] = unavailableForce
 
     testResults, testMessage = forceTorqueThrForceMappingTestFunction(
         rcsLocationData[:, axes].tolist(), directions.tolist(), requestedTorque,
-        requestedForce.tolist(), CoM_B, True
+        requestedForce.tolist(), CoM_B, True, expected_force=expectedForce.tolist()
     )
     assert testResults < 1, testMessage
 
 
-def test_forceTorqueThrForceMappingNoTorque():
-    """Preserve the force request when all thrust axes pass through the center of mass."""
+@pytest.mark.parametrize("requestedTorque", [[0.0, 0.0, 0.0], [0.4, -0.2, 0.1]], ids=["zero", "nonzero"])  # [N*m]
+def test_forceTorqueThrForceMappingNoTorque(requestedTorque):
+    """Preserve the force request when all thrust axes pass through the center of mass.
+
+    :param requestedTorque: Body torque request in newton meters.
+    """
     CoM_B = np.array([0.1, 0.1, 0.1])  # [m]
     distance = 1.0  # [m]
     rcsDirectionData = np.vstack([np.eye(3), -np.eye(3)])
@@ -239,8 +247,23 @@ def test_forceTorqueThrForceMappingNoTorque():
     requestedForce = [0.9, 1.1, 1.0]  # [N]
 
     testResults, testMessage = forceTorqueThrForceMappingTestFunction(
-        rcsLocationData.tolist(), rcsDirectionData.tolist(), [0.0, 0.0, 0.0],
-        requestedForce, CoM_B.tolist(), True
+        rcsLocationData.tolist(), rcsDirectionData.tolist(), requestedTorque,
+        requestedForce, CoM_B.tolist(), True, expected_torque=[0.0, 0.0, 0.0]
+    )
+    assert testResults < 1, testMessage
+
+
+def test_forceTorqueThrForceMappingPlanar():
+    """Keep Y torque and X and Z forces when alternate rows of the mapping matrix vanish."""
+    # Opposing X jets above and below the center of mass can also turn the vehicle about Y.
+    locations = [[-1, 0, 1], [1, 0, 1], [-1, 0, -1], [1, 0, -1], [0, 0, -1], [0, 0, 1]]  # [m]
+    directions = [[1, 0, 0], [-1, 0, 0], [1, 0, 0], [-1, 0, 0], [0, 0, 1], [0, 0, -1]]  # [-]
+    requestedTorque = [0.4, -0.2, 0.1]  # [N*m]
+    requestedForce = [0.3, 1.0, -0.7]  # [N]
+    testResults, testMessage = forceTorqueThrForceMappingTestFunction(
+        locations, directions, requestedTorque, requestedForce, [0.0, 0.0, 0.0], True,
+        expected_torque=[0.0, -0.2, 0.0],  # [N*m]
+        expected_force=[0.3, 0.0, -0.7],  # [N]
     )
     assert testResults < 1, testMessage
 
@@ -262,9 +285,17 @@ def calculate_force_torque(thruster_forces, locations, directions, CoM_B):
 
     return total_torque, total_force
 
+
 def forceTorqueThrForceMappingTestFunction(rcsLocation, rcsDirection, requested_torque, requested_force, CoM_B,
-                                           torqueInMsgFlag):
-    """Test method"""
+                                           torqueInMsgFlag, *, expected_torque=None, expected_force=None):
+    """Check individual thruster commands, the resulting torque and force, and reset behavior.
+
+    Expected torque and force default to the requests for fully achievable commands.
+    """
+    if expected_torque is None:
+        expected_torque = requested_torque
+    if expected_force is None:
+        expected_force = requested_force
     testFailCount = 0
     testMessages = []
     unitTaskName = "unitTask"
@@ -331,11 +362,13 @@ def forceTorqueThrForceMappingTestFunction(rcsLocation, rcsDirection, requested_
 
     # Print detailed comparison
     print(f"Requested torque: {requested_torque}")
+    print(f"Expected torque:  {expected_torque}")
     print(f"Actual torque:    {actual_torque}")
-    print(f"Torque error:     {actual_torque - requested_torque}")
+    print(f"Torque error:     {actual_torque - expected_torque}")
     print(f"Requested force:  {requested_force}")
+    print(f"Expected force:   {expected_force}")
     print(f"Actual force:     {actual_force}")
-    print(f"Force error:      {actual_force - requested_force}")
+    print(f"Force error:      {actual_force - expected_force}")
     print(f"Thruster forces:  {actual_thruster_forces}")
 
     # Validate thruster force constraints (0 <= force <= maxThrust)
@@ -348,12 +381,12 @@ def forceTorqueThrForceMappingTestFunction(rcsLocation, rcsDirection, requested_
             testMessages.append(f"FAILED: Thruster {i} exceeds max thrust ({maxThrust} N): {force}\n")
 
     # Test force/torque accuracy using compareVector
-    tolerance = 1e-3
-    requested_torque_force = np.array([requested_torque + requested_force])
-    actual_torque_force = np.array([np.concatenate([actual_torque, actual_force])])
+    tolerance = 1e-3  # [N*m] torque and [N] force
+    expected_torque_force = np.concatenate((expected_torque, expected_force))
+    actual_torque_force = np.concatenate((actual_torque, actual_force))
 
     testFailCount, testMessages = unitTestSupport.compareVector(
-        requested_torque_force, actual_torque_force, tolerance,
+        expected_torque_force, actual_torque_force, tolerance,
         "Force/Torque accuracy", testFailCount, testMessages)
 
     # First set a non-zero force/torque request
@@ -388,7 +421,4 @@ def forceTorqueThrForceMappingTestFunction(rcsLocation, rcsDirection, requested_
 
 
 if __name__ == "__main__":
-    test_forceTorqueThrForceMapping1()
-    test_forceTorqueThrForceMapping2()
-    test_forceTorqueThrForceMapping3()
-    test_forceTorqueThrForceMapping4()
+    raise SystemExit(pytest.main([__file__]))
