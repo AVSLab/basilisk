@@ -85,6 +85,7 @@ Attitude Control with Actuators
    Pointing with Reaction Wheels <scenarioAttitudeFeedbackRW>
    Pointing with Attitude State Effector Thrusters <scenarioAttitudeFeedback2T_stateEffTH>
    Pointing with Attitude Dynamic Effector Thrusters <scenarioAttitudeFeedback2T_TH>
+   Sliding and Turning with Four Thrusters <scenarioPlanarThrusterMapping>
    Reaction Wheel Momentum Dumping using Thrusters <scenarioMomentumDumping>
    Continuous Momentum Management using Dual-Gimbaled Electric Thruster <scenarioSepMomentumManagement>
 
