@@ -91,6 +91,20 @@ def test_maneuver(locations, force_x, torque_z, expected, position):
     np.testing.assert_allclose(result.yaw_rate[first], np.degrees(rate), atol=1e-10)  # [deg/s]
 
 
+@pytest.mark.parametrize("torque_z", [0.75, -0.75])  # [N*m]
+def test_yaw_through_shadow_switch(torque_z):
+    """Check accumulated yaw in both directions through an MRP shadow-set switch.
+
+    :param torque_z: Body Z torque in newton meters.
+    """
+    result = scenario.simulate(scenario.LOCATIONS, torque_z=torque_z)
+    # The pulse edges coincide with samples, so integrating the piecewise linear rate is exact.
+    mean_rate = (result.yaw_rate[:-1] + result.yaw_rate[1:])/2  # [deg/s]
+    yaw = np.cumsum(mean_rate*np.diff(result.time))  # [deg]
+    assert np.sign(torque_z)*yaw[-1] > 180.0  # [deg]
+    np.testing.assert_allclose(result.yaw[1:], yaw, rtol=0, atol=1e-9)  # [deg]
+
+
 def test_scenario_planar_thruster_mapping(show_plots):
     """Check the two plotted slide histories and save both documentation figures.
 
