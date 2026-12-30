@@ -1,9 +1,8 @@
 Executive Summary
 -----------------
 
-This module is reads in a desired attitude control torque vector and maps it onto a set of thrusters.
-
-The module works for both on-pulsing (nominal thruster state is off such as with RCS thrusters) and off-pulsing (nominal thruster state in such as with DV thrusters). More information can be found in the
+This module maps a desired body-frame attitude control torque to thruster forces. It supports
+on-pulsing for normally off thrusters and off-pulsing for normally firing thrusters. See the
 :download:`PDF Description </../../src/fswAlgorithms/effectorInterfaces/thrForceMapping/_Documentation/Basilisk-ThrusterForces-20160627.pdf>`.
 
 Message Connection Descriptions
@@ -50,6 +49,46 @@ This adjusted target is reduced onto the control axes, written in body frame com
 
 The allocator attempts to find thruster forces :math:`\mathbf{F}` satisfying
 :math:`[C][D]\mathbf{F} = [C]\,{}^{\cal B}\mathbf{L}_r`.
+
+On-Pulsing
+^^^^^^^^^^
+Let :math:`[A]=[C][D]` contain the controlled rows and the columns for the thrusters used in
+the current pass. If the signed minimum-norm solution :math:`\mathbf{F}_0` has a negative entry,
+the module projects a uniform thrust offset onto the null space of :math:`[A]`.
+
+.. math::
+
+    \mathbf{z} = \mathbf{1} - [A]^+([A]\mathbf{1}), \qquad
+    \alpha = \max_{i:\,F_{0,i}<0}\left(-\frac{F_{0,i}}{z_i}\right), \qquad
+    \mathbf{F} = \mathbf{F}_0 + \alpha\mathbf{z}.
+
+Because :math:`[A]\mathbf{z}=\mathbf{0}`, the shift preserves the controlled torque before saturation.
+For a balanced set of thrusters, :math:`[A]\mathbf{1}=\mathbf{0}` and the shift simply subtracts the
+minimum signed force. This module leaves net force and torque outside the controlled axes unconstrained.
+
+Nearly dependent control rows can amplify roundoff. If needed, the module uses the existing
+inverse to correct the signed thrusts and the projected direction once each. The correction adds
+:math:`[A]^+` times the residual to the corresponding vector. The target is the controlled torque
+for :math:`\mathbf{F}_0` and zero for :math:`\mathbf{z}`.
+
+Every negative command needs a sufficiently positive :math:`z_i`. The module checks all final
+signs and each controlled torque component. The tolerance accounts for roundoff when large
+opposing torques nearly cancel. If the first pass fails these checks,
+it logs ``BSK_WARNING`` and commands zero thrust. A different allocation may be feasible because
+the algorithm tests only one null-space direction.
+
+With ``use2ndLoop = 1``, the module repeats the solve on the thrusters with positive commands.
+It recomputes the offset for that subset, which can be unbalanced even when the original set was
+balanced. If the second pass cannot reproduce the controlled torque with nonnegative forces, the
+module logs ``BSK_WARNING`` and keeps the first allocation.
+
+The module also keeps the first allocation if it respects every thrust limit and the second
+would exceed a limit. It compares each selected jet with its own limit before applying the
+angle-based scaling policy. If both allocations exceed limits, that policy applies to the
+second allocation.
+
+Off-Pulsing
+^^^^^^^^^^^
 For off-pulsing, positive commands no larger than ``64 * DBL_EPSILON`` times the largest absolute
 command are clamped to zero.  The original two-stage allocation is otherwise retained if every command
 is nonpositive.  A larger positive command triggers a nonnegative least-squares fallback over all thrusters:
@@ -75,6 +114,8 @@ prevents further progress, it logs ``BSK_WARNING`` and retains its last nonposit
 All allocations then use the saturation policy below.  Existing singular-matrix handling in the two-stage
 allocator is unchanged; an all-zero allocation does not trigger sign repair.
 
+Saturation and Torque Angle Error
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 The magnitudes of the commanded force changes :math:`\mathbf{F}` can exceed the individual thruster limits
 :math:`F_{\max,i}`.  The angle calculation uses the saturation-clipped commands
 :math:`\mathbf{F}_{\mathrm{clip}}` and their torque contribution:

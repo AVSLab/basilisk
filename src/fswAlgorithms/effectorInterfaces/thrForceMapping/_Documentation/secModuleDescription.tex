@@ -57,23 +57,28 @@ where $[D]$ is a $3\times N$ matrix that maps the thruster forces $F_{i}$ to the
 
 
 \subsection{ACS Thruster Force Algorithm for a Thruster Configuration with Full Torque Controllability}
-Here a thruster configuration is assumed that can produce pure torque-couples without exerting a net force onto the spacecraft.  The thrusters force values $F_{i}$ must be strictly non-negative (i.e. either 0 or positive).   Note that in this configuration having all thrusters on will produce zero net force and torque onto the spacecraft.  Thus the $F_{i} = F_{j}$ solution is in the nullspace of the mapping in Eq.~\eqref{eq:DF}.
-
-The goal of the thruster force algorithm is to determine a set of thruster forces $\bm F$ such that the net torque $\bm \tau$ onto the spacecraft is
+For on-pulsing, every commanded force must be nonnegative.  Equal thrust on all jets leaves the body torque unchanged only if $[D]\bm 1=\bm 0$.  Losing one jet can break this balance.  The controlled quantity here is the body torque
 \begin{equation}
 	\label{eq:th:2}
 	{}^{\mathcal{B}}\bm\tau = {}^{\mathcal{B}}\bar{\bm L}_{r}  = [D]{}^{\mathcal{B}}\bm F
 \end{equation}
-without bleeding torque onto the un-controlled axes.  The first step is to perform a standard minimum norm inverse solution using
+For three independent rows of $[D]$, the signed minimum-norm solution is
 \begin{equation}
 	\label{eq:th:min}
-	{}^{\mathcal{B}}\bm F = [D]^{T}([D][D]^{T})^{-1} {}^{\mathcal{B}}\bar{\bm L}_{r}
+    \bm F_0 = [D]^{T}([D][D]^{T})^{-1} {}^{\mathcal{B}}\bar{\bm L}_{r}.
 \end{equation}
-The $3\times 3$ matrix $[D][D]^{T}$ is full rank and thus invertible with the assumption that this RCS configuration has a full 3D torque controllability.  This set of  thruster forces will contain $F_{i}$ values that are both positive and negative.  Next, to achieve strictly non-negative values, the minimum $F_{i}$ value is determined and subtracted from all $N$ force values.
+If $\bm F_0$ is nonnegative, no shift is needed.  Otherwise, let $[A]=[D]$ for full control or use the controlled rows of $[A]=[C][D]$ for partial control.  Project a vector of ones onto the null space of $[A]$ using the existing minimum-norm inverse $[A]^+$.  The corrected commands are
 \begin{equation}
-	\bm F \leftarrow \bm F -  \text{min}(\bm F)
+    \label{eq:th:offset}
+    \bm z=\bm 1-[A]^+([A]\bm 1), \qquad
+    \alpha=\max_{i:\,F_{0,i}<0}\left(-\frac{F_{0,i}}{z_i}\right), \qquad
+    \bm F=\bm F_0+\alpha\bm z.
 \end{equation}
-The resulting set of $F_{i}$ forces will produce the desired control torque $\bar{\bm L}_{r}$ and achieve a net zero force onto the spacecraft.  The latter results is due to the assumption off an ACS thruster configuration that can produce pure moment couples.
+Since $[A]\bm z=\bm 0$, the shift preserves the controlled torque before saturation.  For a balanced map, $\bm z=\bm 1$, so the shift subtracts the minimum force.  Net thrust and uncontrolled torque components remain unconstrained.
+
+Nearly dependent rows can amplify roundoff. When needed, the module uses one refinement step $\bm x\leftarrow\bm x+[A]^+(\bm y-[A]\bm x)$ for each vector. The target $\bm y$ is the controlled torque for $\bm F_0$ and zero for $\bm z$.
+
+Each negative command needs a sufficiently positive $z_i$.  The module checks the final signs and the residual on each control axis within roundoff.  If the first allocation fails, the module logs a warning and commands zero thrust.  A different null-space direction might succeed.
 
 \subsubsection{ACS Thruster Force Algorithm for a Thruster Configuration with Partial Torque Controllability}
 
@@ -95,7 +100,7 @@ In the case a control frame is not fully defined (i.e. only 1 or 2 control axes 
 
 \begin{equation}
 	\label{eq:th:min1}
-	{}^{\mathcal{B}}\bm F = [CD]^{T}([CD][CD]^{T})^{-1} {}^{\mathcal{C}}\bar{\bm L}_{r}
+	\bm F_0 = [CD]^{T}([CD][CD]^{T})^{-1} {}^{\mathcal{C}}\bar{\bm L}_{r}
 \end{equation}
 
 Note: $([CD][CD]^{T})^{-1}$ is not an invertable matrix if one or more of the control axes $\hat{\bm c}$ is a $\bm 0$ vector. To circumvent this problem, two mathematical reconciliations must be made. First, when$\bm L_r$ is projected onto the control axes,  $[C] {}^{\mathcal{B}}\bm L_{r}$, the component projected onto the $\bm 0$ axis will be removed. I.e. if
@@ -153,7 +158,7 @@ such that ${}^{\mathcal{C}}L_3$ will never be mapped onto the body frame force c
 
 
 \subsection{2-Stage Minimum Norm ACS Thruster Mapping Algorithm}
-To increase the robustness of the sign-constrained minimum norm thruster force solution  2nd stage is included.  This is helpful in configurations where the number of available ACS thrusters is not equal to the number of installed thrusters.  This simulates scenarios where some thrusters are now offline.  To engage this 2nd loop the module flag {\tt use2ndLoop} must be set to 1.  The default value is zero where the 2nd loop is not engaged.     The minimum norm solution from the earlier solution is first evaluated, and then shifted by subtracting the minimum $F_{i}$ value.
+For on-pulsing, setting {\tt use2ndLoop} to 1 enables an optional second solve.  The default value is zero.  After applying Eq.~\eqref{eq:th:offset} where needed, the module selects the thrusters with positive commands.
 
 Each thruster can only produce a positive force.  With off-pulsing, the nominal thrust force plus the negative correction must still yield a non-negative thrust force.  The module parameter {\tt thrForceSign} is either +1 or -1 to account for the desired force sign.  The value of this parameter is represented through $s_{F}$.  With the ACS thruster configuration this value would always be +1.
 
@@ -176,19 +181,14 @@ The net torque due to $\bar{\bm F}$ is
 	{}^{\mathcal{B}}\bar{\bm \tau} = [\bar D] {}^{\mathcal{B}}\bar{\bm F}
 \end{equation}
 
-A modified set of thruster force solutions $\bar{\bm F}$ to generate the desired torque $\bar{\bm L}_{r}$ is found through a second minimum norm operation:
+The second pass uses the controlled rows of $[\bar A]=[C][\bar D]$ and the matching components of the target to obtain
 \begin{equation}
-	\label{eq:th:min2}
-	{}^{\mathcal{B}}\bar{\bm F} = [\bar D]^{T}([\bar D][\bar D]^{T})^{-1} {}^{\mathcal{B}}\bar{\bm L}_{r}
+    \label{eq:th:min2}
+    \bar{\bm F}_0 = [\bar A]^+ [C] \,{}^{\mathcal{B}}\bm L_r.
 \end{equation}
+The selected jets may be unbalanced even if the full set is balanced.  The module therefore repeats Eq.~\eqref{eq:th:offset} with $[\bar A]$ when needed.  If the second solve cannot reproduce the controlled torque with nonnegative forces, the module logs a warning and keeps the first allocation.
 
-
-
-
-The next step is to sum the individual $\bar{\bm F}$ thruster solutions to the yield the net set of thruster forces required to produce $\bar{\bm L}_{r}$.  This is done using the  $\bm t_{\text{used}}$ matrix to determine which thrusters have non-zero contributions.   The final step is to evaluate the minimum $F_{i}$ force again and subtract this from all thruster force values.
-
-
-
+The module also keeps the first allocation if it satisfies all thrust limits and the second would exceed a selected jet's limit. Otherwise the second solution replaces the selected commands and leaves the other jets off. The usual saturation policy then applies.
 
 \subsection{DV Thruster Firing Strategy}\label{sec:DVStrategy}
 With a DV thruster configuration the thruster force axes are parallel.  As such, this configuration cannot produce a torque along the DV thrust axis.  A slightly modified version of the above algorithm is used in this case.  With the DV configuration the attitude along the axes orthogonal to the thrust vector are controlled via off-pulsing.  As such, the thruster firing mapping must produce negative $F_{i}$ values and the {\tt thrForceSign} sign must be set to -1.  With this  {\tt thrForceSign} value the flag {\tt use2ndLoop} is ignored and the second loop is always engaged.
@@ -200,7 +200,7 @@ Here $\bm F$ represents signed changes from the nominal all-on force vector $\bm
 \end{equation*}
 Thus $[D]\bm F$ is the change from nominal torque.  When the commands are within their limits, the ideal average net thruster torque is $[D](\bm F_{\text{max}} + \bm F)$.  Nominal torque need not be zero, for example when the spacecraft center of mass is offset from the nominal thrust line.
 
-The modified algorithm still evaluates the first minimum norm inverse, but does not subtract out the $\text{min}(\bm F)$ value.  Rather, the 2nd stage is used to determine which DV thrusters produce the torque with a negative torque value to generate the corresponding $[\bar D]$ matrix.  After performing the 2nd minimum norm inverse with $[\bar D]$ the subtraction of  $\text{min}(\bm F)$ is not performed.
+For off-pulsing the module selects negative commands from the first solve to form $[\bar D]$.  Both signed solves omit the on-pulsing correction in Eq.~\eqref{eq:th:offset}.
 
 The second solve is unconstrained and can reverse the sign of a selected thruster.  Positive commands no larger than {\tt 64 * DBL\_EPSILON} times the largest absolute command are clamped to zero.  If all remaining commands are nonpositive, the allocation is retained.  Otherwise, a nonnegative least-squares fallback reconsiders all thrusters and solves
 \begin{equation*}

@@ -18,7 +18,9 @@ The test {\tt test\_moduleAxesOrder} reruns a representative subset of these cas
 The test results below are reported for the leading body axes.
 
 \subsubsection{ACS Thruster Configuration}\label{sec:ACSConfig}
-To illustrate the performance of this algorithm, the following simulation setup is used.  Let the ACS system have a total of $N = 8$ thrusters with the following body-fixed locations:
+The on-pulsing tests in {\tt test\_thrForceMappingSign.py} check torque magnitude with an extra jet, nearly dependent rows under rotated control axes, unequal thrust limits on a selected subset, and the warning for an unusable projection.
+
+\textbf{Historical comparison.} The following ACS plots and discussion describe the original uniform offset for both stages.  Their lost-thruster errors predate the projected correction in Eq.~\eqref{eq:th:offset}.  Let the ACS system have a total of $N = 8$ thrusters with the following body-fixed locations:
 \begin{gather*}
 	\label{eq:th:loc}
 	\bm r_{1} = \begin{bmatrix} +1.125, 0.0, +0.75  \end{bmatrix}^{T} \text{ m}
@@ -67,15 +69,15 @@ with the force unit direction vectors:
 	\centering
 	\subfigure[Percent Torque Error]
 	{\label{fig:minTorquePer}
-	\includegraphics[width=0.45\textwidth]{Figures/minTorquePer}}
+	\includegraphics[width=0.42\textwidth]{Figures/minTorquePer}}
 	\\
 	\subfigure[Thruster Control Implementation Effort]
 	{\label{fig:minTorqueSumF}
-	\includegraphics[width=0.45\textwidth]{Figures/minTorqueSumF}}
+	\includegraphics[width=0.42\textwidth]{Figures/minTorqueSumF}}
 	\subfigure[Net Thruster Disturbance Force]
 	{\label{fig:minTorqueNetF}
-	\includegraphics[width=0.45\textwidth]{Figures/minTorqueNetF}}
-	\caption{ACS Thruster Mapping Performance Mapping Illustration Comparing the 1-stage and 2-stage minimum norm solution to the thruster mapping of a nonlinear optimization solution.}
+	\includegraphics[width=0.42\textwidth]{Figures/minTorqueNetF}}
+	\caption{Historical ACS results for the one-stage and two-stage uniform offsets compared with nonlinear optimization.}
 	\label{fig:minTorque}
 \end{figure}
 
