@@ -19,6 +19,8 @@
 
 #include <gtest/gtest.h>
 
+#include <cstdint>
+#include <string>
 #include <type_traits>
 #include <utility>
 #include <vector>
@@ -32,6 +34,13 @@ class DerivedSysModel : public SysModel
 {};
 
 namespace {
+
+std::string captureRecorderUpdate(Recorder<CModuleTemplateMsgPayload>& recorder, uint64_t time)
+{
+    testing::internal::CaptureStdout();
+    EXPECT_NO_THROW(recorder.UpdateState(time));
+    return testing::internal::GetCapturedStdout();
+}
 
 void expectMessagePointersReferenceOwnStorage(Message<CModuleTemplateMsgPayload>& message)
 {
@@ -188,6 +197,64 @@ TEST(MessagingPointerContract, RedirectedMessageMovesPreserveGatewayVectors)
     EXPECT_EQ(gatewayReader.moduleID(), 7);
     EXPECT_TRUE(gatewayReader.isWritten());
     EXPECT_EQ(output.getPayloadAddress(), gateway.getPayloadAddress());
+}
+
+/** @brief An unlinked recorder identifies itself once per reset and keeps all histories empty. */
+TEST(RecorderUpdate, UnlinkedRecorderWarnsOncePerReset)
+{
+    Recorder<CModuleTemplateMsgPayload> recorder;
+    recorder.bskLogger.setLogLevel(BSK_WARNING);
+    constexpr uint64_t firstUpdate = 0; // [ns]
+    constexpr uint64_t interval = 10;   // [ns]
+    constexpr uint64_t resetTime = 50;  // [ns]
+
+    const auto warning = captureRecorderUpdate(recorder, firstUpdate);
+    EXPECT_NE(warning.find("BSK_WARNING"), std::string::npos);
+    EXPECT_EQ(warning.find("BSK_WARNING"), warning.rfind("BSK_WARNING"));
+    EXPECT_NE(warning.find("module ID " + std::to_string(recorder.moduleID)), std::string::npos);
+    EXPECT_NE(warning.find("unlinked"), std::string::npos);
+    EXPECT_NE(warning.find("message.recorder()"), std::string::npos);
+    EXPECT_TRUE(captureRecorderUpdate(recorder, firstUpdate + interval).empty());
+
+    recorder.clear();
+    recorder.updateTimeInterval(interval);
+    EXPECT_TRUE(captureRecorderUpdate(recorder, firstUpdate + 2 * interval).empty());
+    EXPECT_EQ(recorder.size(), 0U);
+    EXPECT_TRUE(recorder.times().empty());
+    EXPECT_TRUE(recorder.timesWritten().empty());
+
+    recorder.ModelTag = "telemetry %s";
+    recorder.Reset(resetTime);
+    EXPECT_TRUE(captureRecorderUpdate(recorder, resetTime - interval).empty());
+    const auto resetWarning = captureRecorderUpdate(recorder, resetTime);
+    EXPECT_NE(resetWarning.find("BSK_WARNING"), std::string::npos);
+    EXPECT_NE(resetWarning.find(recorder.ModelTag), std::string::npos);
+    EXPECT_TRUE(captureRecorderUpdate(recorder, resetTime + interval).empty());
+    EXPECT_EQ(recorder.size(), 0U);
+    EXPECT_TRUE(recorder.times().empty());
+    EXPECT_TRUE(recorder.timesWritten().empty());
+}
+
+/** @brief Linked recorders still warn at each eligible sample until the first write. */
+TEST(RecorderUpdate, LinkedRecorderWarnsUntilFirstWrite)
+{
+    Message<CModuleTemplateMsgPayload> message;
+    constexpr uint64_t firstUpdate = 0; // [ns]
+    constexpr uint64_t interval = 10;   // [ns]
+    auto recorder = message.recorder(interval);
+    recorder.bskLogger.setLogLevel(BSK_WARNING);
+
+    const auto warning = captureRecorderUpdate(recorder, firstUpdate);
+    EXPECT_NE(warning.find("BSK_WARNING"), std::string::npos);
+    EXPECT_NE(warning.find("not properly initialized or written"), std::string::npos);
+    EXPECT_TRUE(captureRecorderUpdate(recorder, firstUpdate + interval / 2).empty());
+    EXPECT_EQ(captureRecorderUpdate(recorder, firstUpdate + interval), warning);
+
+    CModuleTemplateMsgPayload payload = {};
+    constexpr uint64_t writeTime = firstUpdate + 2 * interval; // [ns]
+    message.write(&payload, 1, writeTime);
+    EXPECT_TRUE(captureRecorderUpdate(recorder, writeTime).empty());
+    EXPECT_EQ(recorder.size(), 3U);
 }
 
 TEST(RecorderCopyContract, SysModelDerivedTypesAreNotCopyable)
