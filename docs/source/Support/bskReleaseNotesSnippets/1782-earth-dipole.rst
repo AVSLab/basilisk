@@ -1,0 +1,1 @@
+- Corrected Earth's centered dipole strength and orientation in :ref:`simSetPlanetEnvironment` by replacing the 1925.0 coefficients with the IGRF-14 values for epoch 2025.0 (issue #1782).
