@@ -268,6 +268,70 @@ def test_forceTorqueThrForceMappingPlanar():
     assert testResults < 1, testMessage
 
 
+@pytest.mark.parametrize("height", [0.0, 1.0], ids=["force", "pureTorque"])  # [m]
+def test_unbalanced_thruster_offset(height):
+    """Check the full six-axis layouts in issue #1787, including force during a pure torque request."""
+    axes = np.vstack((np.eye(3), np.eye(3)))
+    arms = np.vstack((np.zeros((3, 3)), -np.eye(3)[[1, 2, 0]]))  # [m]
+    locations = np.vstack((arms - axes, arms + axes, [-2.0, -height, 0.0]))  # [m]
+    directions = np.vstack((axes, -axes, [1.0, 0.0, 0.0]))
+    force = np.zeros(3)
+    torque = np.zeros(3)
+    if height == 0.0:
+        force[0] = 1.0  # [N]
+        # The two positive axial jets share the load. Each neutral pair carries the same bias.
+        expected = np.full(13, 0.25)  # [N]
+        expected[[0, 6, 12]] = [0.5, 0.0, 0.5]  # [N]
+    else:
+        torque[2] = 1.0  # [N*m]
+        # The offset jets supply +1 N and the central jet cancels it with -1 N.
+        expected = np.full(13, 0.5)  # [N]
+        expected[[0, 6, 3, 9, 12]] = [0.0, 1.0, 2.0 / 3.0, 1.0 / 3.0, 2.0 / 3.0]  # [N]
+    failures, message = forceTorqueThrForceMappingTestFunction(
+        locations, directions, torque.tolist(), force.tolist(), np.zeros(3), True, expected_thrusters=expected)
+    assert failures == 0, message
+
+
+@pytest.mark.parametrize("request_x, expected", [
+    (1.0, [0.5, 0.5]),
+    (0.0, [0.0, 0.0]),
+    (-1.0, [0.0, 0.0]),
+])  # [N]
+def test_one_way_thrusters(request_x, expected, capfd):
+    """Keep positive commands on a one-way axis and report requests that require reverse thrust."""
+    locations = np.array([[-1.0, 0.0, 0.0], [-2.0, 0.0, 0.0]])  # [m]
+    directions = np.array([[1.0, 0.0, 0.0], [1.0, 0.0, 0.0]])
+    failures, message = forceTorqueThrForceMappingTestFunction(
+        locations, directions, np.zeros(3), [request_x, 0.0, 0.0], np.zeros(3), True,
+        expected_thrusters=expected, expected_force=[sum(expected), 0.0, 0.0])
+    assert failures == 0, message
+    assert ("Commanding zero thrust" in capfd.readouterr().out) == (request_x < 0.0)
+
+
+def test_balanced_nearly_parallel_pairs():
+    """Retain the requested force when two balanced pairs have nearly parallel lines of action."""
+    angles = np.array([np.pi / 6.0, np.pi / 6.0 + 0.0005])  # [rad]
+    forward = np.column_stack((np.cos(angles), np.sin(angles), np.zeros(2)))
+    directions = np.vstack((forward, -forward))
+    locations = -directions  # [m]
+    request = forward.mean(axis=0)  # [N]
+    expected = [0.5, 0.5, 0.0, 0.0]  # [N]
+    failures, message = forceTorqueThrForceMappingTestFunction(
+        locations, directions, np.zeros(3), request.tolist(), np.zeros(3), False, expected_thrusters=expected)
+    assert failures == 0, message
+
+
+def test_independent_one_way_axis():
+    """A zero null-space component is safe on a jet whose thrust is already positive."""
+    directions = np.array([[1.0, 0.0, 0.0], [0.0, 1.0, 0.0], [0.0, -1.0, 0.0]])
+    locations = -directions  # [m]
+    request = [1.0, 0.5, 0.0]  # [N]
+    expected = [1.0, 0.5, 0.0]  # [N]
+    failures, message = forceTorqueThrForceMappingTestFunction(
+        locations, directions, np.zeros(3), request, np.zeros(3), True, expected_thrusters=expected)
+    assert failures == 0, message
+
+
 def calculate_force_torque(thruster_forces, locations, directions, CoM_B):
     """Calculate the resulting force and torque from thruster forces"""
     total_force = np.zeros(3)
@@ -287,7 +351,8 @@ def calculate_force_torque(thruster_forces, locations, directions, CoM_B):
 
 
 def forceTorqueThrForceMappingTestFunction(rcsLocation, rcsDirection, requested_torque, requested_force, CoM_B,
-                                           torqueInMsgFlag, *, expected_torque=None, expected_force=None):
+                                           torqueInMsgFlag, *, expected_torque=None, expected_force=None,
+                                           expected_thrusters=None):
     """Check individual thruster commands, the resulting torque and force, and reset behavior.
 
     Expected torque and force default to the requests for fully achievable commands.
@@ -353,13 +418,16 @@ def forceTorqueThrForceMappingTestFunction(rcsLocation, rcsDirection, requested_
     # Get actual thruster forces
     actual_thruster_forces = np.array(module.thrForceCmdOutMsg.read().thrForce[0:len(rcsLocation)])
 
-    # Solve the full six-row system independently, including any zero rows.
-    moment_arms = np.cross(np.asarray(rcsLocation) - CoM_B, rcsDirection)
-    mapping = np.column_stack((moment_arms, rcsDirection)).T
-    request = np.concatenate((requested_torque if torqueInMsgFlag else np.zeros(3), requested_force))
-    reference = np.linalg.lstsq(mapping, request, rcond=None)[0]
+    if expected_thrusters is None:
+        # Balanced layouts must retain the original uniform offset, including when rows are missing.
+        moment_arms = np.cross(np.asarray(rcsLocation) - CoM_B, rcsDirection)
+        mapping = np.column_stack((moment_arms, rcsDirection)).T
+        request = np.concatenate((requested_torque if torqueInMsgFlag else np.zeros(3), requested_force))
+        reference = np.linalg.lstsq(mapping, request, rcond=None)[0]
+        expected_thrusters = reference - reference.min()
     force_tolerance = 1e-10  # [N]
-    np.testing.assert_allclose(actual_thruster_forces, reference - reference.min(), rtol=0.0, atol=force_tolerance)
+    np.testing.assert_allclose(actual_thruster_forces, expected_thrusters, rtol=0.0, atol=force_tolerance)
+    assert np.all(actual_thruster_forces >= 0.0)
 
     actual_torque, actual_force = calculate_force_torque(
         actual_thruster_forces,
@@ -389,7 +457,7 @@ def forceTorqueThrForceMappingTestFunction(rcsLocation, rcsDirection, requested_
             testMessages.append(f"FAILED: Thruster {i} exceeds max thrust ({maxThrust} N): {force}\n")
 
     # Test force/torque accuracy using compareVector
-    tolerance = 1e-3  # [N*m] torque and [N] force
+    tolerance = 1e-10  # [N*m] torque and [N] force
     expected_torque_force = np.concatenate((expected_torque, expected_force))
     actual_torque_force = np.concatenate((actual_torque, actual_force))
 

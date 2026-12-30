@@ -19,6 +19,7 @@
 
 #include "fswAlgorithms/effectorInterfaces/forceTorqueThrForceMapping/forceTorqueThrForceMapping.h"
 #include "architecture/utilities/linearAlgebra.h"
+#include "fswAlgorithms/effectorInterfaces/_GeneralModuleFiles/thrusterForceOffset.h"
 #include "string.h"
 
 /*!
@@ -83,7 +84,7 @@ void Reset_forceTorqueThrForceMapping(forceTorqueThrForceMappingConfig* configDa
     THRArrayCmdForceMsg_C_write(&thrForceCmdOutMsgBuffer, &configData->thrForceCmdOutMsg, moduleID, callTime);
 }
 
-/*! Add a description of what this main Update() routine does for this module
+/*! @brief Allocate body-frame torque and force requests to nonnegative thruster commands.
 
  @param configData The configuration data associated with the module
  @param callTime The clock time at which the function was called (nanoseconds)
@@ -119,13 +120,9 @@ void Update_forceTorqueThrForceMapping(forceTorqueThrForceMappingConfig* configD
     double rThrusterRelCOM_B[MAX_EFF_CNT][3];
     double rCrossGt[3];
     double zeroVector[MAX_EFF_CNT];
-    uint32_t zeroRows[6];
-    uint32_t numZeroes;
     double force_B[MAX_EFF_CNT];
     double forceTorque_B[6];
-    double forceSubtracted_B[MAX_EFF_CNT];
     vSetZero(force_B, (size_t)MAX_EFF_CNT);
-    vSetZero(forceSubtracted_B, (size_t)MAX_EFF_CNT);
 
     for (uint32_t i = 0; i < 6; i++) {
         for (uint32_t j = 0; j < MAX_EFF_CNT; j++) {
@@ -158,55 +155,34 @@ void Update_forceTorqueThrForceMapping(forceTorqueThrForceMappingConfig* configD
         }
     }
 
-    /* Check DG for zero rows */
+    /* Compact the map and request together. Each retained row can only move to an earlier position. */
     vSetZero(zeroVector, configData->numThrusters);
-    numZeroes = 0;
-    for (uint32_t j = 0; j < 6; j++) {
-        if (vIsEqual(zeroVector, configData->numThrusters, DG[j], 0.0000001)) {
-            zeroRows[j] = 1;
-            numZeroes += 1;
-        } else {
-            zeroRows[j] = 0;
-        }
-    }
-
-    /* Create the DG and the requested force and torque w/ zero rows removed */
-    double DG_full[6 * MAX_EFF_CNT];
-    vSetZero(DG_full, (size_t)6 * MAX_EFF_CNT);
-    double forceTorqueReduced_B[6]; /* [N or Nm] requested force and torque along the controllable axes */
-    vSetZero(forceTorqueReduced_B, (size_t)6);
-    uint32_t row_idx = 0;
+    uint32_t numRows = 0;
     for (uint32_t i = 0; i < 6; i++) {
-        if (!zeroRows[i]) {
-            for (uint32_t j = 0; j < MAX_EFF_CNT; j++) {
-                DG_full[MXINDEX(MAX_EFF_CNT, row_idx, j)] = DG[i][j];
+        if (!vIsEqual(zeroVector, configData->numThrusters, DG[i], 1e-7)) { /* [m] moment arm or [-] direction */
+            if (i != numRows) {
+                vCopy(DG[i], MAX_EFF_CNT, DG[numRows]);
+                forceTorque_B[numRows] = forceTorque_B[i];
             }
-            forceTorqueReduced_B[row_idx] = forceTorque_B[i];
-            row_idx++;
+            numRows++;
         }
     }
 
-    /* Compute the minimum norm inverse of DG*/
-    double DGT_DGDGT_inv[6 * MAX_EFF_CNT];
-    mMinimumNormInverse(DG_full, (size_t)6 - numZeroes, (size_t)MAX_EFF_CNT, DGT_DGDGT_inv);
-
-    /* Compute the force for each thruster */
-    mMultV(DGT_DGDGT_inv, (size_t)configData->numThrusters, (size_t)6 - numZeroes, forceTorqueReduced_B, force_B);
-
-    /* Find the minimum force */
-    double min_force = force_B[0];
-    for (uint32_t i = 1; i < configData->numThrusters; i++) {
-        if (force_B[i] < min_force) {
-            min_force = force_B[i];
+    /* Reuse the reduced inverse for both the signed forces and the null-space correction. */
+    if (numRows > 0) {
+        double inverse[6 * MAX_EFF_CNT];
+        mMinimumNormInverse(DG, numRows, MAX_EFF_CNT, inverse);
+        mMultV(inverse, configData->numThrusters, numRows, forceTorque_B, force_B);
+        if (!applyThrusterForceOffset(numRows, configData->numThrusters, DG, inverse, forceTorque_B, force_B)) {
+            _bskLog(configData->bskLogger,
+                    BSK_WARNING,
+                    "forceTorqueThrForceMapping could not preserve the controlled request with nonnegative thrust. "
+                    "Commanding zero thrust.");
+            vSetZero(force_B, configData->numThrusters);
         }
-    }
-
-    /* Subtract the minimum force */
-    for (uint32_t i = 0; i < configData->numThrusters; i++) {
-        forceSubtracted_B[i] = force_B[i] - min_force;
     }
 
     /* Write to the output messages */
-    vCopy(forceSubtracted_B, configData->numThrusters, thrForceCmdOutMsgBuffer.thrForce);
+    vCopy(force_B, configData->numThrusters, thrForceCmdOutMsgBuffer.thrForce);
     THRArrayCmdForceMsg_C_write(&thrForceCmdOutMsgBuffer, &configData->thrForceCmdOutMsg, moduleID, callTime);
 }
