@@ -92,12 +92,13 @@ The following equation uses the reduced matrix and request.
                                          \mathbf{F}_{\mathrm{req}}
                                          \end{bmatrix}
 
-To ensure no commanded thrust is less than zero, the minimum thrust is subtracted from the thrust vector
+The module subtracts the minimum thrust from each command to make all commands nonnegative.
+Here :math:`\mathbf{1}` is a vector of ones with one entry per thruster.
 
 .. math::
     :label: eq:F_min
 
-    \mathbf{F} = \mathbf{F} - \text{min}(\mathbf{F})
+    \mathbf{F} \leftarrow \mathbf{F} - \min(\mathbf{F})\mathbf{1}
 
 These thrust commands are then written to the output message.
 
@@ -133,4 +134,8 @@ For more information on how to set up and use this module, see the unit test.
 
 Module Assumptions and Limitations
 ----------------------------------
+The remaining rows of :math:`[D]` must be linearly independent. Subtracting the minimum thrust from
+every command preserves the resulting torque and force for any request only if equal thrust on all
+thrusters produces zero net torque and force, i.e., :math:`[D]\mathbf{1} = \mathbf{0}`.
+
 The module ``Reset()`` function zeros the output message to ensure safe management of effector states when the algorithm is disabled.
