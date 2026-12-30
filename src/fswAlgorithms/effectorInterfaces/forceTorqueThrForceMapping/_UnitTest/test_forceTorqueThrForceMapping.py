@@ -353,6 +353,14 @@ def forceTorqueThrForceMappingTestFunction(rcsLocation, rcsDirection, requested_
     # Get actual thruster forces
     actual_thruster_forces = np.array(module.thrForceCmdOutMsg.read().thrForce[0:len(rcsLocation)])
 
+    # Solve the full six-row system independently, including any zero rows.
+    moment_arms = np.cross(np.asarray(rcsLocation) - CoM_B, rcsDirection)
+    mapping = np.column_stack((moment_arms, rcsDirection)).T
+    request = np.concatenate((requested_torque if torqueInMsgFlag else np.zeros(3), requested_force))
+    reference = np.linalg.lstsq(mapping, request, rcond=None)[0]
+    force_tolerance = 1e-10  # [N]
+    np.testing.assert_allclose(actual_thruster_forces, reference - reference.min(), rtol=0.0, atol=force_tolerance)
+
     actual_torque, actual_force = calculate_force_torque(
         actual_thruster_forces,
         np.array(rcsLocation),
