@@ -193,17 +193,14 @@ def test_forceTorqueThrForceMapping4():
     assert testResults < 1, testMessage
 
 
-@pytest.mark.parametrize("missingAxis", [0, 1, 2])
+@pytest.mark.parametrize("missingAxis", [0, 1, 2], ids=["X", "Y", "Z"])
 def test_forceTorqueThrForceMappingMissingForceAxis(missingAxis):
-    r"""
-    **Test Description**
+    """Ignore the unavailable force component while preserving the other forces and all torques.
 
-    No thruster has a force component along ``missingAxis``. The requested torque and the requested force along the
-    other two axes must still be produced, whichever axis is missing.
-
+    :param missingAxis: Index of the body axis along which no thruster can produce force.
     """
-    # The thrusters of test 1 have no force along the third axis: relabel the axes to move the missing one
-    axes = np.roll([0, 1, 2], missingAxis - 2)
+    # Cycle the columns so the original Z axis occupies the requested position.
+    axes = np.roll([0, 1, 2], missingAxis-2)
     rcsLocationData = np.array([[-0.86360, -0.82550, 1.79070],
                                 [-0.82550, -0.86360, 1.79070],
                                 [0.82550, 0.86360, 1.79070],
@@ -211,7 +208,7 @@ def test_forceTorqueThrForceMappingMissingForceAxis(missingAxis):
                                 [-0.86360, -0.82550, -1.79070],
                                 [-0.82550, -0.86360, -1.79070],
                                 [0.82550, 0.86360, -1.79070],
-                                [0.86360, 0.82550, -1.79070]])
+                                [0.86360, 0.82550, -1.79070]])  # [m]
     rcsDirectionData = np.array([[1.0, 0.0, 0.0],
                                  [0.0, 1.0, 0.0],
                                  [0.0, -1.0, 0.0],
@@ -219,35 +216,32 @@ def test_forceTorqueThrForceMappingMissingForceAxis(missingAxis):
                                  [1.0, 0.0, 0.0],
                                  [0.0, 1.0, 0.0],
                                  [0.0, -1.0, 0.0],
-                                 [-1.0, 0.0, 0.0]])
-    requestedTorque = np.array([0.4, 0.2, 0.4])
-    requestedForce = np.array([0.9, 1.1, 0.0])
-    inverseAxes = np.argsort(axes)
+                                 [-1.0, 0.0, 0.0]])  # [-]
+    directions = rcsDirectionData[:, axes]
+    np.testing.assert_array_equal(np.flatnonzero(~directions.any(axis=0)), [missingAxis])
+    CoM_B = [0.1, 0.1, 0.1]  # [m]
+    requestedTorque = [0.4, 0.2, -0.1]  # [N*m]
+    requestedForce = np.array([0.3, -0.7, 0.0])[axes]  # [N]
 
-    [testResults, testMessage] = forceTorqueThrForceMappingTestFunction(rcsLocationData[:, inverseAxes].tolist(),
-                                                                        rcsDirectionData[:, inverseAxes].tolist(),
-                                                                        requestedTorque[inverseAxes].tolist(),
-                                                                        requestedForce[inverseAxes].tolist(),
-                                                                        [0.1, 0.1, 0.1], True)
+    testResults, testMessage = forceTorqueThrForceMappingTestFunction(
+        rcsLocationData[:, axes].tolist(), directions.tolist(), requestedTorque,
+        requestedForce.tolist(), CoM_B, True
+    )
     assert testResults < 1, testMessage
 
 
 def test_forceTorqueThrForceMappingNoTorque():
-    r"""
-    **Test Description**
-
-    All thrust axes pass through the center of mass, so no torque can be produced. The requested force must still be
-    produced.
-
-    """
-    CoM_B = np.array([0.1, 0.1, 0.1])
+    """Preserve the force request when all thrust axes pass through the center of mass."""
+    CoM_B = np.array([0.1, 0.1, 0.1])  # [m]
+    distance = 1.0  # [m]
     rcsDirectionData = np.vstack([np.eye(3), -np.eye(3)])
-    rcsLocationData = CoM_B - rcsDirectionData
+    rcsLocationData = CoM_B - distance*rcsDirectionData
+    requestedForce = [0.9, 1.1, 1.0]  # [N]
 
-    [testResults, testMessage] = forceTorqueThrForceMappingTestFunction(rcsLocationData.tolist(),
-                                                                        rcsDirectionData.tolist(),
-                                                                        [0.0, 0.0, 0.0], [0.9, 1.1, 1.0],
-                                                                        CoM_B.tolist(), True)
+    testResults, testMessage = forceTorqueThrForceMappingTestFunction(
+        rcsLocationData.tolist(), rcsDirectionData.tolist(), [0.0, 0.0, 0.0],
+        requestedForce, CoM_B.tolist(), True
+    )
     assert testResults < 1, testMessage
 
 
