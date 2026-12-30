@@ -57,6 +57,10 @@ moment arms of 0.25 m.
   exactly the desired force and torque. The body X axis turns with the
   spacecraft, so its path curves in the inertial frame.
 
+The yaw plot shows the accumulated rotation from rest. For larger turns,
+the script unwraps the angle to keep it continuous when the spacecraft
+switches to the shadow set of Modified Rodrigues Parameters (MRPs).
+
 .. image:: /_images/Scenarios/scenarioPlanarThrusterMapping1.svg
    :align: center
    :alt: Jet forces, inertial paths and yaw histories for all three maneuvers.
@@ -116,7 +120,7 @@ class Maneuver:
     on_time: np.ndarray  # [s]
     time: np.ndarray  # [s]
     position: np.ndarray  # [m] inertial X and Y
-    yaw: np.ndarray  # [deg]
+    yaw: np.ndarray  # [deg] accumulated rotation about Z
     yaw_rate: np.ndarray  # [deg/s]
 
 
@@ -190,8 +194,8 @@ def simulate(locations, force_x=None, torque_z=None):
     times = states.times()
     burn = times >= start
     time = (times[burn] - start)*macros.NANO2SEC
-    # Rotation is about Z alone, so the third MRP component is tan(yaw/4).
-    yaw = np.degrees(4*np.arctan(states.sigma_BN[burn, 2]))
+    # For planar motion sigma_3 = tan(yaw/4). Remove full-turn jumps at MRP shadow switches.
+    yaw = np.degrees(np.unwrap(4*np.arctan(states.sigma_BN[burn, 2])))
     return Maneuver(
         locations=np.array(locations),
         thrust=thrust,
@@ -203,13 +207,14 @@ def simulate(locations, force_x=None, torque_z=None):
     )
 
 
-def plot_platform(ax, name, maneuver, color):
+def plot_platform(ax, name, maneuver, color, peak_thrust):
     """Draw a top view with arrows for the average force on the spacecraft.
 
     :param ax: Axes for the schematic.
     :param name: Maneuver or layout name.
     :param maneuver: Simulated maneuver supplying the nozzle positions and average thrusts.
     :param color: Color for active jets.
+    :param peak_thrust: Largest average jet force across all diagrams in newtons.
     """
     ax.set_aspect("equal")
     ax.set(xlim=(-1.2, 1.2), ylim=(-1.16, 1.16))
@@ -225,7 +230,7 @@ def plot_platform(ax, name, maneuver, color):
         ink = color if active else "#97a6b3"
         ax.plot(*location, "s", color=ink, ms=6)
         if active:
-            ax.annotate("", location, location-0.41*magnitude*direction,
+            ax.annotate("", location, location-0.41*(magnitude/peak_thrust)*direction,
                         arrowprops=dict(arrowstyle="-|>", lw=2.4, shrinkA=0, shrinkB=3, color=ink))
         offset = 0.58 if direction[0] else 0.53
         ax.text(*(location-offset*direction), f"{magnitude:g}" if active else "0",
@@ -259,6 +264,7 @@ def run(show_plots=True):
     results = [simulate(LOCATIONS, force, torque) for _, force, torque in cases]
     slide = results[0]
     short_slide = simulate(SHORT_ARM_LOCATIONS, force_x=force_x)
+    peak_thrust = max(result.thrust.max() for result in [*results, short_slide])  # [N]
 
     colors = ["#235ea6", "#b1451e", "#00766b"]
     fig = plt.figure(figsize=(11.6, 7.0), layout="none")
@@ -271,17 +277,19 @@ def run(show_plots=True):
     angle = fig.add_subplot(grid[1, 3:])
     for i, ((name, force, torque), result, color) in enumerate(zip(cases, results, colors)):
         ax = fig.add_subplot(grid[0, 2*i:2*i+2])
-        plot_platform(ax, name, result, color)
+        plot_platform(ax, name, result, color, peak_thrust)
         ax.text(0.5, -0.075, rf"$F_x$ = {force or 0:g} N     $\tau_z$ = {torque or 0:g} N·m",
                 transform=ax.transAxes, ha="center", fontsize=11, color="#233b54")
         track.plot(*result.position.T, color=color, lw=2.4)
         track.plot(*result.position[-1], "o", color=color, ms=7, zorder=4)
         angle.plot(result.time, result.yaw, color=color, lw=2.5, ls="--" if i == 2 else "-")
 
-    track.set(xlabel="Inertial X [m]", ylabel="Inertial Y [m]", xlim=(-0.05, 0.96), ylim=(-0.05, 0.3))
-    track.set_aspect("equal", adjustable="box")
-    angle.text(3.6, 4., f"Slide ends at {slide.yaw[-1]:.2f}°", color=colors[0], fontsize=10)
-    angle.set(xlabel="Time [s]", ylabel="Yaw [deg]", xlim=(0., DURATION), ylim=(-5., 70.))
+    track.set(xlabel="Inertial X [m]", ylabel="Inertial Y [m]")
+    track.set_aspect("equal", adjustable="datalim")
+    angle.annotate(f"Slide ends at {slide.yaw[-1]:.2f}°", (DURATION, slide.yaw[-1]),
+                   xytext=(-8, 8 if torque_z > 0 else -16), textcoords="offset points",
+                   ha="right", color=colors[0], fontsize=10)
+    angle.set(xlabel="Time [s]", ylabel="Yaw [deg]", xlim=(0., DURATION))
     _style_axis(track, f"Center-of-mass path over {DURATION:g} s")
     _style_axis(angle, "Yaw from rest")
 
@@ -297,7 +305,7 @@ def run(show_plots=True):
     layouts = [("Balanced", slide, colors[0]), ("Unbalanced", short_slide, "#783c92")]
     for i, (name, result, color) in enumerate(layouts):
         ax = comparison.add_subplot(grid[i])
-        plot_platform(ax, name, result, color)
+        plot_platform(ax, name, result, color, peak_thrust)
         arm = abs(result.locations[2, 0])  # [m]
         ax.text(0.5, -0.11, f"Y jets    {arm:g} m arm   •   {result.on_time[2]*1000:g} ms pulse",
                 transform=ax.transAxes, ha="center", color=color)
