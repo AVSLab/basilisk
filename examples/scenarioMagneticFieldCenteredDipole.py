@@ -47,19 +47,15 @@ When the simulation completes 2 plots are shown for each case.  One plot always 
 the inertial position vector components, while the second plot shows the local magnetic field
 vector components with respect to the inertial frame.
 
-Note that the magnetic field module are zeroed, and appropriate
-parameters must be specified for the planet.  The
-following code illustrates setting the Earth dipole parameters::
+The magnetic field module starts with zero dipole coefficients. Use
+``simSetPlanetEnvironment.centeredDipoleMagField`` to configure Earth's
+dipole from the IGRF-14 coefficients at epoch 2025.0.
 
-    magModule.g10 = -30926.00 / 1e9 * 0.5  # Tesla
-    magModule.g11 =  -2318.00 / 1e9 * 0.5  # Tesla
-    magModule.h11 =   5817.00 / 1e9 * 0.5  # Tesla
-    magModule.planetRadius = 6371.2 * 1000  # meters
+.. code-block:: python
 
-The python support file ``simSetPlanetEnvironment.py`` provides helper
-functions to use magnetic field
-environments including the centered dipole models for Mercury,
-Earth, Jupiter, Saturn, Uranus and Neptune.
+    simSetPlanetEnvironment.centeredDipoleMagField(magModule, 'earth')
+
+The helper also supports Mercury, Jupiter, Saturn, Uranus and Neptune.
 
 The default
 planet's position vector is assumed to be the inertial frame origin
@@ -93,11 +89,9 @@ The reach of the magnetic field model is specified through the module
 variables ``envMinReach`` and ``envMaxReach``.
 Their default values are -1 which turns off this feature, giving the
 magnetic field evaluation infinite reach.
-As the elliptical Earth scenario uses 2 Earth-fixed magnetic fields,
-we want ``magModule2`` to only evaluate a
-magnetic field if the orbit radius is less than ``req*1.3``.  Similarly,
-for radii above ``req*1.3`` we want the first
-magnetic field model to be used.
+In the elliptical Earth scenario, ``magModule`` supplies the field above
+1.3 Earth radii. Below that distance, ``magModule2`` uses the same dipole
+axis and reference radius with half the dipole strength.
 
 Illustration of Simulation Results
 ----------------------------------
@@ -230,7 +224,7 @@ def run(show_plots, orbitCase, planetCase):
 
 
     # create the magnetic field
-    magModule = magneticFieldCenteredDipole.MagneticFieldCenteredDipole()  # default is Earth centered dipole module
+    magModule = magneticFieldCenteredDipole.MagneticFieldCenteredDipole()
     magModule.ModelTag = "CenteredDipole"
     magModule.addSpacecraftToModel(scObject.scStateOutMsg)  # this command can be repeated if multiple
 
@@ -243,21 +237,14 @@ def run(show_plots, orbitCase, planetCase):
     scSim.AddModelToTask(simTaskName, magModule)
 
     if planetCase == 'Earth' and orbitCase == 'elliptical':
-        # Note that more then one magnetic field can be attached to a planet.
-        # In the elliptic Earth orbit scenario
-        # a second magnetic field module `magModule2` is created with a
-        # different custom dipole model.  It is connected to the
-        # same spacecraft state message as the first magnetic field model.
-
+        # Use the same dipole axis at half strength below 1.3 Earth radii.
         magModule2 = magneticFieldCenteredDipole.MagneticFieldCenteredDipole()
         magModule2.ModelTag = "CenteredDipole2"
         magModule2.addSpacecraftToModel(scObject.scStateOutMsg)
-        # set the 2nd magnetic field through custom dipole settings
-        magModule2.g10 = -30926.00 / 1e9 * 0.5  # Tesla
-        magModule2.g11 =  -2318.00 / 1e9 * 0.5  # Tesla
-        magModule2.h11 =   5817.00 / 1e9 * 0.5  # Tesla
-        magModule2.planetRadius = 6371.2 * 1000  # meters
-        # set the reach variables such that the fields
+        magModule2.g10 = 0.5*magModule.g10  # [T]
+        magModule2.g11 = 0.5*magModule.g11  # [T]
+        magModule2.h11 = 0.5*magModule.h11  # [T]
+        magModule2.planetRadius = magModule.planetRadius  # [m]
         magModule2.envMaxReach = req*1.3
         magModule.envMinReach = magModule2.envMaxReach
         scSim.AddModelToTask(simTaskName, magModule2)
