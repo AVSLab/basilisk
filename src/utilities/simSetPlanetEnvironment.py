@@ -45,7 +45,11 @@ def exponentialAtmosphere(atmosModule, name):
 
 def centeredDipoleMagField(magFieldModule, name):
     """
-    Sets the centered dipole magnetic field model parameters for a particular planet
+    Set the centered dipole magnetic field parameters for a planet.
+
+    For Earth, the model uses the degree-one IGRF-14 coefficients at epoch
+    2025.0. The coefficients remain fixed throughout the simulation, so the
+    model does not account for secular variation.
 
     :param magFieldModule: magnetic field environment module
     :param name: planet name string
