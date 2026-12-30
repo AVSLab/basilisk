@@ -1,0 +1,1 @@
+- Unlinked message recorders now skip samples without interrupting the simulation. They warn once on the first eligible update and again after each reset. The warning identifies the recorder and explains how to connect it (issue #1784).
