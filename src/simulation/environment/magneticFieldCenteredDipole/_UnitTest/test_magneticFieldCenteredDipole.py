@@ -77,9 +77,9 @@ def test_earth_dipole_coefficients():
         [model.g10, model.g11, model.h11],
         np.array([-29350.0, -1410.3, 4545.5]) * 1e-9,
         rtol=0.0,
-        atol=1e-15,
+        atol=1e-15,  # [T]
     )
-    assert model.planetRadius == 6371200.0
+    assert model.planetRadius == 6371200.0  # [m]
 
 
 def run(show_plots, useDefault, useMinReach, useMaxReach, usePlanetEphemeris):
