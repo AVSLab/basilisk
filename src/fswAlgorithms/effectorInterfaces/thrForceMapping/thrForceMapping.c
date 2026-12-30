@@ -29,7 +29,7 @@
 #include <string.h>
 
 #define CONTROL_AXES_ORTHO_TOL 1e-6 /* [-] max |cos| between two control axes before they are flagged non-orthogonal */
-#define SIGN_SOLVE_TOL (64.0 * DBL_EPSILON) /* [-] relative gradient and rank tolerance after normalization */
+#define SIGN_SOLVE_TOL (64.0 * DBL_EPSILON) /* [-] relative tolerance for forces, normalized gradients and rank */
 #define SIGN_SOLVE_MAX_STEPS (6 * MAX_EFF_CNT)
 
 static int solveThrusterForces(thrForceMappingConfig* configData,
@@ -227,9 +227,22 @@ void Update_thrForceMapping(thrForceMappingConfig* configData, uint64_t callTime
 
         /* The selected thrusters have their own map and may have lost rank or a usable null direction. */
         if (solveThrusterForces(configData, Dbar, Lr_B_Bar, count, Fbar, onPulsing)) {
-            vSetZero(F, configData->numThrusters);
-            for (uint32_t j = 0; j < count; j++) {
-                F[selected[j]] = Fbar[j];
+            /* Do not trade a feasible first allocation for one that requires clipping or scaling. */
+            int firstSaturated = 0;
+            int secondSaturated = 0;
+            if (onPulsing) {
+                for (uint32_t j = 0; j < count; j++) {
+                    const uint32_t i = selected[j];
+                    const double limit = configData->thrForcMag[i] * (1.0 + SIGN_SOLVE_TOL); /* [N] */
+                    firstSaturated |= F[i] > limit;
+                    secondSaturated |= Fbar[j] > limit;
+                }
+            }
+            if (!secondSaturated || firstSaturated) {
+                vSetZero(F, configData->numThrusters);
+                for (uint32_t j = 0; j < count; j++) {
+                    F[selected[j]] = Fbar[j];
+                }
             }
         } else {
             _bskLog(configData->bskLogger,

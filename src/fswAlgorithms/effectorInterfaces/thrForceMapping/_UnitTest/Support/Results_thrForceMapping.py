@@ -47,7 +47,10 @@ class Results_thrForceMapping():
                     DNew = D[:, selected]
                     second = self.onPulsingForces(DNew, Lr_Bar)
                     if second is not None:
-                        F[selected] = second
+                        limits = np.asarray(self.thrForceMag[:self.numThrusters])
+                        limits = limits * (1.0 + 64.0 * np.finfo(float).eps)  # [N]
+                        if np.any(first > limits) or np.all(second <= limits[selected]):
+                            F[selected] = second
         else:
             F = self.mapToForce(D, Lr_Bar)
             selected = -F > self.epsilon
