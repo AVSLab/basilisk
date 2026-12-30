@@ -34,19 +34,19 @@ Detailed Module Description
 ---------------------------
 Force and Torque Mapping
 ^^^^^^^^^^^^^^^^^^^^^^^^
-The desired force and torque are given as :math:`\mathbf{F}_{req}` and :math:`\boldsymbol{\tau}_{req}`, respectively.
-These are both stacked into a single vector.
+The required force and torque are :math:`\mathbf{F}_{\mathrm{req}}` and
+:math:`\boldsymbol{\tau}_{\mathrm{req}}`, respectively. The module stacks them in a single vector.
 
 .. math::
     :label: eq:augmented_ft
 
     \begin{bmatrix}
-    \boldsymbol{\tau}_{req} \\
-    \mathbf{F}_{req}
+    \boldsymbol{\tau}_{\mathrm{req}} \\
+    \mathbf{F}_{\mathrm{req}}
     \end{bmatrix}
 
-The :math:`i_{th}` thruster position expressed in spacecraft body-fixed coordinates is given by :math:`\mathbf{r}_i`. The
-unit direction vector of the thruster force is :math:`\hat{\mathbf{g}}_{t_i}`. The thruster force is given as:
+For thruster :math:`i`, :math:`\mathbf{r}_i` is its position in the body frame and
+:math:`\hat{\mathbf{g}}_{t_i}` is the unit vector along its thrust direction. Its force is
 
 .. math::
     :label: eq:force_direction
@@ -66,12 +66,12 @@ The total force and torque on the spacecraft may be represented as:
     :label: eq:sys_eqs
 
     \begin{bmatrix}
-        \boldsymbol{\tau}_{req} \\
-        \mathbf{F}_{req}
+        \boldsymbol{\tau}_{\mathrm{req}} \\
+        \mathbf{F}_{\mathrm{req}}
     \end{bmatrix} =
     \begin{bmatrix}
-        \mathbf{d}_i \ldots \mathbf{d}_N \\
-        \hat{\mathbf{g}}_{t_i} \ldots \hat{\mathbf{g}}_{t_N}
+        \mathbf{d}_1 & \ldots & \mathbf{d}_N \\
+        \hat{\mathbf{g}}_{t_1} & \ldots & \hat{\mathbf{g}}_{t_N}
     \end{bmatrix}
     \begin{bmatrix}
         F_1 \\
@@ -79,15 +79,17 @@ The total force and torque on the spacecraft may be represented as:
         F_N
     \end{bmatrix} = [D]\mathbf{F}
 
-The force required by each thruster can computed by the following equation. Any rows within the :math:`[D]` matrix
-that contain only zeros are removed beforehand, together with the matching components of the requested force and torque.
+Before solving for the thruster forces, the module removes each zero row of :math:`[D]` and the matching
+component of the stacked torque and force request. For example, if the thrusters can produce force only
+along the body Y and Z axes, the module ignores the X force request and retains the Y and Z force requests.
+The following equation uses the reduced matrix and request.
 
 .. math::
     :label: eq:soln
 
     \mathbf{F} = [D]^T([D][D]^T)^{-1}\begin{bmatrix}
-                                         \boldsymbol{\tau}_{req} \\
-                                         \mathbf{F}_{req}
+                                         \boldsymbol{\tau}_{\mathrm{req}} \\
+                                         \mathbf{F}_{\mathrm{req}}
                                          \end{bmatrix}
 
 To ensure no commanded thrust is less than zero, the minimum thrust is subtracted from the thrust vector
