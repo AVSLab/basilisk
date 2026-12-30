@@ -1,0 +1,1 @@
+- Added :ref:`scenarioPlanarThrusterMapping` to show how :ref:`forceTorqueThrForceMapping` commands four thrusters to translate and rotate a spacecraft with balanced and unbalanced thruster layouts.

@@ -152,7 +152,10 @@ Then, the relevant messages must be subscribed to by the module::
     module.thrConfigInMsg.subscribeTo(thrConfigInMsg)
     module.vehConfigInMsg.subscribeTo(vehConfigInMsg)
 
-For more information on how to set up and use this module, see the unit test.
+See :ref:`scenarioPlanarThrusterMapping` for a four-thruster example with force-only,
+torque-only and combined requests. It shows how shortening the moment arms of one
+thruster pair changes the thrust needed to keep the average yaw torque at zero.
+The unit test covers additional thruster configurations.
 
 Module Assumptions and Limitations
 ----------------------------------
