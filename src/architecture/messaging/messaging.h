@@ -737,13 +737,25 @@ class Recorder : public SysModel
     void SelfInit() {};
     //! -- cross initialization
     void IntegratedInit() {};
-    //! -- Read and record the message
+    /**
+     * @brief Sample the message when the recording interval has elapsed.
+     * @param CurrentSimNanos Current simulation time [ns].
+     * @note An unlinked recorder skips all samples and warns only on the first
+     *       eligible update after construction or reset. Linked messages participate
+     *       in normal recording and change detection even before the first write.
+     */
     void UpdateState(uint64_t CurrentSimNanos)
     {
         if (CurrentSimNanos >= this->nextUpdateTime) {
-            // Log warning if message is invalid but don't change behavior
-            if (!this->readMessage.isLinked() || !this->readMessage.isWritten()) {
-                this->logInvalidMessageWarning();
+            if (!this->readMessage.isLinked()) {
+                if (!this->hasLastUpdateTime) {
+                    this->logUnlinkedMessageWarning();
+                }
+                this->scheduleNextUpdate(CurrentSimNanos);
+                return;
+            }
+            if (!this->readMessage.isWritten()) {
+                this->logUnwrittenMessageWarning();
             }
 
             const messageType& messageData = this->readMessage();
@@ -852,13 +864,23 @@ class Recorder : public SysModel
     bool recordOnlyOnChange = false;      //!< flag to record only changed message payloads
 
   private:
-    //! log warning if message is invalid but don't change behavior
-    void logInvalidMessageWarning()
+    /** @brief Identify the unlinked recorder and explain how to connect it. */
+    void logUnlinkedMessageWarning()
     {
-        messageType var;
+        const std::string tag = this->ModelTag.empty() ? "" : " '" + this->ModelTag + "'";
+        bskLogger.bskLog(BSK_WARNING,
+                         "Recorder%s (module ID %lld) is unlinked and will skip all samples. "
+                         "Create the recorder with message.recorder() before adding it to a task.",
+                         tag.c_str(),
+                         static_cast<long long>(this->moduleID));
+    }
+
+    /** @brief Warn when sampling a linked message before its first write. */
+    void logUnwrittenMessageWarning()
+    {
         bskLogger.bskLog(BSK_WARNING,
                          "Recording message of type %s that is not properly initialized or written",
-                         typeid(var).name());
+                         typeid(messageType).name());
     };
 
     //! record the supplied message payload
