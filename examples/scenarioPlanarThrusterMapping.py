@@ -45,7 +45,8 @@ controllable components are
     \tau_z = 0.25(f_1 + f_2) - d(f_3 + f_4).
 
 The mapper drops the zero rows for roll, pitch and Z force. It treats a
-disconnected force or torque input as a zero request. Both pairs have a moment arm of 0.25 m.
+disconnected force or torque input as a zero request. Start with equal
+moment arms of 0.25 m.
 
 * **Slide.** Request 1 N along body X. Jet 1 also produces 0.25 N m of yaw
   torque. Jets 3 and 4 each supply 0.5 N to cancel that torque while their
@@ -59,6 +60,31 @@ disconnected force or torque input as a zero request. Both pairs have a moment a
 .. image:: /_images/Scenarios/scenarioPlanarThrusterMapping1.svg
    :align: center
    :alt: Jet forces, inertial paths and yaw histories for all three maneuvers.
+
+Changing the moment arms
+------------------------
+
+Repeat the slide with :math:`d = 0.125` m. For both layouts, the initial
+minimum-norm solution is :math:`(0.5, -0.5, 0, 0)` N. Jet 2 cannot produce
+negative thrust, so the mapper adds an offset to the jet commands.
+
+With equal moment arms, adding 0.5 N to every jet leaves the force and
+torque unchanged. With the shorter Y moment arms, that same offset would
+introduce 0.125 N m of yaw torque. The mapper now adds
+:math:`(0.5, 0.5, 1, 1)` N. Substituting these increments into the equations
+above gives zero force and zero torque, so the slide command is preserved.
+
+.. image:: /_images/Scenarios/scenarioPlanarThrusterMapping2.svg
+   :align: center
+   :alt: Slide commands for both layouts and yaw rate during one firing period.
+
+Why does the first slide end with a small yaw angle? :ref:`thrFiringSchmitt`
+converts each average force into an on-time for a 2 N jet every 40 ms.
+:ref:`thrusterDynamicEffector` applies those pulses. With equal moment arms,
+the Y jets fire for 10 ms and jet 1 fires for 20 ms. The yaw rate returns to
+zero each period, but the area under the rate curve accumulates to about
+:math:`-0.11^\circ` over 150 periods. With shorter Y moment arms, all three
+active jets fire for 20 ms and their torques cancel throughout the pulse.
 """
 
 from dataclasses import dataclass
@@ -74,6 +100,8 @@ from Basilisk.utilities import SimulationBaseClass, macros, simIncludeThruster
 # Each row describes one jet in the body frame, relative to the center of mass.
 LOCATIONS = np.array([[-0.5, -0.25, 0], [0.5, 0.25, 0],
                       [-0.25, -0.5, 0], [0.25, 0.5, 0]])  # [m]
+SHORT_ARM_LOCATIONS = LOCATIONS.copy()
+SHORT_ARM_LOCATIONS[2:, 0] *= 0.5  # [-] Halve only the Y jets' moment arms.
 DIRECTIONS = np.array([[1., 0., 0.], [-1., 0., 0.], [0., 1., 0.], [0., -1., 0.]])  # [-]
 CONTROL_PERIOD = 0.04  # [s]
 DURATION = 6.0  # [s]
@@ -89,6 +117,7 @@ class Maneuver:
     time: np.ndarray  # [s]
     position: np.ndarray  # [m] inertial X and Y
     yaw: np.ndarray  # [deg]
+    yaw_rate: np.ndarray  # [deg/s]
 
 
 def simulate(locations, force_x=None, torque_z=None):
@@ -170,6 +199,7 @@ def simulate(locations, force_x=None, torque_z=None):
         time=time,
         position=states.r_BN_N[burn, :2],
         yaw=yaw,
+        yaw_rate=np.degrees(states.omega_BN_B[burn, 2]),
     )
 
 
@@ -218,16 +248,17 @@ def _style_axis(ax, title):
 
 
 def run(show_plots=True):
-    """Compare a slide, a turn and a combined maneuver.
+    """Compare three maneuvers, then repeat the slide with shorter Y moment arms.
 
     :param show_plots: Display the figures if true.
-    :return: Dictionary containing the maneuver comparison figure.
+    :return: Dictionary of the maneuver and geometry comparison figures.
     """
     force_x = 1.0  # [N]
     torque_z = 0.25  # [N*m]
     cases = [("Slide", force_x, None), ("Turn", None, torque_z), ("Slide and turn", force_x, torque_z)]
     results = [simulate(LOCATIONS, force, torque) for _, force, torque in cases]
     slide = results[0]
+    short_slide = simulate(SHORT_ARM_LOCATIONS, force_x=force_x)
 
     colors = ["#235ea6", "#b1451e", "#00766b"]
     fig = plt.figure(figsize=(11.6, 7.0), layout="none")
@@ -254,10 +285,33 @@ def run(show_plots=True):
     _style_axis(track, f"Center-of-mass path over {DURATION:g} s")
     _style_axis(angle, "Yaw from rest")
 
+    # Compare the same force-only command before and after moving the Y jets.
+    comparison = plt.figure(figsize=(11.6, 4.4), layout="none")
+    grid = comparison.add_gridspec(1, 3, width_ratios=[1, 1, 1.6], top=0.69, bottom=0.19,
+                                    left=0.03, right=0.96, wspace=0.42)
+    comparison.suptitle(f"Same {force_x:g} N slide, different moment arms", y=0.97, fontsize=19,
+                        weight="bold", color="#182e48")
+    comparison.text(0.5, 0.85, "Average thrust per jet in newtons   •   Each jet delivers 2 N while firing",
+                    ha="center", color="#516476", fontsize=11)
+    rate = comparison.add_subplot(grid[2])
+    layouts = [("Balanced", slide, colors[0]), ("Unbalanced", short_slide, "#783c92")]
+    for i, (name, result, color) in enumerate(layouts):
+        ax = comparison.add_subplot(grid[i])
+        plot_platform(ax, name, result, color)
+        arm = abs(result.locations[2, 0])  # [m]
+        ax.text(0.5, -0.11, f"Y jets    {arm:g} m arm   •   {result.on_time[2]*1000:g} ms pulse",
+                transform=ax.transAxes, ha="center", color=color)
+        cycle = result.time <= CONTROL_PERIOD
+        rate.plot(result.time[cycle]*1000, result.yaw_rate[cycle], color=color, lw=2.5, label=name)
+    _style_axis(rate, "First firing period")
+    rate.set(xlabel="Time [ms]", ylabel="Yaw rate [deg/s]", xlim=(0, CONTROL_PERIOD*1000))
+    rate.legend(loc="lower right", frameon=False)
+
     if show_plots:
         plt.show()
     plt.close(fig)
-    return {"scenarioPlanarThrusterMapping1": fig}
+    plt.close(comparison)
+    return {"scenarioPlanarThrusterMapping1": fig, "scenarioPlanarThrusterMapping2": comparison}
 
 
 if __name__ == "__main__":
