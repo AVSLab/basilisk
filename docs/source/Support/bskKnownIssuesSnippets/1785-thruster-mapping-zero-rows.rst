@@ -1,4 +1,3 @@
-- Through Basilisk 2.13.0, :ref:`forceTorqueThrForceMapping` applied the requested force
-  and torque to the wrong axes (issue #1785) if no thruster could act along an axis other than the last
-  force axis. For example, without thrusters along the first body axis, the requested
-  force along the first axis was produced along the second one.
+- Fixed `issue #1785 <https://github.com/AVSLab/basilisk/issues/1785>`__ in
+  :ref:`forceTorqueThrForceMapping`. In Basilisk 2.0.7 through 2.13.0, an
+  uncontrollable axis could cause the module to misdirect or drop force or torque commands.
