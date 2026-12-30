@@ -21,6 +21,7 @@
 
 import sys
 from pathlib import Path
+from unittest.mock import patch
 
 import numpy as np
 import pytest
@@ -40,8 +41,9 @@ pytestmark = pytest.mark.scenarioTest
         (scenario.LOCATIONS, 1.0, None, [1.0, 0.0, 0.5, 0.5], [0.90299974, -0.00056532]),
         (scenario.LOCATIONS, None, 0.25, [0.5, 0.5, 0.0, 0.0], [0.0, 0.0]),
         (scenario.LOCATIONS, 1.0, 0.25, [1.0, 0.0, 0.0, 0.0], [0.86597997, 0.16234881]),
+        (scenario.SHORT_ARM_LOCATIONS, 1.0, None, [1.0, 0.0, 1.0, 1.0], [0.903, 0.0]),
     ],
-    ids=["slide", "turn", "slide-and-turn"],
+    ids=["slide", "turn", "slide-and-turn", "short-arm-slide"],
 )
 def test_maneuver(locations, force_x, torque_z, expected, position):
     """Check the allocation and the motion produced by rectangular thrust pulses.
@@ -80,13 +82,44 @@ def test_maneuver(locations, force_x, torque_z, expected, position):
     assert result.yaw[-1] == pytest.approx(np.degrees(yaw), abs=1e-8)  # [deg]
     np.testing.assert_allclose(result.position[-1], position, rtol=0, atol=1e-7)  # [m]
 
+    # Require actual samples at both pulse cutoffs. Sampling once per period hides the yaw excursion.
+    first = result.time <= period
+    for instant in (0.0, 0.010, 0.020, period):  # [s]
+        assert np.any(np.isclose(result.time[first], instant, rtol=0, atol=1e-12)), f"Missing sample at {instant} s"
+    elapsed = np.minimum(result.time[first, None], pulse)  # [s]
+    rate = max_thrust*(elapsed @ arms[:, 2])/inertia  # [rad/s]
+    np.testing.assert_allclose(result.yaw_rate[first], np.degrees(rate), atol=1e-10)  # [deg/s]
+
 
 def test_scenario_planar_thruster_mapping(show_plots):
-    """Run the three maneuvers and save the documentation figure.
+    """Check the two plotted slide histories and save both documentation figures.
 
     :param show_plots: Display the scenario figures when requested by pytest.
     """
-    figures = scenario.run(show_plots)
-    assert set(figures) == {"scenarioPlanarThrusterMapping1"}
+    # Capture the data used by each schematic while still drawing the actual figures.
+    with patch.object(scenario, "plot_platform", wraps=scenario.plot_platform) as draw:
+        figures = scenario.run(show_plots)
+    platforms = {call.args[1]: call.args[2] for call in draw.call_args_list}
+    assert set(figures) == {"scenarioPlanarThrusterMapping1", "scenarioPlanarThrusterMapping2"}
+
+    # Zero yaw rate alone cannot distinguish a correctly balanced pulse from no firing at all.
+    comparison = figures["scenarioPlanarThrusterMapping2"]
+    curves = {line.get_label(): line for ax in comparison.axes for line in ax.get_lines()}
+    times = [0.0, 10.0, 20.0, 40.0]  # [ms]
+    # The balanced slide applies -0.5 N*m for 10 ms to a 4 kg*m^2 yaw inertia.
+    peak_rate = np.degrees(-0.5*0.010/4.0)  # [deg/s]
+    expected = {  # nozzle positions [m], jet forces [N], yaw rates [deg/s]
+        "Balanced": (scenario.LOCATIONS, [1., 0., 0.5, 0.5], [0., peak_rate, 0., 0.]),
+        "Unbalanced": (scenario.SHORT_ARM_LOCATIONS, [1., 0., 1., 1.], [0., 0., 0., 0.]),
+    }
+    for label, (locations, thrust, rates) in expected.items():
+        np.testing.assert_array_equal(platforms[label].locations, locations)
+        np.testing.assert_allclose(platforms[label].thrust, thrust, rtol=0, atol=1e-12)  # [N]
+        time, rate = curves[label].get_data()
+        for instant, value in zip(times, rates):
+            index = np.argmin(np.abs(time-instant))
+            assert time[index] == pytest.approx(instant)  # [ms]
+            assert rate[index] == pytest.approx(value, abs=1e-10)  # [deg/s]
+
     for name, figure in figures.items():
         simHelpers.saveScenarioFigure(name, figure, path)
