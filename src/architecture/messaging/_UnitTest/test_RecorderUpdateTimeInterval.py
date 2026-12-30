@@ -23,6 +23,45 @@ from Basilisk.utilities import SimulationBaseClass
 from Basilisk.utilities import macros
 
 
+def test_unlinked_and_unwritten_recorders():
+    """Skip an unlinked recorder while other recorders sample before and after the first write."""
+    sim = SimulationBaseClass.SimBaseClass()
+    process = sim.CreateNewProcess("testProcess")
+    step = macros.sec2nano(1.0)  # [ns]
+    process.addTask(sim.CreateNewTask("testTask", step))
+
+    unlinked = messaging.CModuleTemplateMsgRecorder()
+    unlinked.recordOnChange()
+    source = messaging.CModuleTemplateMsg()
+    regular = source.recorder()
+    changes = source.recorder()
+    changes.recordOnChange()
+    for recorder in (unlinked, regular, changes):
+        sim.AddModelToTask("testTask", recorder)
+
+    sim.InitializeSimulation()
+    start = 0  # [ns]
+    sim.ConfigureStopTime(start)
+    sim.ExecuteSimulation()
+
+    write_time = step // 2  # [ns]
+    values = [1.0, 2.0, 3.0]  # [-]
+    source.write(messaging.CModuleTemplateMsgPayload(dataVector=values), write_time)
+    sim.ConfigureStopTime(2 * step)
+    sim.ExecuteSimulation()
+
+    assert unlinked.CallCounts == 3
+    assert unlinked.size() == 0
+    assert len(unlinked.times()) == len(unlinked.timesWritten()) == 0
+    initial = [0.0, 0.0, 0.0]
+    np.testing.assert_array_equal(regular.times(), [start, step, 2 * step])
+    np.testing.assert_array_equal(regular.timesWritten(), [start, write_time, write_time])
+    np.testing.assert_array_equal(regular.dataVector, [initial, values, values])
+    np.testing.assert_array_equal(changes.times(), [start, step])
+    np.testing.assert_array_equal(changes.timesWritten(), [start, write_time])
+    np.testing.assert_array_equal(changes.dataVector, [initial, values])
+
+
 def test_update_time_interval():
     """Test changing a recorder's minimum update time during a paused simulation."""
 
@@ -276,6 +315,7 @@ class ChangingPayloadModule(sysModel.SysModel):
 
 
 if __name__ == "__main__":
+    test_unlinked_and_unwritten_recorders()
     test_update_time_interval()
     test_record_on_change()
     test_record_on_change_update_time_interval_after_skipped_record()
