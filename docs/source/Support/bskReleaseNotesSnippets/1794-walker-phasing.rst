@@ -1,0 +1,1 @@
+- Corrected the phase offset between adjacent planes in :ref:`scenarioSatelliteConstellation` to use the Walker formula ``F * 360 / T`` degrees.
