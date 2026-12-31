@@ -19,6 +19,8 @@ In order to run Basilisk, the following software will be necessary:
 -  Default compiler is Visual Studios 17 2022
 -  (Optional) A GiT GUI application such as `GitKraken <https://www.gitkraken.com>`__
    to manage your copy of the Basilisk repository
+-  To build the documentation locally, install Doxygen and Graphviz and follow
+   :ref:`createHtmlDocumentation` for the build options and Windows commands.
 
 The following python package dependencies are automatically checked and installed in the steps below.
 

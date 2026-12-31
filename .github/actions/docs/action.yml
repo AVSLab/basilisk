@@ -35,6 +35,8 @@ runs:
         pytest tests/test_doxygen_cache.py \
           tests/test_documentation_search.py \
           tests/test_generated_documentation_sync.py \
+          tests/test_bsk_module_io.py \
+          tests/test_bskPrinciples.py \
           tests/test_module_catalog.py \
           tests/test_scenario_documentation_navigation.py \
           tests/test_documentation_snippets.py \
@@ -60,3 +62,10 @@ runs:
       run: |
         make -C docs html SPHINXOPTS="-W"
         echo "DOCS_HTML=${{ inputs.html-dir }}" >> "$GITHUB_ENV"
+    - name: Test interactive message flows in the built documentation
+      shell: bash
+      run: |
+        if [[ ! -x "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" ]]; then
+          brew install --cask google-chrome
+        fi
+        pytest docs/tests/test_message_flow.py --error-for-skips --timeout=300 -v

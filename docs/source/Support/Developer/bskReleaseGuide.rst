@@ -343,19 +343,21 @@ active section above the finalized releases in the same file. Keep
 Run Clean Local Validation
 ~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-Run the validation from the release branch or patch branch being tagged:
+Activate the development environment for the release or patch branch and
+install the prerequisites in :ref:`createHtmlDocumentation`. Run the following
+commands from the repository root. The comparison tests check the plots
+in memory. Run the comparison script separately to save them for Sphinx.
 
 .. code-block:: bash
 
    python conanfile.py --clean --opNav True --mujoco True
    python run_all_test.py
+   python examples/dynamicsComparison/runAllComparisons.py --documentation-figures
    make -C docs clean
    make -C docs html SPHINXOPTS="-W --keep-going"
 
 The build, test suite, and documentation build must complete without errors or
-warnings. See ``docs/source/Support/User/FAQ.rst`` for clean-build details and
-``docs/source/Support/Developer/createHtmlDocumentation.rst`` for documentation
-prerequisites.
+warnings. See :ref:`FAQ` for clean-build details.
 
 .. _bsk-release-task-rc:
 
