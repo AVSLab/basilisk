@@ -42,11 +42,18 @@ When the simulation completes 2 plots are shown for each case. One plot shows th
 while the second plot shows the magnetic field measurement vector components with respect to the sensor frame.
 
 The :ref:`Spacecraft` module provides the orbit. The Earth cases use the
-World Magnetic Model as in :ref:`scenarioMagneticFieldWMM`. The Jupiter cases
+World Magnetic Model (WMM2025) with a start time of 27 June 2025 at
+10:23 UTC. See :ref:`scenarioMagneticFieldWMM` for the model setup. The Jupiter cases
 use the degree-one terms of JRM33 as in :ref:`scenarioMagneticFieldCenteredDipole`.
 The planet and sensor axes remain aligned with the inertial axes in this
 example. The sensor adds noise with a standard deviation of 100 nT per axis
 before applying the optional bias and saturation limits.
+
+The elliptical Earth case limits the WMM field to radii between 10,000 and
+20,000 km from Earth's center. This demonstrates radial limits at altitudes
+above the published accuracy ranges for the field components. See
+:ref:`scenarioMagneticFieldWMM` for details. Outside the interval the sensor
+still reports noise and any configured bias.
 
 Illustration of Simulation Results
 ----------------------------------
@@ -202,12 +209,12 @@ def run(show_plots, orbitCase, planetCase, useBias, useBounds):
         magModule.ModelTag = "WMM"
         wmm_path = get_path(DataFile.MagneticFieldData.WMM)
         magModule.configureWMMFile(str(wmm_path))
-        # set epoch date/time message
-        epochMsg = simHelpers.timeStringToGregorianUTCMsg('2019 June 27, 10:23:0.0 (UTC)')
+        # Keep the orbit within the five-year validity interval of WMM2025.
+        epochMsg = simHelpers.timeStringToGregorianUTCMsg('2025 June 27, 10:23:0.0 (UTC)')
         magModule.epochInMsg.subscribeTo(epochMsg)
         if orbitCase == 'elliptical':
-            magModule.envMinReach = 10000 * 1000.
-            magModule.envMaxReach = 20000 * 1000.
+            magModule.envMinReach = 10000 * 1000.0  # [m]
+            magModule.envMaxReach = 20000 * 1000.0  # [m]
 
     # add spacecraft to the magnetic field module so it can read the sc position messages
     magModule.addSpacecraftToModel(scObject.scStateOutMsg)  # this command can be repeated if multiple

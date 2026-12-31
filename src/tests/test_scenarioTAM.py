@@ -37,23 +37,24 @@ sys.path.append(os.path.join(path, "..", "..", "examples"))
 import scenarioTAM
 
 
-# Noise-free field [nT] at five samples spanning each recorded orbit. Earth
-# uses WMM. The Jupiter values were checked against Kepler propagation and
-# the degree-one JRM33 field at 120 s (circular) and 370 s (elliptical) intervals.
+# Noise-free field [nT] checked against Kepler propagation and the negative
+# gradient of the magnetic potential. The circular and elliptical sample
+# intervals are 50 s and 170 s for WMM2025 (27 June 2025, 10:23 UTC) and
+# 120 s and 370 s for the degree-one JRM33 field.
 @pytest.mark.parametrize("orbitCase, planetCase, useBias, useBounds, fieldSamples", [
     ("circular", "Earth", False, False, [
-        [-9734.543, -15561.034, -39505.521],
-        [17834.369, 13484.145, 14961.614],
-        [-365.340, -22255.831, -31687.858],
-        [19524.405, 14794.392, 8789.108],
-        [-11887.761, -17588.669, -37788.439],
+        [-9738.300, -15468.179, -39779.734],
+        [17595.941, 13436.268, 14799.865],
+        [-380.448, -22138.569, -31263.998],
+        [19808.443, 14837.889, 8845.382],
+        [-11909.277, -17524.905, -38077.680],
     ]),
     ("elliptical", "Earth", True, False, [
-        [-2899.672, -5814.683, -12594.149],
+        [-2906.298, -5776.960, -12650.917],
         [0.0, 0.0, 0.0],
         [0.0, 0.0, 0.0],
-        [-1563.700, -3072.241, -1029.584],
-        [-2927.551, -5846.887, -12605.337],
+        [-1558.155, -3050.607, -1021.159],
+        [-2934.289, -5809.280, -12662.431],
     ]),
     ("circular", "Jupiter", False, True, [
         [168678.815, 222427.325, 524945.481],

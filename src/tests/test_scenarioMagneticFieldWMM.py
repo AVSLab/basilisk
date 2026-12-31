@@ -28,6 +28,7 @@
 import inspect
 import os
 import sys
+from unittest.mock import patch
 
 import pytest
 from Basilisk.utilities import simHelpers
@@ -40,45 +41,18 @@ sys.path.append(path + '/../../examples')
 import scenarioMagneticFieldWMM
 
 
-# uncomment this line is this test is to be skipped in the global unit test run, adjust message as needed
-# @pytest.mark.skipif(conditionstring)
-
-# uncomment this line if this test has an expected failure, adjust message as needed
-# @pytest.mark.xfail(True, reason="Previously set sim parameters are not consistent with new formulation\n")
-
-
-# The following 'parametrize' function decorator provides the parameters and expected results for each
-#   of the multiple test runs for this test.
 @pytest.mark.parametrize("orbitCase", ['circular', 'elliptical'])
 @pytest.mark.scenarioTest
-
-
 def test_scenarioMagneticField(show_plots, orbitCase):
-    """This function is called by the py.test environment."""
-    # each test method requires a single assert method to be called
-    # provide a unique test method name, starting with test_
-
-    testFailCount = 0                       # zero unit test result counter
-    testMessages = []                       # create empty array to store test log messages
-
-    try:
+    """Verify the WMM model receives the documented UTC epoch for each orbit."""
+    model = scenarioMagneticFieldWMM.magneticFieldWMM.MagneticFieldWMM()
+    with patch.object(scenarioMagneticFieldWMM.magneticFieldWMM, "MagneticFieldWMM", return_value=model):
         figureList = scenarioMagneticFieldWMM.run(show_plots, orbitCase)
-        # save the figures to the Doxygen scenario images folder
-        for pltName, plt in list(figureList.items()):
-            simHelpers.saveScenarioFigure(pltName, plt, path)
 
-    except OSError as err:
-        testFailCount += 1
-        testMessages.append("scenarioMagneticFieldWMM test are failed.")
+    assert model.epochInMsg.isLinked() and model.epochInMsg.isWritten()
+    epoch = model.epochInMsg()
+    assert (epoch.year, epoch.month, epoch.day) == (2025, 6, 27)  # [UTC date]
+    assert (epoch.hours, epoch.minutes, epoch.seconds) == (10, 23, 0.0)  # [UTC h, min, s]
 
-    #   print out success message if no error were found
-    if testFailCount == 0:
-        print("PASSED ")
-    else:
-        print("Failed: testFailCount is " + str(testFailCount))
-        print(testMessages)
-
-    # each test method requires a single assert method to be called
-    # this check below just makes sure no sub-test failures were found
-
-    assert testFailCount < 1, testMessages
+    for pltName, plt in figureList.items():
+        simHelpers.saveScenarioFigure(pltName, plt, path)

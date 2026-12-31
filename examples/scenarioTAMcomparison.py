@@ -40,11 +40,17 @@ When the simulation completes three plots are shown for each case. One plot show
 the :ref:`scenarioMagneticFieldCenteredDipole` measurements, and the third shows the :ref:`scenarioMagneticFieldWMM`
 measurements. The magnetic models measurements are shown as vector components with respect to the sensor frame.
 
-The dynamics simulation is setup using a :ref:`Spacecraft` module. The magnetometers are defined as Three Axis
-Magnetometers based on :ref:`scenarioTAM`. The bounds for each magnetometer can be individually activated, and a bias
-in the sensor z-direction can be individually activated. This scenario compares Earth's centered dipole
-with the World Magnetic Model (WMM). In the elliptical case, a second dipole acts below 1.3 Earth radii.
-It has the same axis and reference radius as the first dipole and half its strength.
+The :ref:`Spacecraft` module provides the orbit. As in :ref:`scenarioTAM`,
+each magnetometer can have its own saturation limits and sensor Z-axis bias.
+This example compares Earth's fixed IGRF-14 dipole at epoch 2025.0 with
+WMM2025 starting on 27 June 2025 at 10:23 UTC.
+
+In the elliptical case, a second dipole acts below 1.3 Earth radii. It has
+the same axis and reference radius as the first dipole and half its strength.
+The WMM field is active only between 10,000 and 20,000 km from Earth's
+center. This interval demonstrates radial limits at altitudes above the
+published accuracy ranges for the field components. See :ref:`scenarioMagneticFieldWMM`
+for details.
 
 Illustration of Simulation Results
 ----------------------------------
@@ -222,12 +228,12 @@ def run(show_plots, orbitCase, useBias1, useBias2, useBounds1, useBounds2):
     magModule3.configureWMMFile(str(wmm_path))
 
     # set epoch date/time message
-    epochMsg = simHelpers.timeStringToGregorianUTCMsg('2019 June 27, 10:23:0.0 (UTC)')
+    epochMsg = simHelpers.timeStringToGregorianUTCMsg('2025 June 27, 10:23:0.0 (UTC)')
     magModule3.epochInMsg.subscribeTo(epochMsg)
     # set the minReach and maxReach values if on an elliptic orbit
     if orbitCase == 'elliptical':
-        magModule3.envMinReach = 10000 * 1000.
-        magModule3.envMaxReach = 20000 * 1000.
+        magModule3.envMinReach = 10000 * 1000.0  # [m]
+        magModule3.envMaxReach = 20000 * 1000.0  # [m]
 
     # add spacecraft to the magnetic field modules so it can read the sc position messages
     magModule1.addSpacecraftToModel(scObject.scStateOutMsg)

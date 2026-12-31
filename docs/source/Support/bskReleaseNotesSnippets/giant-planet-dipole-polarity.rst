@@ -1,2 +1,3 @@
 - Corrected the dipole polarity of Jupiter, Saturn and Neptune and the dipole orientations of Uranus and Neptune in the default SPICE IAU frames in :ref:`simSetPlanetEnvironment` (issue #1791).
 - Updated the centered dipoles of Mercury, Jupiter and Saturn to use published degree-one coefficients and their magnetic reference radii. See :ref:`magneticFieldCenteredDipole` for the values.
+- Updated :ref:`scenarioMagneticFieldWMM`, :ref:`scenarioTAM` and :ref:`scenarioTAMcomparison` to use a WMM2025 epoch of 27 June 2025 and documented the altitude limitations of the elliptical Earth cases.
