@@ -41,11 +41,12 @@ the :ref:`magnetometer` module which outputs the local magnetic field measuremen
 When the simulation completes 2 plots are shown for each case. One plot shows the radius in km,
 while the second plot shows the magnetic field measurement vector components with respect to the sensor frame.
 
-The dynamics simulation is setup using a :ref:`Spacecraft` module.
-The magnetic field module is created using one of the magnetic field models, e.g.
-:ref:`scenarioMagneticFieldCenteredDipole`
-which requires setting appropriate parameters for the specific planet,
-:ref:`scenarioMagneticFieldWMM` which is a model specific to only Earth.
+The :ref:`Spacecraft` module provides the orbit. The Earth cases use the
+World Magnetic Model as in :ref:`scenarioMagneticFieldWMM`. The Jupiter cases
+use the degree-one terms of JRM33 as in :ref:`scenarioMagneticFieldCenteredDipole`.
+The planet and sensor axes remain aligned with the inertial axes in this
+example. The sensor adds noise with a standard deviation of 100 nT per axis
+before applying the optional bias and saturation limits.
 
 Illustration of Simulation Results
 ----------------------------------
@@ -191,7 +192,7 @@ def run(show_plots, orbitCase, planetCase, useBias, useBounds):
     gravFactory.addBodiesTo(scObject)
 
     if planetCase == 'Jupiter':
-        magModule = magneticFieldCenteredDipole.MagneticFieldCenteredDipole()  # default is Earth centered dipole module
+        magModule = magneticFieldCenteredDipole.MagneticFieldCenteredDipole()
         magModule.ModelTag = "CenteredDipole"
         # The following command is a support function that sets up the centered dipole parameters.
         # These parameters can also be setup manually
@@ -219,7 +220,7 @@ def run(show_plots, orbitCase, planetCase, useBias, useBounds):
     TAM.ModelTag = "TAM_sensor"
     # specify the optional TAM variables
     TAM.scaleFactor = 1.0
-    TAM.senNoiseStd = [100e-9,  100e-9, 100e-9]
+    TAM.senNoiseStd = [100e-9, 100e-9, 100e-9]  # [T]
     if useBias:
         TAM.senBias = [0, 0, -1e-6]  # Tesla
     if useBounds:
