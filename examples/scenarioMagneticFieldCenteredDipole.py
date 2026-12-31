@@ -56,12 +56,13 @@ dipole from the IGRF-14 coefficients at epoch 2025.0.
     simSetPlanetEnvironment.centeredDipoleMagField(magModule, 'earth')
 
 The helper also supports Mercury, Jupiter, Saturn, Uranus and Neptune.
+The Jupiter case uses the degree-one coefficients and reference radius
+of JRM33. See :ref:`magneticFieldCenteredDipole` for the planetary models.
 
-The default
-planet's position vector is assumed to be the inertial frame origin
-and an identity orientation matrix.
-If a different planet state message is required this can be specified
-through the optional input message ``planetPosInMsgName``.
+This example keeps the planet at the inertial origin with its axes aligned
+with the inertial frame. To include planetary rotation, connect
+``magModule.planetPosInMsg`` to a SPICE planet state with the corresponding
+IAU body-fixed frame.
 
 The magnetic field module can produce the magnetic field for a vector of
 spacecraft locations, not just for a

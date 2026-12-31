@@ -66,37 +66,77 @@ def test_module(show_plots, useDefault, useMinReach, useMaxReach, usePlanetEphem
     assert testResults < 1, testMessage
 
 
-def test_earth_dipole_coefficients():
-    """Verify Earth dipole parameters against IGRF-14 at epoch 2025.0."""
-    model = magneticFieldCenteredDipole.MagneticFieldCenteredDipole()
-    simSetPlanetEnvironment.centeredDipoleMagField(model, "earth")
+# SPICE pxform at J2000 from PlanetMag's custom_frames_v01.tf and pck00010.tpc.
+# Use independent rotations so the tests need no extra kernels at run time.
+_MODEL_TO_IAU = {
+    "uranus": [  # ULS -> IAU_URANUS
+        [-0.703254503691695, -0.710938185102860, 0.0],
+        [-0.710938185102860, 0.703254503691695, 0.0],
+        [0.0, 0.0, -1.0],
+    ],
+    "neptune": [  # NLS -> IAU_NEPTUNE
+        [0.978096769124339, -0.208150691155542, 0.0],
+        [0.208150691155542, 0.978096769124339, 0.0],
+        [0.0, 0.0, 1.0],
+    ],
+}
 
-    # IGRF-14 degree-one coefficients, converted from nT to T.
-    # https://www.ngdc.noaa.gov/IAGA/vmod/coeffs/igrf14coeffs.txt
-    np.testing.assert_allclose(
-        [model.g10, model.g11, model.h11],
-        np.array([-29350.0, -1410.3, 4545.5]) * 1e-9,
-        rtol=0.0,
-        atol=1e-15,  # [T]
-    )
-    assert model.planetRadius == 6371200.0  # [m]
 
-
-@pytest.mark.parametrize("planet, dipole, tolerance", [
-    # Published degree-one coefficients [g10, g11, h11] in [nT]
-    ("mercury", [-190.0, 0.0, 0.0], 0.06),              # doi:10.1029/2012JE004159
-    ("jupiter", [410993.4, -71305.9, 20958.4], 0.04),   # JRM33, doi:10.1029/2021JE007055
-    ("saturn", [21140.2, 0.0, 0.0], 0.02),              # Cassini 11, doi:10.1126/science.aat5434
-    ("neptune", [9732.0, 3220.0, -9889.0], 0.01),       # O8, doi:10.1029/91JA01165
+@pytest.mark.parametrize("planet, radius, coefficients", [
+    # Magnetic reference radius [m] and published (g10, g11, h11) [nT].
+    ("mercury", 2440000.0, [-190.0, 0.0, 0.0]),              # MESSENGER
+    ("earth", 6371200.0, [-29350.0, -1410.3, 4545.5]),       # IGRF-14, epoch 2025.0
+    ("jupiter", 71492000.0, [410993.4, -71305.9, 20958.4]),  # JRM33
+    ("saturn", 60268000.0, [21140.2, 0.0, 0.0]),             # Cassini 11
+    ("uranus", 25600000.0, [11893.0, 11579.0, -15684.0]),    # Q3 in ULS
+    ("neptune", 24765000.0, [9732.0, 3220.0, -9889.0]),      # O8 in NLS
 ])
-def test_planet_dipole_polarity(planet, dipole, tolerance):
-    """Verify planetary dipole vectors against published spherical harmonic models."""
+def test_planet_dipole_coefficients(planet, radius, coefficients):
+    """Check the IAU coefficients and the field along the published model's X axis."""
     model = magneticFieldCenteredDipole.MagneticFieldCenteredDipole()
     simSetPlanetEnvironment.centeredDipoleMagField(model, planet)
+    assert model.planetRadius == radius
 
-    expected = np.array(dipole) * 1e-9  # [T]
-    actual = np.array([model.g10, model.g11, model.h11])  # [T]
-    assert np.linalg.norm(actual - expected) < tolerance * np.linalg.norm(expected)
+    # Choose inertial axes coincident with the published model axes at this instant.
+    dcm_PN = np.array(_MODEL_TO_IAU.get(planet, np.eye(3)))
+    g10, g11, h11 = np.array(coefficients) * 1e-9  # [T]
+    tolerance = 1e-15  # [T]
+    np.testing.assert_allclose(
+        [model.g11, model.h11, model.g10], dcm_PN @ [g11, h11, g10],
+        rtol=0.0, atol=tolerance,
+    )
+
+    planetState = messaging.SpicePlanetStateMsgPayload()
+    planetState.J20002Pfix = dcm_PN.tolist()
+    planetMsg = messaging.SpicePlanetStateMsg().write(planetState)
+    model.planetPosInMsg.subscribeTo(planetMsg)
+    scState = messaging.SCStatesMsgPayload()
+    scState.r_BN_N = [2.0 * radius, 0.0, 0.0]  # [m]
+    scMsg = messaging.SCStatesMsg().write(scState)
+    model.addSpacecraftToModel(scMsg)
+    model.Reset(0)
+    model.UpdateState(0)
+
+    # At twice the reference radius the field scales by 1/8. Only X is radial.
+    expected_N = np.array([2.0 * g11, -h11, -g10]) / 8.0  # [T]
+    np.testing.assert_allclose(
+        model.envOutMsgs[0].read().magField_N, expected_N, rtol=0.0, atol=tolerance
+    )
+
+
+@pytest.mark.parametrize("polarity", [1, -1])
+def test_signed_dipole_conversion(polarity):
+    """Check the signed strength and west longitude convention for custom dipoles."""
+    model = magneticFieldCenteredDipole.MagneticFieldCenteredDipole()
+    strength = polarity * 30e-6  # [T]
+    tilt = np.pi / 6.0  # [rad]
+    westLongitude = np.pi / 3.0  # [rad]
+    simSetPlanetEnvironment.convertToIgrfDipoleCoefficients(strength, tilt, westLongitude, model)
+    np.testing.assert_allclose(
+        [model.g10, model.g11, model.h11],
+        strength * np.array([-np.sqrt(3.0) / 2.0, -0.25, np.sqrt(3.0) / 4.0]),
+        rtol=0.0, atol=1e-15,  # [T]
+    )
 
 
 def run(show_plots, useDefault, useMinReach, useMaxReach, usePlanetEphemeris):
