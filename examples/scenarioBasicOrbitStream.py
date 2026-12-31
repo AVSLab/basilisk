@@ -177,7 +177,7 @@ def run(
     # setup Gravity Body
     gravFactory = simIncludeGravBody.gravBodyFactory()
     if planetCase == "Mars":
-        planet = gravFactory.createMarsBarycenter()
+        planet = gravFactory.createMars()
         planet.isCentralBody = True  # ensure this is the central gravitational body
         if useSphericalHarmonics:
             ggm2b_path = get_path(DataFile.LocalGravData.GGM2BData)
@@ -206,7 +206,7 @@ def run(
     if useSphericalHarmonics:
         spiceTimeInit = "2012 MAY 1 00:28:30.0"
         spiceObject = gravFactory.createSpiceInterface(time=spiceTimeInit)
-        spiceObject.zeroBase = "earth" if planetCase == "Earth" else "mars barycenter"
+        spiceObject.zeroBase = "earth" if planetCase == "Earth" else "mars"
         scSim.AddModelToTask(simTaskName, spiceObject, 100)
 
     #

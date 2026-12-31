@@ -112,6 +112,7 @@ from Basilisk.utilities import SimulationBaseClass, macros, simHelpers, simInclu
 from Basilisk.simulation import mujoco, svIntegrators, spacecraft
 from Basilisk.topLevelModules import pyswice
 from Basilisk.utilities.supportDataTools.dataFetcher import get_path, DataFile
+from Basilisk.utilities.supportDataTools.spiceKernels import DEFAULT_PLANETARY_KERNEL
 
 fileName = os.path.splitext(os.path.basename(__file__))[0]
 
@@ -251,7 +252,7 @@ def moonFlybyInitialState(muEarth, rEq):
     SPICE (``spkezr_c``); the time of flight is the perigee-to-apogee half period, iterated to
     self-consistency because the apogee radius depends on where the Moon is at arrival. Returns
     the inertial (position, velocity) at perigee."""
-    for kernel in (DataFile.EphemerisData.de430, DataFile.EphemerisData.naif0012):
+    for kernel in (DEFAULT_PLANETARY_KERNEL, DataFile.EphemerisData.naif0012):
         pyswice.furnsh_c(str(get_path(kernel)))
     etArray = pyswice.new_doubleArray(1)
     pyswice.str2et_c(EPOCH, etArray)

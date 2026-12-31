@@ -38,6 +38,7 @@ from Basilisk.simulation import planetEphemeris
 from Basilisk.simulation import spacecraft
 from Basilisk.utilities import simIncludeGravBody
 from Basilisk.utilities.supportDataTools.dataFetcher import get_path, DataFile
+from Basilisk.utilities.supportDataTools.spiceKernels import DEFAULT_PLANETARY_KERNEL
 import pytest
 
 
@@ -109,12 +110,12 @@ def singleGravityBody(show_plots):
     #       separate from the earlier SPICE setup that was loaded to BSK.  This is why
     #       all required SPICE libraries must be included when setting up and loading
     #       SPICE kernels in Python.
-    de430_path = get_path(DataFile.EphemerisData.de430)
+    planetary_path = get_path(DEFAULT_PLANETARY_KERNEL)
     naif0012_path = get_path(DataFile.EphemerisData.naif0012)
     de403masses_path = get_path(DataFile.EphemerisData.de_403_masses)
     pck00010_path = get_path(DataFile.EphemerisData.pck00010)
     hst_edited_path = get_path(DataFile.EphemerisData.hst_edited)
-    pyswice.furnsh_c(str(de430_path))
+    pyswice.furnsh_c(str(planetary_path))
     pyswice.furnsh_c(str(naif0012_path))
     pyswice.furnsh_c(str(de403masses_path))
     pyswice.furnsh_c(str(pck00010_path))
@@ -183,12 +184,12 @@ def singleGravityBody(show_plots):
 
     gravFactory.unloadSpiceKernels()
 
-    de430_path = get_path(DataFile.EphemerisData.de430)
+    planetary_path = get_path(DEFAULT_PLANETARY_KERNEL)
     naif0012_path = get_path(DataFile.EphemerisData.naif0012)
     de403masses_path = get_path(DataFile.EphemerisData.de_403_masses)
     pck00010_path = get_path(DataFile.EphemerisData.pck00010)
     hst_edited_path = get_path(DataFile.EphemerisData.hst_edited)
-    pyswice.unload_c(str(de430_path))
+    pyswice.unload_c(str(planetary_path))
     pyswice.unload_c(str(naif0012_path))
     pyswice.unload_c(str(de403masses_path))
     pyswice.unload_c(str(pck00010_path))
@@ -260,12 +261,12 @@ def multiBodyGravity(show_plots):
     #       separate from the earlier SPICE setup that was loaded to BSK.  This is why
     #       all required SPICE libraries must be included when setting up and loading
     #       SPICE kernels in Python.
-    de430_path = get_path(DataFile.EphemerisData.de430)
+    planetary_path = get_path(DEFAULT_PLANETARY_KERNEL)
     naif0012_path = get_path(DataFile.EphemerisData.naif0012)
     de403masses_path = get_path(DataFile.EphemerisData.de_403_masses)
     pck00010_path = get_path(DataFile.EphemerisData.pck00010)
     nh_pred_od077_path = get_path(DataFile.EphemerisData.nh_pred_od077)
-    pyswice.furnsh_c(str(de430_path))
+    pyswice.furnsh_c(str(planetary_path))
     pyswice.furnsh_c(str(naif0012_path))
     pyswice.furnsh_c(str(de403masses_path))
     pyswice.furnsh_c(str(pck00010_path))
@@ -328,12 +329,12 @@ def multiBodyGravity(show_plots):
     posInc = numpy.array(posInc)
 
     gravFactory.unloadSpiceKernels()
-    de430_path = get_path(DataFile.EphemerisData.de430)
+    planetary_path = get_path(DEFAULT_PLANETARY_KERNEL)
     naif0012_path = get_path(DataFile.EphemerisData.naif0012)
     de403masses_path = get_path(DataFile.EphemerisData.de_403_masses)
     pck00010_path = get_path(DataFile.EphemerisData.pck00010)
     nh_pred_od077_path = get_path(DataFile.EphemerisData.nh_pred_od077)
-    pyswice.unload_c(str(de430_path))
+    pyswice.unload_c(str(planetary_path))
     pyswice.unload_c(str(naif0012_path))
     pyswice.unload_c(str(de403masses_path))
     pyswice.unload_c(str(pck00010_path))

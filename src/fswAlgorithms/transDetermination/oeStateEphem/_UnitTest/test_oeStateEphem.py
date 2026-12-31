@@ -30,6 +30,7 @@ from Basilisk.utilities import macros
 from Basilisk.utilities import orbitalMotion
 from Basilisk.utilities.pyswice_spk_utilities import spkRead
 from Basilisk.utilities.supportDataTools.dataFetcher import get_path, DataFile
+from Basilisk.utilities.supportDataTools.spiceKernels import DEFAULT_PLANETARY_KERNEL
 
 filename = inspect.getframeinfo(inspect.currentframe()).filename
 path = os.path.dirname(os.path.abspath(filename))
@@ -81,10 +82,10 @@ def chebyPosFitAllTest(show_plots, validChebyCurveTime, anomFlag):
     etStart = pyswice.doubleArray_getitem(et, 0)
     etEnd = etStart + curveDurationSeconds
 
-    de430_path = get_path(DataFile.EphemerisData.de430)
+    planetary_path = get_path(DEFAULT_PLANETARY_KERNEL)
     de403masses_path = get_path(DataFile.EphemerisData.de_403_masses)
     pck00010_path = get_path(DataFile.EphemerisData.pck00010)
-    pyswice.furnsh_c(str(de430_path))
+    pyswice.furnsh_c(str(planetary_path))
     pyswice.furnsh_c(str(de403masses_path))
     pyswice.furnsh_c(str(pck00010_path))
     pyswice.furnsh_c(path + "/TDRSS.bsp")

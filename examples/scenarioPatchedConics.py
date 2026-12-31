@@ -178,7 +178,7 @@ def run(show_plots):
         VelocityVector=[0.0, 0.0, 0.0],
     )
     jupiterMsg = messaging.SpicePlanetStateMsg().write(jupiterStateMsg)
-    gravFactory.gravBodies['jupiter barycenter'].planetBodyInMsg.subscribeTo(jupiterMsg)
+    jupiter.planetBodyInMsg.subscribeTo(jupiterMsg)
 
     sunStateMsg = messaging.SpicePlanetStateMsgPayload(
         PositionVector=[0.0, 0.0, 0.0],

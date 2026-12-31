@@ -47,6 +47,7 @@ from Basilisk.utilities import simIncludeGravBody
 from Basilisk.simulation import svIntegrators
 from Basilisk.simulation import spacecraft
 from Basilisk.utilities.supportDataTools.dataFetcher import get_path, DataFile
+from Basilisk.utilities.supportDataTools.spiceKernels import DEFAULT_PLANETARY_KERNEL
 
 import numpy as np
 import matplotlib.pyplot as plt
@@ -1118,10 +1119,10 @@ def loadSatelliteTrajectory(utcCalInit: str, stopTimeSeconds: float, dtSeconds: 
     given date (``utcCalInit``), for ``stopTimeSeconds`` seconds, with the position
     reported every ``dtSeconds`` seconds."""
 
-    de430_path = get_path(DataFile.EphemerisData.de430)
+    planetary_path = get_path(DEFAULT_PLANETARY_KERNEL)
     naif0012_path = get_path(DataFile.EphemerisData.naif0012)
     kernels = [
-        str(de430_path),
+        str(planetary_path),
         str(naif0012_path),
         path + "/gnss_221111_221123_v01.bsp",
     ]

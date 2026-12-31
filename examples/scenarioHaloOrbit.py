@@ -80,10 +80,8 @@ from Basilisk.utilities import (
 )
 from Basilisk.utilities import simHelpers
 from Basilisk.utilities.pyswice_spk_utilities import spkRead
-from Basilisk.utilities.supportDataTools.dataFetcher import (
-    get_path,
-    DataFile,
-)
+from Basilisk.utilities.supportDataTools.dataFetcher import get_path
+from Basilisk.utilities.supportDataTools.spiceKernels import DEFAULT_KERNELS
 
 bskPath = __path__[0]
 fileName = os.path.basename(os.path.splitext(__file__)[0])
@@ -138,14 +136,9 @@ def run(showPlots=True):
     scSim.AddModelToTask(simTaskName, spiceObject, 1)
 
     # Import SPICE ephemeris data into the python environment
-    de430_path = get_path(DataFile.EphemerisData.de430)
-    naif0012_path = get_path(DataFile.EphemerisData.naif0012)
-    de403masses_path = get_path(DataFile.EphemerisData.de_403_masses)
-    pck00010_path = get_path(DataFile.EphemerisData.pck00010)
-    pyswice.furnsh_c(str(de430_path))  # solar system bodies
-    pyswice.furnsh_c(str(naif0012_path))  # leap second file
-    pyswice.furnsh_c(str(de403masses_path))  # solar system masses
-    pyswice.furnsh_c(str(pck00010_path))  # generic Planetary Constants Kernel
+    kernelPaths = [str(get_path(entry)) for entry in DEFAULT_KERNELS]
+    for kernelPath in kernelPaths:
+        pyswice.furnsh_c(kernelPath)
 
     # Set spacecraft ICs
     # Get initial moon data
@@ -358,10 +351,8 @@ def run(showPlots=True):
 
     # Unload spice libraries
     gravFactory.unloadSpiceKernels()
-    pyswice.unload_c(str(de430_path))
-    pyswice.unload_c(str(naif0012_path))
-    pyswice.unload_c(str(de403masses_path))
-    pyswice.unload_c(str(pck00010_path))
+    for kernelPath in reversed(kernelPaths):
+        pyswice.unload_c(kernelPath)
     return figureList
 
 

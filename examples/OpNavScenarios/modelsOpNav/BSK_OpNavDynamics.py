@@ -43,7 +43,6 @@ from Basilisk.simulation import (
     ephemerisConverter,
     camera,
 )
-from Basilisk.topLevelModules import pyswice
 from Basilisk.utilities import RigidBodyKinematics as rbk
 from Basilisk.utilities import macros as mc
 from Basilisk.utilities import simIncludeThruster, simIncludeRW, simIncludeGravBody
@@ -245,16 +244,16 @@ class BSKDynamicModels:
 
         timeInitString = "2019 DECEMBER 12 18:00:00.0"
         gravBodies = self.gravFactory.createBodies(
-            ["sun", "earth", "mars barycenter", "jupiter barycenter"]
+            ["sun", "earth", "mars", "jupiter"]
         )
-        gravBodies["mars barycenter"].isCentralBody = True
+        gravBodies["mars"].isCentralBody = True
         self.sun = 0
         self.earth = 1
         self.mars = 2
         self.jupiter = 3
 
         ggm2b_path = get_path(DataFile.LocalGravData.GGM2BData)
-        gravBodies["mars barycenter"].useSphericalHarmonicsGravityModel(
+        gravBodies["mars"].useSphericalHarmonicsGravityModel(
             str(ggm2b_path), 2
         )
 
@@ -262,16 +261,7 @@ class BSKDynamicModels:
         self.gravFactory.createSpiceInterface(time=timeInitString, epochInMsg=True)
 
         self.gravFactory.spiceObject.referenceBase = "J2000"
-        self.gravFactory.spiceObject.zeroBase = "mars barycenter"
-
-        de430_path = get_path(DataFile.EphemerisData.de430)
-        naif0012_path = get_path(DataFile.EphemerisData.naif0012)
-        de403masses_path = get_path(DataFile.EphemerisData.de_403_masses)
-        pck00010_path = get_path(DataFile.EphemerisData.pck00010)
-        pyswice.furnsh_c(str(de430_path))  # solar system bodies
-        pyswice.furnsh_c(str(naif0012_path))  # leap second file
-        pyswice.furnsh_c(str(de403masses_path))  # solar system masses
-        pyswice.furnsh_c(str(pck00010_path))  # generic Planetary Constants Kernel
+        self.gravFactory.spiceObject.zeroBase = "mars"
 
     def SetEclipseObject(self):
         self.eclipseObject.sunInMsg.subscribeTo(
@@ -458,7 +448,7 @@ class BSKDynamicModels:
         )
 
     def SetSimpleGrav(self):
-        planet = self.gravFactory.createMarsBarycenter()
+        planet = self.gravFactory.createMars()
         planet.isCentralBody = True
 
         self.gravFactory.addBodiesTo(self.scObject)

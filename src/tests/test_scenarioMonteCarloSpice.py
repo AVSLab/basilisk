@@ -27,7 +27,12 @@ import os
 import platform
 import sys
 
+import numpy as np
 import pytest
+
+from Basilisk.utilities import planetStates
+from Basilisk.utilities.supportDataTools.dataFetcher import DataFile
+from Basilisk.utilities.supportDataTools.spiceKernels import DEFAULT_KERNELS
 
 # Get current file path
 filename = inspect.getframeinfo(inspect.currentframe()).filename
@@ -35,6 +40,22 @@ path = os.path.dirname(os.path.abspath(filename))
 
 sys.path.append(path + '/../../examples/')
 import scenarioMonteCarloSpice
+
+
+def test_hubble_heliocentric_state(monkeypatch):
+    """Use Hubble's geocentric state and the default Earth ephemeris as an independent reference."""
+    epoch = "2012 APR 29 15:18:14.907 (UTC)"
+    hubble = planetStates.planetPositionVelocity(
+        "HUBBLE SPACE TELESCOPE", epoch, observer="earth",
+        spiceKernelFileNames=[DataFile.EphemerisData.naif0012, DataFile.EphemerisData.hst_edited],
+    )
+    earth = planetStates.planetPositionVelocity("earth", epoch, observer="sun", spiceKernelFileNames=DEFAULT_KERNELS)
+    expected = (np.concatenate(hubble) + np.concatenate(earth)) * 1e-3  # [km, km/s]
+    printed = []
+    monkeypatch.setattr(scenarioMonteCarloSpice, "print", printed.append, raising=False)
+    scenarioMonteCarloSpice.MySimulation()
+    np.testing.assert_allclose(printed[0], expected, rtol=1e-13)
+
 
 @pytest.mark.skipif(sys.version_info < (3, 9)  and platform.system() == 'Darwin',
                     reason="Test has issues with Controller class and older python.")

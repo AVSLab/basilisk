@@ -17,83 +17,33 @@
 #
 
 r"""
+This example queries SPICE from Python in each Monte Carlo worker. Run it from
+the ``examples`` directory with ``python3 scenarioMonteCarloSpice.py``.
 
-This script illustrates how to run a Monte Carlo simulation where the Spice is used within the Python
-setup.  Note that the Python Spice setup is separate from the BSK c++ Spice module setup.  In this tutorial
-a very simple simulation is shown to showcase how to correctly perform Python-based Spice function calls with a
-Basilisk Monte Carlo run.
+Each of the 12 runs prints Hubble's heliocentric position [km] and velocity
+[km/s]. The simulation calls ``planetPositionVelocity()`` in the worker that
+uses the result. The helper loads the kernels for that query and releases
+them afterwards. The Python SPICE pool is separate from the simulation's
+``SpiceInterface`` pool.
 
-The script is found in the folder ``basilisk/examples`` and executed by using::
-
-      python3 scenarioMonteCarloSpice.py
-
-The simulation sets up a simple spacecraft and associated initial conditions.  Note that the Basilisk spacecraft
-simulation is setup within the class ``MySimulation``.  Here the the code is added to load Spice kernels within
-Python to pull the Hubble states from Spice.  Thus, this python Spice call is performed within each Monte Carlo
-thread.  In this simple example the Hubble states are then printed to the terminal.
-
-As this Monte Carlo scenario is setup to run 12 times, by running this script the user should see
-no errors and the Hubble states printed out 12 times.
-
-In the Controller class `MyController` there is Spice kernel loading code that is commented out.
-If the kernels are loaded within the controller class then this results in a Spice kernel loading error.
-
-The user should be careful to load the Spice or use within the Python code within the simulation class.
-
-
-
+The Hubble SPK also contains older planetary data. Listing the standard
+planetary ephemeris last gives it priority for the Earth and Sun states.
 """
 
-#
-# Basilisk Integrated Test
-#
-# Purpose:  This Monte Carlo example shows how to properly use Spice in such simulations.
-#
-
-import inspect
 import os
 import shutil
 
-# @cond DOXYGEN_IGNORE
-filename = inspect.getframeinfo(inspect.currentframe()).filename
-fileNameString = os.path.basename(os.path.splitext(__file__)[0])
-path = os.path.dirname(os.path.abspath(filename))
-# @endcond
-
-from Basilisk import __path__
-
-bskPath = __path__[0]
-
-from Basilisk.utilities import SimulationBaseClass
-from Basilisk.utilities import macros
-from Basilisk.topLevelModules import pyswice
-from Basilisk.utilities.pyswice_spk_utilities import spkRead
+import numpy as np
 
 from Basilisk.simulation import spacecraft
-
+from Basilisk.utilities import SimulationBaseClass, macros, planetStates
 from Basilisk.utilities.MonteCarlo.Controller import Controller
-from Basilisk.utilities.supportDataTools.dataFetcher import get_path, DataFile
+from Basilisk.utilities.supportDataTools.dataFetcher import DataFile
+from Basilisk.utilities.supportDataTools.spiceKernels import DEFAULT_KERNELS
 
 
 class MyController(Controller):
-    def __init__(self):  # Constructor for Monte Carlo simulations
-        Controller.__init__(self)
-
-        # Uncomment the following block to cause this MC scenario to fail
-        # due to an incorrect usage of the pyswice module
-
-        # naif0011_path = get_path(DataFile.EphemerisData.naif0011)
-        # pck00010_path = get_path(DataFile.EphemerisData.pck00010)
-        # de403_path  = get_path(DataFile.EphemerisData.de_403_masses)
-        # de430_path  = get_path(DataFile.EphemerisData.de430)
-        # hst_edited_path = get_path(DataFile.EphemerisData.hst_edited)
-
-        # self.scSpiceName = 'HUBBLE SPACE TELESCOPE'
-        # pyswice.furnsh_c(str(naif0011_path))
-        # pyswice.furnsh_c(str(pck00010_path))
-        # pyswice.furnsh_c(str(de403_path))
-        # pyswice.furnsh_c(str(de430_path))
-        # pyswice.furnsh_c(str(hst_edited_path))
+    """Leave SPICE initialization to each worker's simulation."""
 
 
 class MySimulation(SimulationBaseClass.SimBaseClass):
@@ -112,28 +62,18 @@ class MySimulation(SimulationBaseClass.SimBaseClass):
         self.scObject.hub.r_CN_NInit = [7000000.0, 0.0, 0.0]  # m   - r_CN_N
         self.scObject.hub.v_CN_NInit = [0.0, 7500.0, 0.0]  # m/s - v_CN_N
 
-        # operate on pyswice
-        naif0011_path = get_path(DataFile.EphemerisData.naif0011)
-        pck00010_path = get_path(DataFile.EphemerisData.pck00010)
-        de403_path = get_path(DataFile.EphemerisData.de_403_masses)
-        de430_path = get_path(DataFile.EphemerisData.de430)
-        hst_edited_path = get_path(DataFile.EphemerisData.hst_edited)
-
         self.scSpiceName = "HUBBLE SPACE TELESCOPE"
-        pyswice.furnsh_c(str(naif0011_path))
-        pyswice.furnsh_c(str(pck00010_path))
-        pyswice.furnsh_c(str(de403_path))
-        pyswice.furnsh_c(str(de430_path))
-        pyswice.furnsh_c(str(hst_edited_path))
-
         self.accessSpiceKernel()
 
     def accessSpiceKernel(self):
-        startCalendarTime = "2012 APR 29 15:18:14.907 (UTC)"
-        zeroBase = "Sun"
-        integFrame = "j2000"
-        stateOut = spkRead(self.scSpiceName, startCalendarTime, integFrame, zeroBase)
-        print(stateOut)
+        """Print Hubble's J2000 state relative to the Sun."""
+        position, velocity = planetStates.planetPositionVelocity(
+            self.scSpiceName,
+            "2012 APR 29 15:18:14.907 (UTC)",
+            observer="Sun",
+            spiceKernelFileNames=[DataFile.EphemerisData.hst_edited, *DEFAULT_KERNELS],
+        )
+        print(np.concatenate((position, velocity)) * 1e-3)  # [km, km/s]
 
 
 def run():
@@ -154,47 +94,15 @@ def run():
     dirName = "montecarlo_test" + str(os.getpid())
     monteCarlo.setArchiveDir(dirName)
 
-    # Here is another example where it is allowable to run the python spice routines within a MC simulation setup
-    #
-    # naif0011_path = get_path(DataFile.EphemerisData.naif0011)
-    # pck00010_path = get_path(DataFile.EphemerisData.pck00010)
-    # de403_path  = get_path(DataFile.EphemerisData.de_403_masses)
-    # de430_path  = get_path(DataFile.EphemerisData.de430)
-
-    # pyswice.furnsh_c(str(naif0011_path))
-    # pyswice.furnsh_c(str(pck00010_path))
-    # pyswice.furnsh_c(str(de403_path))
-    # pyswice.furnsh_c(str(de430_path))
-    #
-    # startCalendarTime = '2012 AUG 05, 21:35:07.496 (UTC)'
-    # startTimeArray = sim_model.new_doubleArray(1)
-    # pyswice.str2et_c(startCalendarTime, startTimeArray)
-    # sim_model.delete_doubleArray(startTimeArray)
-
-    # After the monteCarlo run is configured, it is executed.
     failures = monteCarlo.executeSimulations()
-
-    # Now we clean up data from this test
     shutil.rmtree(dirName)
-
-    return
+    if failures:
+        raise RuntimeError(f"Monte Carlo runs failed for indices {failures}")
 
 
 def executeScenario(sim):
     sim.ConfigureStopTime(macros.sec2nano(100.0))
     sim.InitializeSimulation()
-
-    # Here is another example where it is allowable to run the python spice routines within a MC simulation setup
-    #
-    # naif0011_path = get_path(DataFile.EphemerisData.naif0011)
-    # pck00010_path = get_path(DataFile.EphemerisData.pck00010)
-    # de403_path  = get_path(DataFile.EphemerisData.de_403_masses)
-    # de430_path  = get_path(DataFile.EphemerisData.de430)
-
-    # pyswice.furnsh_c(str(naif0011_path))
-    # pyswice.furnsh_c(str(pck00010_path))
-    # pyswice.furnsh_c(str(de403_path))
-    # pyswice.furnsh_c(str(de430_path))
 
     sim.ExecuteSimulation()
 
