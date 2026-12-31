@@ -18,7 +18,6 @@
 
 import csv
 import os
-import shutil
 import socket
 import subprocess
 import sys
@@ -251,11 +250,12 @@ def test_flowchart_capture_paths(tmp_path):
     """Reject collisions before starting the renderer or creating capture files."""
     output = tmp_path / "capture.dot"
     for chart in (output / "comparison.png", output / "frames.csv",
-                  output / "depth" / "frame_000001.png", output.with_suffix(".svg")):
+                  output / "depth" / "frame_000001.png", output.with_suffix(".pdf")):
         with pytest.raises(ValueError, match="Flowchart conflicts"):
             demo.run(False, mode="headless", output_dir=output, flowchart=chart,
                      vizard_path=tmp_path / "missing-vizard")
     assert not output.exists()
+    assert not demo._chart_in_capture(output.with_suffix(".svg"), output)
 
 
 def test_missing_headless_frame(tmp_path, monkeypatch, fixed_scene):
@@ -315,10 +315,9 @@ def test_inspection_geometry():
     Native image processing is exercised separately using a known RGB image.
     """
     duration_s = 10.0  # [s]
-    # The docs build runs this test with Graphviz installed and without Vizard.
-    chart = (simHelpers.getScenarioFigureFileName("scenarioCameraDemoMessageConnectionsGraphviz", __file__)
-             if shutil.which("dot") else None)
+    chart = simHelpers.getScenarioFigureFileName("scenarioCameraDemoMessageConnections", __file__)
     result = demo.run(False, mode="offline", duration=duration_s, flowchart=chart)
+    assert "degradedInspectionCamera" in Path(chart).read_text(encoding="utf-8")
     np.testing.assert_allclose(result["time_s"], np.arange(1, 51) * 0.2)  # [s] Default request interval.
     expected_range_m = 38.0  # [m]
     range_tolerance_m = 1e-3  # [m]
