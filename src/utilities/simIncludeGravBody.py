@@ -34,10 +34,155 @@ MuJoCo body as a gravity target.
 
 Call ``createSpiceInterface()`` after creating the gravity bodies. The factory
 then connects each body's ephemeris input to the corresponding SPICE output.
+
+.. _planetCenterOrBarycenter:
+
+Choosing a planet center or a system barycenter
+-----------------------------------------------
+
+Use the **planet center** for a spacecraft orbiting or flying past a planet.
+The named helpers such as ``createSaturn()`` select the planet's position,
+velocity and IAU body-fixed frame by default. Use this state for local gravity,
+spherical harmonics, eclipse, albedo, magnetic fields and optical navigation.
+For example, on 2025 June 27 at 10:23 UTC, Saturn's center was about 291 km
+from its system barycenter according to ``sat480.bsp``. Using the barycenter
+would shift Saturn's apparent limb and the location of its gravity field.
+
+A **system barycenter** is useful when a distant planet and its moons are
+represented by a single point mass at their combined center of mass.
+This approximation works best at distances much greater than the orbital
+radii of the massive moons. The factory's default ``mu`` for Mars and the
+four giant planets uses the system mass approximation in ``de-403-masses.tpc``.
+Changing the SPICE target leaves ``mu`` unchanged. When modeling moons
+separately, set the planet's ``mu`` to the planet-only value in m³/s² to
+avoid counting the moons' mass twice.
+
+For example, a Jupiter orbiter can select Saturn's system barycenter for a
+distant perturbation. The order of ``spicePlanetNames`` matches the bodies
+in the factory.
+
+.. code-block:: python
+
+    factory = simIncludeGravBody.gravBodyFactory()
+    jupiter = factory.createJupiter()
+    jupiter.isCentralBody = True
+    factory.createSaturn()
+    spice = factory.createSpiceInterface(
+        time="2025 JUN 27 10:23:00 UTC",
+        spicePlanetNames=["jupiter", "saturn barycenter"],
+    )
+    spice.zeroBase = "jupiter"
+
+The targets select the translation. The planets retain their IAU orientations.
+Use ``spicePlanetFrames`` for independent frame overrides. For eclipse,
+albedo and antenna models, use lowercase planet names such as ``"saturn"``.
+These models look up physical properties by the name in the output message.
+
+The observer (``zeroBase``) sets the common origin of the output states.
+If the observer needs a center kernel and is absent from the gravity bodies,
+append its name to ``spicePlanetNames`` when creating the interface. Setting
+``zeroBase`` later does not load kernels. An explicit ``spiceKernelFileNames``
+list replaces the automatic selection and must cover the targets, observer,
+frames and simulation interval.
+
+Planet-center kernels
+---------------------
+
+DE430 supplies system barycenters for the five planets below. With default
+kernels, ``createSpiceInterface()`` downloads and caches one small SPK per
+requested center. Each file adds only the planet's state relative to its
+system barycenter. Creating gravity bodies alone requires no download.
+
+The small SPKs preserve the original center offsets exactly. The full NAIF
+satellite files also contain DE440 or DE442 segments for the Sun, Earth and
+system barycenters. Using only the center offsets keeps all planets on the
+same planetary ephemeris, regardless of which centers are requested.
+
+For reproducible results, pass the same
+kernel list to the initial state query and the simulation. When using a
+custom directory, pass ``factory.spiceKernelFileNames`` to the query after
+creating the interface. It contains absolute paths for custom files.
+
+.. code-block:: python
+
+    from Basilisk.utilities import planetStates, simIncludeGravBody
+    from Basilisk.utilities.supportDataTools.dataFetcher import DataFile
+
+    data = DataFile.EphemerisData
+    kernels = [data.naif0012, data.pck00010, data.de_403_masses, data.de430]
+    epoch = "2025 JUN 27 10:23:00 UTC"
+    factory = simIncludeGravBody.gravBodyFactory(["earth", "moon"])
+    spice = factory.createSpiceInterface(time=epoch, spiceKernelFileNames=kernels)
+    position, velocity = planetStates.planetPositionVelocity(
+        "earth", epoch, spiceKernelFileNames=kernels
+    )
+
+For a planet center in the table below, add the corresponding entry, such
+as ``data.saturn_center``. The helper temporarily loads the listed files in
+the ``pyswice`` pool and restores the caller's kernels after the query.
+
+Within one interface, list mission files before the planetary ephemeris
+if the planetary ephemeris should take precedence. For example,
+``hst_edited.bsp`` also contains Earth and Sun data. Loading DE430 last
+keeps Hubble's trajectory and uses DE430 for Earth and the Sun.
+
+Simulation interfaces share a SPICE pool. They can share the same SPK or
+load separate files with disjoint targets or time intervals. Basilisk
+rejects distinct SPKs with overlapping coverage of the same target across
+interfaces, including SPKs loaded through meta-kernels. Other kernel types
+such as frame and time kernels still share the pool. Use consistent kernels
+across interfaces, call ``factory.unloadSpiceKernels()`` after a simulation,
+or compare different solutions in separate processes.
+
+.. list-table:: Approximate first-download sizes and coverage in TDB
+   :header-rows: 1
+
+   * - Planet
+     - Basilisk SPK
+     - Size
+     - Start
+     - End
+   * - Mars
+     - ``bsk-mar099s-499.bsp``
+     - 15.9 MiB
+     - 1995-01-01
+     - 2050-01-01
+   * - Jupiter
+     - ``bsk-jup348-599.bsp``
+     - 24.8 MiB
+     - 1799-01-16
+     - 2199-12-15
+   * - Saturn
+     - ``bsk-sat480-699.bsp``
+     - 7.6 MiB
+     - 1950-01-01
+     - 2050-01-01
+   * - Uranus
+     - ``bsk-ura184_part-3-799.bsp``
+     - 27.9 MiB
+     - 1600-01-04
+     - 2399-12-17
+   * - Neptune
+     - ``bsk-nep097-899.bsp``
+     - 9.8 MiB
+     - 1600-01-10
+     - 2399-12-31
+
+All endpoints are at 00:00 TDB. See the
+`NAIF satellite SPK summaries <https://naif.jpl.nasa.gov/pub/naif/generic_kernels/spk/satellites/aa_summaries.txt>`__
+for the source solutions. Missing coverage raises an error. The factory
+never substitutes a barycenter for a missing center.
+
+**Migration.** ``createJupiter()`` now uses the key ``"jupiter"``. For the
+previous key and state use ``createBody("jupiter barycenter")``. The four
+giant planets now use center property names such as ``saturn_planet_data``.
+The legacy ``createMarsBarycenter()`` helper is deprecated. Use
+``createMars()`` for the center or ``createBody("mars barycenter")``
+to retain the system state.
 """
 
 import os
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
 from typing import (
     Any,
@@ -65,8 +210,10 @@ from Basilisk.simulation.gravityEffector import (
 )
 from Basilisk.utilities import simHelpers
 
-from Basilisk.utilities.deprecated import deprecationWarn
-from Basilisk.utilities.supportDataTools.dataFetcher import DataFile, POOCH, get_path
+from Basilisk.utilities.deprecated import deprecated, deprecationWarn
+from Basilisk.utilities.supportDataTools.dataFetcher import DataFile, POOCH
+from Basilisk.utilities.supportDataTools.planetCenterKernels import PLANET_CENTERS
+from Basilisk.utilities.supportDataTools.spiceKernels import DEFAULT_KERNELS, planet_center_kernels, resolve_kernels
 
 # Enable ANSI color codes in the Windows terminal.
 os.system("")
@@ -77,7 +224,7 @@ class BodyData:
     """A class that contains information about a body in the simulation.
 
     Args:
-        identifier (str): The SPICE identifier of the body.
+        identifier (str): The lookup key in the factory's ``gravBodies`` dictionary.
         planetName (str): The name that identifies the body within the simulation.
         displayName (str): The name for the body in the Vizard display.
         modelDictionaryKey (str): Vizard model key name.
@@ -164,9 +311,9 @@ BODY_DATA = {
         radEquator=astroConstants.REQ_MARS * 1e3,
         spicePlanetFrame="IAU_mars",
     ),
-    "jupiter barycenter": BodyData(
-        identifier="jupiter barycenter",
-        planetName="jupiter barycenter_planet_data",
+    "jupiter": BodyData(
+        identifier="jupiter",
+        planetName="jupiter_planet_data",
         displayName="jupiter",
         modelDictionaryKey="",
         mu=astroConstants.MU_JUPITER * 1e9,
@@ -175,7 +322,7 @@ BODY_DATA = {
     ),
     "saturn": BodyData(
         identifier="saturn",
-        planetName="saturn barycenter_planet_data",
+        planetName="saturn_planet_data",
         displayName="saturn",
         modelDictionaryKey="",
         mu=astroConstants.MU_SATURN * 1e9,
@@ -184,7 +331,7 @@ BODY_DATA = {
     ),
     "uranus": BodyData(
         identifier="uranus",
-        planetName="uranus barycenter_planet_data",
+        planetName="uranus_planet_data",
         displayName="uranus",
         modelDictionaryKey="",
         mu=astroConstants.MU_URANUS * 1e9,
@@ -193,13 +340,29 @@ BODY_DATA = {
     ),
     "neptune": BodyData(
         identifier="neptune",
-        planetName="neptune barycenter_planet_data",
+        planetName="neptune_planet_data",
         displayName="neptune",
         modelDictionaryKey="",
         mu=astroConstants.MU_NEPTUNE * 1e9,
         radEquator=astroConstants.REQ_NEPTUNE * 1e3,
         spicePlanetFrame="IAU_neptune",
     ),
+}
+
+
+# Keep the planet's physical parameters, Vizard model and IAU frame when
+# the user explicitly chooses a system barycenter for translation.
+for _planet in ("jupiter", "saturn", "uranus", "neptune"):
+    _key = f"{_planet} barycenter"
+    BODY_DATA[_key] = replace(BODY_DATA[_planet], identifier=_key, planetName=f"{_key}_planet_data")
+
+
+# SPICE cannot infer a planet's body-fixed frame from a numeric target
+# string or a system barycenter name when there is no gravity descriptor.
+_TARGET_FRAMES = {
+    target: BODY_DATA[planet].spicePlanetFrame
+    for planet, spec in PLANET_CENTERS.items()
+    for target in (planet, f"{planet} barycenter", str(spec.target), str(spec.target // 100))
 }
 
 
@@ -217,10 +380,7 @@ class WithSetGravBodies(Protocol):
         ...
 
 
-def _ensure_trailing_sep(path: str) -> str:
-    """Return a directory path in the format expected by the SPICE C API."""
-    path = str(path)
-    return path if path.endswith(os.sep) else path + os.sep
+KernelFile = Union[DataFile.EphemerisData, str, Path]
 
 
 class gravBodyFactory:
@@ -233,12 +393,12 @@ class gravBodyFactory:
     """
 
     def __init__(self, bodyNames: Iterable[str] = []):
-        # Body names and any supplied body-fixed frames are kept in insertion
-        # order because SPICE output messages are connected in that same order.
+        self._frameIndices: Dict[str, int] = {}
         self.spicePlanetFrames: List[str] = []
         self.gravBodies: Dict[str, gravityEffector.GravBodyData] = {}
         self.spiceObject: Optional[spiceInterface.SpiceInterface] = None
-        self.spiceKernelFileNames: List[str] = []
+        self.spiceKernelFileNames: List[KernelFile] = []
+        self._loadedKernelPaths: List[Path] = []
         self.epochMsg: Optional[messaging.EpochMsg] = None
         if bodyNames:
             self.createBodies(bodyNames)
@@ -344,6 +504,19 @@ class gravBodyFactory:
 
         return gravity
 
+    def _registerBody(
+        self,
+        identifier: str,
+        body: gravityEffector.GravBodyData,
+        frame: str,
+    ) -> None:
+        """Reserve one frame slot per body, including custom bodies with automatic frames."""
+        index = self._frameIndices.setdefault(identifier, len(self._frameIndices))
+        if index >= len(self.spicePlanetFrames):
+            self.spicePlanetFrames.extend([""] * (index + 1 - len(self.spicePlanetFrames)))
+        self.spicePlanetFrames[index] = frame
+        self.gravBodies[identifier] = body
+
     # ``GravBodyData`` starts with a point-mass gravity model and is not a
     # central body. Users should set ``isCentralBody = True`` on the appropriate
     # body and may replace the point-mass model before simulation initialization.
@@ -355,8 +528,7 @@ class gravBodyFactory:
 
         Args:
             bodyData (Union[str, BodyData]):
-                A valid SPICE celestial body string or a BodyData class with
-                the relevant data.
+                A key in ``BODY_DATA`` or a ``BodyData`` instance.
 
         Returns:
             gravityEffector.GravBodyData: The body object with corresponding data.
@@ -383,10 +555,7 @@ class gravBodyFactory:
         body.radEquator = bodyData.radEquator
         body.radiusRatio = bodyData.radiusRatio
 
-        # Dictionary insertion order becomes the default SPICE planet-output
-        # order. ``spicePlanetFrames`` is populated in the same order.
-        self.gravBodies[bodyData.identifier] = body
-        self.spicePlanetFrames.append(bodyData.spicePlanetFrame)
+        self._registerBody(bodyData.identifier, body, bodyData.spicePlanetFrame)
         return body
 
     def createBodies(
@@ -396,7 +565,7 @@ class gravBodyFactory:
 
         Args:
             bodyNames (Union[str, Iterable[str]]):
-                Planet name strings. Each planet name must be a valid SPICE celestial body string.
+                Body names from ``BODY_DATA``, individually or in an iterable.
 
         Returns:
             Dict[str, gravityEffector.GravBodyData]:
@@ -432,21 +601,31 @@ class gravBodyFactory:
         return self.createBody("moon")
 
     def createMars(self):
+        """Create Mars with its planet center as the default SPICE target."""
         return self.createBody("mars")
 
+    @deprecated(
+        "2027/12/31",
+        "Use createMars() for the planet center or createBody('mars barycenter') for the system.",
+    )
     def createMarsBarycenter(self):
+        """Create the Mars system barycenter for compatibility with older scripts."""
         return self.createBody("mars barycenter")
 
     def createJupiter(self):
-        return self.createBody("jupiter barycenter")
+        """Create Jupiter with its planet center as the default SPICE target."""
+        return self.createBody("jupiter")
 
     def createSaturn(self):
+        """Create Saturn with its planet center as the default SPICE target."""
         return self.createBody("saturn")
 
     def createUranus(self):
+        """Create Uranus with its planet center as the default SPICE target."""
         return self.createBody("uranus")
 
     def createNeptune(self):
+        """Create Neptune with its planet center as the default SPICE target."""
         return self.createBody("neptune")
 
     def createCustomGravObject(
@@ -497,11 +676,8 @@ class gravBodyFactory:
         else:
             gravBody.modelDictionaryKey = modelDictionaryKey
 
-        # Retaining the descriptor in ``gravBodies`` makes this custom body
-        # participate in later ``addBodiesTo()`` and SPICE setup calls.
-        self.gravBodies[label] = gravBody
-        if planetFrame is not None:
-            self.spicePlanetFrames.append(planetFrame)
+        # An empty frame lets SPICE select the frame for this slot.
+        self._registerBody(label, gravBody, planetFrame or "")
         return gravBody
 
     # The two overloads document the supported positional and keyword-only
@@ -512,60 +688,12 @@ class gravBodyFactory:
         self,
         path: str,
         time: str,
-        spiceKernelFileNames: Iterable[DataFile.EphemerisData] = (
-            DataFile.EphemerisData.de430,
-            DataFile.EphemerisData.naif0012,
-            DataFile.EphemerisData.de_403_masses,
-            DataFile.EphemerisData.pck00010,
-        ),
+        spiceKernelFileNames: Optional[Iterable[KernelFile]] = None,
         spicePlanetNames: Optional[Sequence[str]] = None,
         spicePlanetFrames: Optional[Sequence[str]] = None,
         epochInMsg: bool = False,
     ) -> spiceInterface.SpiceInterface:
-        """Configure a NAIF SPICE module for the simulation.
-
-        This method connects the factory's ``GravBodyData`` objects to the
-        corresponding SPICE planet-state messages. It must therefore be called
-        after the gravity bodies are created.
-
-        .. note::
-
-           ``spicePlanetFrames`` specifies the output frames used to compute
-           ``J20002Pfix`` for each planet state output message. If this argument is not
-           set, the method uses the frames gathered when bodies were created (typically
-           ``IAU_*`` frame names).
-
-           Alternatives to ``IAU_*`` can be provided as long as SPICE can resolve the
-           frame IDs from loaded kernels. For example, ``"ITRF93"`` can be used for
-           Earth-fixed outputs when Earth high precision kernels are available, and
-           ``"J2000"`` can be used to request an inertial-aligned output frame.
-
-           Earth frame-association FK kernels (for example ``earth_assoc_itrf93.tf``)
-           do not override ``spicePlanetFrames``.
-
-        Args:
-            path (str): The absolute path to the folder that contains the kernels to be loaded.
-            time (str): The time string in a format that SPICE recognizes.
-            spiceKernelFileNames (Iterable[DataFile.EphemerisData], optional):
-                Support-data entries for the SPICE kernels to load. Defaults to
-                ``de430.bsp``, ``naif0012.tls``, ``de-403-masses.tpc``, and
-                ``pck00010.tpc``.
-            spicePlanetNames (Optional[Sequence[str]], optional):
-                Planet names whose SPICE data is loaded. If omitted, the method
-                uses the bodies created with this factory, in insertion order.
-                Defaults to None.
-            spicePlanetFrames (Optional[Sequence[str]], optional):
-                Planet frame names to load in SPICE. If omitted, the method uses
-                the frames recorded when the factory bodies were created.
-                Defaults to None.
-            epochInMsg (bool, optional):
-                If True, create and connect an epoch input message. Defaults to
-                False.
-
-        Returns:
-            spiceInterface.SpiceInterface: The generated ``SpiceInterface``.
-                The same object is also available as ``self.spiceObject``.
-        """
+        ...
 
     @overload
     def createSpiceInterface(
@@ -573,75 +701,18 @@ class gravBodyFactory:
         *,
         path: str = "%BSK_PATH%/supportData/EphemerisData/",
         time: str,
-        spiceKernelFileNames: Iterable[DataFile.EphemerisData] = (
-            DataFile.EphemerisData.de430,
-            DataFile.EphemerisData.naif0012,
-            DataFile.EphemerisData.de_403_masses,
-            DataFile.EphemerisData.pck00010,
-        ),
+        spiceKernelFileNames: Optional[Iterable[KernelFile]] = None,
         spicePlanetNames: Optional[Sequence[str]] = None,
         spicePlanetFrames: Optional[Sequence[str]] = None,
         epochInMsg: bool = False,
     ) -> spiceInterface.SpiceInterface:
-        """Configure a NAIF SPICE module for the simulation.
-
-        This method connects the factory's ``GravBodyData`` objects to the
-        corresponding SPICE planet-state messages. It must therefore be called
-        after the gravity bodies are created.
-
-        Unless the ``path`` input is provided, the kernels are loaded from the folder:
-        `%BSK_PATH%/supportData/EphemerisData/`, where `%BSK_PATH%` is replaced by
-        the Basilisk directory.
-
-        .. note::
-
-           ``spicePlanetFrames`` specifies the output frames used to compute
-           ``J20002Pfix`` for each planet state output message. If this argument is not
-           set, the method uses the frames gathered when bodies were created (typically
-           ``IAU_*`` frame names).
-
-           Alternatives to ``IAU_*`` can be provided as long as SPICE can resolve the
-           frame IDs from loaded kernels. For example, ``"ITRF93"`` can be used for
-           Earth-fixed outputs when Earth high precision kernels are available, and
-           ``"J2000"`` can be used to request an inertial-aligned output frame.
-
-           Earth frame-association FK kernels (for example ``earth_assoc_itrf93.tf``)
-           do not override ``spicePlanetFrames``.
-
-        Args:
-            path (str): The absolute path to the folder that contains the kernels to be loaded.
-            time (str): The time string in a format that SPICE recognizes.
-            spiceKernelFileNames (Iterable[DataFile.EphemerisData], optional):
-                Support-data entries for the SPICE kernels to load. Defaults to
-                ``de430.bsp``, ``naif0012.tls``, ``de-403-masses.tpc``, and
-                ``pck00010.tpc``.
-            spicePlanetNames (Optional[Sequence[str]], optional):
-                Planet names whose SPICE data is loaded. If omitted, the method
-                uses the bodies created with this factory, in insertion order.
-                Defaults to None.
-            spicePlanetFrames (Optional[Sequence[str]], optional):
-                Planet frame names to load in SPICE. If omitted, the method uses
-                the frames recorded when the factory bodies were created.
-                Defaults to None.
-            epochInMsg (bool, optional):
-                If True, create and connect an epoch input message. Defaults to
-                False.
-
-        Returns:
-            spiceInterface.SpiceInterface: The generated ``SpiceInterface``.
-                The same object is also available as ``self.spiceObject``.
-        """
+        ...
 
     def createSpiceInterface(
         self,
         path: str = "%BSK_PATH%/supportData/EphemerisData/",
         time: str = "",
-        spiceKernelFileNames: Iterable[DataFile.EphemerisData] = (
-            DataFile.EphemerisData.de430,
-            DataFile.EphemerisData.naif0012,
-            DataFile.EphemerisData.de_403_masses,
-            DataFile.EphemerisData.pck00010,
-        ),
+        spiceKernelFileNames: Optional[Iterable[KernelFile]] = None,
         spicePlanetNames: Optional[Sequence[str]] = None,
         spicePlanetFrames: Optional[Sequence[str]] = None,
         epochInMsg: bool = False,
@@ -653,9 +724,14 @@ class gravBodyFactory:
         corresponding SPICE planet-state messages. It must therefore be called
         after the gravity bodies are created.
 
-        Unless the ``path`` input is provided, the kernels are loaded from the folder:
-        `%BSK_PATH%/supportData/EphemerisData/`, where `%BSK_PATH%` is replaced by
-        the Basilisk directory.
+        After setup, ``self.spiceKernelFileNames`` records the ordered support
+        data entries and absolute file paths for reuse with ``planetPositionVelocity()``.
+        For compatibility, files appended to this attribute before the first
+        call load before the defaults. An explicit argument takes precedence.
+
+        The default kernel set includes the planet-center segments required
+        by the selected targets. See :ref:`planetCenterOrBarycenter` for
+        coverage, target overrides and gravity-model guidance.
 
         .. note::
 
@@ -673,23 +749,31 @@ class gravBodyFactory:
            do not override ``spicePlanetFrames``.
 
         Args:
-            path (str): The absolute path to the folder that contains the kernels to be loaded.
+            path (str): Directory for relative kernel filenames. The default
+                is ``%BSK_PATH%/supportData/EphemerisData/``. Only bare filenames
+                may fall back to support data. Use a string such as
+                ``"./custom.bsp"`` to require a file in this directory.
             time (str): The time string in a format that SPICE recognizes.
-            spiceKernelFileNames (Iterable[DataFile.EphemerisData], optional):
-                Support-data entries for the SPICE kernels to load. Defaults to
-                ``de430.bsp``, ``naif0012.tls``, ``de-403-masses.tpc``, and
-                ``pck00010.tpc``.
+            spiceKernelFileNames (Iterable, optional):
+                Supply a complete kernel list as support-data entries or file
+                paths, in load order. Omitting this argument selects DE430,
+                the standard time, mass and orientation kernels, and any
+                required planet-center segments. An explicit list disables
+                automatic kernel selection.
             spicePlanetNames (Optional[Sequence[str]], optional):
-                Planet names whose SPICE data is loaded. If omitted, the method
-                uses the bodies created with this factory, in insertion order.
-                Defaults to None.
+                SPICE targets in ``gravBodies`` insertion order. By default
+                the factory uses the body keys. Extra targets may follow
+                the factory bodies.
             spicePlanetFrames (Optional[Sequence[str]], optional):
-                Planet frame names to load in SPICE. If omitted, the method uses
-                the frames recorded when the factory bodies were created.
-                Defaults to None.
+                Override frames in output order. Remaining bodies keep their
+                configured frames. Extra targets for the five planets above
+                use the corresponding IAU frame, including numeric IDs and
+                system barycenters. An empty string requests SPICE frame lookup.
             epochInMsg (bool, optional):
-                If True, create and connect an epoch input message. Defaults to
-                False.
+                If True, create and connect an epoch input message using the
+                interface's loaded time data, including meta-kernels. An empty
+                kernel list uses the standard leap seconds for the message only.
+                Defaults to False.
             spiceKernalFileNames: Deprecated misspelling of
                 ``spiceKernelFileNames``.
 
@@ -712,59 +796,71 @@ class gravBodyFactory:
                 "The argument 'spiceKernalFileNames' is deprecated. Use 'spiceKernelFileNames'",
             )
 
-        # ``%BSK_PATH%`` is retained for compatibility with older scripts. The
-        # resolved path is also passed to the optional epoch-message helper.
+        # ``%BSK_PATH%`` is retained for compatibility with older scripts.
         if isinstance(path, str) and "%BSK_PATH%" in path:
             path = path.replace("%BSK_PATH%", list(__path__)[0])
 
         path = Path(path).expanduser().resolve()
 
-        # Keep the interface on the factory so callers can schedule it and later
-        # unload its kernels through this same factory instance.
-        self.spiceObject = spiceInterface.SpiceInterface()
-        self.spiceObject.ModelTag = "SpiceInterfaceData"
-        self.spiceObject.SPICEDataPath = (
-            str(Path(POOCH.abspath) / "supportData" / "EphemerisData") + os.sep
-        )
-        self.spiceKernelFileNames.extend(spiceKernelFileNames)
+        targets = list(spicePlanetNames or self.gravBodies)
+        if len(targets) < len(self.gravBodies):
+            raise ValueError("spicePlanetNames must include a target for each gravity body")
 
-        # Python dictionaries preserve insertion order. By default, SPICE
-        # outputs therefore follow the same order as ``gravBodies`` below.
-        # Callers who provide ``spicePlanetNames`` must keep that ordering
-        # consistent with the factory bodies they intend to connect.
-        self.spicePlanetNames = list(spicePlanetNames or self.gravBodies)
+        # Keep caller edits to the public frame list and align it with the
+        # remaining bodies if the dictionary was reordered or filtered.
+        frames = list(self.spicePlanetFrames)
+        if list(self._frameIndices) != list(self.gravBodies):
+            by_name = dict(zip(self._frameIndices, frames))
+            frames = [by_name.get(key, "") for key in self.gravBodies]
+        frames.extend(_TARGET_FRAMES.get(name.strip().lower(), "") for name in targets[len(frames):])
         if spicePlanetFrames is not None:
-            self.spicePlanetFrames = list(spicePlanetFrames)
+            frames[:len(spicePlanetFrames)] = spicePlanetFrames
 
-        self.spiceObject.addPlanetNames(self.spicePlanetNames)
-        self.spiceObject.UTCCalInit = time
-        if len(self.spicePlanetFrames) > 0:
-            self.spiceObject.planetFrames = list(self.spicePlanetFrames)
+        spice = spiceInterface.SpiceInterface(auto_configure_kernels=False)
+        spice.ModelTag = "SpiceInterfaceData"
+        spice.SPICEDataPath = str(Path(POOCH.abspath) / "supportData" / "EphemerisData") + os.sep
+        spice.addPlanetNames(targets)
+        spice.UTCCalInit = time
+        spice.planetFrames = frames
 
-        self.spiceObject.SPICELoaded = True
-        # A set avoids loading the same kernel more than once if this factory
-        # accumulated duplicate entries.
-        for file_enum in set(self.spiceKernelFileNames):
-            # Prefer the support-data registry. It selects a local checkout
-            # when available and otherwise retrieves the cached data file.
-            try:
-                resolved_path = Path(get_path(file_enum)).resolve()
-            except Exception:
-                # User-supplied filenames may not be registry entries. Fall
-                # back to the interface's SPICE data directory for those.
-                fname = getattr(file_enum, "value", str(file_enum))
-                resolved_path = (Path(self.spiceObject.SPICEDataPath) / fname).resolve()
+        if spiceKernelFileNames is None:
+            # Older scripts append mission files before creating their first
+            # interface. Never carry an earlier interface's output list forward.
+            supplemental = self.spiceKernelFileNames if self.spiceObject is None else ()
+            entries = [*supplemental, *DEFAULT_KERNELS, *planet_center_kernels(targets)]
+        else:
+            entries = spiceKernelFileNames
+        kernels = resolve_kernels(entries, path)
 
-            # ``loadSpiceKernel`` accepts the filename and containing directory
-            # separately, so split the resolved absolute path at this boundary.
-            full_kernel_path = str(resolved_path)
-            resolved_dir = str(resolved_path.parent) + os.sep
-            resolved_name = resolved_path.name
-            load_failed = self.spiceObject.loadSpiceKernel(resolved_name, resolved_dir)
+        # SPICE gives later kernels priority. Preserve the requested order
+        # and unload by the same absolute path, including custom SPKs.
+        paths = []
+        epoch = None
+        try:
+            for kernel in kernels:
+                if spice.loadSpiceKernel(kernel.name, str(kernel.parent)):
+                    raise RuntimeError(f"Unable to load SPICE kernel {kernel}")
+                paths.append(kernel)
+            if epochInMsg:
+                if paths:
+                    epoch = simHelpers._epochMessage(spiceInterface._epochUTC(time, ""))
+                else:
+                    epoch = simHelpers.timeStringToGregorianUTCMsg(time)
+                spice.epochInMsg.subscribeTo(epoch)
+        except Exception:
+            for kernel in reversed(paths):
+                spice.unloadSpiceKernel(kernel.name, str(kernel.parent))
+            raise
 
-            if load_failed:
-                self.spiceObject.SPICELoaded = False
-                print(f"\033[91mERROR loading kernel:\033[0m {full_kernel_path}")
+        spice.SPICELoaded = True
+        self.epochMsg = epoch
+        self.spiceObject = spice
+        self.spicePlanetNames = targets
+        self.spiceKernelFileNames = [
+            entry if isinstance(entry, DataFile.EphemerisData) else filename
+            for filename, entry in kernels.items()
+        ]
+        self._loadedKernelPaths = paths
 
         # Connect each shared descriptor to the matching SPICE output. Both
         # conventional GravityEffector and MuJoCo NBodyGravity later read this
@@ -774,27 +870,15 @@ class gravBodyFactory:
                 self.spiceObject.planetStateOutMsgs[c]
             )
 
-        if epochInMsg:
-            # Store the message on the factory so its Python owner remains alive
-            # for as long as the SPICE interface is in use.
-            self.epochMsg = simHelpers.timeStringToGregorianUTCMsg(
-                time, dataPath=str(path)
-            )
-            self.spiceObject.epochInMsg.subscribeTo(self.epochMsg)
-
         return self.spiceObject
 
     def unloadSpiceKernels(self):
         """Unload this factory's SPICE kernels at the end of a simulation."""
         if self.spiceObject is None:
             return
-        for file_enum in set(self.spiceKernelFileNames):
-            # Kernel lists normally contain DataFile enum members, but retain
-            # support for callers that supplied filename strings.
-            fname = getattr(file_enum, "value", str(file_enum))
-
-            d = _ensure_trailing_sep(self.spiceObject.SPICEDataPath)
-            self.spiceObject.unloadSpiceKernel(fname, d)
+        for kernel in reversed(self._loadedKernelPaths):
+            self.spiceObject.unloadSpiceKernel(kernel.name, str(kernel.parent))
+        self._loadedKernelPaths.clear()
 
 
 def loadGravFromFile(

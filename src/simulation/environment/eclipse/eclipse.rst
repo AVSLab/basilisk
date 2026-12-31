@@ -167,10 +167,10 @@ Module Assumptions and Limitations
 - **Occultation Model:** Since the apparent radius of the sun is relatively small, the occultation can be modeled as
   overlapping disks.
 - **No Eclipse:** If the spacecraft is closer to the sun than the planet, an eclipse is not possible.
-- **Planets:** The allowed Spice planet names for use as occulting bodies are:
-
-  - ``mercury``, ``venus``, ``earth``, ``mars``, ``mars barycenter``, ``jupiter barycenter``, ``saturn``,
-    ``neptune``, ``uranus``, ``custom``
+- **Planets:** The module recognizes the Sun's eight planets, the Moon and a
+  ``custom`` body. For Mars, Jupiter, Saturn, Uranus and Neptune it also accepts
+  system barycenter names such as ``jupiter barycenter``. Use the planet center
+  for accurate occultation geometry.
 - **Custom Body:** This module allows for the use of a single custom body, defined by the name ``custom``. The name of
   the :ref:`SpicePlanetStateMsgPayload` must be set to ``custom``, and the variable ``rEqCustom`` must be set to
   some positive value in meters.
