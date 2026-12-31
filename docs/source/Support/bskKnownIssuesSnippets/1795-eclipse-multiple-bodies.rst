@@ -13,3 +13,9 @@
   also accepted non-finite custom radii. The module now identifies unwritten inputs and rejects
   non-finite radii. Write every input message before the first update and set ``rEqCustom`` to a finite,
   positive radius in meters for a custom body.
+
+- In Basilisk 2.0.7 through 2.13.0, every solar panel in :ref:`BSK_MultiSatDynamics`
+  used the first spacecraft's eclipse factor. This could give incorrect power estimates
+  when spacecraft entered or left shadow at different times. Each panel now uses its own
+  spacecraft's factor. On affected versions, subscribe each panel's ``sunEclipseInMsg``
+  to ``eclipseOutMsgs[self.spacecraftIndex]`` in ``SetSolarPanel()``.
