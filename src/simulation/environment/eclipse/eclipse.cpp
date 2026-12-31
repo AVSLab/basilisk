@@ -24,6 +24,7 @@
 #include "architecture/utilities/stateExtrapolation.h"
 #include <algorithm>
 #include <cmath>
+#include <cstring>
 #include <iostream>
 #include <limits>
 
@@ -123,6 +124,12 @@ void Eclipse::readInputMessages(uint64_t CurrentSimNanos)
     for (long unsigned int c = 0; c < this->planetInMsgs.size(); c++) {
         this->planetBuffer[c] = this->scStateExtrapolation.applyPlanetMessage(
             this->planetInMsgs[c], CurrentSimNanos, this->previousUpdateNanos);
+        // Reject the system state even when the current geometry rules out an eclipse.
+        const auto& name = this->planetBuffer[c].PlanetName;
+        if (std::strncmp(name, "earth barycenter", sizeof(name)) == 0 || std::strncmp(name, "3", sizeof(name)) == 0) {
+            bskLogger.bskError("Eclipse requires Earth's center. Use 'earth' for the planet and reserve the "
+                               "Earth-Moon barycenter for point-mass gravity.");
+        }
     }
 }
 

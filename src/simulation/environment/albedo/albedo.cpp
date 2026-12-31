@@ -327,6 +327,9 @@ std::pair<double, double> Albedo::lookupPlanetRadius(const std::string& name)
         return { REQ_VENUS * 1000.0, -1.0 };
     } else if (name == "earth") {
         return { REQ_EARTH * 1000.0, RP_EARTH * 1000.0 };
+    } else if (name == "earth barycenter" || name == "3") {
+        this->bskLogger.bskError("Albedo requires Earth's center. Use 'earth' for the planet and reserve the "
+                                 "Earth-Moon barycenter for point-mass gravity.");
     } else if (name == "moon") {
         return { REQ_MOON * 1000.0, -1.0 };
     } else if (name == "mars" || name == "mars barycenter") {
@@ -356,6 +359,8 @@ double Albedo::getAlbedoAverage(std::string planetSpiceName)
         return 0.75;
     } else if (planetSpiceName == "earth") {
         return 0.29;
+    } else if (planetSpiceName == "earth barycenter" || planetSpiceName == "3") {
+        this->bskLogger.bskError("Albedo requires a physical body. Use 'earth' for Earth's average albedo.");
     } else if (planetSpiceName == "moon") {
         return 0.123;
     } else if (planetSpiceName == "mars" || planetSpiceName == "mars barycenter") {
