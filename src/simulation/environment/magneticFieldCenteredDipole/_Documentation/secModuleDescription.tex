@@ -2,53 +2,88 @@
 
 \section{Model Description}
 \subsection{General Module Behavior}
-The purpose of this module is to implement a magnetic field model that rotates with a planet fixed frame \frameDefinition{P}.  Here $\hat{\bm p}_{3}$ is the typical positive rotation axis and $\hat{\bm p}_{1}$ and $\hat{\bm p}_{2}$ span the planet's equatorial plane. 
+\texttt{MagneticFieldCenteredDipole} evaluates the degree-one part of a
+planet's internal magnetic field. The dipole is fixed in the planet frame
+$\mathcal P$. Its orientation in the inertial frame $\mathcal N$ changes
+with the supplied planet state. Without a planet state, the center stays
+at the inertial origin and the axes remain aligned.
 
-{\tt MagneticFieldCenteredDipole} is a child of the {\tt MagneticFieldBase} base class and provides a simple centered dipole magnetic field model. 
-By invoking the magnetic field module, the default values are set such that the dipole parameters are zeroed and the magnetic field output is a zero vector.
-The reach of the model controlled by setting the variables {\tt envMinReach} and {\tt envMaxReach} to positive values.  These values are the radial distance from the planet center.  The default values are -1 which turns off this checking where the atmosphere model as unbounded reach.  
-
-There are a multitude of magnetic field models.\footnote{\url { https://geomag.colorado.edu/geomagnetic-and-electric-field-models.html}} The goal with Basilisk is to provide a simple and consistent interface to a range of models.  The list of models is expected to grow over time.
-
-
-\subsection{Planet Centric Spacecraft Position Vector}
-
-For the following developments, the spacecraft location relative to the planet frame is required.  Let $\bm r_{B/P}$ be the spacecraft position vector relative to the planet center.  In the simulation the spacecraft location is given relative to an inertial frame origin $O$.  The planet centric position vector is computed using
+\subsection{Spacecraft Position Relative to the Planet}
+Let $B$ denote the spacecraft reference point, $P$ the planet center and
+$N$ the common inertial origin. Express both positions in meters along
+the same inertial axes at the same epoch. The module subtracts the planet's
+\texttt{PositionVector} from the spacecraft's \texttt{r\_BN\_N} to obtain
 \begin{equation}
-	\bm r_{B/P} = \bm r_{B/O} - \bm r_{P/O}
+    \leftexp{N}{\bm r}_{B/P} =
+    \leftexp{N}{\bm r}_{B/N} - \leftexp{N}{\bm r}_{P/N}.
+    \label{eq:relative}
 \end{equation}
-If no planet ephemeris message is specified, then the planet position vector $\bm r_{P/O}$ is set to zero.  
-
-Let $[PN]$ be the direction cosine matrix\cite{schaub} that relates the rotating planet-fixed frame relative to an inertial frame \frameDefinition{N}.  The simulation provides the spacecraft position vector in inertial frame components.  The planet centric position vector is then written in Earth-fixed frame components using
+The direction cosine matrix $C_{PN}$ in \texttt{J20002Pfix} maps inertial
+components to planet-fixed components.\cite{schaub} Define
 \begin{equation}
-	\leftexp{P}{\bm r}_{B/P} = [PN] \ \leftexp{N}{\bm r}_{B/P}
+    \bm r_P = C_{PN}\,\leftexp{N}{\bm r}_{B/P}, \qquad
+    r = \lVert\bm r_P\rVert, \qquad
+    \hat{\bm r}_P = \bm r_P/r \quad (r>0).
 \end{equation}
+Adding a common translation to both positions leaves the difference in
+Eq.~\eqref{eq:relative} unchanged. Mixing a planet-relative spacecraft
+position with a barycentric planet position can make the computed distance
+many orders of magnitude too large.
 
+\newpage
+\subsection{Centered Dipole Magnetic Field}
+Let $R$ denote the magnetic reference radius in meters. The degree-one
+Gauss coefficients form a vector in the planet frame, in tesla,
+\begin{equation}
+    \bm g_P =
+    \begin{bmatrix} g_1^1 & h_1^1 & g_1^0 \end{bmatrix}^{T}.
+\end{equation}
+With this convention the scalar magnetic potential in tesla meters is\cite{Markley:2014lj}
+\begin{equation}
+    V(\bm r_P) = R^3\,\frac{\bm g_P\cdot\bm r_P}{r^3}.
+\end{equation}
+Taking the negative spatial gradient at a fixed epoch gives the field in tesla,
+\begin{equation}
+    \bm B_P = -\nabla_{\bm r_P} V
+    = \left(\frac{R}{r}\right)^3
+      \left[3\hat{\bm r}_P(\hat{\bm r}_P\cdot\bm g_P)-\bm g_P\right].
+    \label{eq:field}
+\end{equation}
+The module rotates this result back to inertial components for the
+\texttt{magField\_N} output,
+\begin{equation}
+    \bm B_N = C_{PN}^{T}\bm B_P .
+\end{equation}
+At the positive $Z$ pole, the outward component is $2g_1^0(R/r)^3$.
+At fixed latitude and longitude, doubling the distance from the planet
+center reduces the field magnitude by a factor of eight.
 
+\subsection{Planetary Parameters}
+The helper \texttt{centeredDipoleMagField} uses the IAU body-fixed frames
+in \texttt{pck00010.tpc}. Table~\ref{tab:models} gives the parameters after
+frame conversion. Keep each model's coefficients paired with its magnetic
+reference radius, even when the gravity model uses a different radius.
 
-
-\subsection{Centered Dipole Magnetic Field Model}
-The centered dipole model is a first order result of the more complex spherical harmonic modeling of the planet's magnetic field.\cite{Markley:2014lj}  There are several solutions that provide an answer in the local North-Earth-Down or NED frame,\cite{Grifin:2005hx} or in the local  spherical coordinates.  Let  $\bm m$ be the magnetic dipole vector which is then defined as\cite{Markley:2014lj}
-\begin{equation}
-	V(\bm r_{B/P}) = \frac{\bm m \cdot \bm r_{B/P}}{|\bm r_{B/P}|^{3}}
-\end{equation}
-with the dipole vector being defined in Earth fixed frame $\cal E$ coordinates as 
-\begin{equation}
-	\bm m = \leftexp{E}{\begin{bmatrix}
-		g_{1}^{1} \\ h_{1}^{1} \\ g_{1}^{0}
-	\end{bmatrix}}
-\end{equation}
-The magnetic field vector $\bm B$ is  expressed at the spacecraft location as
-\begin{equation}
-	\bm B(\bm r_{B/P}) = - \nabla V(\bm r_{B/P}) = \frac{3 (\bm m \cdot \bm r_{B/P}) \bm r_{B/P} - \bm r_{B/P} \cdot \bm r_{B/P} \bm m}{|\bm r_{B/P}|^{5}}
-	= \frac{1}{|\bm r_{B/P}|^{3}} \left ( 3 (\bm m \cdot \hat{\bm r}) \hat{\bm r} - \bm m \right)
-\end{equation}
-where 
-\begin{equation}
-	\hat{\bm r} = \frac{\bm r_{B/P}}{|\bm r_{B/P}|}
-\end{equation}
-
-The above vector equation is evaluated in $\cal E$-frame components, while the output is mapped into $\cal N$-frame components by returning
-\begin{equation}
-	\leftexp{N}{\bm B} = [PN]^{T} \ \leftexp{P}{\bm B}
-\end{equation}
+\begin{table}[H]
+    \centering
+    \caption{IAU parameters, rounded for display. Model names link to the sources.}
+    \label{tab:models}
+    \small
+    \begin{tabular}{llrrrr}
+    \hline
+    Planet & Model & $R$ [km] & $g_1^0$ [nT] & $g_1^1$ [nT] & $h_1^1$ [nT] \\
+    \hline
+    Mercury & \href{https://doi.org/10.1029/2012JE004159}{MESSENGER} & 2440 & $-190$ & 0 & 0 \\
+    Earth & \href{https://www.ngdc.noaa.gov/IAGA/vmod/coeffs/igrf14coeffs.txt}{IGRF-14 (2025.0)} & 6371.2 & $-29350$ & $-1410.3$ & $4545.5$ \\
+    Jupiter & \href{https://doi.org/10.1029/2021JE007055}{JRM33} & 71492 & $410993.4$ & $-71305.9$ & $20958.4$ \\
+    Saturn & \href{https://doi.org/10.1126/science.aat5434}{Cassini 11} & 60268 & $21140.2$ & 0 & 0 \\
+    Uranus & \href{https://doi.org/10.1029/JA092iA13p15329}{Q3} & 25600 & $-11893$ & $3007.371$ & $-19261.797$ \\
+    Neptune & \href{https://doi.org/10.1029/91JA01165}{O8} & 24765 & $9732$ & $5207.874$ & $-9002.154$ \\
+    \hline
+    \end{tabular}
+\end{table}
+The \href{https://github.com/coreyjcochrane/PlanetMag/blob/478bf41264d51943cc4287f0124ab2a83446546a/SPICE/custom_frames_v01.tf}{PlanetMag frame definitions}
+place the Uranus Longitude System $+X$ axis at $225.3113^\circ$ east
+in \texttt{IAU\_URANUS}, with $+Z$ opposite the IAU pole. The Neptune
+Longitude System $+X$ axis is at $12.0140^\circ$ east in
+\texttt{IAU\_NEPTUNE}, with the same $+Z$ pole.
