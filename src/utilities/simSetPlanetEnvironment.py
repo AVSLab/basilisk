@@ -76,7 +76,7 @@ def centeredDipoleMagField(magFieldModule, name):
         # The following parameters are from NASA planetary fact sheet
         # (https://nssdc.gsfc.nasa.gov/planetary/planetfact.html)
         magFieldModule.planetRadius = 71398.0*1000   # meters
-        convertToIgrfDipoleCoefficients(4.30/10000,         # [T]   dipole strength
+        convertToIgrfDipoleCoefficients(-4.30/10000,        # [T]   dipole strength, opposite polarity to Earth
                                         9.4*macros.D2R,     # [rad] Dipole tilt to rotational axis
                                         200.1*macros.D2R,   # [rad] Longitude of tilt
                                         magFieldModule)
@@ -85,7 +85,7 @@ def centeredDipoleMagField(magFieldModule, name):
         # The following parameters are from NASA planetary fact sheet
         # (https://nssdc.gsfc.nasa.gov/planetary/planetfact.html)
         magFieldModule.planetRadius = 60330.0*1000   # meters
-        convertToIgrfDipoleCoefficients(0.215/10000,        # [T]   dipole strength
+        convertToIgrfDipoleCoefficients(-0.215/10000,       # [T]   dipole strength, opposite polarity to Earth
                                         0.0*macros.D2R,     # [rad] Dipole tilt to rotational axis
                                         0.0*macros.D2R,     # [rad] Longitude of tilt
                                         magFieldModule)
@@ -103,9 +103,9 @@ def centeredDipoleMagField(magFieldModule, name):
         # The following parameters are from NASA planetary fact sheet
         # (https://nssdc.gsfc.nasa.gov/planetary/planetfact.html)
         magFieldModule.planetRadius = 24765.0*1000   # meters
-        convertToIgrfDipoleCoefficients(0.142/10000,        # [T]   dipole strength
+        convertToIgrfDipoleCoefficients(-0.142/10000,       # [T]   dipole strength, opposite polarity to Earth
                                         46.9*macros.D2R,    # [rad] Dipole tilt to rotational axis
-                                        288.*macros.D2R,    # [rad] Longitude of tilt
+                                        72.0*macros.D2R,    # [rad] Longitude of tilt, 288 deg East = 72 deg West
                                         magFieldModule)
 
     else:
@@ -120,9 +120,10 @@ def convertToIgrfDipoleCoefficients(nominalField, tilt, longitudeOfTilt, magFiel
     Converts the NASA Magnetosphere parameters from https://nssdc.gsfc.nasa.gov/planetary/planetfact.html
     to IGRF compatible dipole coefficients.
 
-    :param nominalField: nominal magnetic field parameter given in Tesla
+    :param nominalField: dipole strength in Tesla, positive for Earth-like polarity
+        (field pointing toward the planet at the north pole) and negative for the opposite polarity
     :param tilt: Dipole tilt to rotational axis in radians
-    :param longitudeOfTilt: Longitude of tilt in radians
+    :param longitudeOfTilt: West longitude of tilt in radians
     :param magFieldModule: magnetic field environment module
     """
 
