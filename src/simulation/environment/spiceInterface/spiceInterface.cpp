@@ -1324,13 +1324,15 @@ std::shared_ptr<SpiceKernel> SpiceKernel::request(const std::filesystem::path& p
         if (name == key || weak.expired()) {
             continue;
         }
-        // Only the sole owner may layer mission SPKs over its own files.
-        // Retain the check against specifying both standard DE solutions.
-        if (owned.count(name) && weak.use_count() == 1) {
+        if (owned.count(name)) {
             const auto current = normalizeBodyName(std::filesystem::path(name).filename().string());
             const bool mixedDE = (filename == "DE430.BSP" && current == "DE442.BSP") ||
                                  (filename == "DE442.BSP" && current == "DE430.BSP");
-            if (!mixedDE) {
+            if (mixedDE) {
+                throw BasiliskError("Choose one planetary ephemeris per kernel list, either de430.bsp or de442.bsp.");
+            }
+            // Only the sole owner may layer mission SPKs over its own files.
+            if (weak.use_count() == 1) {
                 continue;
             }
         }
