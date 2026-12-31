@@ -30,11 +30,30 @@ import sys
 
 import numpy as np
 import pytest
-from Basilisk.utilities import simHelpers
+from Basilisk.utilities import orbitalMotion, simHelpers
 
 path = os.path.dirname(os.path.abspath(__file__))
 sys.path.append(os.path.join(path, "..", "..", "examples"))
 import scenarioTAM
+
+
+def _check_earth_field_reach(magData):
+    """Check both radial cutoffs throughout the elliptical orbit, including periapsis."""
+    # Propagate the reference orbit independently of the simulated field and sensor.
+    periapsis = 1.1 * orbitalMotion.REQ_EARTH  # [km]
+    apoapsis = 3.5 * orbitalMotion.REQ_EARTH  # [km]
+    a = (periapsis + apoapsis) / 2.0  # [km]
+    e = 1.0 - periapsis / a  # [-]
+    f0 = np.deg2rad(85.3)  # [rad]
+    mean0 = orbitalMotion.E2M(orbitalMotion.f2E(f0, e), e)
+    meanMotion = np.sqrt(orbitalMotion.MU_EARTH / a**3)  # [rad/s]
+    sampleTimes = np.arange(0.0, 2.0 * np.pi / meanMotion, 170.0)  # [s]
+    eccentricAnomaly = [orbitalMotion.M2E(mean0 + meanMotion * t, e) for t in sampleTimes]
+    radius = a * (1.0 - e * np.cos(eccentricAnomaly))  # [km]
+
+    minReach, maxReach = 10000.0, 20000.0  # [km] from Earth's center
+    inRange = (radius > minReach) & (radius < maxReach)
+    np.testing.assert_array_equal(np.any(magData != 0.0, axis=1), inRange)
 
 
 # Noise-free field [nT] checked against Kepler propagation and the negative
@@ -87,6 +106,8 @@ def test_scenarioTAM(show_plots, orbitCase, planetCase, useBias, useBounds, expe
         magData[indices], np.array(fieldSamples) * 1e-9,  # [T]
         rtol=0.0, atol=1e-11,  # [T]
     )
+    if planetCase == "Earth" and orbitCase == "elliptical":
+        _check_earth_field_reach(magData)
 
     # The sensor axes stay aligned with the inertial frame throughout this scenario.
     expected = magData.copy()
