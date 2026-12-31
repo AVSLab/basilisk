@@ -81,7 +81,7 @@ def isolated_fetcher(monkeypatch, tmp_path):
 @pytest.fixture
 def recorded_downloads(isolated_fetcher, monkeypatch):
     """Use real Pooch cache handling with an in-memory HTTP response."""
-    content = b"test support data\n"
+    content = b"DAF/SPK ".ljust(4096, b"\0")
     urls = []
 
     def download(url, output_file, pooch_obj, check_only=False):
@@ -168,14 +168,58 @@ def test_remote_fetch_resolves_tag_once(
     assert head.call_count == 1
 
 
-def test_external_download_does_not_check_github(isolated_fetcher, recorded_downloads):
+@pytest.mark.parametrize("name", ["de430", "de442"])
+def test_external_download_does_not_check_github(isolated_fetcher, recorded_downloads, name):
     """Explicit external data URLs must not require Basilisk's release tag."""
     content, downloaded_urls = recorded_downloads
-    file_enum = isolated_fetcher.DataFile.EphemerisData.de430
+    file_enum = isolated_fetcher.DataFile.EphemerisData[name]
     rel = isolated_fetcher.relpath(file_enum)
 
     assert isolated_fetcher.get_path(file_enum).read_bytes() == content
-    assert downloaded_urls == [isolated_fetcher.EXTERNAL_KERNEL_URLS[rel]]
+    assert downloaded_urls == [f"https://naif.jpl.nasa.gov/pub/naif/generic_kernels/spk/planets/{name}.bsp"]
+    assert isolated_fetcher.EXTERNAL_KERNEL_URLS[rel] == downloaded_urls[0]
+
+
+@pytest.mark.parametrize("backup_available", [True, False])
+def test_invalid_spk_uses_backup(isolated_fetcher, monkeypatch, backup_available):
+    """A successful HTTP status with invalid content must trigger fallback before caching."""
+    entry = isolated_fetcher.DataFile.EphemerisData.de442
+    rel = isolated_fetcher.relpath(entry)
+    primary = isolated_fetcher.EXTERNAL_KERNEL_URLS[rel]
+    backup = f"{isolated_fetcher.DEFAULT_SUPPORT_DATA_BACKUP_BASE_URL}/{rel}"
+    monkeypatch.setitem(isolated_fetcher.EXTERNAL_KERNEL_BACKUP_URLS, primary, [backup])
+    valid = b"DAF/SPK ".ljust(4096, b"\0")
+    urls = []
+
+    def download(url, output_file, pooch_obj, check_only=False):
+        urls.append(url)
+        content = valid if backup_available else valid[:-1]
+        Path(output_file).write_bytes(b"<html>Unavailable</html>" if url == primary else content)
+
+    downloader = isolated_fetcher.RetryingHTTPDownloader(
+        attempts=1, downloader_factory=lambda **kwargs: download
+    )
+    monkeypatch.setattr(isolated_fetcher, "RetryingHTTPDownloader", lambda **kwargs: downloader)
+    monkeypatch.setattr(isolated_fetcher, "LOCAL_SUPPORT", None)
+    if backup_available:
+        assert isolated_fetcher.get_path(entry).read_bytes() == valid
+        assert isolated_fetcher.get_path(entry).read_bytes() == valid
+    else:
+        with pytest.raises(ValueError, match="incomplete DAF"):
+            isolated_fetcher.fetch_support_data(rel)
+        assert not (isolated_fetcher.POOCH.abspath / rel).exists()
+    assert urls == [primary, backup]
+
+
+def test_invalid_cached_spk(isolated_fetcher):
+    """Refuse an error page left in an older cache without deleting user files."""
+    rel = isolated_fetcher.relpath(isolated_fetcher.DataFile.EphemerisData.de430)
+    cached = isolated_fetcher.POOCH.abspath / rel
+    cached.parent.mkdir(parents=True)
+    cached.write_bytes(b"<html>Unavailable</html>")
+    with pytest.raises(ValueError, match="de430.bsp"):
+        isolated_fetcher.fetch_support_data(rel)
+    assert cached.exists()
 
 
 def test_all_enum_entries_are_in_registry():
@@ -198,6 +242,29 @@ def test_get_path_uses_pooch_when_not_local(fake_fetch):
 
     assert isinstance(path, Path)
     assert path.exists(), "get_path() should return an existing dummy file"
+
+
+def test_planet_center_cached_download(isolated_fetcher, recorded_downloads):
+    """Fetch a versioned center SPK from the support host only on the first call."""
+    content, urls = recorded_downloads
+    entry = isolated_fetcher.DataFile.EphemerisData.saturn_center
+    rel = isolated_fetcher.relpath(entry)
+    assert rel == "supportData/EphemerisData/bsk-sat480-699.bsp"
+    assert isolated_fetcher.POOCH.registry[rel].startswith("sha256:")
+    isolated_fetcher.POOCH.registry[rel] = "sha256:" + hashlib.sha256(content).hexdigest()
+    assert isolated_fetcher.get_path(entry).read_bytes() == content
+    assert isolated_fetcher.get_path(entry).read_bytes() == content
+    base = isolated_fetcher.SUPPORT_DATA_BACKUP_BASE_URL or isolated_fetcher.DEFAULT_SUPPORT_DATA_BACKUP_BASE_URL
+    assert urls == [base.rstrip("/") + "/" + rel]
+
+
+def test_planet_center_invalid_download(isolated_fetcher, recorded_downloads):
+    """Reject incorrect center contents before SPICE can load them."""
+    entry = isolated_fetcher.DataFile.EphemerisData.saturn_center
+    with pytest.raises(FileNotFoundError) as failure:
+        isolated_fetcher.get_path(entry)
+    assert isinstance(failure.value.__cause__, ValueError)
+    assert not (isolated_fetcher.POOCH.abspath / isolated_fetcher.relpath(entry)).exists()
 
 
 def test_bsk_large_data_quiet_fetch_keeps_warnings_visible(monkeypatch):

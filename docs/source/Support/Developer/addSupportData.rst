@@ -147,7 +147,7 @@ Some kernel files are **not in the Git repo** and **should not be hashed**:
 .. code-block:: python
 
     EXTERNAL_KERNEL_URLS = {
-        "supportData/EphemerisData/de430.bsp": "https://naif.jpl.nasa.gov/...",
+        "supportData/EphemerisData/de442.bsp": "https://naif.jpl.nasa.gov/...",
         ...
     }
 
@@ -158,9 +158,51 @@ These entries automatically override registry hashes:
     for key in EXTERNAL_KERNEL_URLS:
         REGISTRY[key] = None
 
-This prevents MD5 failures when NAIF updates files.
+This allows NAIF to update files. For ``.bsp`` downloads, the downloader
+checks the SPK signature and record size before Pooch caches the file.
+An invalid response follows the same retry and backup path as a transfer
+failure. These checks cannot identify a different valid SPK.
 
 **Note:**
 Even for external files, an entry **must still exist in ``dataFetcher.py``**
 (Enums + category base path). This allows Pooch to download the file on demand
 and return a local path via ``get_path()``.
+
+
+.. _publishPlanetCenterKernels:
+
+Generating planet-center kernels for the support-data server
+-------------------------------------------------------------
+
+The planet-center SPKs used by :ref:`simIncludeGravBody` are versioned
+Basilisk products. The :ref:`generatePlanetCenterKernels` script copies the original NAIF polynomial
+segments in order without resampling. Keeping only the planet relative to
+its system barycenter avoids changing the Earth, Sun or system states in
+other simulations sharing the SPICE kernel pool.
+
+From the repository root, run the following commands in a Python environment
+with Pooch and SpiceyPy. SpiceyPy is only needed to generate the files.
+
+.. code-block:: bash
+
+    python -m pip install pooch spiceypy
+    python src/utilities/supportDataTools/generatePlanetCenterKernels.py
+
+The first run retrieves about 603 MiB from the
+`NAIF satellite archive <https://naif.jpl.nasa.gov/pub/naif/generic_kernels/spk/satellites/>`__.
+To use local originals without network access, pass ``--source-dir`` pointing
+to the directory containing ``mar099s.bsp``, ``jup348.bsp``, ``sat480.bsp``,
+``ura184_part-3.bsp`` and ``nep097.bsp``. Use ``--output-dir`` to change the
+default output root, ``build/planet-center-kernels``.
+
+The generator checks the original and generated SHA-256 digests, the
+target IDs and the full coverage intervals. Upload the five verified files
+from ``supportData/EphemerisData/`` under the output root to the same path
+under ``https://hanspeterschaub.info/bskFiles/backup/``. The output root
+also contains ``SHA256SUMS`` for independent verification. Publish the SPKs
+before releasing code that requests them.
+
+For new NAIF solutions, update ``planetCenterKernels.py`` with the source
+filenames and verified input and output hashes. Keep earlier versions on
+the server for existing installations. Update the coverage dates in
+:ref:`planetCenterOrBarycenter` when changing solutions.
