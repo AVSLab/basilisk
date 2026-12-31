@@ -159,7 +159,7 @@ def test_planetary_kernel_override(factory, monkeypatch, tmp_path, frame):
     _write_center_spk(legacy, 3)
 
     def resolve(entry):
-        assert entry != data.de442
+        assert entry not in (data.de442, data.gm_de440)
         return legacy if entry == data.de430 else get_path(entry)
 
     monkeypatch.setattr(spiceKernels, "get_path", resolve)
@@ -396,7 +396,7 @@ def test_planet_state_legacy_path(tmp_path):
 
 
 def test_native_planetary_kernel(tmp_path):
-    """The native directory loader must select de442.bsp without Python autoconfiguration."""
+    """The native directory loader must select DE442 and the same GM kernel as Python."""
     for entry in DEFAULT_KERNELS:
         if entry != DataFile.EphemerisData.de442:
             (tmp_path / entry.value).write_bytes(get_path(entry).read_bytes())
@@ -409,6 +409,7 @@ def test_native_planetary_kernel(tmp_path):
     spice.zeroBase = "saturn barycenter"
     spice.Reset(0)
     assert spiceInterface.isKernelLoaded(str(kernel.resolve()))
+    assert spiceInterface.isKernelLoaded(str((tmp_path / "gm_de440.tpc").resolve()))
     np.testing.assert_allclose(spice.planetStateOutMsgs[0].read().PositionVector, [120000.0, 0.0, 0.0])  # [m]
 
 
@@ -566,9 +567,10 @@ def test_preconfigured_mission_kernel(factory, tmp_path):
     assert not spiceInterface.isKernelLoaded(str(kernel.resolve()))
 
 
-def test_explicit_kernel_list(factory, center_requests, tmp_path, monkeypatch):
+@pytest.mark.parametrize("filename", ["custom.bsp", DataFile.EphemerisData.saturn_center.value])
+def test_explicit_kernel_list(factory, center_requests, tmp_path, monkeypatch, filename):
     """Honor custom kernels, preserve load order and unload by the actual file path."""
-    kernel = tmp_path / "custom.bsp"
+    kernel = tmp_path / filename
     _write_center_spk(kernel, 6)
     other = tmp_path / "other"
     other.mkdir()

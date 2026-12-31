@@ -39,11 +39,15 @@ User Guide
 This module uses the JPL Spice software to determine the position and orientation of both a celestial body, or a spacecraft.
 The appropriate Spice kernel must be loaded up to provide the state information for the selected body names.
 
-The default planetary ephemeris is JPL's ``de442.bsp``. Python downloads it
-on first use. When using the native directory loader, include ``de442.bsp``
-in ``SPICEDataPath``. For a different solution, specify the kernel paths
+The default kernels include JPL's ``de442.bsp`` for planetary states and
+``gm_de440.tpc`` for SPICE gravitational parameters. Python downloads them
+on first use. Include both files in ``SPICEDataPath`` when using the native
+directory loader. For a different solution, specify the kernel paths
 explicitly. Changing the planetary SPK leaves the IAU orientation models
-and gravity parameters unchanged.
+unchanged. Loading a mass kernel does not set a gravity body's ``mu``.
+Scripts that read the legacy ``AU`` variable from the SPICE kernel pool can
+still request ``de-403-masses.tpc`` explicitly. The new mass kernel omits
+that variable.
 
 See :ref:`planetCenterOrBarycenter` for guidance on choosing a translation
 target for gravity and environmental models. The automatic satellite-kernel

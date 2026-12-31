@@ -23,11 +23,12 @@ from Basilisk.utilities.supportDataTools.dataFetcher import DataFile, POOCH, get
 from Basilisk.utilities.supportDataTools.planetCenterKernels import PLANET_CENTERS
 
 DEFAULT_PLANETARY_KERNEL = DataFile.EphemerisData.de442
+DEFAULT_GM_KERNEL = DataFile.EphemerisData.gm_de440
 
 DEFAULT_KERNELS = (
     DataFile.EphemerisData.naif0012,
     DataFile.EphemerisData.pck00010,
-    DataFile.EphemerisData.de_403_masses,
+    DEFAULT_GM_KERNEL,
     DEFAULT_PLANETARY_KERNEL,
 )
 

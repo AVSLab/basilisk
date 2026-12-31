@@ -43,22 +43,28 @@ SUPPORT_DATA_BACKUP_BASE_URL = os.environ.get(
     DEFAULT_SUPPORT_DATA_BACKUP_BASE_URL,
 )
 
-# Override URLs for large NAIF kernels (not in GitHub repo)
+# Override URLs for external support data.
+_GM_KERNEL_PATH = "supportData/EphemerisData/gm_de440.tpc"
 EXTERNAL_KERNEL_URLS = {
     "supportData/EphemerisData/de430.bsp": "https://naif.jpl.nasa.gov/pub/naif/generic_kernels/spk/planets/de430.bsp",
     "supportData/EphemerisData/de442.bsp": "https://naif.jpl.nasa.gov/pub/naif/generic_kernels/spk/planets/de442.bsp",
     "supportData/EphemerisData/naif0012.tls": "https://naif.jpl.nasa.gov/pub/naif/generic_kernels/lsk/naif0012.tls",
     "supportData/EphemerisData/pck00010.tpc": "https://naif.jpl.nasa.gov/pub/naif/generic_kernels/pck/pck00010.tpc",
     "supportData/EphemerisData/de-403-masses.tpc": "https://naif.jpl.nasa.gov/pub/naif/generic_kernels/pck/de-403-masses.tpc",
+    _GM_KERNEL_PATH: "https://naif.jpl.nasa.gov/pub/naif/generic_kernels/pck/gm_de440.tpc",
     "supportData/EphemerisData/hst_edited.bsp": "https://naif.jpl.nasa.gov/pub/naif/HST/kernels/spk/hst_edited.bsp",
     "supportData/EphemerisData/nh_pred_od077.bsp": "https://naif.jpl.nasa.gov/pub/naif/pds/data/nh-j_p_ss-spice-6-v1.0/nhsp_1000/data/spk/nh_pred_od077.bsp",
     "supportData/SkyBrightnessData/haslam408_dsds_Remazeilles2014.fits": "https://lambda.gsfc.nasa.gov/data/foregrounds/haslam_2014/haslam408_dsds_Remazeilles2014.fits",
 }
 
-# Do not set hashes for files fetched from external URLs such as JPL NAIF as
-# they may change without notice.
+# Most external files can change without notice.
 for key in EXTERNAL_KERNEL_URLS:
     REGISTRY[key] = None
+
+# The default GM kernel must match the constants compiled into Basilisk.
+REGISTRY[_GM_KERNEL_PATH] = (
+    "sha256:924ddf4fb9ead9fe8a1aa55780bcabde40b09d00065d58226e24b68d8092f140"
+)
 
 
 def _join_url(base_url: str, rel: str) -> str:
@@ -173,6 +179,11 @@ def _external_backup_urls_for(url: str) -> Sequence[str]:
     return EXTERNAL_KERNEL_BACKUP_URLS.get(url, [])
 
 
+def _matches_kernel(filename, expected_hash):
+    """Check a pinned kernel against its registered SHA-256 digest."""
+    return "sha256:" + pooch.file_hash(filename) == expected_hash
+
+
 def _check_spk_download(filename):
     """Reject HTTP error pages and incomplete SPK records before Pooch caches them."""
     path = Path(filename)
@@ -229,6 +240,10 @@ class RetryingHTTPDownloader:
                     )
                     if not check_only and url.endswith(".bsp"):
                         _check_spk_download(output_file)
+                    if not check_only and url == EXTERNAL_KERNEL_URLS[_GM_KERNEL_PATH]:
+                        # Check before returning to Pooch so a bad response can use the mirror.
+                        if not _matches_kernel(output_file, pooch_obj.registry[_GM_KERNEL_PATH]):
+                            raise ValueError("Unexpected contents for gm_de440.tpc")
                     return result
                 except Exception as error:
                     last_error = error
@@ -272,26 +287,36 @@ def _local_rel(rel: str) -> str:
 
 
 def local_support_path(rel: str) -> Optional[Path]:
-    """Return the local filesystem path for a registry-style key, if available."""
+    """Return the checkout path unless a pinned kernel fails validation."""
     if not LOCAL_SUPPORT:
         return None
-    return LOCAL_SUPPORT / _local_rel(rel)
+    local = LOCAL_SUPPORT / _local_rel(rel)
+    # Apply the same digests to checkout copies of the GM and center kernels
+    # as Pooch applies to downloads. Explicit filesystem paths bypass this lookup.
+    expected_hash = POOCH.registry.get(rel) if rel in EXTERNAL_KERNEL_URLS else None
+    if expected_hash and local.is_file() and not _matches_kernel(local, expected_hash):
+        pooch_logger.warning(
+            "Ignoring %s because its SHA-256 differs from the registered kernel. "
+            "Pass the file path explicitly in spiceKernelFileNames to use a custom kernel.",
+            local,
+        )
+        return None
+    return local
 
 
 def get_path(file_enum: Enum) -> Path:
     """
     Return a filesystem path for the requested supportData file.
 
-    If running from a local Basilisk repo, the file is returned directly from
-    ``supportData/``. Otherwise, it is fetched or retrieved from the Pooch
-    cache.
+    A local checkout's ``supportData/`` takes precedence. If the file is
+    missing or a pinned kernel fails validation, use the Pooch cache
+    or download the registered file.
     """
     rel = relpath(file_enum)
 
-    if LOCAL_SUPPORT:
-        local = local_support_path(rel)
-        if local.exists():
-            return local
+    local = local_support_path(rel)
+    if local is not None and local.is_file():
+        return local
 
     # No local repo or missing local file so fetch from remote
     try:
@@ -346,6 +371,7 @@ class DataFile:
 
     class EphemerisData(Enum):
         de_403_masses = "de-403-masses.tpc"
+        gm_de440 = "gm_de440.tpc"
         de430 = "de430.bsp"
         de442 = "de442.bsp"
         hst_edited = "hst_edited.bsp"

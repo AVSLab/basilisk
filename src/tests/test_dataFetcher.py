@@ -118,6 +118,50 @@ def test_local_support_file_does_not_access_network(isolated_fetcher, monkeypatc
     assert isolated_fetcher.get_path(file_enum) == local_file
 
 
+@pytest.mark.parametrize("name", [
+    "gm_de440", "mars_center", "jupiter_center", "saturn_center", "uranus_center", "neptune_center",
+])
+@pytest.mark.parametrize("valid", [True, False])
+def test_local_pinned_kernel(isolated_fetcher, monkeypatch, tmp_path, name, valid):
+    """Use only matching checkout kernels and leave mismatched files untouched."""
+    entry = isolated_fetcher.DataFile.EphemerisData[name]
+    rel = isolated_fetcher.relpath(entry)
+    assert isolated_fetcher.POOCH.registry[rel].startswith("sha256:")
+    content = b"KPL/PCK\n" if name == "gm_de440" else b"DAF/SPK ".ljust(4096, b"\0")
+    digest = "sha256:" + hashlib.sha256(content).hexdigest()
+    monkeypatch.setitem(isolated_fetcher.POOCH.registry, rel, digest)
+    monkeypatch.setattr(isolated_fetcher, "LOCAL_SUPPORT", tmp_path / "supportData")
+    local = tmp_path / rel
+    local.parent.mkdir(parents=True)
+    original = content if valid else content[:-1] + b"X"
+    local.write_bytes(original)
+    cached = isolated_fetcher.POOCH.abspath / rel
+    cached.parent.mkdir(parents=True)
+    cached.write_bytes(content)
+
+    assert isolated_fetcher.get_path(entry) == (local if valid else cached)
+    assert local.read_bytes() == original
+
+
+def test_prefetch_mismatched_center_kernel(monkeypatch, tmp_path):
+    """Prefetch a registered center even when a stale checkout copy exists."""
+    entry = dataFetcher.DataFile.EphemerisData.neptune_center
+    rel = dataFetcher.relpath(entry)
+    local = tmp_path / rel
+    local.parent.mkdir(parents=True)
+    local.write_bytes(b"other solution")
+    monkeypatch.setattr(dataFetcher, "LOCAL_SUPPORT", tmp_path / "supportData")
+    monkeypatch.setattr(bskLargeData, "REGISTRY", {rel: dataFetcher.POOCH.registry[rel]})
+    fetch = Mock()
+    monkeypatch.setattr(bskLargeData, "quiet_fetch", fetch)
+
+    with pytest.raises(SystemExit) as done:
+        bskLargeData.main()
+    assert done.value.code == 0
+    fetch.assert_called_once_with(rel)
+    assert local.read_bytes() == b"other solution"
+
+
 def test_cached_support_file_does_not_access_network(isolated_fetcher, monkeypatch):
     """A valid Pooch cache entry must be returned without HTTP requests."""
     file_enum = isolated_fetcher.DataFile.MagneticFieldData.WMM
@@ -180,15 +224,23 @@ def test_external_download_does_not_check_github(isolated_fetcher, recorded_down
     assert isolated_fetcher.EXTERNAL_KERNEL_URLS[rel] == downloaded_urls[0]
 
 
+@pytest.mark.parametrize("name", ["de442", "gm_de440"])
 @pytest.mark.parametrize("backup_available", [True, False])
-def test_invalid_spk_uses_backup(isolated_fetcher, monkeypatch, backup_available):
+def test_invalid_kernel_uses_backup(isolated_fetcher, monkeypatch, backup_available, name):
     """A successful HTTP status with invalid content must trigger fallback before caching."""
-    entry = isolated_fetcher.DataFile.EphemerisData.de442
+    entry = isolated_fetcher.DataFile.EphemerisData[name]
     rel = isolated_fetcher.relpath(entry)
     primary = isolated_fetcher.EXTERNAL_KERNEL_URLS[rel]
     backup = f"{isolated_fetcher.DEFAULT_SUPPORT_DATA_BACKUP_BASE_URL}/{rel}"
     monkeypatch.setitem(isolated_fetcher.EXTERNAL_KERNEL_BACKUP_URLS, primary, [backup])
-    valid = b"DAF/SPK ".ljust(4096, b"\0")
+    if name == "gm_de440":
+        valid = b"KPL/PCK\n"
+        assert isolated_fetcher.POOCH.registry[rel].startswith("sha256:")
+        isolated_fetcher.POOCH.registry[rel] = "sha256:" + hashlib.sha256(valid).hexdigest()
+        error = "Unexpected contents"
+    else:
+        valid = b"DAF/SPK ".ljust(4096, b"\0")
+        error = "incomplete DAF"
     urls = []
 
     def download(url, output_file, pooch_obj, check_only=False):
@@ -205,7 +257,7 @@ def test_invalid_spk_uses_backup(isolated_fetcher, monkeypatch, backup_available
         assert isolated_fetcher.get_path(entry).read_bytes() == valid
         assert isolated_fetcher.get_path(entry).read_bytes() == valid
     else:
-        with pytest.raises(ValueError, match="incomplete DAF"):
+        with pytest.raises(ValueError, match=error):
             isolated_fetcher.fetch_support_data(rel)
         assert not (isolated_fetcher.POOCH.abspath / rel).exists()
     assert urls == [primary, backup]

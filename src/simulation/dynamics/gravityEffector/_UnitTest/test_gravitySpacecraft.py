@@ -38,7 +38,7 @@ from Basilisk.simulation import planetEphemeris
 from Basilisk.simulation import spacecraft
 from Basilisk.utilities import simIncludeGravBody
 from Basilisk.utilities.supportDataTools.dataFetcher import get_path, DataFile
-from Basilisk.utilities.supportDataTools.spiceKernels import DEFAULT_PLANETARY_KERNEL
+from Basilisk.utilities.supportDataTools.spiceKernels import DEFAULT_GM_KERNEL, DEFAULT_PLANETARY_KERNEL
 import pytest
 
 
@@ -112,12 +112,12 @@ def singleGravityBody(show_plots):
     #       SPICE kernels in Python.
     planetary_path = get_path(DEFAULT_PLANETARY_KERNEL)
     naif0012_path = get_path(DataFile.EphemerisData.naif0012)
-    de403masses_path = get_path(DataFile.EphemerisData.de_403_masses)
+    gm_path = get_path(DEFAULT_GM_KERNEL)
     pck00010_path = get_path(DataFile.EphemerisData.pck00010)
     hst_edited_path = get_path(DataFile.EphemerisData.hst_edited)
     pyswice.furnsh_c(str(planetary_path))
     pyswice.furnsh_c(str(naif0012_path))
-    pyswice.furnsh_c(str(de403masses_path))
+    pyswice.furnsh_c(str(gm_path))
     pyswice.furnsh_c(str(pck00010_path))
     pyswice.furnsh_c(str(hst_edited_path))
 
@@ -186,12 +186,12 @@ def singleGravityBody(show_plots):
 
     planetary_path = get_path(DEFAULT_PLANETARY_KERNEL)
     naif0012_path = get_path(DataFile.EphemerisData.naif0012)
-    de403masses_path = get_path(DataFile.EphemerisData.de_403_masses)
+    gm_path = get_path(DEFAULT_GM_KERNEL)
     pck00010_path = get_path(DataFile.EphemerisData.pck00010)
     hst_edited_path = get_path(DataFile.EphemerisData.hst_edited)
     pyswice.unload_c(str(planetary_path))
     pyswice.unload_c(str(naif0012_path))
-    pyswice.unload_c(str(de403masses_path))
+    pyswice.unload_c(str(gm_path))
     pyswice.unload_c(str(pck00010_path))
     pyswice.unload_c(str(hst_edited_path))
 
@@ -263,12 +263,12 @@ def multiBodyGravity(show_plots):
     #       SPICE kernels in Python.
     planetary_path = get_path(DEFAULT_PLANETARY_KERNEL)
     naif0012_path = get_path(DataFile.EphemerisData.naif0012)
-    de403masses_path = get_path(DataFile.EphemerisData.de_403_masses)
+    gm_path = get_path(DEFAULT_GM_KERNEL)
     pck00010_path = get_path(DataFile.EphemerisData.pck00010)
     nh_pred_od077_path = get_path(DataFile.EphemerisData.nh_pred_od077)
     pyswice.furnsh_c(str(planetary_path))
     pyswice.furnsh_c(str(naif0012_path))
-    pyswice.furnsh_c(str(de403masses_path))
+    pyswice.furnsh_c(str(gm_path))
     pyswice.furnsh_c(str(pck00010_path))
     pyswice.furnsh_c(str(nh_pred_od077_path))
 
@@ -331,12 +331,12 @@ def multiBodyGravity(show_plots):
     gravFactory.unloadSpiceKernels()
     planetary_path = get_path(DEFAULT_PLANETARY_KERNEL)
     naif0012_path = get_path(DataFile.EphemerisData.naif0012)
-    de403masses_path = get_path(DataFile.EphemerisData.de_403_masses)
+    gm_path = get_path(DEFAULT_GM_KERNEL)
     pck00010_path = get_path(DataFile.EphemerisData.pck00010)
     nh_pred_od077_path = get_path(DataFile.EphemerisData.nh_pred_od077)
     pyswice.unload_c(str(planetary_path))
     pyswice.unload_c(str(naif0012_path))
-    pyswice.unload_c(str(de403masses_path))
+    pyswice.unload_c(str(gm_path))
     pyswice.unload_c(str(pck00010_path))
     pyswice.unload_c(str(nh_pred_od077_path))
 

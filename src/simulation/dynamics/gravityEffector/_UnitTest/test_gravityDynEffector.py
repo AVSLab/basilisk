@@ -44,7 +44,7 @@ from Basilisk.architecture import messaging
 from Basilisk.simulation.gravityEffector import loadGravFromFileToList
 from Basilisk.architecture.bskLogging import BasiliskError
 from Basilisk.utilities.supportDataTools.dataFetcher import get_path, DataFile
-from Basilisk.utilities.supportDataTools.spiceKernels import DEFAULT_PLANETARY_KERNEL
+from Basilisk.utilities.supportDataTools.spiceKernels import DEFAULT_GM_KERNEL, DEFAULT_PLANETARY_KERNEL
 
 # script to check spherical harmonics calcs out to 20th degree
 # Uses coefficient from Vallado tables D-1
@@ -393,12 +393,12 @@ def singleGravityBody(show_plots):
     #       SPICE kernals in Python.
     planetary_path = get_path(DEFAULT_PLANETARY_KERNEL)
     naif0012_path = get_path(DataFile.EphemerisData.naif0012)
-    de403masses_path = get_path(DataFile.EphemerisData.de_403_masses)
+    gm_path = get_path(DEFAULT_GM_KERNEL)
     pck00010_path = get_path(DataFile.EphemerisData.pck00010)
     hst_edited_path = get_path(DataFile.EphemerisData.hst_edited)
     pyswice.furnsh_c(str(planetary_path))
     pyswice.furnsh_c(str(naif0012_path))
-    pyswice.furnsh_c(str(de403masses_path))
+    pyswice.furnsh_c(str(gm_path))
     pyswice.furnsh_c(str(pck00010_path))
     pyswice.furnsh_c(str(hst_edited_path))
 
@@ -463,12 +463,12 @@ def singleGravityBody(show_plots):
 
     planetary_path = get_path(DEFAULT_PLANETARY_KERNEL)
     naif0012_path = get_path(DataFile.EphemerisData.naif0012)
-    de403masses_path = get_path(DataFile.EphemerisData.de_403_masses)
+    gm_path = get_path(DEFAULT_GM_KERNEL)
     pck00010_path = get_path(DataFile.EphemerisData.pck00010)
     hst_edited_path = get_path(DataFile.EphemerisData.hst_edited)
     pyswice.unload_c(str(planetary_path))
     pyswice.unload_c(str(naif0012_path))
-    pyswice.unload_c(str(de403masses_path))
+    pyswice.unload_c(str(gm_path))
     pyswice.unload_c(str(pck00010_path))
     pyswice.unload_c(str(hst_edited_path))
 

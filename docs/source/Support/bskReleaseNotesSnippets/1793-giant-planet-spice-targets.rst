@@ -1,5 +1,5 @@
 - The default SPICE planetary ephemeris is now ``de442.bsp``. Positions and velocities can change. ``planetPositionVelocity()`` and ``createSpiceInterface()`` reject lists combining DE430 and DE442. To use DE430, replace DE442 in the kernel list for both calls. See :ref:`planetCenterOrBarycenter`.
-- SPICE downloads now reject invalid SPK headers and incomplete records before caching.
+- SPICE downloads now reject invalid SPK headers and incomplete records before caching. Basilisk also verifies local copies of the default GM and compact planet-center kernels.
 - Simulation interfaces now reject conflicting SPK coverage, including files in meta-kernels. Use separate processes to compare overlapping solutions.
 - Factory epoch messages use the interface's loaded leap seconds. Invalid epoch conversions raise a Basilisk error.
 - ``gravBodyFactory`` now loads small planet-center kernels on demand for Mars, Jupiter, Saturn, Uranus and Neptune. ``createJupiter()`` uses the key ``"jupiter"``. Use ``createBody("jupiter barycenter")`` for the previous behavior. ``createMarsBarycenter()`` is deprecated. See :ref:`planetCenterOrBarycenter` and `issue #1793 <https://github.com/AVSLab/basilisk/issues/1793>`__.
