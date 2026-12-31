@@ -22,7 +22,7 @@ Overview
 --------
 
 This scenario demonstrates how to set up a Walker-Delta constellation of satellites. Note that this scenario
-uses the stand-alone Basilisk architecture rather than using the ''examples/FormationBskSim`` or ``examples/MultiSatBskSim``
+uses the stand-alone Basilisk architecture rather than using the ``examples/FormationBskSim`` or ``examples/MultiSatBskSim``
 architectures for simultaneously simulating multiple spacecraft.
 
 The script is found in the folder ``basilisk/examples`` and executed by using::
@@ -35,8 +35,8 @@ planes at a chosen inclination. Walker constellation layouts are fully specified
 
     * i = inclination angle
     * T = total number of satellites in the constellation
-    * P = numer of orbit planes evenly spaced in node angle
-    * F = relative spacing between satellites in adjacent orbit planes
+    * P = number of orbit planes evenly spaced in node angle
+    * F = phase offset between adjacent planes in units of :math:`360^\circ/T`
 
 In order to simulate the constellation a semi-major axis 'a' is also specified as an input. The total number of satellites T must
 be specified as an integer multiple of the number of planes P. The relative spacing F must be an integer between 0 and (P-1).
@@ -49,6 +49,7 @@ Illustration of Simulation Results
     show_plots = True, a = 29994000, i = 56, T = 24, P = 3, F = 1
 
 The default scenario is modelled after the Galileo constellation with Walker numbers 56:24/3/1 and a semi-major axis of 29,994 km.
+The first satellite in each successive plane starts 15 degrees farther along its orbit.
 
 .. image:: /_images/Scenarios/scenarioSatelliteConstellation.svg
    :align: center
@@ -106,7 +107,7 @@ from Basilisk.simulation import (simpleNav, planetEphemeris)
 
 def run(show_plots, a, i, T, P, F):
     """
-    The scenario can be run with the followings setups parameters:
+    Run the Walker-Delta constellation scenario.
 
     Args:
         show_plots (bool): Determines if the script should display plots
@@ -114,7 +115,7 @@ def run(show_plots, a, i, T, P, F):
         i (float): orbital inclination [rad]
         T (int): total number of satellites
         P (int): number of equally spaced orbital planes
-        F (int): phasing between satellites in adjacent places
+        F (int): phasing factor between adjacent planes in units of 360/T degrees
 
     """
 
