@@ -422,11 +422,16 @@ img.logo {
 }
 
 /* Keep diagram labels at their designed size unless the column is narrower. */
-.rst-content img.bsk-module-io {
+.rst-content img.bsk-module-io,
+.rst-content object.bsk-module-io {
     display: block;
     max-width: 100%;
     height: auto;
     margin: 0 auto 1em;
+}
+
+object.bsk-module-io {
+    color-scheme: light dark;
 }
 
 /* Opt-in image enlargement ------------------------------------------------- */

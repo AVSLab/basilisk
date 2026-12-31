@@ -81,7 +81,7 @@ Message Connection Descriptions
 The following messages are defined in ``PlanetRadiationBase`` and inherited by all
 derived classes.
 
-.. bsk-module-io:: Module I/O Messages
+.. bsk-module-io:: planetRadiationBase
     :caption: Module I/O Messages
 
     input spacecraftStateInMsg SCStatesMsgPayload

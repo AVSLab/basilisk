@@ -3,10 +3,23 @@ Executive Summary
 
 Evaluate a magnetic field model about Earth for a range of spacecraft locations using the World Magnetic Model (WMM).
 
-For more information on this module see this For more information on this module see this :download:`PDF Description </../../src/simulation/environment/magneticFieldWMM/_Documentation/Basilisk-magFieldWMM-20190618.pdf>`.
+For more information, see the :download:`PDF Description </../../src/simulation/environment/magneticFieldWMM/_Documentation/Basilisk-magFieldWMM-20190618.pdf>`.
 
-The module is a sub-class of the :ref:`magneticFieldBase` base class.  See that class for the nominal messages
-used and general instructions.
+Message Connection Descriptions
+-------------------------------
+The module inherits these messages from :ref:`magneticFieldBase`. See the base class
+for instructions on adding spacecraft and setting the state timing.
+
+.. bsk-module-io:: magneticFieldWMM
+
+    input scStateInMsgs SCStatesMsgPayload
+        State of each spacecraft where the model evaluates Earth's magnetic field.
+    output envOutMsgs MagneticFieldMsgPayload
+        Magnetic field at each spacecraft, in the order the spacecraft were added.
+    input planetPosInMsg SpicePlanetStateMsgPayload
+        (Optional) Position and orientation of Earth.
+    input epochInMsg EpochMsgPayload
+        (Optional) UTC epoch for the field model. This overrides ``epochDateFractionalYear``.
 
 User Guide
 ----------

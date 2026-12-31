@@ -17,7 +17,7 @@ The following table lists all the module input and output messages.  The module 
 are set by the user from Python.  The msg type contains a link to the message structure definition,
 while the description provides information on what this message is used for.
 
-.. bsk-module-io:: Module I/O Messages
+.. bsk-module-io:: earthRadiationModel
     :caption: Module I/O Messages
 
     input spacecraftStateInMsg SCStatesMsgPayload
