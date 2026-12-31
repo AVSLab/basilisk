@@ -173,10 +173,11 @@ def run(show_plots, a, i, T, P, F):
         raise Exception('number of satellites T must be an integer multiple of P')
 
     # pre-compute Walker constellation parameters
-    PU = 360/T # patter unit in degrees
-    S = T/P # number of satellites in each plane
-    delta_RAAN = S*PU # delta RAAN in degrees
-    delta_nu = P*PU # in plane spacing of satellites
+    PU = 360/T  # [deg] Walker pattern unit
+    S = T/P  # number of satellites in each plane
+    delta_RAAN = S*PU  # [deg] node spacing between planes
+    delta_omega = F*PU  # [deg] phase offset between planes
+    delta_nu = P*PU  # [deg] satellite spacing within a plane
     oe = orbitalMotion.ClassicElements()
     oe.a = a
     oe.e = 0.01
@@ -199,7 +200,7 @@ def run(show_plots, a, i, T, P, F):
         # setup the orbit using classical orbit elements
         RAAN = delta_RAAN * np.floor(i/S)
         oe.Omega = RAAN * macros.D2R
-        oe.omega = F * np.floor(i/S) * macros.D2R
+        oe.omega = delta_omega * np.floor(i/S) * macros.D2R
         oe.f = delta_nu * np.mod(i,S) * macros.D2R
         rN, vN = orbitalMotion.elem2rv(mu, oe)
         scList[i].hub.r_CN_NInit = rN  # [m]
