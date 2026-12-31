@@ -410,6 +410,22 @@ def _messagePayloadType(message):
     return typeName + "Payload"
 
 
+def _modelImplementation(modelClass):
+    """Return the class and language of the first Python implementation or native wrapper."""
+    for cls in modelClass.__mro__:
+        # The generic SWIG base exposes UpdateState even for an empty subclass.
+        if cls.__name__ in ("SysModel", "_SysModel"):
+            break
+        attributes = vars(cls)
+        if "__swig_destroy__" in attributes:
+            if any(key.endswith("__bskModuleDeprecationDate") for key in attributes):
+                return cls, "Rust"
+            return cls, "C" if "getConfig" in attributes else "C++"
+        if "UpdateState" in attributes:
+            return cls, "Python"
+    return modelClass, None
+
+
 def _messageIsLinked(message):
     """Return ``True`` if a Basilisk message endpoint reports a link."""
     if _hasCallable(message, "isLinked"):
@@ -880,7 +896,10 @@ class SimBaseClass:
         Returns:
             dict: A graph dictionary containing module records, stand-alone
             message records, endpoint records, connection edge records, unlinked
-            inputs, and linked inputs whose source was not found.
+            inputs, and linked inputs whose source was not found. Module records
+            keep the concrete class and module path. When a class inherits its
+            implementation, ``inheritedFrom`` identifies the implementing class
+            by ``className`` and ``modulePath``.
         """
         graph = {
             "modules": [],
@@ -921,6 +940,16 @@ class SimBaseClass:
                     )
                     if not includeRecorders and self._candidateListHasRecorder(candidates):
                         continue
+                    modelClass = type(candidates[-1])
+                    implementation, language = _modelImplementation(modelClass)
+                    moduleRecord["moduleType"] = language
+                    moduleRecord["className"] = modelClass.__name__
+                    moduleRecord["modulePath"] = modelClass.__module__
+                    if implementation is not modelClass:
+                        moduleRecord["inheritedFrom"] = {
+                            "className": implementation.__name__,
+                            "modulePath": implementation.__module__,
+                        }
                     self._collectModuleMessageEndpoints(moduleId, moduleRecord, candidates)
                     graph["modules"].append(moduleRecord)
                     graph["inputs"].extend(moduleRecord["inputs"])
@@ -1000,20 +1029,18 @@ class SimBaseClass:
                 addEdge(outputEndpoint, inputEndpoint)
 
         connectedInputIds = {edge["target"] for edge in graph["edges"]}
-        for inputEndpoint in graph["inputs"]:
-            if inputEndpoint["id"] in connectedInputIds:
-                continue
-            if inputEndpoint["isLinked"]:
-                graph["unresolvedInputs"].append(inputEndpoint)
-            elif includeUnlinked:
-                graph["unlinkedInputs"].append(inputEndpoint)
-
         if not includeUnlinked:
             hiddenInputIds = {
                 endpoint["id"]
                 for endpoint in graph["inputs"]
                 if endpoint["id"] not in connectedInputIds and not endpoint["isLinked"]
             }
+            # A recorder can still refer to a reader after it unsubscribes.
+            # Keep the recorder, but mark its hidden source as unresolved.
+            graph["edges"] = [
+                edge for edge in graph["edges"] if edge["source"] not in hiddenInputIds
+            ]
+            connectedInputIds = {edge["target"] for edge in graph["edges"]}
             graph["inputs"] = [
                 endpoint for endpoint in graph["inputs"] if endpoint["id"] not in hiddenInputIds
             ]
@@ -1023,6 +1050,14 @@ class SimBaseClass:
                     for endpoint in moduleRecord["inputs"]
                     if endpoint["id"] not in hiddenInputIds
                 ]
+
+        for inputEndpoint in graph["inputs"]:
+            if inputEndpoint["id"] in connectedInputIds:
+                continue
+            if inputEndpoint["isLinked"]:
+                graph["unresolvedInputs"].append(inputEndpoint)
+            else:
+                graph["unlinkedInputs"].append(inputEndpoint)
 
         return graph
 
