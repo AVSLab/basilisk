@@ -26,9 +26,14 @@ provides information on what this message is used for.
 
 Detailed Module Description
 ---------------------------
-The eclipse module is responsible for determining whether or not a spacecraft is within the shadow of a solar eclipse and if so, how much. The module finds the states of the sun, spacecraft and planets of interest, allowing each body's position to be related and the construction of the conical shadow model. This provides the means for computing what percent of the spacecraft is illuminated where a illumination factor of 0.0 represents a total eclipse and 1.0 represents no eclipse.
+For each spacecraft, the module computes the fraction of the solar disk visible past each occulting body
+and reports the smallest fraction as ``illuminationFactor``. A value of 0.0 indicates a total eclipse and
+1.0 indicates full sunlight. For example, Earth can fully eclipse a lunar orbiter even when the nearby
+Moon leaves the entire Sun visible.
 
-To determine the states of the bodies in question, messages are passed into the code. For the spacecraft, Cartesian vectors provide the position and velocity of its center of mass. For the sun and planets their ephemeris messages are read in. The planets desired to be used in the module are specified through the python method ``addPlanetToModel()``, where the planet spice state message is the input.  If given multiple planets, the code iterates through the planet list and determines which is the closest to the spacecraft.  The figure below illustrates how the states are represented and will be identified in the mathematical model. Calculations in this model are taken from Montenbruck and Gill's text `Satellite Orbits Models, Methods and Applications <http://doi.org/10.1007/978-3-642-58351-3>`__.
+The figure below illustrates the shadow geometry described by Montenbruck and Gill in
+`Satellite Orbits Models, Methods and Applications <http://doi.org/10.1007/978-3-642-58351-3>`__.
+The module evaluates this geometry directly from the apparent disks of the Sun and each body.
 
 .. _ConShad:
 .. figure:: /../../src/simulation/environment/eclipse/_Documentation/Images/conical_shadow.svg
@@ -53,7 +58,9 @@ The initial step in the eclipse module is to obtain the celestial bodies' state 
 
 The previous three equations provide coordinates for the sun with respect to both the occulting planet and occulted spacecraft as well as the spacecraft's position with respect to the planet, respectively. The parameters on the right side of these equations come from the input state data where :math:`\mathbf{r}_{N/H}`, :math:`\mathbf{r}_{N/P}`, and :math:`\mathbf{r}_{N/B}` are the sun, planet, and spacecraft positions in the inertial frame.
 
-This module supports the use of multiple occulting bodies, so it is important to analyze only the planet with the highest potential to cause an eclipse. Thus, the closest planet is determined by comparing the magnitude of each planet's distance to the spacecraft, :math:`|\mathbf{s}_{P/B}|`. Note that if the spacecraft is closer to the sun than the planet, i.e. :math:`|\mathbf{r}_{B/H}| < |\mathbf{s}_{P/H}|`, an eclipse is not possible and the illumination fraction is immediately set to 1.0.
+The module checks the radius of every configured body. Only bodies closer to the spacecraft than the Sun
+(:math:`|\mathbf{s}_{P/B}| < |\mathbf{r}_{B/H}|`) can occult it. Near the horizon, a body's limb can
+cover part of the solar disk even when its center is farther from the Sun than the spacecraft.
 
 Eclipse Conditions
 ~~~~~~~~~~~~~~~~~~
@@ -166,7 +173,8 @@ Module Assumptions and Limitations
 
 - **Occultation Model:** Since the apparent radius of the sun is relatively small, the occultation can be modeled as
   overlapping disks.
-- **No Eclipse:** If the spacecraft is closer to the sun than the planet, an eclipse is not possible.
+- **Multiple bodies:** If several bodies cover different parts of the Sun at the same time, the module
+  uses the largest individual occulted area. This can overestimate the visible fraction of the Sun.
 - **Planets:** The module recognizes the Sun's eight planets, the Moon and a
   ``custom`` body. For Mars, Jupiter, Saturn, Uranus and Neptune it also accepts
   system barycenter names such as ``jupiter barycenter``. Use the planet center
@@ -202,7 +210,8 @@ The planet state input message is of type :ref:`SpicePlanetStateMsgPayload`.  To
 
     addPlanetToModel(gravFactory.spiceObject.planetStateOutMsgs[0])
 
-At least one planet must be specified.  If there are multiple planets, then the illumination factor is only computed relative to the closest planet.
+For a lunar orbiter, call ``addPlanetToModel()`` once for Earth and once for the Moon.
+The order of the calls does not affect the illumination factor.
 
 Setting the Sun State Input Message (Optional)
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

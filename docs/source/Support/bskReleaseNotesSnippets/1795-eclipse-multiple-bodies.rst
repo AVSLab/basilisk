@@ -1,0 +1,2 @@
+- Fixed :ref:`eclipse` missing shadows from more distant bodies, such as Earth's shadow in lunar orbit. Each spacecraft now reports the lowest illumination factor across all eligible bodies.
+- Fixed :ref:`eclipse` missing partial eclipses near the horizon.
