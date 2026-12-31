@@ -153,7 +153,7 @@ def unitEclipse(show_plots, eclipseCondition, planet):
     # setup Gravity Bodies
     gravFactory = simIncludeGravBody.gravBodyFactory()
     earth = gravFactory.createEarth()
-    mars = gravFactory.createMarsBarycenter()
+    mars = gravFactory.createMars()
     if planet == "earth":
         earth.isCentralBody = True
     elif planet == "mars":
@@ -163,8 +163,9 @@ def unitEclipse(show_plots, eclipseCondition, planet):
     # setup Spice interface for some solar system bodies
     timeInitString = "2021 MAY 04 07:47:48.965 (UTC)"
     # earth and mars must come first as with gravBodies
-    gravFactory.createSpiceInterface(time=timeInitString,
-                                     spicePlanetNames=["earth", "mars barycenter", "sun", "venus"])
+    gravFactory.createSpiceInterface(
+        time=timeInitString, spicePlanetNames=["earth", "mars", "sun", "venus"]
+    )
 
     if planet == "earth":
         if eclipseCondition == "full":
@@ -213,10 +214,10 @@ def unitEclipse(show_plots, eclipseCondition, planet):
 
     elif planet == "mars":
         if eclipseCondition == "full":
-            gravFactory.spiceObject.zeroBase = "mars barycenter"
+            gravFactory.spiceObject.zeroBase = "mars"
             scObject_0.hub.r_CN_NInit = [-2930233.55919119, 2567609.100747609, 41384.23366372246] # meters
         elif eclipseCondition == "partial":
-            gravFactory.spiceObject.zeroBase = "mars barycenter"
+            gravFactory.spiceObject.zeroBase = "mars"
             scObject_0.hub.r_CN_NInit = [-6050166.454829555, 2813822.447404055, 571725.5651779658] # meters
         elif eclipseCondition == "none":
             oe = orbitalMotion.ClassicElements()
@@ -231,7 +232,7 @@ def unitEclipse(show_plots, eclipseCondition, planet):
             scObject_0.hub.r_CN_NInit = r_N_0 * 1000  # convert to meters
             scObject_0.hub.v_CN_NInit = v_N_0 * 1000  # convert to meters
         elif eclipseCondition == "annular":
-            gravFactory.spiceObject.zeroBase = "mars barycenter"
+            gravFactory.spiceObject.zeroBase = "mars"
             scObject_0.hub.r_CN_NInit = [-427424601171.464, 541312532797.400, 259820030623.064]  # meters
 
     unitTestSim.AddModelToTask(testTaskName, gravFactory.spiceObject, -1)
@@ -283,7 +284,7 @@ def unitEclipse(show_plots, eclipseCondition, planet):
 
     elif planet == "mars":
         if eclipseCondition == "partial":
-            truthilluminationFactor = 0.1874502503910066  # [-]; 90-digit disk-overlap reference
+            truthilluminationFactor = 0.1874502505078924  # [-] 90-digit disk overlap using the Mars center
             if not unitTestSupport.isDoubleEqual(eclipseData_0[-1], truthilluminationFactor, errTol):
                 testFailCount += 1
                 testMessages.append("Illumination Factor failed for Mars partial eclipse condition")

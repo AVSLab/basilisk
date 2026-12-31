@@ -339,13 +339,13 @@ double Eclipse::getPlanetEquatorialRadius(std::string planetSpiceName)
         return REQ_MARS * 1000.0;
     } else if (planetSpiceName == "mars") {
         return REQ_MARS * 1000.0;
-    } else if (planetSpiceName == "jupiter barycenter") {
+    } else if (planetSpiceName == "jupiter" || planetSpiceName == "jupiter barycenter") {
         return REQ_JUPITER * 1000.0;
-    } else if (planetSpiceName == "saturn") {
+    } else if (planetSpiceName == "saturn" || planetSpiceName == "saturn barycenter") {
         return REQ_SATURN * 1000.0;
-    } else if (planetSpiceName == "uranus") {
+    } else if (planetSpiceName == "uranus" || planetSpiceName == "uranus barycenter") {
         return REQ_URANUS * 1000.0;
-    } else if (planetSpiceName == "neptune") {
+    } else if (planetSpiceName == "neptune" || planetSpiceName == "neptune barycenter") {
         return REQ_NEPTUNE * 1000.0;
     } else if (planetSpiceName == "custom") {
         if (rEqCustom <= 0.0) {

@@ -331,13 +331,13 @@ std::pair<double, double> Albedo::lookupPlanetRadius(const std::string& name)
         return { REQ_MOON * 1000.0, -1.0 };
     } else if (name == "mars" || name == "mars barycenter") {
         return { REQ_MARS * 1000.0, RP_MARS * 1000.0 };
-    } else if (name == "jupiter") {
+    } else if (name == "jupiter" || name == "jupiter barycenter") {
         return { REQ_JUPITER * 1000.0, -1.0 };
-    } else if (name == "saturn") {
+    } else if (name == "saturn" || name == "saturn barycenter") {
         return { REQ_SATURN * 1000.0, -1.0 };
-    } else if (name == "uranus") {
+    } else if (name == "uranus" || name == "uranus barycenter") {
         return { REQ_URANUS * 1000.0, -1.0 };
-    } else if (name == "neptune") {
+    } else if (name == "neptune" || name == "neptune barycenter") {
         return { REQ_NEPTUNE * 1000.0, -1.0 };
     } else {
         this->bskLogger.bskError(
@@ -360,13 +360,13 @@ double Albedo::getAlbedoAverage(std::string planetSpiceName)
         return 0.123;
     } else if (planetSpiceName == "mars" || planetSpiceName == "mars barycenter") {
         return 0.16;
-    } else if (planetSpiceName == "jupiter") {
+    } else if (planetSpiceName == "jupiter" || planetSpiceName == "jupiter barycenter") {
         return 0.34;
-    } else if (planetSpiceName == "saturn") {
+    } else if (planetSpiceName == "saturn" || planetSpiceName == "saturn barycenter") {
         return 0.34;
-    } else if (planetSpiceName == "uranus") {
+    } else if (planetSpiceName == "uranus" || planetSpiceName == "uranus barycenter") {
         return 0.29;
-    } else if (planetSpiceName == "neptune") {
+    } else if (planetSpiceName == "neptune" || planetSpiceName == "neptune barycenter") {
         return 0.31;
     } else {
         this->bskLogger.bskError(

@@ -125,7 +125,7 @@ def test_spherical_harmonics_keep_reference_radius_of_file():
     body radius must be left unchanged, and the field must use the body ``mu``.
     """
     gravFactory = simIncludeGravBody.gravBodyFactory()
-    planet = gravFactory.createMarsBarycenter()
+    planet = gravFactory.createMars()
     bodyRadius = planet.radEquator  # [m]
     ggm2bPath = str(get_path(DataFile.LocalGravData.GGM2BData))
     planet.useSphericalHarmonicsGravityModel(ggm2bPath, 4)

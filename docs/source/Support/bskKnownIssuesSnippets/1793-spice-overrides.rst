@@ -1,0 +1,2 @@
+- In Basilisk 2.13.0, loading a second simulation's SPK could silently change the first simulation's states. Basilisk now rejects overlapping SPKs across interfaces. Run conflicting solutions in separate processes.
+- In Basilisk 2.13.0, epoch messages could ignore custom leap seconds and invalid dates could terminate Python. The factory now uses the loaded time data and reports conversion failures as exceptions.
