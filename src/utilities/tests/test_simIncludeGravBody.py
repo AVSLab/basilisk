@@ -23,10 +23,10 @@ from types import SimpleNamespace
 import numpy as np
 import pytest
 
-from Basilisk.architecture import bskLogging, messaging
+from Basilisk.architecture import astroConstants, bskLogging, messaging
 from Basilisk.simulation import albedo, eclipse, simpleAntenna, spiceInterface
 from Basilisk.topLevelModules import pyswice
-from Basilisk.utilities import SimulationBaseClass, macros, planetStates, simHelpers, simIncludeGravBody
+from Basilisk.utilities import SimulationBaseClass, macros, orbitalMotion, planetStates, simHelpers, simIncludeGravBody
 from Basilisk.utilities.deprecated import BSKDeprecationWarning
 from Basilisk.utilities.supportDataTools import spiceKernels
 from Basilisk.utilities.supportDataTools.dataFetcher import DataFile, get_path
@@ -147,6 +147,66 @@ def _pyswice_kernel_count():
         return pyswice.spiceIntArray_getitem(count, 0)
     finally:
         pyswice.delete_spiceIntArray(count)
+
+
+def test_gravitational_parameters():
+    """Compare the public constants with NAIF body and system GMs in km³/s²."""
+    data = DataFile.EphemerisData
+    assert data.gm_de440 in DEFAULT_KERNELS
+    assert data.de_403_masses not in DEFAULT_KERNELS
+    kernel = str(get_path(data.gm_de440))
+    targets = {"SUN": 10, "MERCURY": 199, "VENUS": 299, "MOON": 301}
+    systems = ("EARTH", "MARS", "JUPITER", "SATURN", "URANUS", "NEPTUNE", "PLUTO")
+    for system_id, planet in enumerate(systems, start=3):
+        targets[planet] = system_id * 100 + 99
+        targets[planet + "_SYSTEM"] = system_id
+
+    count = pyswice.new_spiceIntArray(1)
+    value = pyswice.new_doubleArray(1)
+    pyswice.furnsh_c(kernel)
+    try:
+        for name, target in targets.items():
+            pyswice.bodvcd_c(target, "GM", 1, count, value)
+            expected = pyswice.doubleArray_getitem(value, 0)
+            constant = "MU_" + name
+            actual = getattr(astroConstants, constant)
+            assert actual == getattr(orbitalMotion, constant)
+            # CSPICE and the compiler can round the text kernel's decimals differently.
+            assert actual == pytest.approx(expected, rel=2e-15, abs=0.0), constant
+    finally:
+        pyswice.unload_c(kernel)
+        pyswice.delete_spiceIntArray(count)
+        pyswice.delete_doubleArray(value)
+
+
+@pytest.mark.parametrize("name", ["earth", "mars", "jupiter", "saturn", "uranus", "neptune"])
+def test_body_and_system_mu(factory, name):
+    """Select the mass model at body creation, independently of SPICE setup."""
+    planet = factory.createBody(name)
+    system = factory.createBody(name + " barycenter")
+    constant = "MU_" + name.upper()
+    assert planet.mu == getattr(astroConstants, constant) * 1e9  # [m^3/s^2]
+    assert system.mu == getattr(astroConstants, constant + "_SYSTEM") * 1e9  # [m^3/s^2]
+    assert system.mu > planet.mu
+
+
+def test_mu_overrides(factory, reference_kernels):
+    """Keep explicit and default GMs when the user changes SPICE targets and kernels."""
+    earth_system = factory.createBody("earth barycenter")
+    jupiter = factory.createJupiter()
+    jupiter.mu = 1.25e17  # [m^3/s^2]
+    data = DataFile.EphemerisData
+    kernels = [data.naif0012, data.pck00010, data.de_403_masses, data.de442]
+    spice = factory.createSpiceInterface(
+        time=EPOCH, spiceKernelFileNames=kernels, spicePlanetNames=["earth barycenter", "jupiter barycenter"]
+    )
+    _run_spice(spice)
+    _check_state(spice.planetStateOutMsgs[0], 3, "IAU_EARTH")
+    _check_state(spice.planetStateOutMsgs[1], 5, "IAU_JUPITER")
+    assert factory.spiceKernelFileNames == kernels
+    assert spiceInterface.isKernelLoaded(str(get_path(data.de_403_masses).resolve()))
+    assert earth_system.mu == astroConstants.MU_EARTH_SYSTEM * 1e9  # [m^3/s^2]
+    assert jupiter.mu == 1.25e17  # [m^3/s^2]
 
 
 @pytest.mark.parametrize("frame", ["J2000", "IAU_EARTH"])
@@ -469,6 +529,7 @@ def test_explicit_barycenter(factory, center_requests, reference_kernels, planet
     target = planet.lower() + " barycenter"
     spice = factory.createSpiceInterface(time=EPOCH, spicePlanetNames=[target])
     assert factory.gravBodies[planet.lower()] is body
+    assert body.mu == getattr(astroConstants, "MU_" + planet.upper()) * 1e9  # [m^3/s^2]
     assert entry not in factory.spiceKernelFileNames
     assert not center_requests
     assert body.planetBodyInMsg.isSubscribedTo(spice.planetStateOutMsgs[0])
@@ -540,19 +601,62 @@ def test_extra_target_frames(factory, center_requests, reference_kernels, frames
     factory.createJupiter()
     spice = factory.createSpiceInterface(
         time=J2000,
-        spicePlanetNames=["earth", "jupiter barycenter", "699", "saturn barycenter", "7"],
+        spicePlanetNames=["earth", "jupiter barycenter", "699", "saturn barycenter", "7", "earth barycenter", "399"],
         spicePlanetFrames=frames,
     )
     assert center_requests == [DataFile.EphemerisData.saturn_center]
     _run_spice(spice)
-    earth, jupiter, saturn, system, uranus = spice.planetStateOutMsgs
+    earth, jupiter, saturn, system, uranus, earth_system, earth_center = spice.planetStateOutMsgs
     _check_state(earth, 399, "J2000" if frames else "IAU_EARTH")
     _check_state(jupiter, 5, "IAU_JUPITER")
     _check_state(system, 6, "IAU_SATURN")
     _check_state(uranus, 7, "IAU_URANUS")
+    _check_state(earth_system, 3, "IAU_EARTH")
+    _check_state(earth_center, 399, "IAU_EARTH")
     assert saturn.read().computeOrient
     np.testing.assert_array_equal(saturn.read().J20002Pfix, system.read().J20002Pfix)
     np.testing.assert_array_equal(saturn.read().J20002Pfix_dot, system.read().J20002Pfix_dot)
+
+
+def test_translation_only_targets(factory):
+    """An explicit SPK and leap seconds suffice for translation without a PCK."""
+    data = DataFile.EphemerisData
+    factory.createEarth()
+    targets = ["earth", "earth barycenter", "3", "399"]
+    spice = factory.createSpiceInterface(
+        time=J2000, spicePlanetNames=targets, spiceKernelFileNames=[data.naif0012, data.de442]
+    )
+    spice.setPlanetOrientationDisabled("earth")
+    _run_spice(spice)
+    earth, system, numeric_system, numeric_earth = [msg.read() for msg in spice.planetStateOutMsgs]
+    for name in targets:
+        positions, orientations = spice.getPlanetSpiceQueryCount(name)
+        assert positions > 0 and orientations == 0
+    for named, numeric in [(earth, numeric_earth), (system, numeric_system)]:
+        np.testing.assert_array_equal(named.PositionVector, numeric.PositionVector)
+        np.testing.assert_array_equal(named.VelocityVector, numeric.VelocityVector)
+        assert not numeric.computeOrient
+    assert not np.array_equal(earth.PositionVector, system.PositionVector)
+
+
+def test_custom_mass_kernel_and_frames(factory, tmp_path, reference_kernels):
+    """Explicit paths and extra target frames take precedence over the registered defaults."""
+    data = DataFile.EphemerisData
+    custom = tmp_path / data.gm_de440.value
+    custom.write_bytes(get_path(data.de_403_masses).read_bytes())
+    earth = factory.createEarth()
+    earth.mu = 3.98e14  # [m^3/s^2]
+    spice = factory.createSpiceInterface(
+        time=J2000,
+        spiceKernelFileNames=[data.naif0012, data.pck00010, custom, data.de442],
+        spicePlanetNames=["earth", "3"],
+        spicePlanetFrames=["J2000", "IAU_EARTH"],
+    )
+    _run_spice(spice)
+    assert spiceInterface.isKernelLoaded(str(custom.resolve()))
+    assert earth.mu == 3.98e14  # [m^3/s^2]
+    _check_state(spice.planetStateOutMsgs[0], 399, "J2000")
+    _check_state(spice.planetStateOutMsgs[1], 3, "IAU_EARTH")
 
 
 def test_preconfigured_mission_kernel(factory, tmp_path):
@@ -732,6 +836,33 @@ def test_shared_ephemerides(factory, center_requests, reference_kernels):
         assert center_requests == [DataFile.EphemerisData.mars_center, DataFile.EphemerisData.jupiter_center]
         first.UpdateState(macros.sec2nano(1.0))  # [ns]
         _check_state(first.planetStateOutMsgs[0], 10, "IAU_SUN")
+    finally:
+        other.unloadSpiceKernels()
+
+
+def test_replay_kernels_and_frames(factory, center_requests):
+    """A second interface retains the center and extra attitude after the first unloads."""
+    factory.createJupiter()
+    first = factory.createSpiceInterface(time=J2000, spicePlanetNames=["jupiter", "3"])
+    first.Reset(0)
+    expected = [msg.read() for msg in first.planetStateOutMsgs]
+    other = simIncludeGravBody.gravBodyFactory(["jupiter"])
+    try:
+        replay = other.createSpiceInterface(
+            time=J2000,
+            spicePlanetNames=factory.spicePlanetNames,
+            spiceKernelFileNames=factory.spiceKernelFileNames,
+            spicePlanetFrames=list(first.planetFrames),
+        )
+        factory.unloadSpiceKernels()
+        replay.Reset(0)
+        for output, original in zip(replay.planetStateOutMsgs, expected):
+            actual = output.read()
+            assert actual.computeOrient
+            np.testing.assert_array_equal(actual.PositionVector, original.PositionVector)
+            np.testing.assert_array_equal(actual.VelocityVector, original.VelocityVector)
+            np.testing.assert_array_equal(actual.J20002Pfix, original.J20002Pfix)
+            np.testing.assert_array_equal(actual.J20002Pfix_dot, original.J20002Pfix_dot)
     finally:
         other.unloadSpiceKernels()
 

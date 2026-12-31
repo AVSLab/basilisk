@@ -51,29 +51,35 @@ would shift Saturn's apparent limb and the location of its gravity field.
 A **system barycenter** is useful when a distant planet and its moons are
 represented by a single point mass at their combined center of mass.
 This approximation works best at distances much greater than the orbital
-radii of the massive moons. The factory's default ``mu`` for Mars and the
-four giant planets uses the system mass approximation in ``de-403-masses.tpc``.
-Changing the SPICE target leaves ``mu`` unchanged. When modeling moons
-separately, set the planet's ``mu`` to the planet-only value in m³/s² to
-avoid counting the moons' mass twice.
+radii of the massive moons. Use ``createBody("saturn barycenter")`` to select
+both the system state and its combined gravitational parameter. Adding
+Saturn's moons separately in this case would count their mass twice.
 
 For example, a Jupiter orbiter can select Saturn's system barycenter for a
-distant perturbation. The order of ``spicePlanetNames`` matches the bodies
-in the factory.
+distant perturbation.
 
 .. code-block:: python
 
     factory = simIncludeGravBody.gravBodyFactory()
     jupiter = factory.createJupiter()
     jupiter.isCentralBody = True
-    factory.createSaturn()
-    spice = factory.createSpiceInterface(
-        time="2025 JUN 27 10:23:00 UTC",
-        spicePlanetNames=["jupiter", "saturn barycenter"],
-    )
+    saturnSystem = factory.createBody("saturn barycenter")
+    spice = factory.createSpiceInterface(time="2025 JUN 27 10:23:00 UTC")
     spice.zeroBase = "jupiter"
 
-The targets select the translation. The planets retain their IAU orientations.
+The factory sets ``body.mu`` in m³/s² at creation. In this example, Jupiter
+uses ``MU_JUPITER * 1e9`` and the Saturn system uses ``MU_SATURN_SYSTEM * 1e9``.
+``astroConstants`` and ``orbitalMotion`` expose the same constants in km³/s²
+from `NAIF's GM kernel <https://naif.jpl.nasa.gov/pub/naif/generic_kernels/pck/gm_de440.tpc>`__.
+The factory supports system barycenters for Earth, Mars, Jupiter, Saturn,
+Uranus and Neptune. Pluto also has both constants for use with custom bodies.
+
+Set ``body.mu`` before simulation initialization to use a mission-specific
+value. To use the GM from a spherical harmonic coefficient file, set
+``body.mu = body.spherHarm.muBody`` after loading the coefficients.
+Overriding ``spicePlanetNames`` changes the translation only. Neither the
+target list nor a custom SPICE kernel list changes ``body.mu``.
+
 Use ``spicePlanetFrames`` for independent frame overrides. For eclipse,
 albedo and antenna models, use lowercase planet names such as ``"saturn"``.
 These models look up physical properties by the name in the output message.
@@ -84,6 +90,22 @@ append its name to ``spicePlanetNames`` when creating the interface. Setting
 ``zeroBase`` later does not load kernels. An explicit ``spiceKernelFileNames``
 list replaces the automatic selection and must cover the targets, observer,
 frames and simulation interval.
+
+With default kernels, extra numeric targets and barycenters for Earth, Mars
+and the giant planets receive the planet's IAU orientation. With an explicit
+kernel list, extra outputs use SPICE frame lookup unless you specify
+``spicePlanetFrames``. Set the frame explicitly for a numeric ID or barycenter
+if its orientation is required. Gravity bodies retain their configured frames.
+
+To reproduce the attitudes of extra outputs when reusing a kernel list,
+save ``list(spice.planetFrames)`` from the original interface and pass it
+as ``spicePlanetFrames`` with the same ordered ``spicePlanetNames``.
+For example, an extra ``"599"`` output can retain Jupiter's position but
+return an identity rotation if you replay only the kernels and targets.
+
+For translation alone, call ``spice.setPlanetOrientationDisabled("earth")``
+before initialization, using the exact target name. This skips orientation
+queries for that target and supplies an identity matrix and zero rate.
 
 Planet-center kernels
 ---------------------
@@ -124,6 +146,7 @@ creating the interface. It contains absolute paths for custom files.
 For a planet center in the table below, add the corresponding entry, such
 as ``data.saturn_center``. The helper temporarily loads the listed files in
 the ``pyswice`` pool and restores the caller's kernels after the query.
+To reproduce a previous gravity model, also set each body's ``mu`` explicitly.
 
 Within one interface, list mission files before the planetary ephemeris
 if the planetary ephemeris should take precedence. For example,
@@ -309,15 +332,6 @@ BODY_DATA = {
         radEquator=astroConstants.REQ_MARS * 1e3,
         spicePlanetFrame="IAU_mars",
     ),
-    "mars barycenter": BodyData(
-        identifier="mars barycenter",
-        planetName="mars barycenter_planet_data",
-        displayName="mars barycenter",
-        modelDictionaryKey="",
-        mu=astroConstants.MU_MARS * 1e9,
-        radEquator=astroConstants.REQ_MARS * 1e3,
-        spicePlanetFrame="IAU_mars",
-    ),
     "jupiter": BodyData(
         identifier="jupiter",
         planetName="jupiter_planet_data",
@@ -357,20 +371,31 @@ BODY_DATA = {
 }
 
 
-# Keep the planet's physical parameters, Vizard model and IAU frame when
-# the user explicitly chooses a system barycenter for translation.
-for _planet in ("jupiter", "saturn", "uranus", "neptune"):
+# A barycenter represents the planet and its moons as a single point mass.
+# Retain the planet's IAU frame and the existing Vizard display names.
+_TARGET_FRAMES = {}
+for _planet, _system_mu in {
+    "earth": astroConstants.MU_EARTH_SYSTEM,
+    "mars": astroConstants.MU_MARS_SYSTEM,
+    "jupiter": astroConstants.MU_JUPITER_SYSTEM,
+    "saturn": astroConstants.MU_SATURN_SYSTEM,
+    "uranus": astroConstants.MU_URANUS_SYSTEM,
+    "neptune": astroConstants.MU_NEPTUNE_SYSTEM,
+}.items():
     _key = f"{_planet} barycenter"
-    BODY_DATA[_key] = replace(BODY_DATA[_planet], identifier=_key, planetName=f"{_key}_planet_data")
+    BODY_DATA[_key] = replace(
+        BODY_DATA[_planet],
+        identifier=_key,
+        planetName=f"{_key}_planet_data",
+        displayName=_key if _planet == "mars" else _planet,
+        mu=_system_mu * 1e9,  # [m^3/s^2]
+    )
 
-
-# SPICE cannot infer a planet's body-fixed frame from a numeric target
-# string or a system barycenter name when there is no gravity descriptor.
-_TARGET_FRAMES = {
-    target: BODY_DATA[planet].spicePlanetFrame
-    for planet, spec in PLANET_CENTERS.items()
-    for target in (planet, f"{planet} barycenter", str(spec.target), str(spec.target // 100))
-}
+    # Extra SPICE outputs have no gravity descriptor to supply the IAU frame.
+    # Earth is already in DE442 and has no separate planet-center kernel.
+    _target = 399 if _planet == "earth" else PLANET_CENTERS[_planet].target
+    for _name in (_planet, _key, str(_target), str(_target // 100)):
+        _TARGET_FRAMES[_name] = BODY_DATA[_planet].spicePlanetFrame
 
 
 @runtime_checkable
@@ -531,7 +556,7 @@ class gravBodyFactory:
     def createBody(
         self, bodyData: Union[str, BodyData]
     ) -> gravityEffector.GravBodyData:
-        """Convenience function to create a body given its name.
+        """Create a body using its gravitational parameter or the system value for a barycenter.
 
         Args:
             bodyData (Union[str, BodyData]):
@@ -775,9 +800,10 @@ class gravBodyFactory:
                 the factory bodies.
             spicePlanetFrames (Optional[Sequence[str]], optional):
                 Override frames in output order. Remaining bodies keep their
-                configured frames. Extra targets for the five planets above
-                use the corresponding IAU frame, including numeric IDs and
-                system barycenters. An empty string requests SPICE frame lookup.
+                configured frames. With default kernels, extra targets for Earth,
+                Mars and the giant planets use the corresponding IAU frame, including
+                numeric IDs and system barycenters. An explicit kernel list leaves
+                extra frames to SPICE lookup, as does an empty frame string.
             epochInMsg (bool, optional):
                 If True, create and connect an epoch input message using the
                 interface's loaded time data, including meta-kernels. An empty
@@ -821,7 +847,10 @@ class gravBodyFactory:
         if list(self._frameIndices) != list(self.gravBodies):
             by_name = dict(zip(self._frameIndices, frames))
             frames = [by_name.get(key, "") for key in self.gravBodies]
-        frames.extend(_TARGET_FRAMES.get(name.strip().lower(), "") for name in targets[len(frames):])
+        # A caller-supplied kernel set may cover only translation. Keep SPICE
+        # frame lookup for extra targets unless the caller supplies a frame.
+        if spiceKernelFileNames is None:
+            frames.extend(_TARGET_FRAMES.get(name.strip().lower(), "") for name in targets[len(frames):])
         if spicePlanetFrames is not None:
             frames[:len(spicePlanetFrames)] = spicePlanetFrames
 

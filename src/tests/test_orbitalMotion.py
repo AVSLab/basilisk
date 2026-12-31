@@ -559,40 +559,22 @@ def test_orbitalMotion(show_plots):
     e_count += arrayEqualCheck(advec, advecCvalue, 'atmosphericDrag')
 
 
-    # Function jPerturb
-    rvec = np.array([10, 20, 30])
-    num = 6
-    ajtot1 = orbitalMotion.jPerturb(rvec, num, 'CELESTIAL_MERCURY') # CASE MERCURY
-    adjtotCVaule1 = np.array([3.56356, 7.12713, 1.03458])
-    e_count += arrayEqualCheck(ajtot1, adjtotCVaule1, 'jPerturb')
-
-    ajtot2 = orbitalMotion.jPerturb(rvec, num, 'CELESTIAL_VENUS') # CASE VENUS
-    adjtotCVaule2 = np.array([24.022, 48.0439, 6.97412])
-    e_count += arrayEqualCheck(ajtot2, adjtotCVaule2, 'jPerturb')
-
-    ajtot3 = orbitalMotion.jPerturb(rvec, num, 'CELESTIAL_EARTH') # CASE EARTH
-    adjtotCVaule3 = np.array([-4.09853E9, -8.19707E9, -6.85662E9])
-    e_count += arrayEqualCheck(ajtot3, adjtotCVaule3, 'jPerturb')
-
-    ajtot4 = orbitalMotion.jPerturb(rvec, num, 'CELESTIAL_MOON') # CASE MOON
-    adjtotCVaule4 = np.array([1.35863, 2.71727, 0.394442])
-    e_count += arrayEqualCheck(ajtot4, adjtotCVaule4, 'jPerturb')
-
-    ajtot5 = orbitalMotion.jPerturb(rvec, num, 'CELESTIAL_MARS') # CASE MARS
-    adjtotCVaule5 = np.array([438.607, 877.214, 127.338])
-    e_count += arrayEqualCheck(ajtot5, adjtotCVaule5, 'jPerturb')
-
-    ajtot6 = orbitalMotion.jPerturb(rvec, num, 'CELESTIAL_JUPITER') # CASE JUPITER
-    adjtotCVaule6 = np.array([4.32235E9, 8.6447E9, 1.25488E9])
-    e_count += arrayEqualCheck(ajtot6, adjtotCVaule6, 'jPerturb')
-
-    ajtot7 = orbitalMotion.jPerturb(rvec, num, 'CELESTIAL_URANUS') # CASE URANUS
-    adjtotCVaule7 = np.array([5.73199E6, 1.1464E7, 1.66413E6])
-    e_count += arrayEqualCheck(ajtot7, adjtotCVaule7, 'jPerturb')
-
-    ajtot8 = orbitalMotion.jPerturb(rvec, num, 'CELESTIAL_NEPTUNE') # CASE NEPTUNE
-    adjtotCVaule8 = np.array([6.46744E6, 1.29349E7, 1.87764E6])
-    e_count += arrayEqualCheck(ajtot8, adjtotCVaule8, 'jPerturb')
+    # Zonal accelerations [km/s^2] from the gradient of the harmonic potential.
+    rvec = np.array([10, 20, 30])  # [km]
+    references = {
+        "MERCURY": [3.563528714, 7.127057428, 1.034572852],
+        "VENUS": [24.02195692, 48.04391385, 6.974116526],
+        "EARTH": [-4.098533225e9, -8.197066449e9, -6.856619878e9],
+        "MOON": [1.358633751, 2.717267501, 0.394442057],
+        "MARS": [438.6075860, 877.2151720, 127.3376863],
+        "JUPITER": [4.321452876e9, 8.642905753e9, 1.254615351e9],
+        "SATURN": [1.016972840e9, 2.033945680e9, 2.952501793e8],
+        "URANUS": [5.731385442e6, 1.146277088e7, 1.663950612e6],
+        "NEPTUNE": [6.466088394e6, 1.293217679e7, 1.877251469e6],
+    }
+    for planet, expected in references.items():
+        acceleration = orbitalMotion.jPerturb(rvec, 6, "CELESTIAL_" + planet)
+        np.testing.assert_allclose(acceleration, expected, rtol=1e-9, atol=0.0, err_msg=planet)
 
     # Function solarRad
     A = 3

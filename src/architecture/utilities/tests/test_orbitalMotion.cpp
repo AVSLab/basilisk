@@ -468,7 +468,7 @@ TEST(OrbitalMotion, jPerturb_order_6)
     int order = 6;
 
     // Reference from an 80-digit Decimal derivative of the Legendre zonal potential.
-    v3Set(-7.307623715798662e-6, -1.178648986419139e-7, -1.1381693580051563e-5, check); // [km/s^2]
+    v3Set(-7.307623706760807e-06, -1.1786489849614205e-07, -1.1381693565975017e-05, check); // [km/s^2]
     jPerturb(r, order, ans);
     EXPECT_VECTOR3_NEAR_REL(ans, check, 2e-14);
 }
@@ -602,7 +602,7 @@ TEST(OrbitalMotion, elem2rv1DEccentric)
     elements.rApoap = elements.a * (1. + elements.e);
     elem2rv(MU_EARTH, &elements, r, v);
     v3Set(-148.596902253492, -457.100381534593, 352.773096481799, r2);
-    v3Set(-8.93065944520745, -27.4716886950712, 21.2016289595043, v3_2);
+    v3Set(-8.930659439684861, -27.47168867808311, 21.201628946393523, v3_2); // [km/s]
     EXPECT_VECTOR3_NEAR_REL(r, r2, orbitalElementsAccuracy);
     EXPECT_VECTOR3_NEAR_REL(v, v3_2, orbitalElementsAccuracy);
 }
@@ -837,7 +837,7 @@ TEST(OrbitalMotion, elem2rv1DHyperbolic)
     elements.rApoap = elements.a * (1. + elements.e);
     elem2rv(MU_EARTH, &elements, r, v);
     v3Set(-152.641873349816, -469.543156608544, 362.375968124408, r2);
-    v3Set(-9.17378720883851, -28.2195763820421, 21.7788208976681, v3_2);
+    v3Set(-9.173787203165574, -28.21957636459153, 21.778820884200396, v3_2); // [km/s]
     EXPECT_VECTOR3_NEAR_REL(r, r2, orbitalElementsAccuracy);
     EXPECT_VECTOR3_NEAR_REL(v, v3_2, orbitalElementsAccuracy);
 }
@@ -864,7 +864,7 @@ class TwoDimensionHyperbolic : public ::testing::Test
         elements.rApoap = elements.a * (1. + elements.e);
 
         v3Set(319.013136281857, -2796.71958333493, 1404.6919948109, r2);
-        v3Set(15.3433051336115, -5.87012423567412, -6.05659420479213, v3_2);
+        v3Set(15.343305124123425, -5.870124232044121, -6.056594201046821, v3_2); // [km/s]
     }
 };
 
@@ -909,7 +909,7 @@ class TwoDimensionParabolic : public ::testing::Test
         elements.omega = 113.0 * D2R;
         elements.f = 123.0 * D2R;
         v3Set(27862.6148209797, 795.70270010667, -17554.0435142669, r2);
-        v3Set(3.06499561197954, 2.21344887266898, -3.14760065404514, v3_2);
+        v3Set(3.0649956100841917, 2.2134488713002156, -3.14760065209871, v3_2); // [km/s]
     }
 };
 
@@ -957,7 +957,7 @@ class TwoDimensionElliptical : public ::testing::Test
         elements.rApoap = elements.a * (1. + elements.e);
 
         v3Set(6538.3506963942027, 186.7227227879431, -4119.3008399778619, r2);
-        v3Set(1.4414106130924005, 5.588901415902356, -4.0828931566657038, v3_2);
+        v3Set(1.4414106122010533, 5.588901412446261, -4.082893154140902, v3_2); // [km/s]
     }
 };
 
@@ -1000,7 +1000,7 @@ class NonCircularEquitorial : public ::testing::Test
         elements.omega = 113.0 * D2R;
         elements.f = 123.0 * D2R;
         v3Set(7634.8714161163643, 1209.2448361913848, -0, r2);
-        v3Set(2.5282399359829868, 6.6023861555546057, -0, v3_2);
+        v3Set(2.52823993441956, 6.602386151471787, -0.0, v3_2); // [km/s]
     }
 };
 
@@ -1044,7 +1044,7 @@ class NonCircularNearEquitorial : public ::testing::Test
         elements.omega = 113.0 * D2R;
         elements.f = 123.0 * D2R;
         v3Set(7634.87141611636, 1209.24483619139, -3.20424723337984e-09, r2);
-        v3Set(2.52823993598298, 6.60238615555461, -3.17592708317508e-12, v3_2);
+        v3Set(2.5282399344195534, 6.602386151471791, -3.1759270812111333e-12, v3_2); // [km/s]
     }
 };
 
@@ -1086,8 +1086,8 @@ class NonCircularNearEquatorial180Degree : public ::testing::Test
         elements.Omega = 133.0 * D2R;
         elements.omega = 113.0 * D2R;
         elements.f = 123.0 * D2R;
-        v3Set(-1738.8808840249571, -7531.920597407997, -3.2053169070484574e-9, r2);   // [km]
-        v3Set(-6.762664177427689, -2.061522094059298, -3.1769873027295912e-12, v3_2); // [km/s]
+        v3Set(-1738.8808840249571, -7531.920597407997, -3.2053169070484574e-9, r2);  // [km]
+        v3Set(-6.762664173245756, -2.061522092784483, -3.176987300764989e-12, v3_2); // [km/s]
     }
 };
 
@@ -1129,7 +1129,7 @@ class CircularInclined : public ::testing::Test
         elements.omega = 113.0 * D2R;
         elements.f = 123.0 * D2R;
         v3Set(6343.7735859429586, 181.16597468085499, -3996.7130970223939, r2);
-        v3Set(-1.8379619466304487, 6.5499717954886121, -2.6203988553352131, v3_2);
+        v3Set(-1.83796194549388, 6.549971791438206, -2.620398853714797, v3_2); // [km/s]
     }
 };
 
@@ -1171,7 +1171,7 @@ class CircularEquitorial : public ::testing::Test
         elements.omega = 113.0 * D2R;
         elements.f = 123.0 * D2R;
         v3Set(7407.6625544635335, 1173.2584878017262, 0, r2);
-        v3Set(-1.1404354122910105, 7.2004258117414572, 0, v3_2);
+        v3Set(-1.140435411585782, 7.200425807288819, 0.0, v3_2); // [km/s]
     }
 };
 
@@ -1214,7 +1214,7 @@ class CircularEquitorialRetrograde : public ::testing::Test
         elements.omega = 113.0 * D2R;
         elements.f = 123.0 * D2R;
         v3Set(-1687.13290757899, -7307.77548588926, 0.0, r2);
-        v3Set(-7.10333318346184, 1.63993368302803, 0.0, v3_2);
+        v3Set(-7.103333179069243, 1.639933682013919, 0.0, v3_2); // [km/s]
     }
 };
 
@@ -1268,8 +1268,8 @@ TEST(OrbitalMotion, meanOscEquatorial)
     // Eccentricity and mean anomaly are recovered from (e+delta(e), e*delta(M)).
     const double expectedR[2][3] = { { 4499.29591560223, 5668.780075354534, 0.0 },
                                      { 4488.379149241521, 5657.109363440752, 0.0 } }; // [km]
-    const double expectedV[2][3] = { { -5.95060904021076, 4.990491490623828, 0.0 },
-                                     { -5.964772307018929, 5.000251072733523, 0.0 } }; // [km/s]
+    const double expectedV[2][3] = { { -5.950609036530991, 4.990491487537781, 0.0 },
+                                     { -5.964772303330401, 5.000251069641441, 0.0 } }; // [km/s]
     for (int direction : { -1, 1 }) {
         const int index = (direction + 1) / 2;
         for (bool retrograde : { false, true }) {

@@ -144,14 +144,14 @@ def meanOEFeedbackTestFunction(show_plots, useClassicElem, accuracy):
 
     # Gauss-equation force references include the Eq. (F.11) longitude correction (issue #1728).
     if useClassicElem:
-        trueVector = [[-849.546123379227,
-                       1849.776420721693,
-                       136.08637181261676]]  # [N]
+        trueVector = [[-849.5461239045738,
+                       1849.7764218655677,
+                       136.08637189677057]]  # [N]
     else:
         # The equinoctial reference also includes the radial feedback correction (issue #1772).
-        trueVector = [[-2585.4193402487354,
-                       1788.0604326505622,
-                       52.54803075824636]]  # [N]
+        trueVector = [[-2585.4193418475206,
+                       1788.0604337562727,
+                       52.548030790741294]]  # [N]
 
     # compare the meanOEFeedback results to the truth values
     for i in range(0, len(trueVector)):
