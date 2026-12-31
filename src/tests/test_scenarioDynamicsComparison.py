@@ -1048,6 +1048,29 @@ def test_variable_mass_deep_space_numerical_agreement():
         assert rigid["totalMassErrorMax"] < 1.0e-8  # [kg]
 
 
+@pytest.mark.parametrize("with_panels", [False, True])
+def test_orbit_multibody_default_earth_mu(with_panels):
+    """Check a full orbit with the current Earth GM independently of the historical benchmark."""
+    module = importlib.import_module("scenarioCompareOrbitMultibody")
+    mu = module.simIncludeGravBody.gravBodyFactory().createEarth().mu  # [m^3/s^2]
+    _, _, elements = module.initialOrbitState(mu)
+    period = 2.0 * np.pi * np.sqrt(elements.a**3 / mu)  # [s]
+    step = 0.1  # [s]
+    interval = 60.0  # [s]
+    state, _, _ = module.runBSM(with_panels, mu, step, period, interval)
+    times = np.asarray(state.times()) * macros.NANO2SEC  # [s]
+    assert times[-1] >= period - interval
+    truth = module.keplerTruth(mu, elements, times)  # [m]
+    # Allow for integration roundoff over about 58,000 steps. Using the
+    # historical GM in one path would cause a centimeter-scale discrepancy.
+    tolerance = 1.0e-5  # [m]
+    assert np.max(np.linalg.norm(state.r_CN_N - truth, axis=1)) < tolerance
+    if module.couldImportMujoco:
+        _, center, _, _ = module.runMujoco(with_panels, mu, step, period, interval)
+        np.testing.assert_array_equal(center.times(), state.times())
+        assert np.max(np.linalg.norm(center.r_CN_N - truth, axis=1)) < tolerance
+
+
 @pytest.mark.skipif(
     not importlib.import_module("scenarioCompareOrbitMultibody").couldImportMujoco,
     reason="Basilisk was built without MuJoCo",
