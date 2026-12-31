@@ -43,7 +43,8 @@ measurements. The magnetic models measurements are shown as vector components wi
 The :ref:`Spacecraft` module provides the orbit. As in :ref:`scenarioTAM`,
 each magnetometer can have its own saturation limits and sensor Z-axis bias.
 This example compares Earth's fixed IGRF-14 dipole at epoch 2025.0 with
-WMM2025 starting on 27 June 2025 at 10:23 UTC.
+WMM2025 starting on 27 June 2025 at 10:23 UTC. Vizard uses the same epoch
+as WMM2025.
 
 In the elliptical case, a second dipole acts below 1.3 Earth radii. It has
 the same axis and reference radius as the first dipole and half its strength.
@@ -355,10 +356,14 @@ def run(show_plots, orbitCase, useBias1, useBias2, useBounds1, useBounds2):
         scSim.AddModelToTask(simTaskName, tam3Log)
         TAM3.magInMsg.subscribeTo(magModule2.envOutMsgs[0])
 
-    # if this scenario is to interface with the BSK Viz, uncomment the following line
-    vizSupport.enableUnityVisualization(scSim, simTaskName, scObject
-                                        # , saveFile=fileName
-                                        )
+    if vizSupport.vizFound:
+        viz = vizSupport.enableUnityVisualization(
+            scSim,
+            simTaskName,
+            scObject,
+            # saveFile=fileName,
+        )
+        viz.epochInMsg.subscribeTo(epochMsg)
 
     scSim.InitializeSimulation()
 
