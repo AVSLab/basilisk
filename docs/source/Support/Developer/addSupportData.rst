@@ -136,13 +136,18 @@ This is useful for:
 
 When ``BSK_SUPPORT_DATA_CACHE`` is set, the ``LOCAL_SUPPORT`` shortcut
 (files already present in a cloned repo's ``supportData/`` directory) still
-takes priority for any file that exists there.
+takes priority. Both ``get_path()`` and ``bskLargeData`` check the local
+``gm_de440.tpc`` and the five compact planet-center SPKs against their
+registered SHA-256 digests. On a mismatch Basilisk warns and uses the
+verified cache or downloads a fresh copy, leaving the local file untouched.
+Pass a custom file path in ``spiceKernelFileNames`` to select it explicitly.
 
 ----------------------------------------------------------------------
 External Data Sources
 ----------------------------------------------------------------------
 
-Some kernel files are **not in the Git repo** and **should not be hashed**:
+Most external kernel files can change upstream and have no fixed hash.
+The downloader registers them by URL.
 
 .. code-block:: python
 
@@ -158,7 +163,11 @@ These entries automatically override registry hashes:
     for key in EXTERNAL_KERNEL_URLS:
         REGISTRY[key] = None
 
-This allows NAIF to update files. For ``.bsp`` downloads, the downloader
+An exception is ``gm_de440.tpc``. Its SHA-256 digest pins the version used
+for the constants in ``astroConstants.h``. Mirror the unchanged file at
+``backup/supportData/EphemerisData/gm_de440.tpc``.
+
+For ``.bsp`` downloads, the downloader
 checks the SPK signature and record size before Pooch caches the file.
 An invalid response follows the same retry and backup path as a transfer
 failure. These checks cannot identify a different valid SPK.

@@ -704,7 +704,7 @@ void SpiceInterface::Reset(uint64_t CurrenSimNanos)
         auto paths = this->kernelPaths;
         if (!hasExplicitKernels) {
             const std::filesystem::path directory(this->SPICEDataPath);
-            for (const auto* name : { "naif0012.tls", "pck00010.tpc", "de-403-masses.tpc", "de442.bsp" }) {
+            for (const auto* name : { "naif0012.tls", "pck00010.tpc", "gm_de440.tpc", "de442.bsp" }) {
                 paths.push_back((directory / name).string());
             }
         }

@@ -34,7 +34,7 @@ from Basilisk.fswAlgorithms import chebyPosEphem
 from Basilisk.topLevelModules import pyswice
 from Basilisk.utilities.pyswice_spk_utilities import spkRead
 from Basilisk.utilities.supportDataTools.dataFetcher import get_path, DataFile
-from Basilisk.utilities.supportDataTools.spiceKernels import DEFAULT_PLANETARY_KERNEL
+from Basilisk.utilities.supportDataTools.spiceKernels import DEFAULT_GM_KERNEL, DEFAULT_PLANETARY_KERNEL
 
 import matplotlib.pyplot as plt
 from Basilisk.architecture import messaging
@@ -190,12 +190,12 @@ def earthOrbitFit(show_plots):
 
     planetary_path = get_path(DEFAULT_PLANETARY_KERNEL)
     naif0012_path = get_path(DataFile.EphemerisData.naif0012)
-    de403masses_path = get_path(DataFile.EphemerisData.de_403_masses)
+    gm_path = get_path(DEFAULT_GM_KERNEL)
     pck00010_path = get_path(DataFile.EphemerisData.pck00010)
     hst_edited_path = get_path(DataFile.EphemerisData.hst_edited)
     pyswice.furnsh_c(str(planetary_path))
     pyswice.furnsh_c(str(naif0012_path))
-    pyswice.furnsh_c(str(de403masses_path))
+    pyswice.furnsh_c(str(gm_path))
     pyswice.furnsh_c(str(pck00010_path))
     pyswice.furnsh_c(str(hst_edited_path))
 

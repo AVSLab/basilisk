@@ -58,7 +58,7 @@ OTHERS = ["mars barycenter", "sun"]
 
 
 def _newSpice():
-    # Let the module auto-configure its default kernels (naif0012/pck00010/de-403-masses/de442),
+    # Let the module auto-configure its default kernels (naif0012/pck00010/gm_de440/de442),
     # fetched on demand by the data fetcher -- the same path the other unit tests rely on.
     s = spiceInterface.SpiceInterface()
     s.addPlanetNames(spiceInterface.StringVector(PLANETS))
