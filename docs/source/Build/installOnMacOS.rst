@@ -47,6 +47,8 @@ In order to run Basilisk on macOS, the following software is necessary:
 
      $ brew install doxygen graphviz
 
+   See :ref:`createHtmlDocumentation` for the build options and Python dependencies.
+
 Optional Rust Toolchain
 -----------------------
 

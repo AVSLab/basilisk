@@ -1,3 +1,4 @@
 - Updated module I/O diagrams in the HTML documentation with individual message ports, optional message labels, and light and dark color schemes.
 - Module I/O diagrams now show documented base classes above the module. Select a class to open its documentation in a new tab, or expand a scaled diagram to read the labels at full size.
 - Incremental HTML builds now remove obsolete module I/O diagrams while preserving images shared by multiple pages.
+- Updated local documentation setup and testing instructions and added the missing dynamics-comparison figure generation step to the release guide.

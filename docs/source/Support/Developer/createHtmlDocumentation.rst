@@ -4,67 +4,125 @@
 Creating the HTML Basilisk Documentation using Sphinx/Doxygen
 =============================================================
 
-Documentation Description
--------------------------
-The `Sphinx <https://pypi.org/project/Sphinx/>`__ and `Doxygen <http://doxygen.nl>`__ software packages provide an elegant method to both include code explanations, definitions and module documentation, but also to create a full HTML based documentation folder for a software project. An online copy of this HTML documentation is hosted at `AVS Basilisk web site <http://hanspeterschaub.info/bskMain.html>`__ with the `Documentation <http://hanspeterschaub.info/bskHtml/index.html>`__ page.
+Sphinx combines the guides, examples and API references into a local HTML site.
+You can also browse the `stable documentation <https://avslab.github.io/basilisk/>`__
+or the `development documentation <https://avslab.github.io/basilisk/develop/>`__.
 
- .. image:: /_images/static/bskHTML.png
- 	:align: center
+.. image:: /_images/static/bskHTML.png
+   :align: center
 
 Tool Requirements
 -----------------
-You need to have command line versions of Doxygen and Graphviz installed on
-your system. The Doxygen `download page <https://www.doxygen.nl/download.html>`__
-contains a range of pre-compiled binaries for many different platforms.
-Graphviz provides the ``dot`` executable used by Sphinx to render module I/O
-diagrams.
+Install Doxygen for C/C++ API documentation and Graphviz for the extension
+architecture overview and the Graphviz example in :ref:`bskPrinciples-5a`.
+The HTML ``bsk-module-io`` directive and the scenario message flow diagrams
+use built-in SVG renderers. LaTeX and Texinfo builds use Graphviz for module diagrams.
 
-On macOS the `Homebrew <https://brew.sh>`__ tool is also a very
-convenient method to install these tools by typing in the terminal::
+On macOS, use `Homebrew <https://brew.sh>`__.
+
+.. code-block:: bash
 
    brew install doxygen graphviz
 
-On Ubuntu or Debian Linux systems these tools can be installed with::
+On Ubuntu or Debian, install the command-line tools and Make.
 
-   sudo apt install doxygen graphviz
+.. code-block:: bash
 
-If you are using a conda environment, Graphviz can also be installed with::
+   sudo apt install doxygen graphviz make
+
+On Windows, install `Doxygen <https://www.doxygen.nl/download.html>`__ and
+`Graphviz <https://graphviz.org/download/>`__ and add their executable
+directories to ``PATH``. The repository includes a Windows build script.
+
+In a conda environment, you can also install Graphviz from conda-forge.
+
+.. code-block:: console
 
    conda install conda-forge::graphviz
 
-You can verify that Graphviz is available with::
+Check that both tools are available in the terminal you will use for the build.
 
+.. code-block:: console
+
+   doxygen --version
    dot -V
 
-To install the required python packages run the command::
+Preparing a Basilisk Checkout
+-----------------------------
+Follow the platform setup for :ref:`installMacOS`, :ref:`installLinux` or
+:ref:`installWindows` to install the development tools and activate a virtual
+environment. Sphinx imports Basilisk, and the plot generation step runs tests
+with the example dependencies. For a new checkout, run these commands from
+the repository root.
 
-    pip install -r requirements_doc.txt
+.. code-block:: console
+
+    python -m pip install -r requirements.txt -r requirements_dev.txt -r requirements_doc.txt
+    python conanfile.py --opNav True --mujoco True
+    python -m pip install --no-build-isolation -e ".[examples]"
+    bskLargeData
+
+MuJoCo is required for the dynamics-comparison figures. The documentation
+CI build also enables optical navigation and adds ``--rustModules True`` for
+the generated Rust APIs. See :ref:`configureBuild` for build options.
+
+If you already have an editable build with the example dependencies and
+support data, install the documentation packages with
+``python -m pip install -r requirements_doc.txt``. Rebuild Basilisk if the
+required features are missing. You only need to register the editable
+installation once per virtual environment.
 
 Making the HTML Documentation Folder
 ------------------------------------
-First generate the test plots::
+Generate the plots from the repository root before the first full build and
+whenever their inputs change. To match CI, set ``MPLBACKEND`` to ``Agg``
+with ``export MPLBACKEND=Agg`` on macOS or Linux, or
+``$env:MPLBACKEND = "Agg"`` in PowerShell.
+
+.. code-block:: console
 
     cd src
-
-    pytest -n auto
-
-Return to the repository root and generate the reduced dynamics-comparison
-figures used by their documentation pages. This step requires a Basilisk build
-configured with ``--mujoco True``::
-
+    python -m pytest -n auto -m "not ciSkip" -rs --dist=loadscope
     cd ..
-
     python examples/dynamicsComparison/runAllComparisons.py --documentation-figures
 
-Next, in a terminal window switch to the ``docs`` folder::
+The test selection excludes live Vizard and documentation integration tests.
+The comparison runner uses the reduced CI settings and saves the figures
+in ``docs/source/_images/Scenarios``. Running the tests alone leaves these
+images missing on a fresh checkout.
+
+Build the site from the ``docs`` directory on macOS or Linux.
+
+.. code-block:: console
 
     cd docs
-
-Finally, type the following command to build the HTML documentation::
-
     make html
 
-The final HTML documentation folder is stored in ``docs/build/html``.
+On Windows, use the batch file from PowerShell or Command Prompt.
+
+.. code-block:: console
+
+    cd docs
+    .\make.bat html
+
+Open ``docs/build/html/index.html`` in a browser. On macOS, ``make view``
+opens this file from the ``docs`` directory.
+
+An incremental HTML build refreshes the embedded message diagrams when the
+Sphinx extension or the renderer's shared styles change. It also updates links
+when module guides or payload definitions are added, moved or removed.
+Each HTML output tracks its own links, even when ``make html``, ``make dirhtml``
+and ``make text`` share the same Sphinx cache.
+If the layout, port metadata or simulation changes, rerun the affected scenario
+or tutorial tests first to regenerate the source SVGs. The HTML build does not
+run simulations.
+
+For a strict build that fails on warnings, run ``make html SPHINXOPTS="-W"``
+or set the ``SPHINXOPTS`` environment variable to ``-W`` before running
+``.\make.bat html`` on Windows.
+
+Incremental Builds and Caching
+------------------------------
 
 After the first build, later ``make html`` invocations preserve generated API
 source files whose contents have not changed. This allows Sphinx to reuse its
@@ -115,41 +173,69 @@ these commands can also trigger regeneration. If publishing
 updated XML is interrupted, the next build regenerates that project's cache,
 even if the source changes have been reverted.
 
-Documentation integration tests require Doxygen, Sphinx, and Breathe. Parallel
-read tests require a POSIX system; the alternate-build cleanup test also requires
-POSIX ``make``.
-After installing the documentation requirements, run these tests from the
-repository root with::
+Testing the Documentation Tools
+--------------------------------
+From the repository root, run the module diagram tests to check SVG layout,
+language labels, file integrity, incremental builds and message tables.
 
-    pytest src/tests/test_doxygen_cache.py -m docsIntegration
+.. code-block:: console
 
-These tests also carry ``ciSkip`` so normal platform CI does not require the
-documentation tools. The docs job explicitly selects ``docsIntegration`` and
-rejects skipped tests. Dependency-free cache and synchronization tests remain
-in the normal platform test suite.
+    python -m pytest src/tests/test_bsk_module_io.py
 
+The documentation CI job runs the following integration tests separately
+from plot generation. These tests carry both the ``docsIntegration`` and
+``ciSkip`` markers. The full suite requires Doxygen, Sphinx, Breathe and Graphviz.
+It checks the Graphviz export from the downloaded Tutorial 5a script. The
+regular test suite checks that the same script runs without Graphviz.
+Parallel read tests require a POSIX system, and the alternate-build cleanup
+test requires POSIX Make.
+
+.. code-block:: bash
+
+    python -m pytest -m docsIntegration -rs \
+        src/tests/test_doxygen_cache.py \
+        src/tests/test_documentation_search.py \
+        src/tests/test_generated_documentation_sync.py \
+        src/tests/test_bsk_module_io.py \
+        src/tests/test_bskPrinciples.py \
+        src/tests/test_module_catalog.py \
+        src/tests/test_scenario_documentation_navigation.py \
+        src/tests/test_documentation_snippets.py
+
+To reject skipped tests as CI does, install ``pytest-error-for-skips`` and
+add ``--error-for-skips`` to the command. The separate search ranking tests
+require ``node`` on ``PATH``. CI uses Node.js 24. Run these tests from the
+repository root with ``python -m pytest docs/tests/test_search_scorer.py``.
+
+After building the HTML site, CI runs headless Chrome tests of message navigation,
+highlighting, keyboard focus and printing in the :ref:`scenario_FeedbackRW` diagram.
+They also check expansion and zoom on the :ref:`magneticFieldWMM` module I/O diagram.
+To run them locally, use ``python -m pytest docs/tests/test_message_flow.py`` from
+the repository root. The tests use a temporary profile and look for Chrome
+or Chromium on ``PATH`` or in the standard Google Chrome application folder on
+macOS. A missing browser or diagram page skips the affected tests locally and fails CI.
+
+Optional Runtime Tables
+-----------------------
 The dynamics-engine comparison runtime tables are optional local benchmarks
 and are not generated by ``make html``. To measure them with a clean,
-MuJoCo-enabled Release build, run::
+MuJoCo-enabled Release build, run this command from ``docs``.
+
+.. code-block:: console
 
     make comparison-runtime-tables
 
-On Windows, run ``make.bat comparison-runtime-tables`` instead.
+On Windows, run ``.\make.bat comparison-runtime-tables`` instead.
 The command writes CSV tables under
 ``examples/dynamicsComparison/results``. Absolute times depend on the host and
 should not be treated as documentation-build results.
 
-To open the HTML index file and view the documentation in the browser use::
-
-    make view
-
-To clean out the sphinx generated documents and folder use::
-
-    make clean
-
-On Windows, use ``make.bat clean`` instead. Both commands remove the generated
-HTML, Sphinx environment, Doxygen XML cache, generated API source trees, and
-``breathe.data``. The next documentation build is a fully clean build.
+Cleaning the Build
+------------------
+From ``docs``, run ``make clean`` on macOS or Linux, or ``.\make.bat clean``
+on Windows. Both commands remove the generated HTML, Sphinx environment,
+Doxygen XML cache, generated API source trees and ``breathe.data``.
+They preserve the scenario figures in ``docs/source/_images/Scenarios``.
 
 If you override ``BUILDDIR`` with the Makefile, use the same value when cleaning::
 
@@ -163,14 +249,13 @@ Including Generated Rust Module APIs
 ------------------------------------
 
 Rust module pages can include the C-compatible configuration interface
-generated from their Rust source. Configure and build Basilisk with Rust
-module support before running Sphinx:
+generated from their Rust source. After installing the :ref:`Rust toolchain <rustModules>`,
+add ``--rustModules True`` to the Basilisk build command at the repository root.
+The documentation CI configuration enables all three features.
 
 .. code-block:: console
 
-    python conanfile.py --rustModules True
-    cd docs
-    make html
+    python conanfile.py --opNav True --mujoco True --rustModules True
 
 Sphinx looks for the generated headers in ``dist3/rust/include`` and sends
 each available module header through the existing Doxygen/Breathe pipeline.
@@ -184,16 +269,23 @@ running Sphinx.
 
 Rendering a Single Documentation Page
 -------------------------------------
-To quickly preview one documentation page while editing it, run ``make`` with
-the page path from the ``docs`` folder. For example, to render the current
-known-issues series page use::
+On macOS or Linux, run ``make`` with the page path from the ``docs`` folder.
+This command previews the current known-issues series.
 
-    make source/Support/bskKnownIssues/2.13.rst
+.. code-block:: console
 
-This builds only the requested source page into ``docs/build/html`` and avoids
-regenerating the auto-created module documentation source files. This mode is
-intended for local editing previews; cross-page links and navigation can be
-incomplete because Sphinx does not read the full documentation tree.
+    make source/Support/bskKnownIssues/2.14.rst
+
+On Windows, invoke Sphinx directly from ``docs``.
+
+.. code-block:: console
+
+    python -m sphinx -b html source build/html source/Support/bskKnownIssues/2.14.rst
+
+This builds only the requested page in ``docs/build/html`` and skips module
+source generation. Sphinx can warn about undefined labels because it does
+not read the pages that define them. Leave ``-W`` off for single-page previews
+and use a strict full-site build to check links and navigation.
 
 Release-note and known-issue snippets are compiled automatically before Sphinx
 reads pages, including in single-page mode and direct Sphinx invocations.
