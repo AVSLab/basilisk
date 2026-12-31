@@ -130,6 +130,45 @@ def test_signed_dipole_conversion(polarity):
     )
 
 
+@pytest.mark.parametrize("bothLimits", [False, True], ids=["single", "both"])
+@pytest.mark.parametrize("boundary, offset, active", [
+    # Offset from the specified boundary [m]. Both endpoints are excluded.
+    ("min", -1.0, False),
+    ("min",  0.0, False),
+    ("min",  1.0, True),
+    ("max", -1.0, True),
+    ("max",  0.0, False),
+    ("max",  1.0, False),
+])
+def test_reach_boundaries(boundary, offset, active, bothLimits):
+    """Check the field at each reach limit and one meter to either side."""
+    model = magneticFieldCenteredDipole.MagneticFieldCenteredDipole()
+    simSetPlanetEnvironment.centeredDipoleMagField(model, "earth")
+    if bothLimits or boundary == "min":
+        model.envMinReach = _MIN_REACH
+    if bothLimits or boundary == "max":
+        model.envMaxReach = _MAX_REACH
+
+    # Use the positive X axis so a rotation cannot round a boundary point off the limit.
+    radius = (_MIN_REACH if boundary == "min" else _MAX_REACH) + offset  # [m]
+    state = messaging.SCStatesMsgPayload()
+    state.r_BN_N = [radius, 0.0, 0.0]  # [m]
+    stateMsg = messaging.SCStatesMsg().write(state)
+    model.addSpacecraftToModel(stateMsg)
+    output = model.envOutMsgs[0].addSubscriber()
+    model.Reset(0)
+    model.UpdateState(0)
+
+    assert output.isWritten()
+    field_N = output().magField_N
+    if active:
+        g10, g11, h11 = np.array(_EARTH_COEFFICIENTS) * 1e-9  # [T]
+        expected_N = (_EARTH_RADIUS / radius)**3 * np.array([2.0 * g11, -h11, -g10])  # [T]
+        np.testing.assert_allclose(field_N, expected_N, rtol=0.0, atol=1e-15)  # [T]
+    else:
+        np.testing.assert_array_equal(field_N, np.zeros(3))
+
+
 def run(show_plots, useDefault, useMinReach, useMaxReach, usePlanetEphemeris):
     """Run the two-spacecraft case and record its result for the technical memorandum."""
     unitTaskName = "unitTask"
