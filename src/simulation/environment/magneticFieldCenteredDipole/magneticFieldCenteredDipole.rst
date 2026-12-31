@@ -22,11 +22,9 @@ For example, to configure the Uranus field, use
     simSetPlanetEnvironment.centeredDipoleMagField(field, "uranus")
 
 Each model uses the planet's default SPICE ``IAU_<PLANET>`` frame in
-``pck00010.tpc``. The Cartesian dipole components in that frame are
-``(g11, h11, g10)``. A positive ``g10`` gives an outward radial field at the
-positive Z pole. The field scales with the cube of the reference radius
-divided by the distance from the planet's center. Keep the magnetic model's
-reference radius even if the gravity model uses a different radius.
+``pck00010.tpc``. A positive ``g10`` gives an outward radial field at the
+positive Z pole. Keep the magnetic reference radius even if the gravity
+model uses a different radius.
 
 .. list-table:: Centered dipole parameters in the IAU frames (rounded for display)
    :header-rows: 1
@@ -81,8 +79,35 @@ in ``IAU_URANUS`` and its Z axis opposite the IAU Z axis. The Neptune
 Longitude System (NLS) has its X axis at 12.0140 degrees east in
 ``IAU_NEPTUNE`` and shares the IAU Z axis.
 
-Model assumptions and limitations
----------------------------------
+Field equations
+---------------
+
+Let :math:`C_{PN}` be the ``J20002Pfix`` rotation from inertial axes
+:math:`N` to planet-fixed axes :math:`P`. The spacecraft and planet
+positions must use the same inertial origin, axes and epoch. The module
+subtracts ``PositionVector`` from ``r_BN_N`` before applying the rotation.
+
+.. math::
+
+   \mathbf r_P = C_{PN}(\mathbf r_{B/N} - \mathbf r_{P/N}), \qquad
+   r = \lVert\mathbf r_P\rVert, \qquad
+   \hat{\mathbf r}_P = \mathbf r_P/r .
+
+With magnetic reference radius :math:`R` and planet-fixed coefficients
+:math:`\mathbf g_P = (g_{11}, h_{11}, g_{10})^T` in tesla, the field at
+:math:`r > 0` and its inertial output are
+
+.. math::
+
+   \mathbf B_P = \left(\frac{R}{r}\right)^3
+   \left[3\hat{\mathbf r}_P(\hat{\mathbf r}_P\cdot\mathbf g_P) - \mathbf g_P\right],
+   \qquad \mathbf B_N = C_{PN}^{T}\mathbf B_P .
+
+At fixed latitude and longitude, doubling the distance from the planet's
+center reduces the field magnitude to one eighth of its original value.
+
+Planet state and model limitations
+----------------------------------
 
 The dipole stays fixed in the planet frame. It omits secular variation,
 offsets, higher spherical harmonics and external fields. Higher harmonics
@@ -93,6 +118,14 @@ For a rotating planet, connect ``planetPosInMsg`` to a planet state whose
 different body-fixed frame, rotate the dipole vector into that frame before
 assigning the coefficients. With no planet state message, the planet stays
 at the inertial origin and the axes remain aligned with the inertial axes.
+
+For planet-relative spacecraft positions, the planet message must have
+zero position. For example, set ``spice.zeroBase = "earth"`` before
+initialization for Earth-relative states. If spacecraft positions are
+relative to the solar system barycenter, supply the planet position relative
+to that same barycenter. Mixing origins can make a near-planet field appear
+negligible. Connect every dipole modeling the same planet to the same
+state, as shown in :ref:`scenarioMagneticFieldCenteredDipole`.
 
 Message Connection Descriptions
 -------------------------------

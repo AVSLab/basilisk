@@ -82,6 +82,10 @@ _MODEL_TO_IAU = {
 }
 
 
+@pytest.mark.parametrize("planetPosition", [
+    [0.0, 0.0, 0.0],
+    [1.2e11, -8.0e10, 3.0e10],  # [m] common translation of planet and spacecraft
+], ids=["planet-centered", "translated"])
 @pytest.mark.parametrize("planet, radius, coefficients", [
     # Magnetic reference radius [m] and published (g10, g11, h11) [nT].
     ("mercury", 2440000.0, [-190.0, 0.0, 0.0]),              # MESSENGER
@@ -91,8 +95,8 @@ _MODEL_TO_IAU = {
     ("uranus", 25600000.0, [11893.0, 11579.0, -15684.0]),    # Q3 in ULS
     ("neptune", 24765000.0, [9732.0, 3220.0, -9889.0]),      # O8 in NLS
 ])
-def test_planet_dipole_coefficients(planet, radius, coefficients):
-    """Check the IAU coefficients and the field along the published model's X axis."""
+def test_planet_dipole_coefficients(planet, radius, coefficients, planetPosition):
+    """Check the IAU coefficients and the same field at twice the radius for both origins."""
     model = magneticFieldCenteredDipole.MagneticFieldCenteredDipole()
     simSetPlanetEnvironment.centeredDipoleMagField(model, planet)
     assert model.planetRadius == radius
@@ -107,11 +111,12 @@ def test_planet_dipole_coefficients(planet, radius, coefficients):
     )
 
     planetState = messaging.SpicePlanetStateMsgPayload()
+    planetState.PositionVector = planetPosition
     planetState.J20002Pfix = dcm_PN.tolist()
     planetMsg = messaging.SpicePlanetStateMsg().write(planetState)
     model.planetPosInMsg.subscribeTo(planetMsg)
     scState = messaging.SCStatesMsgPayload()
-    scState.r_BN_N = [2.0 * radius, 0.0, 0.0]  # [m]
+    scState.r_BN_N = (np.array(planetPosition) + [2.0 * radius, 0.0, 0.0]).tolist()  # [m]
     scMsg = messaging.SCStatesMsg().write(scState)
     model.addSpacecraftToModel(scMsg)
     model.Reset(0)
