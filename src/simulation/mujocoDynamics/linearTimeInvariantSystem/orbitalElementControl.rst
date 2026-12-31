@@ -57,6 +57,7 @@ Convenience gain helpers are provided:
 Message Interfaces
 ------------------
 .. bsk-module-io:: orbitalElementControl
+   :module-type: C++
 
    input targetOEInMsg ClassicElementsMsgPayload
       Input target classical orbital elements used as the controller reference.

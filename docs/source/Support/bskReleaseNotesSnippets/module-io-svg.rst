@@ -1,0 +1,2 @@
+- Updated module I/O diagrams in the HTML documentation with individual message ports, optional message labels, and light and dark color schemes.
+- Incremental HTML builds now remove obsolete module I/O diagrams while preserving images shared by multiple pages.

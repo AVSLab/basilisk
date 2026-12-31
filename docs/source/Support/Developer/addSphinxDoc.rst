@@ -130,12 +130,16 @@ the output directory.
 
 Documenting Module I/O Messages
 --------------------------------
-Module documentation can use the ``bsk-module-io`` directive to generate both a
-Graphviz module I/O diagram and the standard Basilisk I/O message table from
-one RST block.  This keeps the visual diagram and table entries synchronized.
-The diagram module element uses the inferred module type label colors.  If the
-directive is used outside a generated module page, the ``:module-type:`` option
-can be set to ``C``, ``C++``, ``Python``, or ``Rust``.
+In HTML, the ``bsk-module-io`` directive generates an SVG diagram and the
+standard Basilisk I/O message table from one RST block. The diagram shows
+inputs on the left and outputs on the right, with a separate arrow for each
+message. The center block uses the language badge on a generated module page.
+Use ``:module-type:`` to specify ``C``, ``C++``, ``Python`` or ``Rust`` explicitly.
+An explicit option takes precedence over the badge. Set it when multiple
+classes share a SWIG interface and their individual pages lack language
+badges, as in :ref:`forceAtSiteLTI`. Without a badge or an explicit type,
+the diagram displays a neutral ``MODULE`` label. An unsupported option value
+also uses this label and emits a build warning.
 
 .. code-block:: rst
 
@@ -153,6 +157,20 @@ Each entry begins with ``input`` or ``output``, followed by the module message
 variable name and the payload type.  The indented text below the entry is used
 as the table description.  Payload types are automatically rendered as
 ``:ref:`` links in the generated table.
+
+When a description begins with ``(optional)`` or ``Optional`` (case insensitive),
+the diagram also labels that message as optional. The table retains the full
+description. An unlabeled message has no implied connection requirement.
+
+Sphinx tracks changes to the directive and SVG renderer for pages that use
+them. When Sphinx writes a page, it replaces missing or damaged diagrams and
+preserves unchanged SVGs. After a warning-free HTML build, Sphinx removes
+obsolete module diagrams only if no output page references them and their
+contents still match their generated filenames.
+
+To restore images when no source files have changed,
+run ``make html SPHINXOPTS="-a"`` from ``docs`` or set ``SPHINXOPTS`` to ``-a``
+before running ``.\make.bat html`` on Windows.
 
 
 Adding Documentation to a Basilisk Folder
