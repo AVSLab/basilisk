@@ -1,0 +1,1 @@
+- Corrected the centered dipole polarity of Jupiter, Saturn and Neptune, and the longitude of Neptune's dipole axis, in :ref:`simSetPlanetEnvironment`.
