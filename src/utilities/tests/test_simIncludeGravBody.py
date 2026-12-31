@@ -54,8 +54,8 @@ def factory():
 
 @pytest.fixture(scope="module")
 def reference_kernels():
-    """Load DE430 and the body orientations for direct pyswice queries."""
-    entries = (DataFile.EphemerisData.de430, DataFile.EphemerisData.pck00010)
+    """Load DE442 and the body orientations for direct pyswice queries."""
+    entries = (DataFile.EphemerisData.de442, DataFile.EphemerisData.pck00010)
     kernels = [str(get_path(entry)) for entry in entries]
     for kernel in kernels:
         pyswice.furnsh_c(kernel)
@@ -147,6 +147,41 @@ def _pyswice_kernel_count():
         return pyswice.spiceIntArray_getitem(count, 0)
     finally:
         pyswice.delete_spiceIntArray(count)
+
+
+@pytest.mark.parametrize("frame", ["J2000", "IAU_EARTH"])
+def test_planetary_kernel_override(factory, monkeypatch, tmp_path, frame):
+    """The helper and an active factory must use the same explicit solution offline."""
+    data = DataFile.EphemerisData
+    assert data.de442 in DEFAULT_KERNELS
+    assert data.de430 not in DEFAULT_KERNELS
+    legacy = tmp_path / data.de430.value
+    _write_center_spk(legacy, 3)
+
+    def resolve(entry):
+        assert entry != data.de442
+        return legacy if entry == data.de430 else get_path(entry)
+
+    monkeypatch.setattr(spiceKernels, "get_path", resolve)
+    entries = [data.naif0012, data.pck00010, data.de_403_masses, data.de430]
+    factory.createEarth()
+    spice = factory.createSpiceInterface(time=J2000, spiceKernelFileNames=entries)
+    spice.zeroBase = "earth barycenter"
+    spice.referenceBase = frame
+    spice.Reset(0)
+    expected = spice.planetStateOutMsgs[0].read()
+    assert spiceInterface.isKernelLoaded(str(legacy.resolve()))
+    for override in ({"ephemerisPath": legacy}, {"spiceKernelFileNames": entries}):
+        position, velocity = planetStates.planetPositionVelocity(
+            "earth", J2000, observer=spice.zeroBase, frame=frame, **override
+        )
+        np.testing.assert_array_equal(position, expected.PositionVector)
+        np.testing.assert_array_equal(velocity, expected.VelocityVector)
+    if frame == "J2000":
+        np.testing.assert_allclose(expected.PositionVector, [120000.0, 0.0, 0.0])  # [m]
+        np.testing.assert_allclose(expected.VelocityVector, [200.0, 0.0, 0.0])  # [m/s]
+    factory.unloadSpiceKernels()
+    assert not spiceInterface.isKernelLoaded(str(legacy.resolve()))
 
 
 @pytest.mark.parametrize("first, second", [("de430.bsp", "de442.bsp"), ("de442.bsp", "de430.bsp")])
@@ -323,6 +358,23 @@ def test_planet_state_legacy_path(tmp_path):
         pyswice.unload_c(str(kernel))
 
 
+def test_native_planetary_kernel(tmp_path):
+    """The native directory loader must select de442.bsp without Python autoconfiguration."""
+    for entry in DEFAULT_KERNELS:
+        if entry != DataFile.EphemerisData.de442:
+            (tmp_path / entry.value).write_bytes(get_path(entry).read_bytes())
+    kernel = tmp_path / "de442.bsp"
+    _write_center_spk(kernel, 6)
+    spice = spiceInterface.SpiceInterface(auto_configure_kernels=False)
+    spice.SPICEDataPath = str(tmp_path.resolve())
+    spice.UTCCalInit = J2000
+    spice.addPlanetNames(["saturn"])
+    spice.zeroBase = "saturn barycenter"
+    spice.Reset(0)
+    assert spiceInterface.isKernelLoaded(str(kernel.resolve()))
+    np.testing.assert_allclose(spice.planetStateOutMsgs[0].read().PositionVector, [120000.0, 0.0, 0.0])  # [m]
+
+
 def test_planet_state_helper(factory, center_requests):
     """Initial conditions and dynamics must agree when the observer also needs a center SPK."""
     factory.createMars()
@@ -374,7 +426,7 @@ def test_planet_center(factory, center_requests, planet, system_id, entry):
 
 @pytest.mark.parametrize("planet, system_id, entry", PLANETS)
 def test_explicit_barycenter(factory, center_requests, reference_kernels, planet, system_id, entry):
-    """An explicit target override keeps the IAU frame and needs only DE430 for translation."""
+    """An explicit target override keeps the IAU frame and needs only DE442 for translation."""
     body = getattr(factory, "create" + planet)()
     target = planet.lower() + " barycenter"
     spice = factory.createSpiceInterface(time=EPOCH, spicePlanetNames=[target])
@@ -574,7 +626,7 @@ def test_meta_kernel_epoch(factory, tmp_path, monkeypatch):
     (tmp_path / "custom.tls").write_text(text.replace(previous, previous + "\n 38, @2024-JAN-1"), encoding="ascii")
     meta = tmp_path / "time.tm"
     meta.write_text("KPL/MK\n\\begindata\nKERNELS_TO_LOAD = ( 'custom.tls' )\n", encoding="ascii")
-    files = [meta, get_path(data.pck00010), get_path(data.de430)]
+    files = [meta, get_path(data.pck00010), get_path(data.de442)]
 
     def unexpected_fetch(entry):
         pytest.fail(f"Unexpected support-data request for {entry}")

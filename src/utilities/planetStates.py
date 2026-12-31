@@ -41,7 +41,7 @@ def planetPositionVelocity(
 ):
     """Return geometric position [m] and velocity [m/s] relative to the observer.
 
-    By default, use DE430 and the center kernels needed by the target and
+    By default, use DE442 and the center kernels needed by the target and
     observer. For a custom solution, pass the same ordered list of support
     data entries or file paths as for ``gravBodyFactory.createSpiceInterface``
     in ``spiceKernelFileNames``. This replaces all automatic kernel selection.
@@ -54,7 +54,7 @@ def planetPositionVelocity(
     kernel or a directory containing ``pck00010.tpc``. A single SPK uses the
     standard leap seconds and, for a non-J2000 frame, the standard orientation
     kernel. If a supplemental SPK needs planetary data, the helper retries
-    with DE430 at lower priority. An explicit list or a single ``de430.bsp``
+    with DE442 at lower priority. An explicit list or a single ``de430.bsp``
     or ``de442.bsp`` file disables this fallback.
 
     The query temporarily loads its files in the ``pyswice`` pool. They take
@@ -94,7 +94,7 @@ def planetPositionVelocity(
     result = query(entries, allow_supplement)
     if allow_supplement and not result:
         # Older scripts supply only a spacecraft or satellite SPK. Keep
-        # complete standalone solutions usable without a DE430 download.
+        # complete standalone solutions usable without a DE442 download.
         result = query([DEFAULT_PLANETARY_KERNEL, *entries])
     state = np.asarray(result) * 1e3  # [m, m/s]
     return state[:3], state[3:]

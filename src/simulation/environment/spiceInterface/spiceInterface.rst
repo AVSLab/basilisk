@@ -39,6 +39,24 @@ User Guide
 This module uses the JPL Spice software to determine the position and orientation of both a celestial body, or a spacecraft.
 The appropriate Spice kernel must be loaded up to provide the state information for the selected body names.
 
+The default planetary ephemeris is JPL's ``de442.bsp``. Python downloads it
+on first use. When using the native directory loader, include ``de442.bsp``
+in ``SPICEDataPath``. For a different solution, specify the kernel paths
+explicitly. Changing the planetary SPK leaves the IAU orientation models
+and gravity parameters unchanged.
+
+See :ref:`planetCenterOrBarycenter` for guidance on choosing a translation
+target for gravity and environmental models. The automatic satellite-kernel
+selection described there is provided by ``gravBodyFactory.createSpiceInterface()``.
+When configuring ``SpiceInterface`` directly, supply the required kernels for
+the selected targets and observer.
+
+All live interfaces in one process share SPICE data. Separate SPK files
+that cover the same target at the same time must be loaded on one interface
+in priority order. Loading them across interfaces raises a Basilisk error.
+Unload the first interface's kernels or use separate processes to compare
+overlapping solutions.
+
 To setup a celestial body, use the module method ``addPlanetNames(vector<string>)`` in python.  Multiple object names can be
 provided by providing a list of names.  With each module update cycle, the corresponding celestial body
 states are provided in the vector of output messages ``planetStateOutMsgs[]``.  Note that the vector elements are in

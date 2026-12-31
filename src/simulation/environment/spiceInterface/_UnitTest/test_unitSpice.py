@@ -25,8 +25,8 @@ import pytest
 # Spice Unit Test
 #
 # Purpose:  Test the proper function of the Spice Ephemeris module.
-#           Proper function is tested by comparing Spice Ephemeris to
-#           JPL Horizons Database for different planets and times of year
+#           Compare the simulated states with independently evaluated
+#           JPL DE442 positions at several times of year.
 # Author:   Thibaud Teil
 # Creation Date:  Dec. 20, 2016
 #
@@ -46,113 +46,221 @@ from Basilisk.utilities import macros
 import matplotlib.pyplot as plt
 
 
-# Class in order to plot using data across the different parameterized scenarios
-class DataStore:
-    def __init__(self):
-        self.Date = []  # replace these with appropriate containers for the data to be stored for plotting
-        self.MarsPosErr = []
-        self.EarthPosErr = []
-        self.SunPosErr = []
+# Geometric J2000 positions relative to the solar system barycenter [km].
+# Evaluate the DE442 type 2 Chebyshev records at each TDB epoch plus 60 s.
+# The vectors are Mars barycenter (4), Earth (3 + 399 relative to 3) and Sun (10).
+SPICE_CASES = [
+    (
+        "2015 February 10, 00:00:00.0 TDB", "02/10/15",
+        [2.049282724180652e+08, 4.654546250342435e+07, 1.580778356664051e+07],
+        [-1.137791742547978e+08, 8.569003719463076e+07, 3.712507468111702e+07],
+        [4.479266587729966e+05, -7.952456177717613e+04, -5.745994421251283e+04],
+        False,
+    ),
+    (
+        "2015 February 20, 00:00:00.0 TDB", "02/20/15",
+        [1.997779120140440e+08, 6.636504433361116e+07, 2.503734130878143e+07],
+        [-1.286637462078427e+08, 6.611152266280071e+07, 2.863735953737444e+07],
+        [4.534186635329917e+05, -7.184952680266280e+04, -5.428398582629168e+04],
+        False,
+    ),
+    (
+        "2015 April 10, 00:00:00.0 TDB", "04/10/15",
+        [1.468462758554306e+08, 1.502908545772119e+08, 6.495986435482295e+07],
+        [-1.406809815994282e+08, -4.615000895542405e+07, -2.003047474126127e+07],
+        [4.785701370681770e+05, -3.288178699849729e+04, -3.809945004966104e+04],
+        False,
+    ),
+    (
+        "2015 April 20, 00:00:00.0 TDB", "04/20/15",
+        [1.313858393833890e+08, 1.637422393661911e+08, 7.154683197404090e+07],
+        [-1.304373184424981e+08, -6.769920852032933e+07, -2.937179793278484e+07],
+        [4.833116768442972e+05, -2.466490858952963e+04, -3.467338967801203e+04],
+        False,
+    ),
+    (
+        "2015 June 10, 00:00:00.0 TDB", "06/10/15",
+        [3.777067584152713e+07, 2.080046232155218e+08, 9.437503742391287e+07],
+        [-2.946795313270383e+07, -1.365779683707819e+08, -5.923299921140328e+07],
+        [5.050999766094686e+05, 1.832347462804020e+04, -1.665838146301051e+04],
+        False,
+    ),
+    (
+        "2015 June 20, 00:00:00.0 TDB", "06/20/15",
+        [1.778735159291763e+07, 2.116712286673231e+08, 9.659607872942734e+07],
+        [-4.338160855940773e+06, -1.393744183566977e+08, -6.044500344618121e+07],
+        [5.089066256998879e+05, 2.689581470331559e+04, -1.305126736769075e+04],
+        False,
+    ),
+    (
+        "2015 August 10, 00:00:00.0 TDB", "08/10/15",
+        [-8.302876991283290e+07, 2.053383773877706e+08, 9.641191922674994e+07],
+        [1.111972058537934e+08, -9.507065373861833e+07, -4.123958169678792e+07],
+        [5.262880302148018e+05, 7.109097659694284e+04, 5.598703856288008e+03],
+        False,
+    ),
+    (
+        "2015 August 20, 00:00:00.0 TDB", "08/20/15",
+        [-1.015603190024835e+08, 1.994876644389526e+08, 9.422840738328925e+07],
+        [1.267318463937348e+08, -7.664284573971131e+07, -3.325170773096117e+07],
+        [5.293297484586363e+05, 7.984945084475240e+04, 9.304654354387232e+03],
+        False,
+    ),
+    (
+        "2015 October 10, 00:00:00.0 TDB", "10/10/15",
+        [-1.828945533499450e+08, 1.498117139805177e+08, 7.363786140137543e+07],
+        [1.440635446973973e+08, 3.827069756237555e+07, 1.656440421652697e+07],
+        [5.432198239910933e+05, 1.251248563849450e+05, 2.849719657068951e+04],
+        False,
+    ),
+    (
+        "2015 October 20, 00:00:00.0 TDB", "10/20/15",
+        [-1.955686905059818e+08, 1.367529614060733e+08, 6.799005855173041e+07],
+        [1.343848748328748e+08, 6.019972698314051e+07, 2.607024332786459e+07],
+        [5.456268610793045e+05, 1.341679843061682e+05, 3.233904178554243e+04],
+        False,
+    ),
+    (
+        "2015 December 10, 00:00:00.0 TDB", "12/10/15",
+        [-2.392023562057033e+08, 5.847868375461768e+07, 3.326431010504606e+07],
+        [3.277134737944606e+07, 1.320955583912788e+08, 5.723804618149102e+07],
+        [5.558536826953045e+05, 1.812794510931011e+05, 5.242702964612569e+04],
+        False,
+    ),
+    (
+        "2015 December 20, 00:00:00.0 TDB", "12/20/15",
+        [-2.432533705281376e+08, 4.156070561466516e+07, 2.561356722506509e+07],
+        [6.866027787436713e+06, 1.351080124522588e+08, 5.854460443155805e+07],
+        [5.574108751444576e+05, 1.906868377205816e+05, 5.645264169170197e+04],
+        False,
+    ),
+    (
+        "2016 February 10, 00:00:00.0 TDB", "02/10/16",
+        [-2.385500387338497e+08, -4.818716002088217e+07, -1.567984222513811e+07],
+        [-1.132505672443284e+08, 8.647178979281016e+07, 3.746046690939432e+07],
+        [5.628957430396699e+05, 2.402121419043397e+05, 7.772507906734162e+04],
+        False,
+    ),
+    (
+        "2016 February 20, 00:00:00.0 TDB", "02/20/16",
+        [-2.326190697503113e+08, -6.493604955026856e+07, -2.352251288657590e+07],
+        [-1.282198298458038e+08, 6.695028766824678e+07, 2.899822394223846e+07],
+        [5.634333453402922e+05, 2.497976191608580e+05, 8.185675062795580e+04],
+        False,
+    ),
+    (
+        "2016 April 10, 00:00:00.0 TDB", "04/10/16",
+        [-1.795929161906374e+08, -1.395103285362053e+08, -5.916067545366535e+07],
+        [-1.399774677075105e+08, -4.749130897383086e+07, -2.061332086395423e+07],
+        [5.638629778875704e+05, 2.977286359463681e+05, 1.025578723938197e+05],
+        False,
+    ),
+    (
+        "2016 April 20, 00:00:00.0 TDB", "04/20/16",
+        [-1.646489293496951e+08, -1.517361596126913e+08, -6.517204752776735e+07],
+        [-1.294311270247353e+08, -6.890090024304748e+07, -2.989515881622320e+07],
+        [5.635278325603837e+05, 3.073213127450547e+05, 1.067087076273317e+05],
+        False,
+    ),
+    (
+        "2016 June 10, 00:00:00.0 TDB", "06/10/16",
+        [-7.085686018753505e+07, -1.933788757061817e+08, -8.680583427162309e+07],
+        [-2.756188746849614e+07, -1.365893282432135e+08, -5.923889280751069e+07],
+        [5.596423343845718e+05, 3.562843300489618e+05, 1.279417560450537e+05],
+        False,
+    ),
+    (
+        "2016 June 20, 00:00:00.0 TDB", "06/20/16",
+        [-4.994087588822876e+07, -1.967337085707068e+08, -8.890950537881479e+07],
+        [-2.414102944260453e+06, -1.390829079708450e+08, -6.032063247565079e+07],
+        [5.584535201969941e+05, 3.658934263326871e+05, 1.321181738842735e+05],
+        False,
+    ),
+    (
+        "2016 August 10, 00:00:00.0 TDB", "08/10/16",
+        [5.965885143755704e+07, -1.851251676431614e+08, -8.654489761315794e+07],
+        [1.124872570932965e+08, -9.344414931675139e+07, -4.053622127136103e+07],
+        [5.500407648227977e+05, 4.149057055919942e+05, 1.534951061829287e+05],
+        False,
+    ),
+    (
+        "2016 August 20, 00:00:00.0 TDB", "08/20/16",
+        [8.021889245801774e+07, -1.770524019793989e+08, -8.339738301046643e+07],
+        [1.277515642558148e+08, -7.484366429557329e+07, -3.247233228030105e+07],
+        [5.479079023447686e+05, 4.244730959848064e+05, 1.576842273217209e+05],
+        False,
+    ),
+    (
+        "2016 October 10, 00:00:00.0 TDB", "10/10/16",
+        [1.674990161936288e+08, -1.090427652711769e+08, -5.456038845229813e+07],
+        [1.434718722875730e+08, 4.029382735285959e+07, 1.744056795678623e+07],
+        [5.347724447291332e+05, 4.727517521189243e+05, 1.788914964874814e+05],
+        False,
+    ),
+    (
+        "2016 October 20, 00:00:00.0 TDB", "10/20/16",
+        [1.797013883896729e+08, -9.133808199464658e+07, -4.676932526404214e+07],
+        [1.334882549026861e+08, 6.209913195047317e+07, 2.689423328576541e+07],
+        [5.317861673669771e+05, 4.821137182855705e+05, 1.830168802832388e+05],
+        False,
+    ),
+    (
+        "2016 December 10, 00:00:00.0 TDB", "12/10/16",
+        [2.087369765934283e+08, 1.035898434801296e+07, -9.084037253773622e+05],
+        [3.082298224782683e+07, 1.328026509394434e+08, 5.754559043649320e+07],
+        [5.146723292764084e+05, 5.293482898454866e+05, 2.038782976104461e+05],
+        False,
+    ),
+    (
+        "2016 December 20, 00:00:00.0 TDB", "12/20/16",
+        [2.075410116729555e+08, 3.092168501550764e+07, 8.555247629226660e+06],
+        [4.885314485932542e+06, 1.355124748552549e+08, 5.872015644933839e+07],
+        [5.109667361391471e+05, 5.385391582198882e+05, 2.079447183246848e+05],
+        True,
+    ),
+]
 
-    def plotData(self):
-        fig1 = plt.figure(1)
-        rect = fig1.patch
-        rect.set_facecolor('white')
 
-        plt.xticks(numpy.arange(len(self.Date)), self.Date)
-        plt.plot(self.MarsPosErr, 'r', label='Mars')
-        plt.plot(self.EarthPosErr, 'bs', label='Earth')
-        plt.plot(self.SunPosErr, 'yo', label='Sun')
-
-        plt.rc('font', size=50)
-        plt.legend(loc='upper left')
-        fig1.autofmt_xdate()
-        plt.xlabel('Date of test')
-        plt.ylabel('Position Error [m]')
-        plt.show()
-
-    def giveData(self):
-        plt.figure(1)
-        plt.close(1)
-        fig1 = plt.figure(1, figsize=(7, 5), dpi=80, facecolor='w', edgecolor='k')
-
-        plt.xticks(numpy.arange(len(self.Date)), self.Date)
-        plt.plot(self.MarsPosErr, 'r', label='Mars')
-        plt.plot(self.EarthPosErr, 'b', label='Earth')
-        plt.plot(self.SunPosErr, 'y', label='Sun')
-
-        plt.legend(loc='upper left')
-        fig1.autofmt_xdate()
-        plt.xlabel('Date of test')
-        plt.ylabel('Position Error [m]')
-
-        return plt
-
-
-# Py.test fixture in order to plot
 @pytest.fixture(scope="module")
-def testPlottingFixture(show_plots):
-    dataStore = DataStore()
-    yield dataStore
+def position_errors(show_plots):
+    """Render the report only when all epochs were run in this process."""
+    errors = {}
+    yield errors
+    if len(errors) != len(SPICE_CASES):
+        return
 
-    plt = dataStore.giveData()
-    simHelpers.writeFigureLaTeX('EphemMars', 'Ephemeris Error on Mars', plt, 'height=0.7\\textwidth, keepaspectratio', path)
-    plt.ylim(0, 2E-2)
-    simHelpers.writeFigureLaTeX('EphemEarth', 'Ephemeris Error on Earth', plt, 'height=0.7\\textwidth, keepaspectratio', path)
-    plt.ylim(0, 5E-6)
-    simHelpers.writeFigureLaTeX('EphemSun', 'Ephemeris Error on Sun', plt, 'height=0.7\\textwidth, keepaspectratio', path)
+    dates = [case[1] for case in SPICE_CASES]
+    values = numpy.array([errors[date] for date in dates]) * 1e3  # [mm]
+    fig, ax = plt.subplots(figsize=(9, 4), constrained_layout=True)
+    for column, (name, marker) in enumerate(zip(("Earth", "Mars barycenter", "Sun"), ("o", "^", "s"))):
+        ax.plot(values[:, column], marker=marker, label=name, linewidth=1, markersize=4)
+    ax.set_xticks(range(len(dates)), dates, rotation=55, ha="right")
+    ax.set_yscale("symlog", linthresh=1e-4)  # [mm]
+    ax.set_ylim(0.0, 100.0)  # [mm]
+    ax.set_ylabel("Position error [mm]")
+    ax.grid(axis="y", alpha=0.3)
+    ax.legend(loc="upper left", ncols=3)
+    simHelpers.writeFigureLaTeX(
+        "EphemDE442", "Position errors relative to DE442 after 60 seconds.",
+        plt, r"width=\textwidth", path,
+    )
     if show_plots:
-        dataStore.plotData()
+        plt.show()
+    plt.close(fig)
 
 
-# uncomment this line is this test is to be skipped in the global unit test run, adjust message as needed
-# @pytest.mark.skipif(conditionstring)
-# uncomment this line if this test has an expected failure, adjust message as needed
-# @pytest.mark.xfail(True)
-
-# The following 'parametrize' function decorator provides the parameters and expected results for each
-#   of the multiple test runs for this test.
-@pytest.mark.parametrize("DateSpice, DatePlot , MarsTruthPos , EarthTruthPos, SunTruthPos, useMsg", [
-    ("2015 February 10, 00:00:00.0 TDB", "02/10/15" ,[2.049283795042291E+08, 4.654550957513031E+07, 1.580778617009296E+07] ,[-1.137790671899544E+08, 8.569008401822130E+07, 3.712507705247846E+07],[4.480338216752146E+05, -7.947764237588293E+04, -5.745748832696378E+04], False),
-    ("2015 February 20, 00:00:00.0 TDB", "02/20/15" ,[ 1.997780190793433E+08, 6.636509140613769E+07, 2.503734390917690E+07], [-1.286636391244711E+08, 6.611156946652703E+07, 2.863736192793162E+07],[4.535258225415821E+05, -7.180260790174162E+04, -5.428151563919459E+04], False),
-    ("2015 April 10, 00:00:00.0 TDB", "04/10/15" ,[1.468463828343225E+08, 1.502909016357645E+08, 6.495986693265321E+07],[-1.406808744055921E+08, -4.614996219219251E+07, -2.003047222725225E+07],[4.786772771370058E+05, -3.283487082146838E+04, -3.809690999538498E+04], False),
-    ("2015 April 20, 00:00:00.0 TDB", "04/20/15" ,[1.313859463489376E+08, 1.637422864185919E+08, 7.154683454681394E+07], [-1.304372112275012E+08, -6.769916175223185E+07, -2.937179538983412E+07],[4.834188130324496E+05, -2.461799304268214E+04, -3.467083541217462E+04], False),
-    ("2015 June 10, 00:00:00.0 TDB", "06/10/15" , [3.777078276008123E+07, 2.080046702252371E+08, 9.437503998071109E+07],[-2.946784585692780E+07, -1.365779215199542E+08, -5.923299652516938E+07],[5.052070933145228E+05, 1.837038638578682E+04, -1.665575509449521E+04], False),
-    ("2015 June 20, 00:00:00.0 TDB", "06/20/15" , [1.778745850655047E+07, 2.116712756672253E+08, 9.659608128589308E+07], [-4.338053580692466E+06, -1.393743714818930E+08, -6.044500073550620E+07],[5.090137386469169E+05, 2.694272566092012E+04, -1.304862690440150E+04], False),
-    ("2015 August 10, 00:00:00.0 TDB", "08/10/15" , [-8.302866300591002E+07, 2.053384243312354E+08, 9.641192179982041E+07],[1.111973130587749E+08, -9.507060674145325E+07, -4.123957889640842E+07],[5.263951240980130E+05, 7.113788303899391E+04, 5.601415938789949E+03], False),
-    ("2015 August 20, 00:00:00.0 TDB", "08/20/15" , [-1.015602120938274E+08, 1.994877113707506E+08, 9.422840996376510E+07], [1.267319535735967E+08, -7.664279872369213E+07, -3.325170492059625E+07],[5.294368386862668E+05, 7.989635630604146E+04, 9.307380417148834E+03], False),
-    ("2015 October 10, 00:00:00.0 TDB", "10/10/15" , [-1.828944464171771E+08, 1.498117608528323E+08, 7.363786404040858E+07],[1.440636517249971E+08, 3.827074461651713E+07, 1.656440704503509E+07],[5.433268959250135E+05, 1.251717566539142E+05, 2.849999378507032E+04], False),
-    ("2015 October 20, 00:00:00.0 TDB", "10/20/15" , [-1.955685835661002E+08, 1.367530082668284E+08, 6.799006120628108E+07],[1.343849818314204E+08, 6.019977403127116E+07, 2.607024615553362E+07],[5.457339294611338E+05, 1.342148834831663E+05, 3.234185290692726E+04], False),
-    ("2015 December 10, 00:00:00.0 TDB", "12/10/15" , [-2.392022492203017E+08, 5.847873056287902E+07, 3.326431285934674E+07],[3.277145427626925E+07, 1.320956053465003E+08, 5.723804900679157E+07],[5.559607335969181E+05, 1.813263443761486E+05, 5.242991145066972E+04], False),
-    ("2015 December 20, 00:00:00.0 TDB", "12/20/15" , [-2.432532635321551E+08, 4.156075241419497E+07, 2.561357000250468E+07], [6.866134677340530E+06, 1.351080593806486E+08, 5.854460725992832E+07],[5.575179227151767E+05, 1.907337298309725E+05, 5.645553733620559E+04], False),
-    ("2016 February 10, 00:00:00.0 TDB", "02/10/16" , [-2.385499316808322E+08, -4.818711325555268E+07, -1.567983931044450E+07],[-1.132504603146183E+08, 8.647183658089657E+07, 3.746046979137553E+07],[5.630027736619673E+05, 2.402590276126245E+05, 7.772804647512530E+04], False),
-    ("2016 February 20, 00:00:00.0 TDB", "02/20/16" , [-2.326189626865872E+08, -6.493600278878165E+07,-2.352250994262638E+07], [-1.282197228963156E+08, 6.695033443521750E+07, 2.899822684259482E+07],[5.635403728358555E+05, 2.498445036007692E+05, 8.185973180152237E+04], False),
-    ("2016 April 10, 00:00:00.0 TDB", "04/10/16" , [-1.795928090776869E+08, -1.395102817786797E+08, -5.916067235603344E+07],[-1.399773606371217E+08, -4.749126225182984E+07, -2.061331784067504E+07],[5.639699901756521E+05, 2.977755140828988E+05, 1.025609223621660E+05], False),
-    ("2016 April 20, 00:00:00.0 TDB", "04/20/16" , [-1.646488222290798E+08, -1.517361128528306E+08, -6.517204439842616E+07], [-1.294310199316289E+08, -6.890085351639988E+07, -2.989515576444890E+07],[5.636348418836893E+05, 3.073681895822543E+05, 1.067117713233756E+05], False),
-    ("2016 June 10, 00:00:00.0 TDB", "06/10/16" , [-7.085675304355654E+07, -1.933788289169757E+08, -8.680583098365544E+07],[-2.756178030784301E+07, -1.365892814324490E+08, -5.923888961370525E+07],[5.597493293268962E+05, 3.563312003229167E+05, 1.279448896916322E+05], False),
-    ("2016 June 20, 00:00:00.0 TDB", "06/20/16" , [-4.994076874358515E+07, -1.967336617729592E+08, -8.890950206156498E+07], [-2.413995783152328E+06, -1.390828611356292E+08, -6.032062925759617E+07],[5.585605124166313E+05, 3.659402953599973E+05, 1.321213212542782E+05], False),
-    ("2016 August 10, 00:00:00.0 TDB", "08/10/16" , [5.965895856067932E+07, -1.851251207911916E+08, -8.654489416392270E+07],[1.124873641861596E+08, -9.344410235679612E+07, -4.053621796412993E+07],[5.501477436262188E+05, 4.149525682073312E+05, 1.534983234437988E+05], False),
-    ("2016 August 20, 00:00:00.0 TDB", "08/20/16" , [8.021899957229958E+07, -1.770523551156136E+08, -8.339737954004113E+07] , [1.277516713236801E+08, -7.484361731649198E+07, -3.247232896320245E+07],[5.480148786547601E+05, 4.245199573757614E+05, 1.576874582857746E+05], False),
-    ("2016 October 10, 00:00:00.0 TDB", "10/10/16" , [1.674991232418756E+08, -1.090427183510760E+08, -5.456038490399034E+07],[ 1.434719792031415E+08, 4.029387436854774E+07, 1.744057129058395E+07],[5.348794087050703E+05, 4.727986075510736E+05, 1.788947974297997E+05], False),
-    ("2016 October 20, 00:00:00.0 TDB", "10/20/16" , [1.797014954219412E+08, -9.133803506487390E+07, -4.676932170648168E+07] , [ 1.334883617893556E+08, 6.209917895944476E+07, 2.689423661839254E+07],[5.318931290166953E+05, 4.821605725626923E+05, 1.830201949404063E+05], False),
-    ("2016 December 10, 00:00:00.0 TDB", "12/10/16" , [2.087370835407280E+08, 1.035903131428964E+07, -9.084001492689754E+05] ,[3.082308903715757E+07, 1.328026978502711E+08, 5.754559376449955E+07],[5.147792796720199E+05, 5.293951386498961E+05, 2.038816823549219E+05], False),
-    ("2016 December 20, 00:00:00.0 TDB", "12/20/16" , [2.075411186038260E+08, 3.092173198610598E+07, 8.555251204561792E+06], [4.885421269793877E+06, 1.355125217382336E+08, 5.872015978003684E+07],[5.110736843893399E+05, 5.385860060393942E+05, 2.079481168492821E+05], True)
-])
-
-
-
-# provide a unique test method name, starting with test_
-def test_unitSpice(testPlottingFixture, show_plots, DateSpice, DatePlot, MarsTruthPos, EarthTruthPos,
+@pytest.mark.parametrize("DateSpice, DatePlot, MarsTruthPos, EarthTruthPos, SunTruthPos, useMsg", SPICE_CASES)
+def test_unitSpice(position_errors, show_plots, DateSpice, DatePlot, MarsTruthPos, EarthTruthPos,
                    SunTruthPos, useMsg):
-    """Module Unit Test"""
+    """Check timekeeping and geometric DE442 positions over a one-minute simulation."""
     # each test method requires a single assert method to be called
-    [testResults, testMessage] = unitSpice(testPlottingFixture, show_plots, DateSpice, DatePlot, MarsTruthPos,
+    [testResults, testMessage] = unitSpice(position_errors, show_plots, DateSpice, DatePlot, MarsTruthPos,
                                            EarthTruthPos, SunTruthPos, useMsg)
     assert testResults < 1, testMessage
 
 
 # Run unit test
-def unitSpice(testPlottingFixture, show_plots, DateSpice, DatePlot, MarsTruthPos, EarthTruthPos, SunTruthPos, useMsg):
+def unitSpice(position_errors, show_plots, DateSpice, DatePlot, MarsTruthPos, EarthTruthPos, SunTruthPos, useMsg):
     testFailCount = 0  # zero unit test result counter
     testMessages = []  # create empty array to store test log messages
 
@@ -209,8 +317,6 @@ def unitSpice(testPlottingFixture, show_plots, DateSpice, DatePlot, MarsTruthPos
     # Get parametrized date from DatePlot
     year = "".join(("20", DatePlot[6:8]))
     date = datetime.datetime( int(year), int(DatePlot[0:2]), int(DatePlot[3:5]))
-
-    testPlottingFixture.Date = DatePlot[0:8]
 
     # Get the GPS time
     date2 = datetime.datetime(1980, 0o1, 6)  # Start of GPS time
@@ -285,73 +391,16 @@ def unitSpice(testPlottingFixture, show_plots, DateSpice, DatePlot, MarsTruthPos
         testMessages.append("FAILED: Absolute Julian Date time check failed with difference of: %(DiffVal)f \n" % \
                             {"DiffVal": abs(JDEndSim - JDEndTime)})
 
-    # Truth values
-    # For Mars position check
-    MarsPosEnd = numpy.array(MarsTruthPos)
-    MarsPosEnd = MarsPosEnd * 1000.0
-
-    # Get Simulated values
-    MarsPosVec = SpiceObject.planetStateOutMsgs[1].read().PositionVector
-
-    # Compare Mars position values
-    MarsPosArray = numpy.array([MarsPosVec[0], MarsPosVec[1], MarsPosVec[2]])
-    MarsPosDiff = MarsPosArray - MarsPosEnd
-    PosDiffNorm = numpy.linalg.norm(MarsPosDiff)
-
-    # Plot Mars position values
-    testPlottingFixture.MarsPosErr = PosDiffNorm
-
-    # Test Mars position values
-    PosErrTolerance = 250
-    if useMsg:
-        PosErrTolerance = 1000
-    if (PosDiffNorm > PosErrTolerance):
-        testFailCount += 1
-        testMessages.append("FAILED: Mars position check failed with difference of: %(DiffVal)f \n" % \
-                            {"DiffVal": PosDiffNorm})
-
-    # Truth values
-    # For Earth position check
-    EarthPosEnd = numpy.array(EarthTruthPos)
-    EarthPosEnd = EarthPosEnd * 1000.0
-
-    # Simulated Earth position values
-    EarthPosVec = SpiceObject.planetStateOutMsgs[0].read().PositionVector
-
-    # Compare Earth position values
-    EarthPosArray = numpy.array([EarthPosVec[0], EarthPosVec[1], EarthPosVec[2]])
-    EarthPosDiff = EarthPosArray - EarthPosEnd
-    PosDiffNorm = numpy.linalg.norm(EarthPosDiff)
-
-    # Plot Earth position values
-    testPlottingFixture.EarthPosErr = PosDiffNorm
-
-    # TestResults['EarthPosCheck'] = True
-    if (PosDiffNorm > PosErrTolerance):
-        testFailCount += 1
-        testMessages.append("FAILED: Earth position check failed with difference of: %(DiffVal)f \n" % \
-                            {"DiffVal": PosDiffNorm})
-
-    # Truth Sun position values
-    SunPosEnd = numpy.array(SunTruthPos)
-    SunPosEnd = SunPosEnd * 1000.0
-
-    #Simulated Sun position values
-    SunPosVec = SpiceObject.planetStateOutMsgs[2].read().PositionVector
-
-    # Compare Sun position values
-    SunPosArray = numpy.array([SunPosVec[0], SunPosVec[1], SunPosVec[2]])
-    SunPosDiff = SunPosArray - SunPosEnd
-    PosDiffNorm = numpy.linalg.norm(SunPosDiff)
-
-    # plot Sun position values
-    testPlottingFixture.SunPosErr = PosDiffNorm
-
-    # Test Sun position values
-    if (PosDiffNorm > PosErrTolerance):
-        testFailCount += 1
-        testMessages.append("FAILED: Sun position check failed with difference of: %(DiffVal)f \n" % \
-                            {"DiffVal": PosDiffNorm})
+    # The epoch message rounds UTC to microseconds before conversion back to TDB.
+    tolerance = 0.1 if useMsg else 0.001  # [m]
+    truth = numpy.array([EarthTruthPos, MarsTruthPos, SunTruthPos]) * 1e3  # [m]
+    positions = numpy.array([output.read().PositionVector for output in SpiceObject.planetStateOutMsgs])
+    errors = numpy.linalg.norm(positions - truth, axis=1)  # [m]
+    position_errors[DatePlot] = errors
+    for name, error in zip(planetNames, errors):
+        if not error <= tolerance:
+            testFailCount += 1
+            testMessages.append(f"{name} position error {error:.6g} m exceeds {tolerance} m")
 
     if date == datetime.datetime(2016,12,20): # Only test the false files on the last test
 
@@ -418,17 +467,5 @@ def test_59_999999_second_epoch():
     print(SpiceObject.UTCCalInit)
     assert(SpiceObject.UTCCalInit[-15:] == "59.999999 (UTC)")
 
-# This statement below ensures that the unit test scrip can be run as a
-# stand-along python script
-#
 if __name__ == "__main__":
-    test_unitSpice(
-                   testPlottingFixture,
-                   True,  # show_plots
-                   "2015 February 10, 00:00:00.00 TDB",
-                   "02/10/15",
-                   [2.049283795042291E+08, 4.654550957513031E+07, 1.580778617009296E+07],
-                   [-1.137790671899544E+08, 8.569008401822130E+07, 3.712507705247846E+07],
-                   [4.480338216752146E+05, -7.947764237588293E+04, -5.745748832696378E+04],
-                   True   # useMsg
-                   )
+    test_unitSpice({}, True, *SPICE_CASES[0][:-1], useMsg=True)

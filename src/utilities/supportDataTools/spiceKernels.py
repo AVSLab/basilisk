@@ -22,7 +22,7 @@ from pathlib import Path
 from Basilisk.utilities.supportDataTools.dataFetcher import DataFile, POOCH, get_path
 from Basilisk.utilities.supportDataTools.planetCenterKernels import PLANET_CENTERS
 
-DEFAULT_PLANETARY_KERNEL = DataFile.EphemerisData.de430
+DEFAULT_PLANETARY_KERNEL = DataFile.EphemerisData.de442
 
 DEFAULT_KERNELS = (
     DataFile.EphemerisData.naif0012,

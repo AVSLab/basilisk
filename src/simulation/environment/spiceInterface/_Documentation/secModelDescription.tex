@@ -1,11 +1,13 @@
 \section{Model Description}
 
 
-Spice interfaces with the AVS Basilisk simulation. This is done through spice\_interface.cpp, which loads the proper kernels in External/EphemerisData. Given an epoch, it generates information on universal time (UTC/GPS...) as well as ephemeris information for the bodies of the Solar System. It writes this out in a spice output message for other modules to use.  The epoch time can be provided by providing the optional epoch input message of type {\tt EpochSimMsg}, or by specifying the module variable {\tt UTCCalInit} directly as a date/time string.  If a message is provided by specifying the message name variable {\tt epochInMsg}, then this takes precedence over the {\tt UTCCalInit} variable.
+The \texttt{spiceInterface} module computes time and geometric states for the selected SPICE targets. The default planetary ephemeris is DE442. When a target requires a separate planet-center kernel, the gravity factory adds it on demand. With explicit kernel lists, include all files required by the targets, observer, reference frames and time interval.
+
+Set the initial epoch with \texttt{UTCCalInit} or connect an epoch message to \texttt{epochInMsg}. A connected epoch message takes precedence.
 
 \subsection{Output message}
 
-This module outputs a message called \texttt{SpicePlanetStateSimMsg}. This message is used throughout the sim and contains:
+Each target has a \texttt{SpicePlanetStateMsgPayload} in \texttt{planetStateOutMsgs}. Its fields include the following.
 
 \begin{itemize}
     \item[-] J2000Current: the time of validity for the planet state
@@ -19,5 +21,4 @@ This module outputs a message called \texttt{SpicePlanetStateSimMsg}. This messa
 
 \subsection{Citation}
 
-More information on Spice can be read by following the following link:\href{ \underline{https://naif.jpl.nasa.gov/naif/spiceconcept.html}}{The Navigation and Ancillary Information Facility}. 
-
+For more information, see the \href{https://naif.jpl.nasa.gov/naif/spiceconcept.html}{NAIF introduction to SPICE}.
