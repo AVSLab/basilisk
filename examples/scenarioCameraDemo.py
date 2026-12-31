@@ -67,17 +67,17 @@ and returns packed depth on ``opnavImageOutMsgs[1]``. Python copies all image
 buffers before the next simulation step and displays replies for the same BSK
 request time. Recording a ``CameraImageMsgPayload`` alone does not retain its pixels.
 
-.. figure:: /_images/Scenarios/scenarioCameraDemoMessageConnectionsGraphviz.svg
+.. figure:: /_images/Scenarios/scenarioCameraDemoMessageConnections.svg
    :align: center
-   :width: 600px
+   :class: bsk-message-flow
    :alt: Basilisk message connections for spacecraft dynamics, attitude control,
          Vizard, and the camera filter.
 
    Message connections in the inspection task. Dashed arrows identify
    the vehicle, reaction wheel, and camera configuration messages. The graph
    shows module subscriptions. Python reads the depth and filtered images
-   directly, so those reads have no arrows. Select the diagram to view the
-   full-size SVG.
+   directly, so those reads have no arrows. Click ``opnavImageOutMsgs[0]``
+   to highlight the connection to ``degradedInspectionCamera``.
 
 Running the demo
 ----------------
@@ -165,7 +165,9 @@ save the images returned to Basilisk in the directory you choose.
 The output directory must be empty or new. The demo starts writing on the
 first valid frame, so a failed launch can be retried with the same directory.
 Use a separate name such as ``--flowchart /tmp/inspection/flow.svg`` for the
-message graph. The graph and its DOT source must have paths distinct from
+message graph. A missing extension or ``.svg`` uses the built-in SVG renderer.
+Other formats such as ``.pdf`` and ``.png`` use Graphviz. The graph and any
+Graphviz DOT source must have paths distinct from
 ``frames.csv``, ``comparison.png``, and the numbered stream images.
 In headless mode, missing frames leave gaps in the PNG and CSV frame numbers.
 The demo saves the frames it received, reports the missing simulation times,
@@ -296,7 +298,7 @@ _DEPTH_CLIP_M = (25.0, 50.0)  # [m] Bracket the target around its nominal 38 m r
 
 
 def _chart_in_capture(chart, output):
-    """Check Graphviz destinations for collisions and identify charts saved with a capture."""
+    """Check diagram destinations for collisions and identify charts saved with a capture."""
     if chart is None or output is None:
         return False
 
@@ -307,7 +309,7 @@ def _chart_in_capture(chart, output):
 
     output = path_key(output)
     in_capture = False
-    destinations = [chart] if chart.suffix.lower() == ".dot" else [chart, chart.with_suffix(".dot")]
+    destinations = [chart] if chart.suffix.lower() in (".svg", ".dot") else [chart, chart.with_suffix(".dot")]
     for destination in destinations:
         path = path_key(destination)
         if path == output or path in output.parents:
@@ -720,7 +722,7 @@ def run(
         automatic launch or begins after a manual connection.
     :param port: Local Vizard DirectComm TCP port.
     :param output_dir: Optional empty/new directory for PNGs and frame metadata.
-    :param flowchart: Optional path for a Graphviz message connection diagram.
+    :param flowchart: Optional message diagram path. Defaults to SVG when no extension is given.
     :param gaussian: Nonnegative native camera Gaussian-noise parameter.
     :param blur: Zero to disable, or a positive odd box-filter width in pixels.
     :param dark_current: Nonnegative native camera dark-current parameter.
@@ -842,7 +844,8 @@ def run(
     def save_flowchart():
         """Write the configured message graph to its requested destination."""
         sim.ShowMessageConnectionFigure(
-            renderer="graphviz", fileName=str(flowchart),
+            renderer="svg" if flowchart.suffix.lower() == ".svg" else "graphviz",
+            fileName=str(flowchart),
             graphvizFormat=flowchart.suffix.lstrip("."),
             extraMessages={**config_messages,
                            "cameraConfigMsg": camera_msg, "depthCameraConfigMsg": depth_msg},

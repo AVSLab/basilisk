@@ -42,12 +42,15 @@ The simulation layout is shown in the following illustration.
 .. image:: /_images/static/test_scenario_FeedbackRW.svg
    :align: center
 
-The optional message flow diagram below shows how module input and output messages are connected,
+The message flow diagram below shows how module input and output messages are connected,
 including the stand-alone BSK gateway and configuration messages supplied through ``extraMessages``.
+Click a port in the interactive diagram to trace its connections across tasks.
 Recorder modules are hidden so the diagram focuses on the regular BSK modules.
 
-.. image:: /_images/Scenarios/scenario_FeedbackRWMessageConnectionsGraphviz.svg
+.. image:: /_images/Scenarios/scenario_FeedbackRWMessageConnections.svg
+   :alt: Message connections between dynamics and flight software tasks.
    :align: center
+   :class: bsk-message-flow
 
 Two simulation processes are created: one
 which contains dynamics modules, and one that contains the FSW
@@ -272,23 +275,16 @@ class scenario_AttitudeFeedbackRW(BSKSim, BSKScenario):
             {"cmdTorqueDirectMsg": FswModel.cmdTorqueDirectMsg},
             {"cmdRwMotorMsg": FswModel.cmdRwMotorMsg},
         ]
-        pltName = fileName + "MessageConnectionsGraphviz"
-        messageFigure = self.ShowMessageConnectionFigure(
-            show_plots=showPlots,
-            extraMessages=extraMessages,
-            includeUnlinked=False,
-            includeRecorders=False,
-        )
-
-        if "pytest" in sys.modules:
-            simHelpers.saveScenarioGraphvizFigure(
-                pltName,
-                self,
-                path,
+        pltName = fileName + "MessageConnections"
+        if showPlots or "pytest" in sys.modules:
+            destination = simHelpers.getScenarioFigureFileName(pltName, __file__) if "pytest" in sys.modules else None
+            self.ShowMessageConnectionFigure(
+                renderer="svg",
+                fileName=destination,
+                show_plots=showPlots,
                 extraMessages=extraMessages,
                 includeUnlinked=False,
                 includeRecorders=False,
-                graphvizLayout="vertical",
             )
 
         if showPlots:

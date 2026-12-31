@@ -16,7 +16,7 @@
 #  OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
 #
 
-import os
+from pathlib import Path
 import shutil
 
 import matplotlib.pyplot as plt
@@ -27,21 +27,12 @@ from Basilisk.utilities import macros
 from Basilisk.utilities import simHelpers
 
 
-def make_graphviz_figure(scSim, inputMsg, show_plots=False):
-    """Create the optional Graphviz tutorial output if Graphviz is available."""
-    if shutil.which("dot") is None:
-        return None
-
-    return simHelpers.saveScenarioGraphvizFigure(
-        "bsk-5a-graphviz",
-        scSim,
-        os.path.dirname(os.path.abspath(__file__)),
-        show_plots=show_plots,
-        graphvizLayout="vertical",
-        extraMessages={"inputMsg": inputMsg},
-        includeUnlinked=False,
-        includeRecorders=True,
-    )
+def figure_path(name):
+    """Save figures beside a downloaded script or in the checkout's documentation."""
+    folder = Path(__file__).resolve().parent
+    if folder.parts[-3:] == ("docs", "source", "codeSamples"):
+        return simHelpers.getScenarioFigureFileName(name, folder)
+    return str(folder / f"{name}.svg")
 
 
 def run(show_plots=False):
@@ -79,9 +70,26 @@ def run(show_plots=False):
         includeRecorders=True,
     )
 
-    # Graphviz writes a file rather than returning a Matplotlib figure.  The
-    # tutorial uses this optional file to show the Graphviz renderer result.
-    make_graphviz_figure(scSim, inputMsg, show_plots)
+    # Write a standalone SVG with selectable message ports.
+    scSim.ShowMessageConnectionFigure(
+        renderer="svg",
+        fileName=figure_path("bsk-5a-flow"),
+        show_plots=show_plots,
+        extraMessages={"inputMsg": inputMsg},
+        includeUnlinked=False,
+        includeRecorders=True,
+    )
+
+    # Also write the Graphviz version when dot is installed.
+    if shutil.which("dot") is not None:
+        scSim.ShowMessageConnectionFigure(
+            renderer="graphviz",
+            fileName=figure_path("bsk-5a-graphviz"),
+            show_plots=show_plots,
+            extraMessages={"inputMsg": inputMsg},
+            includeUnlinked=False,
+            includeRecorders=True,
+        )
     plt.close("all")
 
     return figureList

@@ -31,7 +31,11 @@ import fnmatch
 import importlib
 import inspect
 import os
+from pathlib import Path
+import runpy
+import shutil
 import sys
+import xml.etree.ElementTree as ET
 
 import numpy as np
 import pytest
@@ -81,6 +85,28 @@ def test_scenarioBskPrinciples(show_plots, bskScript):
     # this check below just makes sure no sub-test failures were found
 
     assert testFailCount < 1, testMessages
+
+
+@pytest.mark.parametrize("with_graphviz", [
+    False,
+    pytest.param(True, marks=[pytest.mark.docsIntegration, pytest.mark.ciSkip]),
+])
+def test_downloaded_message_flow_sample(tmp_path, monkeypatch, with_graphviz):
+    """Write exports beside a downloaded tutorial even when launched from another folder."""
+    if with_graphviz and not shutil.which("dot"):
+        pytest.skip("Graphviz is unavailable")
+    if not with_graphviz:
+        monkeypatch.setenv("PATH", "")
+    folder = tmp_path / "student" / "My Downloads"
+    folder.mkdir(parents=True)
+    sample = folder / "bsk-5a.py"
+    shutil.copyfile(Path(path).parents[1] / "docs/source/codeSamples" / sample.name, sample)
+    monkeypatch.chdir(tmp_path)
+    runpy.run_path(str(sample))["run"]()
+    assert ET.parse(folder / "bsk-5a-flow.svg").getroot().tag.endswith("}svg")
+    assert (folder / "bsk-5a-graphviz.svg").is_file() == with_graphviz
+    assert (folder / "bsk-5a-graphviz.dot").is_file() == with_graphviz
+    assert not list(tmp_path.rglob("docs"))
 
 
 def test_effector_state_naming_sample():
