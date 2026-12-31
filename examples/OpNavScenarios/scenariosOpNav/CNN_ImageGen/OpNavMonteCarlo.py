@@ -49,7 +49,7 @@ from Basilisk.utilities.MonteCarlo.Dispersions import OrbitalElementDispersion, 
 # import simulation related support
 from Basilisk.utilities import RigidBodyKinematics as rbk
 from Basilisk.utilities import simHelpers
-from Basilisk.utilities import macros
+from Basilisk.utilities import macros, orbitalMotion
 import matplotlib.pyplot as plt
 import numpy as np
 
@@ -86,7 +86,7 @@ def run(show_plots):
 
         # Add some dispersions
         dispDict = {}
-        dispDict["mu"] = 4.2828371901284001E+13
+        dispDict["mu"] = orbitalMotion.MU_MARS * 1e9  # [m^3/s^2]
         dispDict["a"] = ["normal", 14000*1E3, 2500*1E3] # 12000
         dispDict["e"] = ["uniform", 0.2, 0.5]           # 0.4, 0.7
         dispDict["i"] = ["uniform", np.deg2rad(40), np.deg2rad(90)]

@@ -44,7 +44,7 @@ def rk4(f, t, x0):
         x[i+1,0] = t[i+1]
     return x
 
-def twoBodyGrav(t, x, mu = 42828.314*1E9):
+def twoBodyGrav(t, x, mu=orbitalMotion.MU_MARS * 1e9):  # [m^3/s^2]
     dxdt = np.zeros(np.shape(x))
     dxdt[0:3] = x[3:]
     dxdt[3:] = -mu/np.linalg.norm(x[0:3])**3.*x[0:3]
@@ -58,7 +58,7 @@ def setupFilterData(filterObject):
     filterObject.beta = 2.0
     filterObject.kappa = 0.0
 
-    mu = 42828.314*1E9 #m^3/s^2
+    mu = orbitalMotion.MU_MARS * 1e9  # [m^3/s^2]
     elementsInit = orbitalMotion.ClassicElements()
     elementsInit.a = 4000*1E3 #m
     elementsInit.e = 0.2
@@ -113,7 +113,6 @@ def relOD_method_test(show_plots):
 
     state = [250, 32000, 1000, 5, 3, 2]
     dt = 10
-    mu = 42828.314
     # Measurement Model Test
     data = relativeODuKF.RelODuKFConfig()
     msg = messaging.OpNavMsgPayload()
@@ -207,7 +206,7 @@ def StateUpdateRelOD(show_plots):
     energy = np.zeros(len(time))
     expected=np.zeros([len(time), 7])
     expected[0,1:] = module.stateInit
-    mu = 42828.314*1E9
+    mu = orbitalMotion.MU_MARS * 1e9  # [m^3/s^2]
     energy[0] = -mu/(2*orbitalMotion.rv2elem(mu, expected[0,1:4], expected[0,4:]).a)
 
     kick = np.array([0., 0., 0., -0.01, 0.01, 0.02]) * 10 *1E3
@@ -341,7 +340,7 @@ def StatePropRelOD(show_plots, dt):
     energy = np.zeros(len(time))
     expected=np.zeros([len(time), 7])
     expected[0,1:] = module.stateInit
-    mu = 42828.314*1E9
+    mu = orbitalMotion.MU_MARS * 1e9  # [m^3/s^2]
     energy[0] = -mu/(2*orbitalMotion.rv2elem(mu, expected[0,1:4], expected[0,4:]).a)
     expected = rk4(twoBodyGrav, time, module.stateInit)
     for i in range(1, len(time)):
