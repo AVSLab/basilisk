@@ -586,8 +586,8 @@ def run(showPlots=False, saveJson=False, saveTiming=False, resultsDir=None):
     dt = 0.1  # [s] resolves the ~5 s panel oscillation for the fixed-step RK4
     recordDt = 60.0  # [s]
 
-    planet = simIncludeGravBody.BODY_DATA["earth"]
-    mu = planet.mu  # [m^3/s^2]
+    # Keep the original Earth GM for reproducible submicrometer comparisons across releases.
+    mu = 3.98600436e14  # [m^3/s^2]
     _, _, oe0 = initialOrbitState(mu)
     tf = 2.0*np.pi*np.sqrt(oe0.a**3/mu)  # [s] one full orbital period (~5829 s)
     targetResults = resultsPath if resultsDir is None else resultsDir
