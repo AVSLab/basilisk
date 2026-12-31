@@ -152,7 +152,9 @@ Direct parents at the same level share a row. Select a class to open its
 documentation in a new tab. For example, :ref:`magneticFieldWMM` inherits
 from :ref:`magneticFieldBase`, which inherits from :ref:`SysModel <sys_model>`.
 Python modules that document their inheritance from ``SysModel`` also link to
-that class. No extra directive options are needed.
+that class. When the column is too narrow, select **Expand diagram** to view
+the linked diagram at full size. The class links also work in the enlarged
+view. No extra directive options are needed.
 
 .. code-block:: rst
 
