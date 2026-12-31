@@ -672,6 +672,35 @@ def test_total_eclipse_does_not_mask_invalid_radius(custom_radius):
         _disk_illumination(sun, custom_radius=custom_radius, custom=custom, earth=earth)
 
 
+@pytest.mark.parametrize("unwritten", ["sunInMsg", "positionInMsgs[1]", "planetInMsgs[1]"])
+@pytest.mark.parametrize("extrapolate", [False, True])
+def test_unwritten_input(unwritten, extrapolate):
+    """Distinguish an unwritten input from messages first written at time zero."""
+    module = eclipse.Eclipse()
+    module.setExtrapolateScStateToStepMidpoint(extrapolate)
+    sun = messaging.SpicePlanetStateMsg()
+    second_sc = messaging.SCStatesMsg()
+    moon = messaging.SpicePlanetStateMsg()
+    earth = messaging.SpicePlanetStateMsgPayload(PlanetName="earth", PositionVector=[384400e3, 0.0, 0.0])  # [m]
+    module.sunInMsg.subscribeTo(sun)
+    module.addSpacecraftToModel(messaging.SCStatesMsg().write(messaging.SCStatesMsgPayload()))
+    module.addSpacecraftToModel(second_sc)
+    module.addPlanetToModel(messaging.SpicePlanetStateMsg().write(earth))
+    module.addPlanetToModel(moon)
+    module.Reset(0)
+
+    if unwritten != "sunInMsg":
+        sun.write(messaging.SpicePlanetStateMsgPayload(PositionVector=[orbitalMotion.AU * 1000.0, 0.0, 0.0]))  # [m]
+    if unwritten != "positionInMsgs[1]":
+        second_sc.write(messaging.SCStatesMsgPayload())
+    if unwritten != "planetInMsgs[1]":
+        moon.write(messaging.SpicePlanetStateMsgPayload(PlanetName="moon"))
+
+    with pytest.raises(BasiliskError) as error:
+        module.UpdateState(0)
+    assert f"{unwritten} has not been written" in str(error.value)
+
+
 def _disk_illumination(sun_position, custom_radius=1.0e6, **planets):  # [m]
     sun_payload = messaging.SpicePlanetStateMsgPayload()
     sun_payload.PositionVector = sun_position
