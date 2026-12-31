@@ -82,7 +82,10 @@ target list nor a custom SPICE kernel list changes ``body.mu``.
 
 Use ``spicePlanetFrames`` for independent frame overrides. For eclipse,
 albedo and antenna models, use lowercase planet names such as ``"saturn"``.
-These models look up physical properties by the name in the output message.
+These models need Earth's physical center and reject ``"earth barycenter"``.
+To model the Earth-Moon system as one distant mass while using Earth for
+these models, append ``"earth"`` to ``spicePlanetNames`` and connect that
+extra output to the environment models. This adds no gravity source.
 
 The observer (``zeroBase``) sets the common origin of the output states.
 If the observer needs a center kernel and is absent from the gravity bodies,

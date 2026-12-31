@@ -429,6 +429,9 @@ double SimpleAntenna::getPlanetEquatorialRadius(std::string planetSpiceName)
         return REQ_VENUS * 1000.0;
     } else if (planetSpiceName == "earth") {
         return REQ_EARTH * 1000.0;
+    } else if (planetSpiceName == "earth barycenter" || planetSpiceName == "3") {
+        bskLogger.bskError("SimpleAntenna requires Earth's center. Use 'earth' for the planet and reserve the "
+                           "Earth-Moon barycenter for point-mass gravity.");
     } else if (planetSpiceName == "moon") {
         return REQ_MOON * 1000.0;
     } else if (planetSpiceName == "mars barycenter") {

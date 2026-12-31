@@ -935,14 +935,8 @@ def test_partial_meta_kernel_failure(factory, monkeypatch, tmp_path):
         pyswice.unload_c(str(mission))
 
 
-@pytest.mark.parametrize("name", ["jupiter", "saturn", "uranus", "neptune"])
-@pytest.mark.parametrize("suffix", ["", " barycenter"])
-def test_environment_models(factory, center_requests, name, suffix):
-    """Run eclipse, albedo and antenna models with both forms of planet name."""
-    factory.createBodies(name + suffix, "sun")
-    spice = factory.createSpiceInterface(time=J2000)
-    spice.Reset(0)
-    planet, sun = spice.planetStateOutMsgs
+def _environment_models(planet, sun):
+    """Connect the three physical models to the same SPICE output and spacecraft."""
     position = np.array(planet.read().PositionVector)
     direction = position - sun.read().PositionVector
     direction /= np.linalg.norm(direction)
@@ -954,11 +948,6 @@ def test_environment_models(factory, center_requests, name, suffix):
     shadow.sunInMsg.subscribeTo(sun)
     shadow.addPlanetToModel(planet)
     shadow.addSpacecraftToModel(sc_msg)
-    recorder = shadow.eclipseOutMsgs[0].recorder()
-    shadow.Reset(0)
-    shadow.UpdateState(0)
-    recorder.UpdateState(0)
-    assert recorder.illuminationFactor[0] == 0.0  # [-]
 
     reflected = albedo.Albedo()
     reflected.sunPositionInMsg.subscribeTo(sun)
@@ -966,9 +955,6 @@ def test_environment_models(factory, center_requests, name, suffix):
     fov = 1.0  # [rad]
     reflected.addInstrumentConfig(fov, -direction, np.zeros(3))
     reflected.addPlanetandAlbedoAverageModel(planet)
-    reflected.Reset(0)
-    reflected.UpdateState(0)
-    assert reflected.getAlbedoAverage(name + suffix) == reflected.getAlbedoAverage(name)
 
     antenna = simpleAntenna.SimpleAntenna()
     antenna.setAntennaName("test")
@@ -983,6 +969,50 @@ def test_environment_models(factory, center_requests, name, suffix):
     antenna.scStateInMsg.subscribeTo(sc_msg)
     antenna.sunInMsg.subscribeTo(sun)
     antenna.addPlanetToModel(planet)
-    antenna.Reset(0)
-    antenna.UpdateState(0)
+    return shadow, reflected, antenna, sc_msg
+
+
+def _check_environment_models(planet, sun, name):
+    """Verify the physical models and keep the input message alive through the updates."""
+    shadow, reflected, antenna, sc_msg = _environment_models(planet, sun)
+    recorder = shadow.eclipseOutMsgs[0].recorder()
+    for model in (shadow, reflected, antenna):
+        model.Reset(0)
+        model.UpdateState(0)
+    recorder.UpdateState(0)
+    assert recorder.illuminationFactor[0] == 0.0  # [-]
+    assert reflected.getAlbedoAverage(planet.read().PlanetName) == reflected.getAlbedoAverage(name)
     assert antenna.antennaOutMsg.read().P_N > 0.0  # [W]
+
+
+@pytest.mark.parametrize("name", ["jupiter", "saturn", "uranus", "neptune"])
+@pytest.mark.parametrize("suffix", ["", " barycenter"])
+def test_environment_models(factory, center_requests, name, suffix):
+    """Preserve both forms of the giant-planet names for existing simulations."""
+    factory.createBodies(name + suffix, "sun")
+    spice = factory.createSpiceInterface(time=J2000)
+    spice.Reset(0)
+    planet, sun = spice.planetStateOutMsgs
+    _check_environment_models(planet, sun, name)
+
+
+@pytest.mark.parametrize("target", ["earth barycenter", "3"])
+def test_earth_system_environment_models(factory, target):
+    """Use a separate Earth center for physical models without duplicating gravity."""
+    system = factory.createBody("earth barycenter")
+    factory.createSun()
+    spice = factory.createSpiceInterface(time=J2000, spicePlanetNames=[target, "sun", "earth"])
+    spice.Reset(0)
+    barycenter, sun, earth = spice.planetStateOutMsgs
+    assert system.planetBodyInMsg.isSubscribedTo(barycenter)
+    assert system.mu == astroConstants.MU_EARTH_SYSTEM * 1e9  # [m^3/s^2]
+    assert "earth" not in factory.gravBodies
+    _check_environment_models(earth, sun, "earth")
+
+    shadow, reflected, antenna, sc_msg = _environment_models(barycenter, sun)
+    for model in (shadow, reflected, antenna):
+        with pytest.raises(bskLogging.BasiliskError, match="Use 'earth'"):
+            model.Reset(0)
+            model.UpdateState(0)
+    with pytest.raises(bskLogging.BasiliskError, match="Use 'earth'"):
+        reflected.getAlbedoAverage(target)
