@@ -1,2 +1,5 @@
-- Added an interactive SVG renderer to ``ShowMessageConnectionFigure``.
+- Added an interactive SVG renderer to ``ShowMessageConnectionFigure``. Select a port in the HTML documentation to trace its connections, or expand a scaled diagram to zoom and scroll.
+- Simulation flow diagrams in the HTML documentation now link to module guides and payload definitions. Subclasses that inherit ``UpdateState`` link to the guide for the implementing class. Hover over a module to highlight its connections or select a port to inspect the message and jump to a connected port.
+- Scaled diagrams have an expansion control above the figure. Keyboard users can skip directly past the diagram.
+- Printed SVG flow diagrams show all connections at full contrast, even when the viewer is expanded or a message is selected.
 - Fixed ``GetMessageConnectionGraph`` so recorders of hidden, unsubscribed inputs appear in ``unresolvedInputs`` without a connection to a missing port.

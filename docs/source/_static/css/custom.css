@@ -423,7 +423,9 @@ img.logo {
 
 /* Keep diagram labels at their designed size unless the column is narrower. */
 .rst-content img.bsk-module-io,
-.rst-content object.bsk-module-io {
+.rst-content object.bsk-module-io,
+.rst-content object.bsk-message-flow,
+.rst-content img.bsk-message-flow {
     display: block;
     max-width: 100%;
     height: auto;
@@ -432,6 +434,158 @@ img.logo {
 
 object.bsk-module-io {
     color-scheme: light dark;
+}
+
+.bsk-flow-stage {
+    --flow-text: #203444;
+    --flow-muted: #526676;
+    --flow-link: #225e87;
+    --flow-line: #c1cfda;
+    --flow-surface: #f4f8fb;
+    --flow-base: #fff;
+    --flow-hover: #e3eff7;
+    margin-bottom: 1em;
+}
+
+.bsk-flow-stage .bsk-message-flow {
+    max-width: 100%;
+    margin: 0 auto;
+}
+
+/* Keep details reachable on long pages without covering a short diagram. */
+.bsk-flow-panel:not([hidden]) {
+    position: sticky;
+    bottom: 8px;
+    z-index: 1;
+    margin-top: 8px;
+    max-height: 36vh;
+    overflow: auto;
+    color: var(--flow-text);
+    background: var(--flow-surface);
+    border: 1px solid var(--flow-line);
+    border-radius: 8px;
+    box-shadow: 0 2px 8px #142d4010;
+    text-align: left;
+    font-size: 14px;
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+}
+
+.bsk-flow-heading {
+    position: sticky;
+    top: 0;
+    display: flex;
+    align-items: center;
+    gap: 4px 16px;
+    flex-wrap: wrap;
+    padding: 9px 44px 9px 14px;
+    min-height: 42px;
+    border-bottom: 1px solid var(--flow-line);
+    background: var(--flow-base);
+}
+
+.bsk-flow-heading strong {
+    font-size: 16px;
+}
+
+.bsk-flow-heading .bsk-payload {
+    color: var(--flow-link);
+}
+
+.bsk-flow-heading a:hover {
+    text-decoration: underline;
+}
+
+.bsk-flow-routes {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr));
+    padding: 10px;
+    gap: 10px;
+}
+
+.bsk-flow-role {
+    display: block;
+    color: var(--flow-muted);
+    font-size: 11px;
+    font-weight: bold;
+    text-transform: uppercase;
+    letter-spacing: .07em;
+    margin: 0 4px 4px;
+}
+
+.bsk-flow-stage .bsk-flow-panel button {
+    min-height: 0;
+    color: inherit;
+    font: inherit;
+    text-align: left;
+    white-space: normal;
+    background: transparent;
+    border: none;
+    border-radius: 5px;
+    padding: 5px;
+    cursor: pointer;
+}
+
+.bsk-flow-stage .bsk-flow-panel button:hover {
+    background: var(--flow-hover);
+}
+
+.bsk-flow-panel .bsk-clear-flow {
+    position: absolute;
+    top: 4px;
+    right: 5px;
+    width: 32px;
+    height: 32px;
+}
+
+.bsk-flow-panel .bsk-flow-heading .bsk-clear-flow {
+    font-size: 21px;
+    line-height: 1;
+    text-align: center;
+}
+
+.bsk-flow-jump {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 2px 7px;
+    width: 100%;
+}
+
+.bsk-flow-number {
+    color: var(--flow-muted);
+    font-size: 12px;
+    font-variant-numeric: tabular-nums;
+}
+
+.bsk-flow-name {
+    grid-column: 2;
+    font-weight: 600;
+    color: var(--flow-link);
+}
+
+.bsk-flow-timing {
+    grid-column: 2;
+    color: var(--flow-muted);
+    font-size: 12px;
+    white-space: pre-line;
+}
+
+.bsk-flow-status {
+    display: block;
+    margin: 0 15px 10px;
+    color: var(--flow-muted);
+}
+
+@media (prefers-color-scheme: dark) {
+    .bsk-flow-stage {
+        --flow-text: #f2f5f7;
+        --flow-muted: #bfced9;
+        --flow-link: #acd9f7;
+        --flow-line: #495c6a;
+        --flow-surface: #202930;
+        --flow-base: #1b1d20;
+        --flow-hover: #304455;
+    }
 }
 
 /* Opt-in image enlargement ------------------------------------------------- */
@@ -495,9 +649,142 @@ dialog.bsk-image-viewer {
     max-height: calc(100dvh - 112px);
 }
 
-html.bsk-image-viewer-open,
-html.bsk-image-viewer-open body {
-    overflow: hidden;
+/* Offer expansion before the first port and reveal the skip control on focus. */
+@media screen {
+    .bsk-flow-controls {
+        display: flex;
+        /* Keep Expand in place when the skip button gains or loses focus. */
+        flex-flow: row-reverse wrap;
+        column-gap: 8px;
+    }
+
+    .bsk-flow-controls :is(button, a) {
+        margin: 0 0 8px;
+        padding: 7px 12px;
+        color: inherit;
+        background: transparent;
+        border: 1px solid #8899a8;
+        border-radius: 5px;
+        font: inherit;
+        font-size: 0.875rem;
+        cursor: pointer;
+    }
+
+    .bsk-flow-controls .bsk-expand-flow {
+        cursor: zoom-in;
+    }
+
+    .bsk-flow-controls :is(button, a):hover {
+        background: #8899a825;
+    }
+
+    .bsk-skip-flow:not(:focus), .bsk-flow-end:not(:focus) {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+    }
+
+    .bsk-flow-controls :is(button, a):focus-visible, .bsk-flow-end:focus {
+        outline: 2px solid var(--bsk-brand-gold);
+        outline-offset: 2px;
+    }
+}
+
+dialog.bsk-flow-viewer[open] {
+    display: flex;
+    flex-direction: column;
+    /* Keep the toolbar stationary when a short diagram changes height. */
+    margin: 16px auto auto;
+    width: 100%;
+    color: #202f3a;
+    background: #fff;
+}
+
+.bsk-flow-viewer .bsk-image-viewer-toolbar {
+    gap: 4px;
+}
+
+.bsk-flow-viewer .bsk-image-viewer-toolbar button {
+    min-width: 44px;
+    padding: 4px 8px;
+    color: inherit;
+    background: transparent;
+    border-color: #8899a8;
+}
+
+.bsk-flow-viewer .bsk-image-viewer-toolbar button:hover {
+    background: #8899a825;
+}
+
+.bsk-flow-viewer .bsk-image-viewer-toolbar button:disabled {
+    opacity: 0.45;
+    cursor: default;
+}
+
+.bsk-flow-viewer .bsk-image-viewer-toolbar button:nth-child(2) {
+    min-width: 64px;
+    font-variant-numeric: tabular-nums;
+}
+
+.bsk-flow-viewer .bsk-image-viewer-toolbar button:last-child {
+    margin-left: auto;
+}
+
+.bsk-flow-viewer .bsk-flow-stage {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    margin: 0;
+}
+
+.bsk-flow-viewer .bsk-flow-panel:not([hidden]) {
+    position: static;
+    flex: none;
+}
+
+.bsk-flow-scroll {
+    overflow: auto;
+    overscroll-behavior: contain;
+    scroll-padding: 12px;
+}
+
+.bsk-flow-scroll :is(.bsk-message-flow, .bsk-module-io) {
+    display: block;
+    max-width: none;
+    height: auto;
+    margin: 0 auto;
+}
+
+@media (prefers-color-scheme: dark) {
+    dialog.bsk-flow-viewer[open] {
+        color: #f6f6f5;
+        background: #1b1d20;
+    }
+}
+
+@media screen {
+    html.bsk-image-viewer-open,
+    html.bsk-image-viewer-open body {
+        overflow: hidden;
+    }
+
+    .bsk-flow-placeholder {
+        height: var(--flow-height);
+        overflow: hidden;
+    }
+
+    .bsk-flow-placeholder .bsk-message-flow {
+        display: none;
+    }
+}
+
+@media print {
+    dialog.bsk-flow-viewer[open], dialog.bsk-flow-viewer::backdrop,
+    .bsk-flow-controls, .bsk-flow-end, .bsk-flow-panel:not([hidden]) {
+        display: none;
+    }
 }
 
 /* The theme wraps tables in this container for local horizontal scrolling. */
@@ -514,7 +801,8 @@ html.bsk-image-viewer-open body {
 /* Applied automatically only to headed tables that fit their available width.
  * The theme's body overflow-x:hidden otherwise traps sticky headers in Safari.
  */
-body.bsk-has-sticky-tables {
+body.bsk-has-sticky-tables,
+body:has(.bsk-flow-stage) {
     overflow-x: clip;
 }
 
@@ -902,7 +1190,7 @@ figure {
         border-color: gray;
     }
 
-    img[src$="svg"]:not(.bsk-module-io),
+    img[src$="svg"]:not(.bsk-module-io):not(.bsk-message-flow),
     object.graphviz {
         background-color: white;
         filter: invert(100%) hue-rotate(180deg) saturate(200%);

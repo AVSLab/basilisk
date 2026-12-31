@@ -30,6 +30,234 @@ import pytest
 EXTENSIONS = Path(__file__).resolve().parents[2] / "docs/source/_ext"
 
 
+@pytest.mark.ciSkip
+@pytest.mark.docsIntegration
+@pytest.mark.parametrize("builder, page_name", [
+    ("html", "examples/flow.html"),
+    ("dirhtml", "examples/flow/index.html"),
+])
+def test_interactive_message_flow(tmp_path, builder, page_name):
+    """Embed marked diagrams on nested pages while preserving captions and ordinary links."""
+    pytest.importorskip("sphinx")
+    source = tmp_path / "source"
+    output = tmp_path / "output"
+    (source / "examples").mkdir(parents=True)
+    (source / "conf.py").write_text(
+        f"import sys\nsys.path.insert(0, {str(EXTENSIONS)!r})\n"
+        "extensions = ['bsk_message_flow']\n", encoding="utf8"
+    )
+    (source / "index.rst").write_text(
+        "Home\n====\n\n.. toctree::\n\n   examples/flow\n", encoding="utf8"
+    )
+    (source / "examples/flow.rst").write_text(
+        "Diagram\n=======\n\n"
+        ".. figure:: /messages.svg\n   :class: bsk-message-flow\n   :align: center\n"
+        "   :width: 100%\n   :alt: Navigation & control\n\n   Recorded outputs.\n\n"
+        ".. image:: /static.svg\n   :width: 100%\n", encoding="utf8"
+    )
+    svg = ('<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="800" '
+           'viewBox="0 0 1200 800"><g tabindex="0"/></svg>')
+    for name in ("messages.svg", "static.svg"):
+        (source / name).write_text(svg, encoding="utf8")
+    subprocess.run([sys.executable, "-m", "sphinx", "-W", "-q", "-b", builder,
+                    str(source), str(output)], check=True)
+
+    page = output / page_name
+    html = page.read_text(encoding="utf8")
+    assert html.count('<object ') == 1
+    embedded = ElementTree.fromstring(re.search(r"<object .*?</object>", html, re.S)[0])
+    assert embedded.get("type") == "image/svg+xml"
+    assert embedded.get("aria-label") == "Navigation & control"
+    assert embedded.get("data-natural-width") == "1200"
+    uri = embedded.get("data")
+    assert (page.parent / uri).read_text(encoding="utf8") == svg
+    assert embedded.find("img").get("src") == uri
+    assert f'href="{uri}"' not in html
+    assert "Recorded outputs." in html
+    assert re.search(r'href="[^"]*static\.svg"', html)
+    assert "bsk-flow-template" not in html
+
+
+@pytest.mark.ciSkip
+@pytest.mark.docsIntegration
+def test_message_flow_guides(tmp_path):
+    """Resolve aliases and inherited guides locally without linking a custom override to the base guide."""
+    pytest.importorskip("sphinx")
+    from Basilisk.moduleTemplates import cppModuleTemplate
+    from Basilisk.utilities import SimulationBaseClass, macros
+
+    source = tmp_path / "source"
+    output = tmp_path / "output"
+    source.mkdir()
+    (source / "conf.py").write_text(
+        f"import sys\nsys.path.insert(0, {str(EXTENSIONS)!r})\n"
+        "extensions = ['bsk_message_flow']\n", encoding="utf8"
+    )
+    (source / "index.rst").write_text(
+        "Flow\n====\n\n.. image:: messages.svg\n   :class: bsk-message-flow\n\n"
+        ".. image:: unsupported.svg\n   :class: bsk-message-flow\n", encoding="utf8"
+    )
+    for area, name in [("moduleTemplates", "cppModuleTemplate"),
+                       ("architecture/msgPayloadDefC", "CModuleTemplateMsgPayload")]:
+        folder = source / "Documentation" / area
+        folder.mkdir(parents=True)
+        (folder / f"{name}.rst").write_text(
+            f":orphan:\n\n.. _{name}:\n\n{name}\n{'=' * len(name)}\n", encoding="utf8"
+        )
+
+    class DerivedNative(cppModuleTemplate.CppModuleTemplate):
+        pass
+
+    class OverrideNative(DerivedNative):
+        def UpdateState(self, CurrentSimNanos):
+            pass
+
+    sim = SimulationBaseClass.SimBaseClass()
+    process = sim.CreateNewProcess("process")
+    process.addTask(sim.CreateNewTask("task", macros.sec2nano(1)))  # [ns]
+    models = [cppModuleTemplate.CppModuleTemplate(), DerivedNative(), OverrideNative()]
+    for model, tag in zip(models, ["base", "custom & <alias>", "override"]):
+        model.ModelTag = tag
+        sim.AddModelToTask("task", model)
+    sim.ShowMessageConnectionFigure(renderer="svg", fileName=source / "messages.svg")
+    svg = (source / "messages.svg").read_text(encoding="utf8")
+    (source / "unsupported.svg").write_text(svg.replace("</svg>", "<script/></svg>"), encoding="utf8")
+    subprocess.run([sys.executable, "-m", "sphinx", "-W", "-q", "-b", "html",
+                    str(source), str(output)], check=True)
+
+    html = (output / "index.html").read_text(encoding="utf8")
+    assert html.count("<object ") == 2
+    inline, = re.findall(r'<template class="bsk-flow-template">(.*?)</template>', html, re.S)
+    diagram = ElementTree.fromstring(inline)
+    base, inherited, override = diagram.findall(".//g[@class='card']")
+    for card, model in zip((base, inherited), models[:2]):
+        header = card.find("a")
+        assert header.find("text[@class='name']").text == model.ModelTag
+        assert header.get("aria-label") == (
+            f"{card.get('data-order')} {model.ModelTag}, Open cppModuleTemplate documentation in a new tab"
+        )
+        assert header.get("href") == "Documentation/moduleTemplates/cppModuleTemplate.html"
+        assert header.get("target") == "_blank"
+        assert "noopener" in header.get("rel").split()
+    assert override.find("a") is None
+    assert override.find(".//text[@class='name']").text == "override"
+    ports = diagram.findall(".//g[@data-payload]")
+    assert len(ports) == 6
+    assert {port.get("data-guide") for port in ports} == {
+        "Documentation/architecture/msgPayloadDefC/CModuleTemplateMsgPayload.html"
+    }
+
+
+@pytest.mark.ciSkip
+@pytest.mark.docsIntegration
+@pytest.mark.parametrize("mixed_builds", [False, True])
+def test_flow_guide_changes(tmp_path, mixed_builds):
+    """Refresh links even if another builder reads a shared doctree first."""
+    pytest.importorskip("sphinx")
+    source = tmp_path / "source"
+    build_dir = tmp_path / "build"
+    output = build_dir / "html"
+    source.mkdir()
+    (source / "conf.py").write_text(
+        f"import sys\nsys.path.insert(0, {str(EXTENSIONS)!r})\nextensions = ['bsk_message_flow']\n",
+        encoding="utf8",
+    )
+    for page, module in (("index", "Demo"), ("other", "Other")):
+        (source / f"{page}.rst").write_text(
+            f":orphan:\n\nFlow\n====\n\n.. image:: {page}.svg\n   :class: bsk-message-flow\n", encoding="utf8"
+        )
+        (source / f"{page}.svg").write_text(
+            '<svg xmlns="http://www.w3.org/2000/svg" data-bsk-flow="1" width="200" height="80">'
+            f'<g class="card" data-module="Basilisk.simulation.{module}"><g class="header"/>'
+            f'<g data-payload="{module}MsgPayload"/></g></svg>', encoding="utf8"
+        )
+
+    def build(builder="html"):
+        """Use Sphinx make mode so the builders share the same doctree cache."""
+        command = [sys.executable, "-m", "sphinx", "-M", builder, str(source), str(build_dir), "-q", "-W"]
+        if os.name == "posix":
+            command.extend(["-j", "2"])
+        subprocess.run(command, check=True)
+        if builder != "html":
+            return
+        html = (output / "index.html").read_text(encoding="utf8")
+        inline, = re.findall(r'<template class="bsk-flow-template">(.*?)</template>', html, re.S)
+        diagram = ElementTree.fromstring(inline)
+        header = diagram.find(".//a")
+        return (header.get("href") if header is not None else None,
+                diagram.find(".//g[@data-payload]").get("data-guide"))
+
+    if mixed_builds:
+        build("text")
+    assert build() == (None, None)
+    unchanged = (output / "other.html").stat().st_mtime_ns
+    guide = source / "Documentation/simulation/demo.rst"
+    payload = source / "Documentation/architecture/msgPayloadDefC/data.rst"
+    for path, label in ((guide, "Demo"), (payload, "DemoMsgPayload")):
+        path.parent.mkdir(parents=True)
+        path.write_text(f":orphan:\n\n.. _{label}:\n\nGuide\n=====\n", encoding="utf8")
+    if mixed_builds:
+        build("dirhtml")
+    assert build() == ("Documentation/simulation/demo.html", "Documentation/architecture/msgPayloadDefC/data.html")
+
+    moved = guide.rename(guide.with_name("renamed.rst"))
+    payload.unlink()
+    if mixed_builds:
+        build("text")
+    assert build() == ("Documentation/simulation/renamed.html", None)
+    moved.unlink()
+    if mixed_builds:
+        build("dirhtml")
+    assert build() == (None, None)
+    assert (output / "other.html").stat().st_mtime_ns == unchanged
+
+
+@pytest.mark.ciSkip
+@pytest.mark.docsIntegration
+@pytest.mark.parametrize("module, style", [
+    ("bsk_message_flow.py", "_INTERACTIVE_STYLE"),
+    ("Basilisk/utilities/messageConnectionSVG.py", "SVG_STYLE"),
+])
+def test_flow_style_dependencies(tmp_path, module, style):
+    """Refresh just the pages with inline flows after an extension or renderer edit."""
+    pytest.importorskip("sphinx")
+    from Basilisk.utilities import messageConnectionSVG
+
+    source = tmp_path / "source"
+    output = tmp_path / "output"
+    utilities = source / "Basilisk/utilities"
+    utilities.mkdir(parents=True)
+    (utilities.parent / "__init__.py").touch()
+    (utilities / "__init__.py").touch()
+    shutil.copy(messageConnectionSVG.__file__, utilities)
+    shutil.copy(EXTENSIONS / "bsk_message_flow.py", source)
+    (source / "conf.py").write_text(
+        f"import sys\nsys.path.insert(0, {str(source)!r})\nextensions = ['bsk_message_flow']\n",
+        encoding="utf8",
+    )
+    (source / "index.rst").write_text(
+        "Flow\n====\n\n.. image:: flow.svg\n   :class: bsk-message-flow\n", encoding="utf8"
+    )
+    (source / "other.rst").write_text(
+        ":orphan:\n\nOther\n=====\n\n.. image:: flow.svg\n", encoding="utf8"
+    )
+    (source / "flow.svg").write_text(
+        '<svg xmlns="http://www.w3.org/2000/svg" data-bsk-flow="1" width="200" height="80">'
+        '<style/></svg>', encoding="utf8"
+    )
+    command = [sys.executable, "-m", "sphinx", "-q", "-W", "-b", "html", str(source), str(output)]
+    subprocess.run(command, check=True)
+    unchanged = (output / "other.html").stat().st_mtime_ns
+    dependency = source / module
+    with dependency.open("a", encoding="utf8") as stream:
+        stream.write(f'\n{style} += "/* updated flow style */"\n')
+    timestamp = time.time() + 2  # [s]
+    os.utime(dependency, (timestamp, timestamp))
+    subprocess.run(command, check=True)
+    assert "/* updated flow style */" in (output / "index.html").read_text(encoding="utf8")
+    assert (output / "other.html").stat().st_mtime_ns == unchanged
+
+
 @pytest.mark.parametrize("inputs, outputs", [(4, 1), (7, 10), (2, 0), (0, 3)])
 def test_individual_ports(monkeypatch, inputs, outputs):
     """Keep each row and its port in order, within the diagram and on the correct side."""
