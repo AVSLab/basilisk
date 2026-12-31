@@ -16,24 +16,61 @@
 #  OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
 #
 
-from Basilisk.utilities.supportDataTools.dataFetcher import get_path, DataFile
+from pathlib import Path
+
+from Basilisk.utilities.supportDataTools.dataFetcher import DataFile, POOCH, get_path
+from Basilisk.utilities.supportDataTools.planetCenterKernels import PLANET_CENTERS
+
+DEFAULT_PLANETARY_KERNEL = DataFile.EphemerisData.de430
 
 DEFAULT_KERNELS = (
     DataFile.EphemerisData.naif0012,
     DataFile.EphemerisData.pck00010,
     DataFile.EphemerisData.de_403_masses,
-    DataFile.EphemerisData.de430,
+    DEFAULT_PLANETARY_KERNEL,
 )
+
+
+def _kernel_path(kernel, path) -> Path:
+    """Resolve a registered kernel or a filename relative to the supplied directory."""
+    if isinstance(kernel, DataFile.EphemerisData):
+        return get_path(kernel)
+    filename = Path(kernel).expanduser()
+    if filename.is_absolute() or (path / filename).is_file():
+        return path / filename
+    # A script may request the standard kernels by filename on a cold cache.
+    for entry in DataFile.EphemerisData:
+        if filename == Path(entry.value):
+            return get_path(entry)
+    # Preserve the cache lookup for other bare filenames.
+    return Path(POOCH.abspath) / "supportData" / "EphemerisData" / filename
+
+
+def resolve_kernels(entries, path=Path(".")):
+    """Map absolute paths to the last entry requesting each file, in load order."""
+    if isinstance(entries, (str, Path, DataFile.EphemerisData)):
+        raise TypeError("spiceKernelFileNames must be an iterable of kernel entries or paths")
+    kernels = {}
+    for entry in entries:
+        filename = _kernel_path(entry, path).resolve()
+        kernels.pop(filename, None)
+        kernels[filename] = entry
+    return kernels
+
+
+def planet_center_kernels(targets):
+    """Select center SPKs for targets that the planetary ephemeris supplies only as barycenters."""
+    names = {name.strip().lower() for name in targets}
+    return [
+        DataFile.EphemerisData(spec.filename)
+        for planet, spec in PLANET_CENTERS.items()
+        if planet in names or str(spec.target) in names
+    ]
 
 
 def configure_spiceinterface_default_kernels(spice_obj):
     # Trigger pooch fetch
-    paths = [
-        str(get_path(DataFile.EphemerisData.naif0012)),
-        str(get_path(DataFile.EphemerisData.pck00010)),
-        str(get_path(DataFile.EphemerisData.de_403_masses)),
-        str(get_path(DataFile.EphemerisData.de430)),
-    ]
+    paths = [str(get_path(entry)) for entry in DEFAULT_KERNELS]
 
     # Feed explicit kernel paths into SpiceInterface
     spice_obj.clearKernelPaths()
