@@ -1,0 +1,63 @@
+/*
+ ISC License
+
+ Copyright (c) 2026, Autonomous Vehicle Systems Lab, University of Colorado at Boulder
+
+ Permission to use, copy, modify, and/or distribute this software for any
+ purpose with or without fee is hereby granted, provided that the above
+ copyright notice and this permission notice appear in all copies.
+
+ THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES
+ WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF
+ MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR
+ ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES
+ WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN
+ ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF
+ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
+
+ */
+
+// The simulation and pyswice bindings have separate CSPICE pools. Convert
+// in the calling module's pool so that SPICE itself resolves meta-kernels.
+%rename(_epochUTC) bskEpochUTC;
+%inline %{
+static std::string bskEpochUTC(const std::string& time, const std::string& leapSeconds)
+{
+    SpiceChar previous[32]{};
+    SpiceChar action[] = "RETURN";
+    SpiceChar error[SPICE_ERROR_SMSGLN]{};
+    SpiceChar utc[64]{};
+    SpiceDouble et = 0.0; // [s]
+    erract_c("GET", sizeof(previous), previous);
+    erract_c("SET", 0, action);
+
+    // Only the standalone helper needs a temporary time kernel.
+    SpiceInt before = 0;
+    if (!leapSeconds.empty()) {
+        ktotal_c("ALL", &before);
+        furnsh_c(leapSeconds.c_str());
+    }
+    str2et_c(time.c_str(), &et);
+    et2utc_c(et, "ISOC", 6, sizeof(utc), utc);
+    if (failed_c()) {
+        getmsg_c("SHORT", sizeof(error), error);
+        reset_c();
+    }
+    if (!leapSeconds.empty()) {
+        SpiceInt after = 0;
+        ktotal_c("ALL", &after);
+        if (after > before) {
+            unload_c(leapSeconds.c_str());
+        }
+        if (failed_c()) {
+            getmsg_c("SHORT", sizeof(error), error);
+            reset_c();
+        }
+    }
+    erract_c("SET", 0, previous);
+    if (error[0]) {
+        throw BasiliskError("SPICE epoch conversion failed for '" + time + "': " + error);
+    }
+    return utc;
+}
+%}

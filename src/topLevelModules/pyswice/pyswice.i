@@ -26,6 +26,9 @@
 %{
     #include "SpiceUsr.h"
     #include "SpiceZpr.h"
+    #include <cstddef>
+    #include <string>
+    #include <vector>
 %}
 
 %ignore illumg_c;
@@ -82,3 +85,87 @@ SPICE2DARRAYMAP(SpiceInt)
 %cstring_bounded_mutable(SpiceChar *utcstr, 1024);
 
 %include "SpiceZpr.h"
+
+%include "std_string.i"
+%include "architecture/utilities/spiceEpoch.ih"
+%include "std_vector.i"
+%template() std::vector<std::string>;
+%template() std::vector<double>;
+
+// Keep the one-shot query in the caller's pyswice pool. CSPICE normally
+// terminates the process on errors such as an epoch outside SPK coverage.
+%inline %{
+std::vector<double> _planetState(const std::string& target,
+                                 const std::string& time,
+                                 const std::string& frame,
+                                 const std::string& observer,
+                                 const std::vector<std::string>& kernels,
+                                 bool trySingleSpk = false)
+{
+    std::vector<double> state(6);  // [km, km/s]
+    SpiceDouble et = 0.0;  // [s]
+    SpiceDouble lightTime = 0.0;  // [s]
+    SpiceChar previous[32]{};
+    SpiceChar action[] = "RETURN";
+    SpiceChar error[256]{};
+    erract_c("GET", sizeof(previous), previous);
+    erract_c("SET", 0, action);
+
+    // Furnish even a previously loaded file to give it the requested
+    // priority. Each unload removes only the most recent matching entry.
+    std::size_t loaded = 0;
+    for (const auto& kernel : kernels) {
+        SpiceInt before = 0;
+        ktotal_c("ALL", &before);
+        furnsh_c(kernel.c_str());
+        if (failed_c()) {
+            getmsg_c("SHORT", sizeof(error), error);
+            reset_c();
+            // A failed meta-kernel may already own several furnished files.
+            SpiceInt after = 0;
+            ktotal_c("ALL", &after);
+            if (after > before) {
+                ++loaded;
+            }
+            break;
+        }
+        ++loaded;
+    }
+    if (!error[0]) {
+        str2et_c(time.c_str(), &et);
+        // A legacy supplemental SPK may need a planetary ephemeris. Do not
+        // print a SPICE error for a successful query that needs this retry.
+        SpiceChar previousPrint[256]{};
+        SpiceChar silent[] = "NONE";
+        if (trySingleSpk && !failed_c()) {
+            errprt_c("GET", sizeof(previousPrint), previousPrint);
+            errprt_c("SET", 0, silent);
+        }
+        spkezr_c(target.c_str(), et, frame.c_str(), "NONE", observer.c_str(), state.data(), &lightTime);
+        if (failed_c()) {
+            getmsg_c("SHORT", sizeof(error), error);
+            reset_c();
+        }
+        if (previousPrint[0]) {
+            errprt_c("SET", 0, previousPrint);
+        }
+    }
+    while (loaded > 0) {
+        unload_c(kernels[--loaded].c_str());
+        if (failed_c()) {
+            if (!error[0]) {
+                getmsg_c("SHORT", sizeof(error), error);
+            }
+            reset_c();
+        }
+    }
+    erract_c("SET", 0, previous);
+    if (trySingleSpk && std::string(error) == "SPICE(SPKINSUFFDATA)") {
+        return {};
+    }
+    if (error[0]) {
+        throw BasiliskError("SPICE state of '" + target + "' relative to '" + observer + "' failed with " + error);
+    }
+    return state;
+}
+%}

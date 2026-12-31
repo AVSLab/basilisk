@@ -16,6 +16,7 @@
 #  OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
 #
 
+import os
 from pathlib import Path
 
 from Basilisk.utilities.supportDataTools.dataFetcher import DataFile, POOCH, get_path
@@ -36,7 +37,9 @@ def _kernel_path(kernel, path) -> Path:
     if isinstance(kernel, DataFile.EphemerisData):
         return get_path(kernel)
     filename = Path(kernel).expanduser()
-    if filename.is_absolute() or (path / filename).is_file():
+    # Only bare names may fall back to the cache. Check the original input
+    # because Path removes an explicit leading "./".
+    if os.path.dirname(kernel) or (path / filename).is_file():
         return path / filename
     # A script may request the standard kernels by filename on a cold cache.
     for entry in DataFile.EphemerisData:

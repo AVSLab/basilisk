@@ -18,51 +18,83 @@
 
 
 from pathlib import Path
-from Basilisk import __path__
-from Basilisk.topLevelModules import pyswice
-from Basilisk.utilities.pyswice_spk_utilities import spkRead
-from Basilisk.utilities.supportDataTools.dataFetcher import get_path, DataFile
 
-bskPath = __path__[0]
+import numpy as np
+
+from Basilisk.topLevelModules import pyswice
+from Basilisk.utilities.supportDataTools.dataFetcher import DataFile
+from Basilisk.utilities.supportDataTools.spiceKernels import (
+    DEFAULT_PLANETARY_KERNEL,
+    planet_center_kernels,
+    resolve_kernels,
+)
 
 
 def planetPositionVelocity(
     planetName,
     time,
-    ephemerisPath="/supportData/EphemerisData/pck00010.tpc",
+    ephemerisPath=None,
     observer="SSB",
     frame="J2000",
+    *,
+    spiceKernelFileNames=None,
 ):
+    """Return geometric position [m] and velocity [m/s] relative to the observer.
+
+    By default, use DE430 and the center kernels needed by the target and
+    observer. For a custom solution, pass the same ordered list of support
+    data entries or file paths as for ``gravBodyFactory.createSpiceInterface``
+    in ``spiceKernelFileNames``. This replaces all automatic kernel selection.
+    Include the leap-second kernel and any required orientation kernels.
+    Relative paths are resolved from the working directory. Only bare
+    filenames may fall back to support data. Use a string such as
+    ``"./custom.bsp"`` to require a file in the working directory.
+
+    Alternatively, ``ephemerisPath`` accepts a single SPK, a custom orientation
+    kernel or a directory containing ``pck00010.tpc``. A single SPK uses the
+    standard leap seconds and, for a non-J2000 frame, the standard orientation
+    kernel. If a supplemental SPK needs planetary data, the helper retries
+    with DE430 at lower priority. An explicit list or a single ``de430.bsp``
+    or ``de442.bsp`` file disables this fallback.
+
+    The query temporarily loads its files in the ``pyswice`` pool. They take
+    priority over previously furnished kernels, which remain available for
+    other targets. Missing coverage raises a Basilisk error.
     """
-    Convenience function to get planet position from SPICE.
-    """
+    allow_supplement = False
+    if spiceKernelFileNames is not None:
+        if ephemerisPath is not None:
+            raise ValueError("Specify either ephemerisPath or spiceKernelFileNames, not both")
+        entries = spiceKernelFileNames
+    else:
+        data = DataFile.EphemerisData
+        # Inspect the path without losing a caller's "./" prefix during resolution.
+        eph = Path(ephemerisPath).expanduser() if ephemerisPath is not None else None
+        if eph is not None and eph.is_dir():
+            eph = eph / "pck00010.tpc"
+            if not eph.is_file():
+                raise RuntimeError(f"Directory {eph.parent} does not contain pck00010.tpc")
+            ephemerisPath = eph
 
-    # Resolve kernel paths
-    de430_path = Path(get_path(DataFile.EphemerisData.de430))
-    naif0012_path = Path(get_path(DataFile.EphemerisData.naif0012))
+        entries = [data.naif0012]
+        if eph is not None and eph.suffix.lower() == ".bsp":
+            # A named planetary ephemeris is already the base solution.
+            allow_supplement = eph.name.lower() not in {data.de430.value, data.de442.value}
+            entries.append(ephemerisPath)
+            if frame.upper() != "J2000":
+                entries.append(data.pck00010)
+        else:
+            entries.extend([DEFAULT_PLANETARY_KERNEL, *planet_center_kernels((planetName, observer))])
+            entries.append(ephemerisPath if ephemerisPath is not None else data.pck00010)
 
-    # Load global kernels
-    pyswice.furnsh_c(str(de430_path))
-    pyswice.furnsh_c(str(naif0012_path))
+    def query(kernels, try_single=False):
+        paths = [str(path) for path in resolve_kernels(kernels)]
+        return pyswice._planetState(planetName, time, frame, observer, paths, try_single)
 
-    # Resolve ephemeris path
-    eph = Path(ephemerisPath)
-
-    if eph.is_dir():
-        candidate = eph / "pck00010.tpc"
-        if not candidate.exists():
-            raise RuntimeError(
-                f"Directory {eph} does not contain pck00010.tpc, which is required for old-style planetPositionVelocity"
-            )
-        eph = candidate
-
-    # Load ephemeris file
-    pyswice.furnsh_c(str(eph))
-    positionVelocity = spkRead(planetName, time, frame, observer)
-    position = positionVelocity[0:3] * 1000
-    velocity = positionVelocity[3:6] * 1000
-
-    # Unload only the ephemeris file we loaded
-    pyswice.unload_c(str(eph))
-
-    return position, velocity
+    result = query(entries, allow_supplement)
+    if allow_supplement and not result:
+        # Older scripts supply only a spacecraft or satellite SPK. Keep
+        # complete standalone solutions usable without a DE430 download.
+        result = query([DEFAULT_PLANETARY_KERNEL, *entries])
+    state = np.asarray(result) * 1e3  # [m, m/s]
+    return state[:3], state[3:]
