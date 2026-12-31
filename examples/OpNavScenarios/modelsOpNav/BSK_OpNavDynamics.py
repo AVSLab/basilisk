@@ -113,7 +113,7 @@ class BSKDynamicModels:
         SimBase.AddModelToTask(self.taskName, self.gravFactory.spiceObject, 200)
         SimBase.AddModelToTask(self.taskName, self.ephemObject, 199)
         SimBase.AddModelToTask(self.taskName, self.CSSConstellationObject, 299)
-        SimBase.AddModelToTask(self.taskName, self.eclipseObject, 204)
+        SimBase.AddModelToTask(self.taskName, self.eclipseObject, 198)  # After spacecraft and SPICE
         SimBase.AddModelToTask(self.taskName, self.rwStateEffector, 301)
         SimBase.AddModelToTask(self.taskName, self.extForceTorqueObject, 300)
         SimBase.AddModelToTask(self.taskCamera, self.cameraMod, 99)
