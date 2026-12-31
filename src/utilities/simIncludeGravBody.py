@@ -88,7 +88,7 @@ frames and simulation interval.
 Planet-center kernels
 ---------------------
 
-DE430 supplies system barycenters for the five planets below. With default
+DE442 supplies system barycenters for the five planets below. With default
 kernels, ``createSpiceInterface()`` downloads and caches one small SPK per
 requested center. Each file adds only the planet's state relative to its
 system barycenter. Creating gravity bodies alone requires no download.
@@ -98,7 +98,10 @@ satellite files also contain DE440 or DE442 segments for the Sun, Earth and
 system barycenters. Using only the center offsets keeps all planets on the
 same planetary ephemeris, regardless of which centers are requested.
 
-For reproducible results, pass the same
+When reproducing a mission trajectory, use the same planetary ephemeris as
+the trajectory. For example, at 2025 June 27 10:23 UTC the Earth-relative
+position of Uranus differs by about 943 km between DE430 and DE442.
+To reproduce earlier Earth and Moon states with DE430, pass the same
 kernel list to the initial state query and the simulation. When using a
 custom directory, pass ``factory.spiceKernelFileNames`` to the query after
 creating the interface. It contains absolute paths for custom files.
@@ -123,8 +126,8 @@ the ``pyswice`` pool and restores the caller's kernels after the query.
 
 Within one interface, list mission files before the planetary ephemeris
 if the planetary ephemeris should take precedence. For example,
-``hst_edited.bsp`` also contains Earth and Sun data. Loading DE430 last
-keeps Hubble's trajectory and uses DE430 for Earth and the Sun.
+``hst_edited.bsp`` also contains Earth and Sun data. Loading DE442 last
+keeps Hubble's trajectory and uses DE442 for Earth and the Sun.
 
 Simulation interfaces share a SPICE pool. They can share the same SPK or
 load separate files with disjoint targets or time intervals. Basilisk
@@ -756,7 +759,7 @@ class gravBodyFactory:
             time (str): The time string in a format that SPICE recognizes.
             spiceKernelFileNames (Iterable, optional):
                 Supply a complete kernel list as support-data entries or file
-                paths, in load order. Omitting this argument selects DE430,
+                paths, in load order. Omitting this argument selects DE442,
                 the standard time, mass and orientation kernels, and any
                 required planet-center segments. An explicit list disables
                 automatic kernel selection.

@@ -46,9 +46,9 @@
 
 \newcommand{\ModuleName}{spice\_interface}
 \newcommand{\subject}{Spice data interface module}
-\newcommand{\status}{Initial Document}
+\newcommand{\status}{DE442 validation}
 \newcommand{\preparer}{T. Teil}
-\newcommand{\summary}{This unit test compares the results of the Spice data within the AVS Basilisk simulation with outside data. Spice generates information on universal time (UTC/GPS...) as well as ephemeris information for the bodies of the Solar System. The time information creates accurate time tags to be used by others on the project, and the planet ephemeris gives the location of the bodies of interest, and therefore their gravitational effects on the spacecraft. In this test, we compare the values given by Spice values to the actual expected values in order to validate the code.}
+\newcommand{\summary}{The SPICE interface provides time, position, velocity and orientation data for Basilisk simulations. This report checks timekeeping and compares the positions of Earth, the Mars system barycenter and the Sun against independent evaluations of the DE442 planetary ephemeris.}
 \begin{document}
 
 \makeCover
@@ -58,7 +58,7 @@
 %	to add more lines, copy the table entry and the \hline, and paste after the current entry.
 %
 \pagestyle{empty}
-{\renewcommand{\arraystretch}{2}
+{\renewcommand{\arraystretch}{1.35}
 \noindent
 \begin{longtable}{|p{0.5in}|p{3.5in}|p{1.07in}|p{0.9in}|}
 \hline
@@ -67,6 +67,7 @@
 1.0 & Initial Revision & T. Teil & 09/2016\\
 1.1 & Validation Revision& T. Teil & 07/2017\\
 1.2 & Added info on optional epoch input message & H. Schaub & 07/2019\\
+1.3 & Updated DE442 references and tolerances & --- & 12/2026\\
 \hline
 
 \end{longtable}
@@ -90,7 +91,7 @@
 
 
 
-	
+
 \input{secModelDescription.tex} %This section includes mathematical models, code description, etc.
 
 \input{secModelFunctions.tex} %This includes a concise list of what the module does. It also includes model assumptions and limitations

@@ -50,7 +50,7 @@ from Basilisk.utilities import SimulationBaseClass, macros
 from Basilisk.simulation import spiceInterface
 
 DATE = "2021 MARCH 1 00:00:00.0 (UTC)"
-# Names/date resolvable with the module's default DE430 kernel set (the de430.bsp SPK provides
+# Names/date resolvable with the module's default DE442 kernel set (the de442.bsp SPK provides
 # "mars barycenter", not "mars"). Earth carries both a position and a constant-rate IAU_EARTH
 # orientation, so it exercises both reconstruction channels.
 PLANETS = ["earth", "mars barycenter", "sun"]
@@ -58,7 +58,7 @@ OTHERS = ["mars barycenter", "sun"]
 
 
 def _newSpice():
-    # Let the module auto-configure its default kernels (naif0012/pck00010/de-403-masses/de430),
+    # Let the module auto-configure its default kernels (naif0012/pck00010/de-403-masses/de442),
     # fetched on demand by the data fetcher -- the same path the other unit tests rely on.
     s = spiceInterface.SpiceInterface()
     s.addPlanetNames(spiceInterface.StringVector(PLANETS))

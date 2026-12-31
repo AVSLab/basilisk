@@ -78,7 +78,8 @@ The illumination factor obtained through the module is compared to the expected 
 calculated, depending on the eclipse type. Full eclipse and no eclipse illumination factors are compared without the \
 need for computation, since they are just 0.0 and 1.0, respectively. The partial and annular eclipse illumination \
 factors, however, vary between 0.0 and 1.0. The partial-eclipse references use 90-digit disk-overlap \
-calculations for the Spice geometry. In the annular cases the disk of the planet lies inside the solar disk, so the \
+calculations for DE442 with the Mars center from MAR099S. In the annular cases the disk of the planet lies \
+inside the solar disk, so the \
 truth value is the visible fraction :math:`1 - (b/a)^2` of the solar disk, where :math:`a` and :math:`b` are the \
 apparent radii of the Sun and the planet.
 
@@ -260,7 +261,7 @@ def unitEclipse(show_plots, eclipseCondition, planet):
     errTol = 1E-12
     if planet == "earth":
         if eclipseCondition == "partial":
-            truthilluminationFactor = 0.6231076019959562  # [-]; 90-digit disk-overlap reference
+            truthilluminationFactor = 0.6231074168898388  # [-] Partial eclipse by Earth
             if not unitTestSupport.isDoubleEqual(eclipseData_0[-1], truthilluminationFactor, errTol):
                 testFailCount += 1
                 testMessages.append("Illumination Factor failed for Earth partial eclipse condition")
@@ -277,14 +278,14 @@ def unitEclipse(show_plots, eclipseCondition, planet):
                 testFailCount += 1
                 testMessages.append("Illumination Factor failed for Earth none eclipse condition")
         elif eclipseCondition == "annular":
-            truthilluminationFactor = 0.9998502746611887  # [-] 1 - (b/a)^2
+            truthilluminationFactor = 0.9998502746611892  # [-] 1 - (b/a)^2
             if not unitTestSupport.isDoubleEqual(eclipseData_0[-1], truthilluminationFactor, errTol):
                 testFailCount += 1
                 testMessages.append("Illumination Factor failed for Earth annular eclipse condition")
 
     elif planet == "mars":
         if eclipseCondition == "partial":
-            truthilluminationFactor = 0.1874502505078924  # [-] 90-digit disk overlap using the Mars center
+            truthilluminationFactor = 0.18745040074169365  # [-] Partial eclipse by Mars
             if not unitTestSupport.isDoubleEqual(eclipseData_0[-1], truthilluminationFactor, errTol):
                 testFailCount += 1
                 testMessages.append("Illumination Factor failed for Mars partial eclipse condition")
@@ -299,7 +300,7 @@ def unitEclipse(show_plots, eclipseCondition, planet):
                 testFailCount += 1
                 testMessages.append("Illumination Factor failed for Mars none eclipse condition")
         elif eclipseCondition == "annular":
-            truthilluminationFactor = 0.9999575486261947  # [-] 1 - (b/a)^2
+            truthilluminationFactor = 0.9999575486261927  # [-] 1 - (b/a)^2
             if not unitTestSupport.isDoubleEqual(eclipseData_0[-1], truthilluminationFactor, errTol):
                 testFailCount += 1
                 testMessages.append("Illumination Factor failed for Mars annular eclipse condition")
