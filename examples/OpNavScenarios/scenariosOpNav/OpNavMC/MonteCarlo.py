@@ -48,7 +48,7 @@ bskPath = __path__[0]
 from Basilisk.utilities.MonteCarlo.Controller import Controller, RetentionPolicy
 from Basilisk.utilities.MonteCarlo.Dispersions import OrbitalElementDispersion, UniformDispersion
 # import simulation related support
-from Basilisk.utilities import macros
+from Basilisk.utilities import macros, orbitalMotion
 import matplotlib.pyplot as plt
 import matplotlib as mpl
 import numpy as np
@@ -154,7 +154,7 @@ def run(show_plots):
 
         # Add some dispersions
         dispDict = {}
-        dispDict["mu"] = 4.2828371901284001E+13
+        dispDict["mu"] = orbitalMotion.MU_MARS * 1e9  # [m^3/s^2]
         dispDict["a"] = ["normal", 22000*1E3, 3000*1E3]
         dispDict["e"] = ["uniform", 0.2, 0.4]
         dispDict["i"] = ["uniform", 0.0, np.deg2rad(20)]  # [rad]; classical inclination is nonnegative

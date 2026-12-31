@@ -579,7 +579,7 @@ class BSKFswModels():
         self.relativeOD.kappa = 0.0
         self.relativeOD.noiseSF = 7.5
 
-        mu = 42828.314 * 1E9  # m^3/s^2
+        mu = orbitalMotion.MU_MARS * 1e9  # [m^3/s^2]
         elementsInit = orbitalMotion.ClassicElements()
         elementsInit.a = 10000 * 1E3  # m
         elementsInit.e = 0.2
@@ -622,7 +622,7 @@ class BSKFswModels():
         self.pixelLineFilter.kappa = 0.0
         self.pixelLineFilter.gamma = 0.9
 
-        mu = 42828.314 * 1E9  # m^3/s^2
+        mu = orbitalMotion.MU_MARS * 1e9  # [m^3/s^2]
         elementsInit = orbitalMotion.ClassicElements()
         elementsInit.a = 10000 * 1E3  # m
         elementsInit.e = 0.2

@@ -45,7 +45,7 @@ def rk4(f, t, x0):
         x[i+1,0] = t[i+1]
     return x
 
-def twoBodyGrav(t, x, mu = 42828.314*1E9):
+def twoBodyGrav(t, x, mu=orbitalMotion.MU_MARS * 1e9):  # [m^3/s^2]
     dxdt = np.zeros(np.shape(x))
     dxdt[0:3] = x[3:6]
     dxdt[3:6] = -mu/np.linalg.norm(x[0:3])**3.*x[0:3]
@@ -60,7 +60,7 @@ def setupFilterData(filterObject):
     filterObject.kappa = 0.0
     filterObject.gamma = 0.9
 
-    mu = 42828.314*1E9 #m^3/s^2
+    mu = orbitalMotion.MU_MARS * 1e9  # [m^3/s^2]
     elementsInit = orbitalMotion.ClassicElements()
     elementsInit.a = 8000*1E3 #m
     elementsInit.e = 0.2
@@ -116,7 +116,6 @@ def relOD_method_test(show_plots):
     state = [250, 32000, 1000, 5, 3, 2, 1, 1, 1]
     covar = 10* np.eye(len(state))
     dt = 10
-    mu = 42828.314
     # Measurement Model Test
     data = pixelLineBiasUKF.PixelLineBiasUKFConfig()
     msg = messaging.OpNavCirclesMsgPayload()
@@ -297,7 +296,7 @@ def StatePropRelOD(show_plots, dt):
     energy = np.zeros(len(time))
     expected=np.zeros([len(time), len(module.stateInit)+1])
     expected[0,1:] = module.stateInit
-    mu = 42828.314*1E9
+    mu = orbitalMotion.MU_MARS * 1e9  # [m^3/s^2]
     energy[0] = -mu/(2*orbitalMotion.rv2elem(mu, expected[0,1:4], expected[0,4:7]).a)
     expected = rk4(twoBodyGrav, time, module.stateInit)
     for i in range(1, len(time)):
