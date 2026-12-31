@@ -25,7 +25,27 @@ from typing import Optional, Tuple
 import numpy as np
 from numpy import linalg as la
 
-
+# Re-export the same body and system gravitational parameters as C/C++ [km^3/s^2].
+from Basilisk.architecture.astroConstants import (
+    MU_EARTH,
+    MU_EARTH_SYSTEM,
+    MU_JUPITER,
+    MU_JUPITER_SYSTEM,
+    MU_MARS,
+    MU_MARS_SYSTEM,
+    MU_MERCURY,
+    MU_MOON,
+    MU_NEPTUNE,
+    MU_NEPTUNE_SYSTEM,
+    MU_PLUTO,
+    MU_PLUTO_SYSTEM,
+    MU_SATURN,
+    MU_SATURN_SYSTEM,
+    MU_SUN,
+    MU_URANUS,
+    MU_URANUS_SYSTEM,
+    MU_VENUS,
+)
 
 
 class ClassicElements(object):
@@ -64,20 +84,6 @@ tolerance = 1e-15
 
 AU = 149597870.693  # astronomical unit in units of kilometers #
 D2R = (np.pi / 180.)
-
-# Gravitational Constants mu = G*m, where m is the planet of the attracting planet.  All units are km^3/s^2.
-# Values are obtained from SPICE kernels in http://naif.jpl.nasa.gov/pub/naif/generic_kernels/
-MU_SUN = 132712440023.310
-MU_MERCURY = 22032.080
-MU_VENUS = 324858.599
-MU_EARTH = 398600.436
-MU_MOON = 4902.799
-MU_MARS = 42828.314
-MU_JUPITER = 126712767.881
-MU_SATURN = 37940626.068
-MU_URANUS = 5794559.128
-MU_NEPTUNE = 6836534.065
-MU_PLUTO = 983.055
 
 # planet information for major solar system bodies. Units are in km.
 # data taken from http://nssdc.gsfc.nasa.gov/planetary/planets.html

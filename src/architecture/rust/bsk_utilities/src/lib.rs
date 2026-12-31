@@ -28,10 +28,12 @@ pub mod constants {
         AU, AU2M, BSK_RUST_G_UNIVERSIAL as G_UNIVERSIAL, BSK_RUST_J2_EARTH as J2_EARTH,
         BSK_RUST_J2_MARS as J2_MARS, BSK_RUST_J3_EARTH as J3_EARTH, BSK_RUST_J4_EARTH as J4_EARTH,
         BSK_RUST_J5_EARTH as J5_EARTH, BSK_RUST_J6_EARTH as J6_EARTH, BSK_RUST_SEC2DAY as SEC2DAY,
-        D2R, EARTH_GRAV, MU_EARTH, MU_JUPITER, MU_MARS, MU_MERCURY, MU_MOON, MU_NEPTUNE, MU_PLUTO,
-        MU_SATURN, MU_SUN, MU_URANUS, MU_VENUS, NANO2SEC, R2D, REQ_EARTH, REQ_JUPITER, REQ_MARS,
-        REQ_MERCURY, REQ_MOON, REQ_NEPTUNE, REQ_PLUTO, REQ_SATURN, REQ_SUN, REQ_URANUS, REQ_VENUS,
-        RPM, RP_EARTH, RP_MARS, SEC2HOUR, SEC2NANO, SOLAR_FLUX_EARTH, SPEED_LIGHT,
+        D2R, EARTH_GRAV, MU_EARTH, MU_EARTH_SYSTEM, MU_JUPITER, MU_JUPITER_SYSTEM, MU_MARS,
+        MU_MARS_SYSTEM, MU_MERCURY, MU_MOON, MU_NEPTUNE, MU_NEPTUNE_SYSTEM, MU_PLUTO,
+        MU_PLUTO_SYSTEM, MU_SATURN, MU_SATURN_SYSTEM, MU_SUN, MU_URANUS, MU_URANUS_SYSTEM,
+        MU_VENUS, NANO2SEC, R2D, REQ_EARTH, REQ_JUPITER, REQ_MARS, REQ_MERCURY, REQ_MOON,
+        REQ_NEPTUNE, REQ_PLUTO, REQ_SATURN, REQ_SUN, REQ_URANUS, REQ_VENUS, RPM, RP_EARTH, RP_MARS,
+        SEC2HOUR, SEC2NANO, SOLAR_FLUX_EARTH, SPEED_LIGHT,
     };
 }
 
@@ -149,10 +151,11 @@ pub mod attitude {
 mod tests {
     use super::constants;
 
-    /// Ensure generated constants retain Basilisk's canonical Earth parameter.
+    /// Check the distinct Earth and Earth-Moon parameters in gm_de440.tpc.
     #[test]
-    fn earth_gravitational_parameter_matches_basilisk() {
-        assert_eq!(constants::MU_EARTH, 398600.436); // [km^3/s^2]
+    fn earth_and_system_gravitational_parameters() {
+        assert_eq!(constants::MU_EARTH, 398600.43550702266); // [km^3/s^2]
+        assert_eq!(constants::MU_EARTH_SYSTEM, 403503.2356254802); // [km^3/s^2]
     }
 
     /// Ensure guarded J-coefficients are generated from the Basilisk header.

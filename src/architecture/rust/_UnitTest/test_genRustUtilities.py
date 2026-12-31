@@ -16,7 +16,7 @@
 # OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
 #
 
-"""Verify the pinned Rust utility-binding generator dependency."""
+"""Verify the Rust utility bindings and the pinned generator dependency."""
 
 import importlib.util
 from pathlib import Path
@@ -34,6 +34,16 @@ assert GENERATOR_SPEC is not None
 assert GENERATOR_SPEC.loader is not None
 gen_rust_utilities = importlib.util.module_from_spec(GENERATOR_SPEC)
 GENERATOR_SPEC.loader.exec_module(gen_rust_utilities)
+
+
+def test_gravitational_parameter_units():
+    """Keep units adjacent to every body and system GM in the generated bindings."""
+    bindings = gen_rust_utilities.RUST_SUPPORT_ROOT / "bsk_utilities" / "src" / "raw.rs"
+    lines = bindings.read_text(encoding="utf-8").splitlines()
+    parameters = [line for line in lines if line.startswith("pub const MU_")]
+    assert parameters
+    for declaration in parameters:
+        assert declaration.endswith("; // [km^3/s^2]"), declaration
 
 
 def test_bindgen_pin_matches_library_and_ci_installation():

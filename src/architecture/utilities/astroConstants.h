@@ -101,20 +101,31 @@ static const double AU2KM_DEPRECATED
 #define EARTH_GRAV 9.80665
 #endif
 
-/* Gravitational Constants mu = G*m, where m is the planet of the attracting planet.  All units are km^3/s^2.
- * Values are obtained from SPICE kernels in http://naif.jpl.nasa.gov/pub/naif/generic_kernels/
+/* Gravitational parameters from NAIF gm_de440.tpc. Each value is for the
+ * named body alone (e.g. BODY599_GM for Jupiter).
  */
-#define MU_SUN 132712440023.310
-#define MU_MERCURY 22032.080
-#define MU_VENUS 324858.599
-#define MU_EARTH 398600.436
-#define MU_MOON 4902.799
-#define MU_MARS 42828.314
-#define MU_JUPITER 126712767.881
-#define MU_SATURN 37940626.068
-#define MU_URANUS 5794559.128
-#define MU_NEPTUNE 6836534.065
-#define MU_PLUTO 983.055
+#define MU_SUN 132712440041.27942     /* [km^3/s^2] */
+#define MU_MERCURY 22031.868551400003 /* [km^3/s^2] */
+#define MU_VENUS 324858.592           /* [km^3/s^2] */
+#define MU_EARTH 398600.43550702266   /* [km^3/s^2] */
+#define MU_MOON 4902.80011845755      /* [km^3/s^2] */
+#define MU_MARS 42828.37362069909     /* [km^3/s^2] */
+#define MU_JUPITER 126686531.9003704  /* [km^3/s^2] */
+#define MU_SATURN 37931206.23436167   /* [km^3/s^2] */
+#define MU_URANUS 5793951.256527211   /* [km^3/s^2] */
+#define MU_NEPTUNE 6835103.145462294  /* [km^3/s^2] */
+#define MU_PLUTO 869.6138177608748    /* [km^3/s^2] */
+
+/* Planetary systems include the planet and its moons (e.g. BODY5_GM).
+ * Use these for a single point mass at the system barycenter.
+ */
+#define MU_EARTH_SYSTEM 403503.2356254802    /* [km^3/s^2] */
+#define MU_MARS_SYSTEM 42828.3758157561      /* [km^3/s^2] */
+#define MU_JUPITER_SYSTEM 126712764.09999998 /* [km^3/s^2] */
+#define MU_SATURN_SYSTEM 37940584.8418       /* [km^3/s^2] */
+#define MU_URANUS_SYSTEM 5794556.3999999985  /* [km^3/s^2] */
+#define MU_NEPTUNE_SYSTEM 6836527.100580399  /* [km^3/s^2] */
+#define MU_PLUTO_SYSTEM 975.5                /* [km^3/s^2] */
 
 /* planet information for major solar system bodies. Units are in km.
  * data taken from http://nssdc.gsfc.nasa.gov/planetary/planets.html

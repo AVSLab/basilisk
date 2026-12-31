@@ -66,9 +66,9 @@ def test_scenarioPatchedConics(show_plots):
         testFailCount += 1
         testMessages.append("scenarioPatchedConics test are failed.")
 
-    # setup truth data for unit test
+    # Jupiter-relative arrival position with the planet-only Jupiter GM.
     truePos = [
-        [19497456649.927856, 1947075805.9933228, 0.0]
+        [19503514092.487217, 1948360022.324315, 0.0]  # [m]
     ]
 
 

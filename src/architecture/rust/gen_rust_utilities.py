@@ -32,6 +32,7 @@ The script accepts two include-root layouts:
 """
 
 import argparse
+import re
 import shutil
 import subprocess
 import sys
@@ -165,6 +166,7 @@ def run_bindgen(wrapper_path: Path, include_root: Path, basilisk_dir: Path) -> s
         "G_UNIVERSIAL|AU|AU2M|SPEED_LIGHT|SOLAR_FLUX_EARTH|"
         "D2R|R2D|RPM|SEC2DAY|EARTH_GRAV|"
         "MU_(SUN|MERCURY|VENUS|EARTH|MOON|MARS|JUPITER|SATURN|URANUS|NEPTUNE|PLUTO)|"
+        "MU_(EARTH|MARS|JUPITER|SATURN|URANUS|NEPTUNE|PLUTO)_SYSTEM|"
         "REQ_(SUN|MERCURY|VENUS|EARTH|MOON|MARS|JUPITER|SATURN|URANUS|NEPTUNE|PLUTO)|"
         "RP_(EARTH|MARS)|"
         "NANO2SEC|SEC2NANO|SEC2HOUR"
@@ -194,7 +196,13 @@ def run_bindgen(wrapper_path: Path, include_root: Path, basilisk_dir: Path) -> s
     result = subprocess.run(command, capture_output=True, text=True)
     if result.returncode:
         sys.exit(f"ERROR: bindgen failed:\n{result.stderr}")
-    return result.stdout
+    # Bindgen drops the trailing unit comments on the body and system GM macros.
+    return re.sub(
+        r"^pub const MU_[A-Z0-9_]+: [^;\n]+;$",
+        r"\g<0> // [km^3/s^2]",
+        result.stdout,
+        flags=re.MULTILINE,
+    )
 
 
 def main() -> None:

@@ -116,7 +116,8 @@ def unitKeplerianOrbit(show_plots=False):
         testMessages.append('Failure to change element')
 
     # mean motion calc
-    expected_n = np.sqrt(orbitalMotion.MU_EARTH / orb3.a()**3)
+    # Use the circular speed divided by radius to avoid cubing the semimajor axis.
+    expected_n = np.sqrt(orbitalMotion.MU_EARTH / orb3.a()) / orb3.a()  # [rad/s]
     assert orb3.n() == expected_n
     if not orb3.n() == expected_n:
         testFailCount += 1
