@@ -43,8 +43,9 @@ while the second plot shows the magnetic field measurement vector components wit
 
 The :ref:`Spacecraft` module provides the orbit. The Earth cases use the
 World Magnetic Model (WMM2025) with a start time of 27 June 2025 at
-10:23 UTC. See :ref:`scenarioMagneticFieldWMM` for the model setup. The Jupiter cases
-use the degree-one terms of JRM33 as in :ref:`scenarioMagneticFieldCenteredDipole`.
+10:23 UTC. Vizard uses the same epoch for these Earth cases. See
+:ref:`scenarioMagneticFieldWMM` for the model setup. The Jupiter cases use
+the degree-one terms of JRM33 as in :ref:`scenarioMagneticFieldCenteredDipole`.
 The planet and sensor axes remain aligned with the inertial axes in this
 example. The sensor adds noise with a standard deviation of 100 nT per axis
 before applying the optional bias and saturation limits.
@@ -285,10 +286,15 @@ def run(show_plots, orbitCase, planetCase, useBias, useBounds):
     scSim.AddModelToTask(simTaskName, dataLog)
     TAM.magInMsg.subscribeTo(magModule.envOutMsgs[0])
 
-    # if this scenario is to interface with the BSK Viz, uncomment the following line
-    vizSupport.enableUnityVisualization(scSim, simTaskName, scObject
-                                        # , saveFile=fileName
-                                        )
+    if vizSupport.vizFound:
+        viz = vizSupport.enableUnityVisualization(
+            scSim,
+            simTaskName,
+            scObject,
+            # saveFile=fileName,
+        )
+        if planetCase == 'Earth':
+            viz.epochInMsg.subscribeTo(epochMsg)
 
     scSim.InitializeSimulation()
 

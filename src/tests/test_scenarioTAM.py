@@ -25,16 +25,18 @@
 # Creation Date:  September 23, 2019
 #
 
+import gc
 import os
 import sys
 
 import numpy as np
 import pytest
-from Basilisk.utilities import orbitalMotion, simHelpers
+from Basilisk.utilities import orbitalMotion, simHelpers, vizSupport
 
 path = os.path.dirname(os.path.abspath(__file__))
 sys.path.append(os.path.join(path, "..", "..", "examples"))
 import scenarioTAM
+import scenarioTAMcomparison
 
 
 def _check_earth_field_reach(magData):
@@ -137,3 +139,34 @@ def test_scenarioTAM(show_plots, orbitCase, planetCase, useBias, useBounds, expe
 
     for pltName, plt in figureList.items():
         simHelpers.saveScenarioFigure(pltName, plt, path)
+
+
+@pytest.mark.scenarioTest
+@pytest.mark.skipif(not vizSupport.vizFound, reason="Requires vizInterface")
+@pytest.mark.parametrize("orbitCase", ["circular", "elliptical"])
+@pytest.mark.parametrize("scenario, options", [
+    pytest.param(scenarioTAM, ("Earth", False, False), id="TAM"),
+    pytest.param(scenarioTAMcomparison, (False, False, False, False), id="TAMcomparison"),
+])
+def test_tam_vizard_epoch(scenario, options, orbitCase, tmp_path, monkeypatch):
+    """Check that both TAM examples record the WMM start time in Vizard's first frame."""
+    from google.protobuf import proto
+    from Basilisk.utilities.vizProtobuffer import vizMessage_pb2
+
+    output = tmp_path / "tam.bin"
+    enable = vizSupport.enableUnityVisualization
+
+    def record(*args, **kwargs):
+        """Direct the optional recording to the test directory."""
+        kwargs["saveFile"] = str(output)
+        return enable(*args, **kwargs)
+
+    monkeypatch.setattr(vizSupport, "enableUnityVisualization", record)
+    scenario.run(False, orbitCase, *options)
+    gc.collect()  # Release the simulation and close the recording before reading it.
+    with output.open("rb") as recording:
+        frame = proto.parse_length_prefixed(vizMessage_pb2.VizMessage, recording)
+    assert frame is not None and frame.HasField("epoch")
+    epoch = frame.epoch
+    assert (epoch.year, epoch.month, epoch.day) == (2025, 6, 27)  # [UTC date]
+    assert (epoch.hours, epoch.minutes, epoch.seconds) == (10, 23, 0.0)  # [UTC h, min, s]
