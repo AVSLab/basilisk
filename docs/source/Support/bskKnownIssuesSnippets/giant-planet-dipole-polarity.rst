@@ -6,6 +6,11 @@
   On affected versions, set ``planetRadius``, ``g10``, ``g11`` and ``h11`` directly
   from the table in :ref:`magneticFieldCenteredDipole`, converting kilometers
   to meters and nanotesla to tesla. Remove manual corrections when upgrading.
+- In Basilisk 0.5.0 through 2.13.0, the centered dipole technical memorandum
+  omitted the factor :math:`R^3` from the potential and field equations for
+  Gauss coefficients expressed in tesla. Use the corrected equations in
+  :ref:`magneticFieldCenteredDipole`. The implementation already includes
+  this factor.
 - In Basilisk 0.5.0 through 2.13.0, the two-spacecraft centered dipole test
   could report success with empty recordings. From 0.7.2 through 2.13.0 it
   also supplied an upper reach in kilometers where the module expects meters.

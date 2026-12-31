@@ -1,59 +1,70 @@
 % !TEX root = ./Basilisk-magFieldDipole-20190309.tex
 
+\newpage
 \section{Test Description and Success Criteria}
-This section describes the specific unit tests conducted on this module. 
-This unit test only runs the magnetic field Basilisk module with two fixed spacecraft state input messages.  The simulation option {\tt useDefault} checks if the module default settings are used that lead to a zero magnetic field vector, or if the centered dipole parameters are setup manually.  The option {\tt useMinReach} dictates if the minimum orbit radius check is performed, while the option {\tt useMaxReach} checks if the maximum reach check is performed.  The option {\tt usePlanetEphemeris} checks if a planet state input message should be created.  All permutations are checked.
+The 16 cases in Table~\ref{tab:results} vary the coefficients, radial limits and
+planet state. At $t=0$ the test checks \texttt{isWritten()} on both outputs
+before advancing time. An unwritten message can otherwise resemble a valid
+zero field. Each spacecraft must yield three finite field vectors with
+matching write and recording times of 0, 0.5 and 1~s.
 
 \section{Test Parameters}
-The simulation tolerances are shown in Table~\ref{tab:errortol}.  In each simulation the neutral density output message is checked relative to python computed true values.  
-\begin{table}[htbp]
-	\caption{Error tolerance for each test.}
-	\label{tab:errortol}
-	\centering \fontsize{10}{10}\selectfont
-	\begin{tabular}{ c | c } % Column formatting, 
-		\hline\hline
-		\textbf{Output Value Tested}  & \textbf{Tolerated Error}  \\ 
-		\hline
-		{\tt magneticField vector}        & \input{AutoTeX/unitTestToleranceValue} (relative) \\ 
-		\hline\hline
-	\end{tabular}
-\end{table}
+The limits are 100 and 300~km above Earth's equator, or 6,478,136.6 and
+6,678,136.6~m from the center. The first spacecraft stays at 200~km altitude.
+The second is at 50~km with the lower limit enabled and 350~km otherwise.
+Each component must match an independent calculation to relative tolerance
+\texttt{\input{AutoTeX/unitTestToleranceValue}\unskip}. The default model and
+out-of-range positions must give exact zeros.
 
-
-
+For each planet in Table~\ref{tab:models}, the coefficient tests also
+place a spacecraft on the original model's positive $X$ axis at $r=2R$.
+Equation~\eqref{eq:field} then predicts the following field in the original
+model axes,
+\begin{equation}
+    \bm B = \frac{1}{8}
+    \begin{bmatrix} 2g_1^1 & -h_1^1 & -g_1^0 \end{bmatrix}^{T}.
+\end{equation}
+The tests check the IAU coefficients and field to $10^{-15}$~T before
+and after translating both positions by the same vector. For Uranus and
+Neptune, independent SPICE rotations map the published frames to IAU axes.
 
 \section{Test Results}
-The following two tables show the test results.  All tests are expected to pass.
+All eight Earth cases give a nonzero field at the first spacecraft. All six
+planets pass for both origins. Twelve cases check each limit alone and in
+combination. One meter inside, the field agrees with Eq.~\eqref{eq:field}
+to $10^{-15}$~T. At the limit and one meter outside, it is zero.
 
-
+The three-axis magnetometer (TAM) tests require 117 and 105 field and sensor
+vectors for Earth's circular and elliptical orbits, respectively, and 103 and
+101 for Jupiter's. Each axis needs at least 51 samples clear of saturation
+for the noise checks. On the elliptical Earth orbit, the test uses Kepler's
+equation to check both World Magnetic Model (WMM) limits at every sample.
 
 \begin{table}[H]
-	\caption{Test result for {\tt test\_unitTestMagneticField.py}}
+	\caption{Results for \texttt{test\_module} in \texttt{test\_magneticFieldCenteredDipole.py}.}
 	\label{tab:results}
-	\centering \fontsize{10}{10}\selectfont
-	\begin{tabular}{c | c | c | c | c } % Column formatting, 
+	\centering\small
+	\renewcommand{\arraystretch}{1.05}
+	\begin{tabular}{c | c | c | c | c }
 		\hline\hline
-		{\tt useDefault} & {\tt useMinReach} & {\tt useMaxReach} & {\tt usePlanetEphemeris} & \textbf{Pass/Fail} \\ 
+		{\tt useDefault} & {\tt useMinReach} & {\tt useMaxReach} & {\tt usePlanetEphemeris} & \textbf{Pass/Fail} \\
 		\hline
-	   False & False & False & False	& \input{AutoTeX/unitTestPassFailFalseFalseFalseFalse} \\ 
-	   False & False & False & True	& \input{AutoTeX/unitTestPassFailFalseFalseFalseTrue} \\ 
-	   False & False & True & False	& \input{AutoTeX/unitTestPassFailFalseFalseTrueFalse} \\ 
-	   False & False & True & True	& \input{AutoTeX/unitTestPassFailFalseFalseTrueTrue} \\ 
-	   False & True & False & False	& \input{AutoTeX/unitTestPassFailFalseTrueFalseFalse} \\ 
-	   False & True & False & True	& \input{AutoTeX/unitTestPassFailFalseTrueFalseTrue} \\ 
-	   False & True & True & False	& \input{AutoTeX/unitTestPassFailFalseTrueTrueFalse} \\ 
-	   False & True & True & True	& \input{AutoTeX/unitTestPassFailFalseTrueTrueTrue} \\ 
-	   True & False & False & False	& \input{AutoTeX/unitTestPassFailFalseFalseFalseFalse} \\ 
-	   True & False & False & True	& \input{AutoTeX/unitTestPassFailTrueFalseFalseTrue} \\ 
-	   True & False & True & False	& \input{AutoTeX/unitTestPassFailTrueFalseTrueFalse} \\ 
-	   True & False & True & True	& \input{AutoTeX/unitTestPassFailTrueFalseTrueTrue} \\ 
-	   True & True & False & False	& \input{AutoTeX/unitTestPassFailTrueTrueFalseFalse} \\ 
-	   True & True & False & True	& \input{AutoTeX/unitTestPassFailTrueTrueFalseTrue} \\ 
-	   True & True & True & False	& \input{AutoTeX/unitTestPassFailTrueTrueTrueFalse} \\ 
-	   True & True & True & True	& \input{AutoTeX/unitTestPassFailTrueTrueTrueTrue} \\ 
+	   False & False & False & False	& \input{AutoTeX/unitTestPassFailFalseFalseFalseFalse} \\
+	   False & False & False & True	& \input{AutoTeX/unitTestPassFailFalseFalseFalseTrue} \\
+	   False & False & True & False	& \input{AutoTeX/unitTestPassFailFalseFalseTrueFalse} \\
+	   False & False & True & True	& \input{AutoTeX/unitTestPassFailFalseFalseTrueTrue} \\
+	   False & True & False & False	& \input{AutoTeX/unitTestPassFailFalseTrueFalseFalse} \\
+	   False & True & False & True	& \input{AutoTeX/unitTestPassFailFalseTrueFalseTrue} \\
+	   False & True & True & False	& \input{AutoTeX/unitTestPassFailFalseTrueTrueFalse} \\
+	   False & True & True & True	& \input{AutoTeX/unitTestPassFailFalseTrueTrueTrue} \\
+	   True & False & False & False	& \input{AutoTeX/unitTestPassFailTrueFalseFalseFalse} \\
+	   True & False & False & True	& \input{AutoTeX/unitTestPassFailTrueFalseFalseTrue} \\
+	   True & False & True & False	& \input{AutoTeX/unitTestPassFailTrueFalseTrueFalse} \\
+	   True & False & True & True	& \input{AutoTeX/unitTestPassFailTrueFalseTrueTrue} \\
+	   True & True & False & False	& \input{AutoTeX/unitTestPassFailTrueTrueFalseFalse} \\
+	   True & True & False & True	& \input{AutoTeX/unitTestPassFailTrueTrueFalseTrue} \\
+	   True & True & True & False	& \input{AutoTeX/unitTestPassFailTrueTrueTrueFalse} \\
+	   True & True & True & True	& \input{AutoTeX/unitTestPassFailTrueTrueTrueTrue} \\
 	   \hline\hline
 	\end{tabular}
 \end{table}
-
-
-

@@ -1,58 +1,52 @@
 % !TEX root = ./Basilisk-magFieldDipole-20190309.tex
 
+\newpage
 \section{User Guide}
-
 \subsection{General Module Setup}
-This section outlines the steps needed to add a {\tt MagneticField} module to a sim.
-First, the planet magnetic field model must be imported and initialized:
+The following example assumes an existing spacecraft \texttt{scObject}
+and simulation task \texttt{simTaskName}. Configure the model before
+initialization. The default coefficients give a zero field.
 \begin{verbatim}
 from Basilisk.simulation import magneticFieldCenteredDipole
+from Basilisk.utilities import simSetPlanetEnvironment
+
 magModule = magneticFieldCenteredDipole.MagneticFieldCenteredDipole()
-magModule = "CenteredDipole"
-\end{verbatim}
-By default the model the dipole parameters are zeroed, resulting in a zeroed magnetic field message. 
-
-The model can  be added to a task like other simModels. 
-\begin{verbatim}
-unitTestSim.AddModelToTask(unitTaskName, testModule)
-\end{verbatim}
-
-Each {\tt MagneticField} module calculates the magnetic field based on the output state messages for a set of spacecraft.
-To add spacecraft to the model the spacecraft state output message name is sent to the \verb|addScToModel| method:
-\begin{verbatim}
-scObject = spacecraft.Spacecraft()
-scObject.ModelTag = "spacecraftBody"
+magModule.ModelTag = "CenteredDipole"
+simSetPlanetEnvironment.centeredDipoleMagField(magModule, "earth")
 magModule.addSpacecraftToModel(scObject.scStateOutMsg)
+scSim.AddModelToTask(simTaskName, magModule)
 \end{verbatim}
+The first spacecraft's field is available through
+\texttt{magModule.envOutMsgs[0]}. Register further spacecraft by calling
+\texttt{addSpacecraftToModel} once per state message.
 
-\subsection{Planet Ephemeris Information}
-The optional planet state message name can be set by directly adjusting that attribute of the class:
+\subsection{Planet Position and Rotation}
+Use the same origin, axes and epoch for both states. For Earth-relative
+positions, set Earth at the origin while retaining its \texttt{IAU\_EARTH}
+orientation. If Earth is the first scheduled SPICE target, use the following
+before initialization.
 \begin{verbatim}
-magModule.planetPosInMsg.subscribeTo(planetMsg)
+spice.zeroBase = "earth"
+earthState = spice.planetStateOutMsgs[0]
+magModule.planetPosInMsg.subscribeTo(earthState)
 \end{verbatim}
-If SPICE is not being used, the planet is assumed to reside at the origin and $\bm r_{P/O} = \bm 0$.
+For barycentric states, use the same barycenter for both positions.
+In the elliptical Earth example, connect the second dipole to the same state.
+\begin{verbatim}
+magModule2.planetPosInMsg.subscribeTo(earthState)
+\end{verbatim}
 
 \subsection{Setting the Model Reach}
-By default the model doesn't perform any checks on the altitude to see if the specified magnetic field model should be used.  This is set through the parameters {\tt envMinReach} and {\tt envMaxReach}.  Their default values are -1.  If these are set to positive values, then if the spacecraft orbit radius is smaller than {\tt envMinReach} or larger than {\tt envMaxReach}, the magnetic field vector is set to zero.
+Set \texttt{envMinReach} and \texttt{envMaxReach} in meters from the planet
+center. Each defaults to $-1$ (disabled). The field is zero at and beyond
+either enabled limit.
 
+The WMM2025 examples start on 27 June 2025 at 10:23 UTC. Their elliptical
+orbits demonstrate radial limits at 10,000 and 20,000~km from Earth's center,
+above the altitudes for component accuracy in
+\href{https://www.ncei.noaa.gov/sites/default/files/2025-08/WWM_Report_2025.pdf}{Table~17 of the WMM2025 report}.
 
-\subsection{Centered Dipole Magnetic Parameters}
-The parameters of the dipole model are set by calling
-\begin{verbatim}
-    magModule.g10 = g10Value
-    magModule.g11 = g11Value
-    magModule.h11 = h11Value
-    magModule.planetRadius = planetRadius # in meters
-\end{verbatim}
-where $g_{1}^{0}$, $g_{1}^{1}$ and $h_{1}^{1}$ are the first three expansion terms of the IGRF spherical harmonics model.\footnote{\url{https://www.ngdc.noaa.gov/IAGA/vmod/igrf.html}}
-
-The python support file {\tt simSetPlanetEnvironment.py} contains a helper function called 
-\begin{verbatim}
-	centeredDipoleMagField()
-\end{verbatim} 
-which helps setup common NASA centered dipole models for a range of planets that contain global magnetic fields.  This possible planet names includes mercury, earth, jupiter, saturn, uranus and neptune.  The function is then called with
-\begin{verbatim}
-simSetPlanetEnvironment.centeredDipoleMagField(testModule, "jupiter")
-\end{verbatim}
-to setup the named planets dipole model.
-
+\subsection{Custom Dipoles}
+Set \texttt{planetRadius} in meters. Rotate the dipole vector into the supplied
+body-fixed frame before assigning \texttt{g11}, \texttt{h11} and \texttt{g10}
+in tesla.
