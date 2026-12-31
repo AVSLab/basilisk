@@ -82,6 +82,23 @@ def test_earth_dipole_coefficients():
     assert model.planetRadius == 6371200.0  # [m]
 
 
+@pytest.mark.parametrize("planet, dipole, tolerance", [
+    # Published degree-one coefficients [g10, g11, h11] in [nT]
+    ("mercury", [-190.0, 0.0, 0.0], 0.06),              # doi:10.1029/2012JE004159
+    ("jupiter", [410993.4, -71305.9, 20958.4], 0.04),   # JRM33, doi:10.1029/2021JE007055
+    ("saturn", [21140.2, 0.0, 0.0], 0.02),              # Cassini 11, doi:10.1126/science.aat5434
+    ("neptune", [9732.0, 3220.0, -9889.0], 0.01),       # O8, doi:10.1029/91JA01165
+])
+def test_planet_dipole_polarity(planet, dipole, tolerance):
+    """Verify planetary dipole vectors against published spherical harmonic models."""
+    model = magneticFieldCenteredDipole.MagneticFieldCenteredDipole()
+    simSetPlanetEnvironment.centeredDipoleMagField(model, planet)
+
+    expected = np.array(dipole) * 1e-9  # [T]
+    actual = np.array([model.g10, model.g11, model.h11])  # [T]
+    assert np.linalg.norm(actual - expected) < tolerance * np.linalg.norm(expected)
+
+
 def run(show_plots, useDefault, useMinReach, useMaxReach, usePlanetEphemeris):
     testFailCount = 0                       # zero unit test result counter
     testMessages = []                       # create empty array to store test log messages
