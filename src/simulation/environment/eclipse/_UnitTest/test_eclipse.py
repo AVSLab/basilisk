@@ -40,6 +40,7 @@ from Basilisk.utilities import orbitalMotion
 from Basilisk.utilities import simIncludeGravBody
 from Basilisk.utilities import unitTestSupport
 from Basilisk.architecture import messaging
+from Basilisk.architecture.bskLogging import BasiliskError
 from Basilisk.architecture.messaging import EclipseMsgPayload
 
 bskPath = __path__[0]
@@ -659,14 +660,27 @@ def test_partial_eclipse_at_lunar_horizon():
     assert _disk_illumination(sun, moon=moon) == pytest.approx(expected, abs=1e-10)
 
 
-def _disk_illumination(sun_position, **planets):
+@pytest.mark.parametrize("custom_radius", [None, 0.0, np.nan, np.inf, -np.inf])  # [m]
+def test_total_eclipse_does_not_mask_invalid_radius(custom_radius):
+    """An invalid custom radius must raise an error in either registration order."""
+    sun = [orbitalMotion.AU * 1000.0, 0.0, 0.0]  # [m]
+    earth = [384400e3, 0.0, 0.0]  # [m]
+    custom = [4.0e8, 1.0e8, 0.0]  # [m]
+    with pytest.raises(BasiliskError, match="Invalid rEqCustom"):
+        _disk_illumination(sun, custom_radius=custom_radius, earth=earth, custom=custom)
+    with pytest.raises(BasiliskError, match="Invalid rEqCustom"):
+        _disk_illumination(sun, custom_radius=custom_radius, custom=custom, earth=earth)
+
+
+def _disk_illumination(sun_position, custom_radius=1.0e6, **planets):  # [m]
     sun_payload = messaging.SpicePlanetStateMsgPayload()
     sun_payload.PositionVector = sun_position
     sun_msg = messaging.SpicePlanetStateMsg().write(sun_payload)
     spacecraft_msg = messaging.SCStatesMsg().write(messaging.SCStatesMsgPayload())
 
     module = eclipse.Eclipse()
-    module.rEqCustom = 1.0e6  # [m]
+    if custom_radius is not None:
+        module.rEqCustom = custom_radius
     module.addSpacecraftToModel(spacecraft_msg)
     for name, position in planets.items():
         payload = messaging.SpicePlanetStateMsgPayload(PlanetName=name, PositionVector=position)

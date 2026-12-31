@@ -289,11 +289,10 @@ double Eclipse::getPlanetEquatorialRadius(std::string planetSpiceName)
     } else if (planetSpiceName == "neptune" || planetSpiceName == "neptune barycenter") {
         return REQ_NEPTUNE * 1000.0;
     } else if (planetSpiceName == "custom") {
-        if (rEqCustom <= 0.0) {
-            bskLogger.bskError("Eclipse: Invalid rEqCustom set.");
-        } else {
-            return rEqCustom;
+        if (!std::isfinite(rEqCustom) || rEqCustom <= 0.0) {
+            bskLogger.bskError("Eclipse: Invalid rEqCustom. The radius must be finite and positive.");
         }
+        return rEqCustom;
     } else {
         bskLogger.bskError("Eclipse: unrecognized planetSpiceName.");
     }
