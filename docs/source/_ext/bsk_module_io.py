@@ -28,11 +28,13 @@ from typing import Optional
 from docutils import nodes
 from docutils.parsers.rst import Directive, directives
 from docutils.statemachine import StringList
+from sphinx import addnodes
 from sphinx.util import logging
+from sphinx.util.images import get_image_size
 from sphinx.util.osutil import relative_uri
 
 import bsk_module_io_svg
-from bsk_module_io_svg import MODULE_TYPE_STYLES, ModuleMessage, NEUTRAL_STYLE
+from bsk_module_io_svg import BaseClass, MODULE_TYPE_STYLES, ModuleMessage, NEUTRAL_STYLE
 
 
 _SVG_NAME = re.compile(rb"bsk-module-io-[0-9a-f]{20}\.svg")
@@ -88,6 +90,169 @@ class ModuleIODiagram(nodes.General, nodes.Element):
 
 class ModuleIOImage(nodes.image):
     """A single SVG whose dark palette can be selected by the HTML page."""
+
+
+class LinkedModuleIO(nodes.General, nodes.Element):
+    """Embed a linked SVG and keep the original picture as a fallback."""
+
+
+def visit_linked_module(translator, node):
+    """Allow native links inside the SVG, including on local file pages."""
+    attributes = {"aria-label": node["alt"]}
+    if node["size"]:
+        # file:// pages cannot reliably read the embedded document's dimensions.
+        attributes["data-natural-width"] = attributes["width"] = str(node["size"][0])
+    translator.body.append(translator.starttag(
+        node, "object", "", data=node["uri"], type="image/svg+xml", **attributes
+    ))
+
+
+def depart_linked_module(translator, node):
+    """Close the interactive diagram after the fallback image."""
+    translator.body.append("</object>\n")
+
+
+def _python_models(doctree):
+    """Find Python modules that autodoc identifies as direct SysModel subclasses."""
+    for description in doctree.findall(addnodes.desc):
+        if description.get("domain") != "py" or description.get("objtype") != "class":
+            continue
+        content = description[-1]
+        if not len(content) or not isinstance(content[0], nodes.paragraph):
+            continue
+        if not content[0].astext().startswith("Bases:"):
+            continue
+        if any(ref.get("reftarget") == "Basilisk.architecture.sysModel.SysModel"
+               for ref in content[0].findall(addnodes.pending_xref)):
+            name = next(description[0].findall(addnodes.desc_name), None)
+            if name is not None:
+                yield name.astext().casefold()
+
+
+def collect_modules(app, doctree):
+    """Keep only module names and languages for pages with inheritance diagrams."""
+    modules = set()
+    python_models = None
+    for diagram in doctree.findall(ModuleIODiagram):
+        language = diagram["module_type"]
+        name = diagram["module_name"]
+        if language == "Python":
+            if python_models is None:
+                python_models = set(_python_models(doctree))
+            if name.casefold() not in python_models:
+                continue
+        elif language != "C++":
+            continue
+        modules.add((language, name))
+    if modules:
+        app.env.__dict__.setdefault("bsk_io_modules", {})[app.env.docname] = modules
+
+
+def purge_modules(app, env, docname):
+    """Discard removed and superseded diagrams."""
+    getattr(env, "bsk_io_modules", {}).pop(docname, None)
+
+
+def merge_modules(app, env, docnames, other):
+    """Merge only the pages parsed by this Sphinx worker."""
+    modules = env.__dict__.setdefault("bsk_io_modules", {})
+    incoming = getattr(other, "bsk_io_modules", {})
+    for docname in docnames:
+        if docname in incoming:
+            modules[docname] = incoming[docname]
+
+
+def _cpp_classes(env):
+    """Read qualified names and public bases from Sphinx's merged C++ declarations."""
+    def qualified(name):
+        """Keep namespace components, omitting template arguments such as payload types."""
+        return "::".join(str(part.identOrOp) for part in name.names)
+
+    classes = {}
+    for symbol in env.get_domain("cpp").data["root_symbol"].get_all_symbols():
+        declaration = symbol.declaration
+        if not declaration or declaration.objectType != "class" or symbol.docname not in env.found_docs:
+            continue
+        name = qualified(symbol.get_full_nested_name())
+        parents = tuple(("::" if base.name.rooted else "") + qualified(base.name)
+                        for base in declaration.declaration.bases if base.visibility == "public")
+        entry = (symbol.docname, parents)
+        # Do not guess between different definitions of the same class.
+        classes[name] = entry if classes.get(name, entry) == entry else None
+    return classes
+
+
+def _resolve_base(classes, child, base):
+    """Search the enclosing scopes before the global namespace, unless explicitly rooted."""
+    if base.startswith("::"):
+        return base[2:]
+    scope = child.rpartition("::")[0]
+    while scope:
+        candidate = f"{scope}::{base}"
+        if candidate in classes:
+            return candidate
+        scope = scope.rpartition("::")[0]
+    return base
+
+
+def _page_uri(builder, docname):
+    """Return the actual HTML file and, for an included single-page chapter, its anchor."""
+    if builder.name != "singlehtml":
+        return builder.get_target_uri(docname)
+    root = builder.config.root_doc
+    page = root + builder.out_suffix
+    if docname == root:
+        return page
+    return page + "#" + builder.get_target_uri(docname).partition("#")[2]
+
+
+def _module_class(candidates, name):
+    """Prefer an exact C++ class name, then an unambiguous module spelling."""
+    if name in candidates:
+        return name
+    matches = [key for key in candidates
+               if name.casefold() in (key.casefold(), key.rsplit("::", 1)[-1].casefold())]
+    return matches[0] if len(matches) == 1 else None
+
+
+def refresh_inheritance(app, env):
+    """Refresh diagrams when an ancestor changes, moves or becomes available."""
+    builder = app.builder
+    if builder.format != "html":
+        return []
+    classes = _cpp_classes(env)
+    by_page = {}
+    for name, entry in classes.items():
+        if entry:
+            by_page.setdefault(entry[0], []).append(name)
+
+    def bases(child, parents, seen):
+        """Stop at missing, ambiguous or cyclic bases without inventing a link."""
+        for parent in parents:
+            name = _resolve_base(classes, child, parent)
+            if name in seen or not classes.get(name):
+                continue
+            docname, ancestors = classes[name]
+            # Sphinx's relative_uri discards fragments. Append chapter anchors last.
+            page, separator, anchor = _page_uri(builder, docname).partition("#")
+            href = relative_uri(f"{builder.imagedir}/", page) + separator + anchor
+            yield BaseClass(name, href, tuple(bases(name, ancestors, seen | {name})))
+
+    previous = getattr(env, "bsk_io_inheritance", {})
+    current = {}
+    for docname, modules in getattr(env, "bsk_io_modules", {}).items():
+        for language, name in modules:
+            if language == "Python":
+                links = tuple(bases(name, ("::SysModel",), set()))
+            else:
+                child = _module_class(by_page.get(docname, ()), name)
+                if child is None:
+                    continue
+                links = tuple(bases(child, classes[child][1], {child}))
+            if links:
+                current.setdefault(docname, {})[language, name] = links
+    env.bsk_io_inheritance = current
+    return [page for page in env.found_docs if previous.get(page) != current.get(page)]
 
 
 def visit_module_image(translator, node):
@@ -153,15 +318,21 @@ def render_diagrams(app, doctree, fromdocname):
             continue
 
         name = diagram["module_name"]
-        svg = bsk_module_io_svg.render_module_svg(name, diagram["module_type"], diagram["messages"])
+        classes = app.env.bsk_io_inheritance.get(diagram["docname"], {})
+        parents = classes.get((diagram["module_type"], name), ())
+        svg = bsk_module_io_svg.render_module_svg(name, diagram["module_type"], diagram["messages"], parents)
         filename = _svg_filename(svg)
         target = Path(builder.outdir) / builder.imagedir / filename
         _write_svg(target, svg)
 
-        uri = relative_uri(builder.get_target_uri(fromdocname), f"{builder.imagedir}/{filename}")
+        uri = relative_uri(_page_uri(builder, fromdocname), f"{builder.imagedir}/{filename}")
         image = ModuleIOImage(uri=uri, candidates={"?": uri}, classes=["bsk-module-io"],
                               alt=f"{name} module input and output messages")
-        diagram.replace_self(nodes.reference("", "", image, internal=True, refuri=uri))
+        reference = nodes.reference("", "", image, internal=True, refuri=uri)
+        if parents:
+            reference = LinkedModuleIO("", reference, uri=uri, alt=image["alt"],
+                                       size=get_image_size(target), classes=["bsk-module-io"])
+        diagram.replace_self(reference)
 
 
 def _table_payload_ref(payload_type: str) -> str:
@@ -213,9 +384,9 @@ class BskModuleIODirective(Directive):
         env = self.state.document.settings.env
         env.note_dependency(__file__)
         env.note_dependency(bsk_module_io_svg.__file__)
-        diagram = ModuleIODiagram(
-            module_name=self.arguments[0], module_type=self._get_module_type(), messages=messages
-        )
+        name = self.arguments[0]
+        diagram = ModuleIODiagram(docname=env.docname, module_name=name,
+                                  module_type=self._get_module_type(), messages=messages)
         lines = self._build_table(messages)
         container = nodes.container()
         self.state.nested_parse(StringList(lines), self.content_offset, container)
@@ -306,12 +477,17 @@ class BskModuleIODirective(Directive):
 def setup(app):
     app.add_node(ModuleIODiagram)
     app.add_node(ModuleIOImage, html=(visit_module_image, depart_module_image))
+    app.add_node(LinkedModuleIO, html=(visit_linked_module, depart_linked_module))
     app.add_directive("bsk-module-io", BskModuleIODirective)
+    app.connect("doctree-read", collect_modules)
+    app.connect("env-purge-doc", purge_modules)
+    app.connect("env-merge-info", merge_modules)
+    app.connect("env-updated", refresh_inheritance)
     app.connect("doctree-resolved", render_diagrams)
     app.connect("build-finished", _prune_diagrams, priority=900)
     return {
-        "version": "2.0",
-        "env_version": 2,
+        "version": "4.0",
+        "env_version": 4,
         "parallel_read_safe": True,
         "parallel_write_safe": True,
     }

@@ -96,6 +96,131 @@ def test_svg_label_sizes_and_escaping(monkeypatch):
     assert expanded.findall(".//{*}text[@class='payload']")[-1].text == "A & B"
 
 
+def test_inheritance_layout(monkeypatch):
+    """Keep the original ports intact and place sibling bases at the same height."""
+    monkeypatch.syspath_prepend(str(EXTENSIONS))
+    from bsk_module_io_svg import BaseClass, ModuleMessage, render_module_svg
+
+    messages = [ModuleMessage("output", "dataOutMsg", "DataMsgPayload", "")]
+    root = BaseClass("SysModel", "../sys_model.html")
+    parent = BaseClass("MagneticFieldBase", "../base.html", (root,))
+    sibling = BaseClass("AnotherLongBaseName", "../other.html?a=1&b=2")
+    original = ElementTree.fromstring(render_module_svg("demo", "C++", messages))
+    svg = ElementTree.fromstring(render_module_svg("demo", "C++", messages, (parent, sibling)))
+    for group in original.findall("{*}g"):
+        match, = [item for item in svg.findall("{*}g") if item.attrib == group.attrib]
+        assert ElementTree.tostring(match) == ElementTree.tostring(group)
+    left, top, width, height = map(int, svg.get("viewBox").split())
+    links = svg.findall("{*}a")
+    assert [link.get("href") for link in links] == [root.href, parent.href, sibling.href]
+    boxes = [link.find("{*}rect") for link in links]
+    for box in boxes:
+        assert left < int(box.get("x")) < left + width - int(box.get("width"))
+        assert top < int(box.get("y")) < top + height - int(box.get("height"))
+    assert int(boxes[0].get("y")) < int(boxes[1].get("y"))
+    assert boxes[1].get("y") == boxes[2].get("y")
+    assert int(boxes[1].get("x")) + int(boxes[1].get("width")) < int(boxes[2].get("x"))
+
+
+@pytest.mark.ciSkip
+@pytest.mark.docsIntegration
+@pytest.mark.parametrize("builder", ["html", "dirhtml", "singlehtml"])
+def test_inheritance_links(tmp_path, builder):
+    """Link each public ancestor from the SVG and refresh when only the base changes."""
+    pytest.importorskip("sphinx")
+    source = tmp_path / "source"
+    output = tmp_path / "output"
+    (source / "modules").mkdir(parents=True)
+    (source / "conf.py").write_text(
+        f"import sys\nsys.path.insert(0, {str(EXTENSIONS)!r})\n"
+        "extensions = ['bsk_module_io']\n", encoding="utf8"
+    )
+    # Example Python classes can share a name with a C++ base, as in the
+    # MuJoCo scenarios that define their own PIDController.
+    (source / "index.rst").write_text(
+        ".. _DataMsgPayload:\n\nDataMsgPayload\n==============\n\n"
+        ".. py:class:: FieldBase\n\n"
+        ".. toctree::\n\n   sys_model\n   base\n   modules/demo\n", encoding="utf8"
+    )
+    (source / "sys_model.rst").write_text(
+        "System\n======\n\n.. cpp:class:: SysModel\n", encoding="utf8"
+    )
+    base = source / "base.rst"
+    base.write_text("Base\n====\n\n.. cpp:class:: FieldBase : public SysModel\n", encoding="utf8")
+    (source / "modules/demo.rst").write_text(
+        "Demo\n====\n\n.. bsk-module-io:: demo\n   :module-type: C++\n\n"
+        "   input dataInMsg DataMsgPayload\n       Data.\n\n"
+        ".. cpp:class:: Demo : public FieldBase<SysModel>, private SysModel, public External\n",
+        encoding="utf8"
+    )
+
+    def build():
+        """Read the embedded SVG using the page's actual relative path."""
+        subprocess.run([sys.executable, "-m", "sphinx", "-W", "-q", "-j", "2", "-b", builder,
+                        str(source), str(output)], check=True)
+        page = output / {"html": "modules/demo.html", "dirhtml": "modules/demo/index.html",
+                         "singlehtml": "index.html"}[builder]
+        html = page.read_text(encoding="utf8")
+        uri, = re.findall(r'<object [^>]*data="([^"]*bsk-module-io-[^"]+\.svg)"', html)
+        svg = ElementTree.parse(page.parent / uri)
+        links = svg.findall("{*}a")
+        for link in links:
+            assert link.get("target") == "_blank" and "noopener" in link.get("rel")
+            assert "new tab" in link.get("aria-label")
+        return [(link.find("{*}text").text, link.get("href")) for link in links]
+
+    def target(docname):
+        """Return the documentation link relative to the image directory."""
+        return {"html": f"../{docname}.html", "dirhtml": f"../{docname}/",
+                "singlehtml": f"../index.html#document-{docname}"}[builder]
+
+    direct = ("FieldBase", target("base"))
+    assert build() == [("SysModel", target("sys_model")), direct]
+    base.write_text("Base\n====\n\n.. cpp:class:: FieldBase\n", encoding="utf8")
+    assert build() == [direct]
+
+
+@pytest.mark.ciSkip
+@pytest.mark.docsIntegration
+def test_qualified_inheritance_in_single_page(tmp_path):
+    """Resolve a scoped template and its parent, including the unanchored root page."""
+    pytest.importorskip("sphinx")
+    source = tmp_path / "source"
+    output = tmp_path / "output"
+    (source / "guide").mkdir(parents=True)
+    (source / "conf.py").write_text(
+        f"import sys\nsys.path.insert(0, {str(EXTENSIONS)!r})\n"
+        "extensions = ['bsk_module_io']\nroot_doc = 'guide/home'\n", encoding="utf8"
+    )
+    (source / "guide/home.rst").write_text(
+        ".. _DataMsgPayload:\n\nHome\n====\n\n.. cpp:class:: SysModel\n\n"
+        ".. cpp:class:: FieldBase\n\n.. cpp:class:: other::FieldBase\n\n"
+        ".. toctree::\n\n   base\n   module\n", encoding="utf8"
+    )
+    (source / "guide/base.rst").write_text(
+        "Base\n====\n\n.. cpp:class:: field::Common : public ::SysModel\n\n"
+        ".. cpp:class:: template<typename T> field::FieldBase : public Common\n", encoding="utf8"
+    )
+    (source / "guide/module.rst").write_text(
+        "Model\n=====\n\n.. bsk-module-io:: demo\n   :module-type: C++\n\n"
+        "   input dataInMsg DataMsgPayload\n       Data.\n\n"
+        ".. cpp:class:: user::Demo : public field::FieldBase<SysModel>\n", encoding="utf8"
+    )
+    subprocess.run([sys.executable, "-m", "sphinx", "-W", "-q", "-b", "singlehtml",
+                    str(source), str(output)], check=True)
+    page = output / "guide/home.html"
+    markup = page.read_text(encoding="utf8")
+    uri, = re.findall(r'<object [^>]*data="([^"]+)"', markup)
+    svg_path = page.parent / uri
+    links = ElementTree.parse(svg_path).findall("{*}a")
+    assert [link.find("{*}text").text for link in links] == ["SysModel", "field::Common", "field::FieldBase"]
+    assert links[0].get("href") == "../guide/home.html"
+    for link in links[1:]:
+        destination, anchor = link.get("href").split("#")
+        assert (svg_path.parent / destination).resolve() == page
+        assert f'id="{anchor}"' in markup
+
+
 @pytest.mark.ciSkip
 @pytest.mark.docsIntegration
 def test_module_io_build(tmp_path):

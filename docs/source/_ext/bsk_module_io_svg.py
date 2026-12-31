@@ -46,6 +46,30 @@ class ModuleMessage:
         return reference.group(1) if reference else self.payload_type
 
 
+@dataclass(frozen=True)
+class BaseClass:
+    """A documented base class with its link and its own direct bases."""
+
+    name: str
+    href: str
+    parents: tuple["BaseClass", ...] = ()
+
+    @property
+    def width(self):
+        """Size the box to its name while keeping short names easy to select."""
+        return max(96, _text_width(self.name, 13) + 24)
+
+    @property
+    def span(self):
+        """Reserve a separate column for each branch of multiple inheritance."""
+        return max(self.width, _parent_span(self.parents))
+
+    @property
+    def depth(self):
+        """Count the levels up to the most distant ancestor."""
+        return 1 + max((parent.depth for parent in self.parents), default=0)
+
+
 # Match the module badges by hue, with higher contrast for the module name.
 MODULE_TYPE_STYLES = {
     "C++": {"css_class": "module-type-cpp", "light": "#325e80", "dark": "#bcdcf4"},
@@ -59,6 +83,8 @@ MESSAGE_HEIGHT = 58
 ROW_PITCH = MESSAGE_HEIGHT + 10
 PORT_PITCH = 22
 PADDING = 12
+BASE_HEIGHT = 28
+BASE_PITCH = BASE_HEIGHT + 22
 
 _STYLE = """
 text { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Helvetica Neue", Arial, "Liberation Sans", sans-serif; }
@@ -82,14 +108,31 @@ _DARK_STYLE = """
 """
 
 
-def _stylesheet(style):
+_BASE_STYLE = """
+.base rect { fill: #f1f5f8; stroke: #acbdca; }
+.base text { fill: #355772; font-size: 13px; font-weight: 600; text-anchor: middle; }
+.base:is(:hover, :focus) rect { stroke: #246b9d; stroke-width: 2; }
+.base:is(:hover, :focus) text { text-decoration: underline; }
+.inheritance { stroke-width: 1.3; }
+"""
+
+_DARK_BASE_STYLE = """
+    %(root)s .base rect { fill: #253340; stroke: #697f91; }
+    %(root)s .base text { fill: #c4def2; }
+    %(root)s .base:is(:hover, :focus) rect { stroke: #91cdfb; }
+"""
+
+
+def _stylesheet(style, has_bases):
     """Share the dark palette between standalone SVGs and the page's ``#dark`` fragment."""
+    dark = _DARK_STYLE + (_DARK_BASE_STYLE if has_bases else "")
     return (
         _STYLE % style
+        + (_BASE_STYLE if has_bases else "")
         + "@media screen and (prefers-color-scheme: dark) {"
-        + _DARK_STYLE % dict(style, root="svg")
+        + dark % dict(style, root="svg")
         + "}\n@media screen {"
-        + _DARK_STYLE % dict(style, root="svg:target")
+        + dark % dict(style, root="svg:target")
         + "}\n"
     )
 
@@ -154,8 +197,32 @@ def _column(messages, left, width, module_edge, center_y):
         yield '</g>'
 
 
-def render_module_svg(module_name: str, module_type: Optional[str], messages: list[ModuleMessage]) -> bytes:
-    """Return UTF-8 SVG bytes for one module with an input or output on each port."""
+def _parent_span(parents):
+    """Measure sibling boxes and their intervening gaps."""
+    return sum(parent.span for parent in parents) + max(0, len(parents) - 1) * PADDING
+
+
+def _inheritance(parents, center_x, top, child):
+    """Draw ancestors above their children with hollow arrows pointing to the bases."""
+    left = center_x - _parent_span(parents) // 2
+    for parent in parents:
+        middle = left + parent.span // 2
+        left += parent.span + PADDING
+        parent_top = top - BASE_PITCH
+        yield from _inheritance(parent.parents, middle, parent_top, parent.name)
+        label = escape(f"{child} inherits from {parent.name}. Open {parent.name} documentation in a new tab")
+        yield (f'<a class="base" href="{escape(parent.href)}" target="_blank" rel="noopener noreferrer" '
+               f'aria-label="{label}"><title>{label}</title>')
+        yield (f'<rect x="{middle - parent.width // 2}" y="{parent_top}" '
+               f'width="{parent.width}" height="{BASE_HEIGHT}" rx="5"/>')
+        yield f'<text x="{middle}" y="{parent_top + 19}">{escape(parent.name)}</text></a>'
+        yield (f'<path class="inheritance" d="M{center_x} {top} V{top - 7} H{middle} '
+               f'V{top - 12} m-5 0 l5 -8 5 8 Z"/>')
+
+
+def render_module_svg(module_name: str, module_type: Optional[str], messages: list[ModuleMessage],
+                      parents: tuple[BaseClass, ...] = ()) -> bytes:
+    """Return UTF-8 SVG bytes for a module, its message ports and any documented bases."""
     inputs = [message for message in messages if message.direction == "input"]
     outputs = [message for message in messages if message.direction == "output"]
     rows = max(len(inputs), len(outputs))
@@ -172,15 +239,27 @@ def render_module_svg(module_name: str, module_type: Optional[str], messages: li
     height = max(module_height, (rows - 1) * ROW_PITCH + MESSAGE_HEIGHT) + 2 * PADDING
     center_x = module_left + module_width // 2
     center_y = height // 2
+    # Use the space between the columns first. Extend the canvas only above
+    # the existing diagram, leaving every message and its port in place.
+    module_top = center_y - module_height // 2
+    span = _parent_span(parents)
+    stack_bottom = module_top if span <= module_width + 48 else PADDING
+    stack_height = BASE_PITCH * max((parent.depth for parent in parents), default=0)
+    extra = max(0, stack_height + PADDING - stack_bottom)
+    left = min(0, center_x - span // 2 - PADDING)
+    width = max(width, center_x + (span + 1) // 2 + PADDING) - left
+    height += extra
 
     style = MODULE_TYPE_STYLES.get(module_type, NEUTRAL_STYLE)
     label = f"{module_type.upper()} MODULE" if module_type in MODULE_TYPE_STYLES else "MODULE"
     name = escape(module_name)
+    role = "group" if parents else "img"
     elements = [
         f'<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{height}" '
-        f'viewBox="0 0 {width} {height}" role="img" id="dark">',
+        f'viewBox="{left} {-extra} {width} {height}" role="{role}" id="dark">',
         f'<title>{name} module input and output messages</title>',
-        f'<style>{_stylesheet(style)}</style>',
+        f'<style>{_stylesheet(style, bool(parents))}</style>',
+        *_inheritance(parents, center_x, stack_bottom, module_name),
         *_column(inputs, PADDING, input_width, module_left, center_y),
         '<g text-anchor="middle">',
         f'<rect class="module" x="{module_left}" y="{center_y - module_height // 2}" '
@@ -191,4 +270,6 @@ def render_module_svg(module_name: str, module_type: Optional[str], messages: li
         *_column(outputs, output_left, output_width, module_right, center_y),
         '</svg>',
     ]
+    if stack_bottom < module_top:
+        elements.insert(-1, f'<path class="inheritance" d="M{center_x} {module_top} V{stack_bottom}"/>')
     return "\n".join(elements).encode("utf-8")

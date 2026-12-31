@@ -141,6 +141,19 @@ badges, as in :ref:`forceAtSiteLTI`. Without a badge or an explicit type,
 the diagram displays a neutral ``MODULE`` label. An unsupported option value
 also uses this label and emits a build warning.
 
+For a C++ module, use the class name as the directive argument. The initial
+letter can be lowercase to match the module name. Include the namespace when
+two classes on the same page share a name. Use ``:caption:`` for the table
+title.
+
+Sphinx places documented public base classes above the module, with the
+direct parent closest to it.
+Direct parents at the same level share a row. Select a class to open its
+documentation in a new tab. For example, :ref:`magneticFieldWMM` inherits
+from :ref:`magneticFieldBase`, which inherits from :ref:`SysModel <sys_model>`.
+Python modules that document their inheritance from ``SysModel`` also link to
+that class. No extra directive options are needed.
+
 .. code-block:: rst
 
    .. bsk-module-io:: GenericModule
