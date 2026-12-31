@@ -26,9 +26,12 @@ very similar to :ref:`scenario_BasicOrbitMultiSat_MT`, but each spacecraft's ini
 are read from the selected TLE catalog instead of being generated analytically.  The following Vizard
 screen capture illustrates the family of orbits being simulated.
 
-Inside the ``run()`` command the number of threads is specified using::
+Initialize on one thread so SPICE publishes the central body state before each spacecraft
+resets. Then distribute the processes across the requested threads for propagation::
 
-    TheScenario.TotalSim.resetThreads(numThreads)
+    scenario.InitializeSimulation()
+    scenario.TotalSim.resetThreads(numThreads)
+    scenario.TotalSim.assignRemainingProcs()
 
 With this basic setup it is assumed that each BSK process can run independently in a thread.  Note that this script
 does not use any spacecraft flight software which is running in a separate process.  The Basilisk v2.1
@@ -211,9 +214,12 @@ class scenario_BasicOrbitFormationFlying(BSKSim, BSKScenario):
 
         return figureList
 
-def runScenario(scenario):
-    # Initialize simulation
+def runScenario(scenario, numThreads=1):
+    # Reset in process priority order so all spacecraft publish before the first eclipse update.
     scenario.InitializeSimulation()
+    if numThreads != 1:
+        scenario.TotalSim.resetThreads(numThreads)
+        scenario.TotalSim.assignRemainingProcs()
 
     # Configure run time and execute simulation
     simulationTime = macros.hour2nano(2)
@@ -233,14 +239,7 @@ def run(show_plots, tleData, numThreads):
 
     # Configure a scenario in the base simulation
     TheScenario = scenario_BasicOrbitFormationFlying(tleData)
-
-    # This call allocates out the requested number of threads into the simulation
-    # Note that unless the user does something further, processes will be assigned
-    # In a round-robin fashion to the allocated threads.
-    # To specify which processes execute on a given thread, use addProcessToThread in
-    # The SimModel (TotalSim in SimulationBaseClass).
-    TheScenario.TotalSim.resetThreads(numThreads)
-    runScenario(TheScenario)
+    runScenario(TheScenario, numThreads)
     figureList = TheScenario.pull_outputs(show_plots)
 
     return figureList
