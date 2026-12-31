@@ -1,1 +1,2 @@
+- Added an interactive SVG renderer to ``ShowMessageConnectionFigure``.
 - Fixed ``GetMessageConnectionGraph`` so recorders of hidden, unsubscribed inputs appear in ``unresolvedInputs`` without a connection to a missing port.
