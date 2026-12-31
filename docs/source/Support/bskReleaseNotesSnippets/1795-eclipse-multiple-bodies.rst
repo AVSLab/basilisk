@@ -2,3 +2,4 @@
 - Fixed :ref:`eclipse` missing partial eclipses near the horizon.
 - :ref:`eclipse` now reports unwritten Sun, spacecraft and planet inputs and rejects non-finite custom radii even during a total eclipse.
 - The BskSim and OpNav examples now evaluate eclipses after the spacecraft and SPICE updates. The multithreaded constellation examples initialize in process priority order before parallel propagation.
+- Each solar panel in :ref:`BSK_MultiSatDynamics` now uses its own spacecraft's eclipse factor.

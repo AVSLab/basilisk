@@ -211,7 +211,7 @@ class BSKDynamicModels:
         """Sets the solar panel"""
         self.solarPanel.ModelTag = "solarPanel"
         self.solarPanel.stateInMsg.subscribeTo(self.scObject.scStateOutMsg)
-        self.solarPanel.sunEclipseInMsg.subscribeTo(SimBase.EnvModel.eclipseObject.eclipseOutMsgs[0])  # choose the earth message
+        self.solarPanel.sunEclipseInMsg.subscribeTo(SimBase.EnvModel.eclipseObject.eclipseOutMsgs[self.spacecraftIndex])
         self.solarPanel.sunInMsg.subscribeTo(SimBase.EnvModel.gravFactory.spiceObject.planetStateOutMsgs[SimBase.EnvModel.sun])
         self.solarPanelAxis = [0, 0, 1]
         self.solarPanel.setPanelParameters(self.solarPanelAxis,  # panel normal vector in the body frame
