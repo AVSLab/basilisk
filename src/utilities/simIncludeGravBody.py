@@ -99,8 +99,9 @@ system barycenters. Using only the center offsets keeps all planets on the
 same planetary ephemeris, regardless of which centers are requested.
 
 When reproducing a mission trajectory, use the same planetary ephemeris as
-the trajectory. For example, at 2025 June 27 10:23 UTC the Earth-relative
-position of Uranus differs by about 943 km between DE430 and DE442.
+the trajectory. At 2025 June 27 10:23 UTC the Earth-relative position of
+Uranus differs by about 943 km between DE430 and DE442. To switch to DE430,
+replace ``de442.bsp`` with ``de430.bsp``. A list containing both is invalid.
 To reproduce earlier Earth and Moon states with DE430, pass the same
 kernel list to the initial state query and the simulation. When using a
 custom directory, pass ``factory.spiceKernelFileNames`` to the query after
@@ -129,13 +130,16 @@ if the planetary ephemeris should take precedence. For example,
 ``hst_edited.bsp`` also contains Earth and Sun data. Loading DE442 last
 keeps Hubble's trajectory and uses DE442 for Earth and the Sun.
 
-Simulation interfaces share a SPICE pool. They can share the same SPK or
-load separate files with disjoint targets or time intervals. Basilisk
-rejects distinct SPKs with overlapping coverage of the same target across
-interfaces, including SPKs loaded through meta-kernels. Other kernel types
-such as frame and time kernels still share the pool. Use consistent kernels
-across interfaces, call ``factory.unloadSpiceKernels()`` after a simulation,
-or compare different solutions in separate processes.
+Simulation interfaces in one process share a SPICE pool. Give each interface
+its complete kernel list, even when another interface already has the files
+loaded. For example, a Jupiter query that omits ``data.jupiter_center`` can
+succeed until the interface that loaded it calls ``factory.unloadSpiceKernels()``.
+Listing the same file on both interfaces keeps it loaded until both release it.
+
+Basilisk rejects distinct SPKs with overlapping coverage of the same target
+across interfaces, including SPKs loaded through meta-kernels. Time and
+orientation kernels can still change another simulation's epochs or attitudes.
+Use consistent kernels or run conflicting solutions in separate processes.
 
 .. list-table:: Approximate first-download sizes and coverage in TDB
    :header-rows: 1
@@ -762,7 +766,9 @@ class gravBodyFactory:
                 paths, in load order. Omitting this argument selects DE442,
                 the standard time, mass and orientation kernels, and any
                 required planet-center segments. An explicit list disables
-                automatic kernel selection.
+                automatic kernel selection. Include all required files even
+                when another interface has loaded them. Choose at most one
+                of ``de430.bsp`` and ``de442.bsp``.
             spicePlanetNames (Optional[Sequence[str]], optional):
                 SPICE targets in ``gravBodies`` insertion order. By default
                 the factory uses the body keys. Extra targets may follow

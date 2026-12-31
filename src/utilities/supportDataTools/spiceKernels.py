@@ -49,15 +49,30 @@ def _kernel_path(kernel, path) -> Path:
     return Path(POOCH.abspath) / "supportData" / "EphemerisData" / filename
 
 
+def _check_planetary_kernels(entries):
+    """Reject a list combining the DE430 and DE442 planetary SPKs."""
+    names = {
+        entry.value if isinstance(entry, DataFile.EphemerisData) else Path(entry).name.lower()
+        for entry in entries
+    }
+    if {"de430.bsp", "de442.bsp"} <= names:
+        raise ValueError("Choose one planetary ephemeris per kernel list, either de430.bsp or de442.bsp.")
+
+
 def resolve_kernels(entries, path=Path(".")):
     """Map absolute paths to the last entry requesting each file, in load order."""
     if isinstance(entries, (str, Path, DataFile.EphemerisData)):
         raise TypeError("spiceKernelFileNames must be an iterable of kernel entries or paths")
+    # Check the requested names before fetching files, then check resolved
+    # paths as well because links can hide the standard filenames.
+    entries = tuple(entries)
+    _check_planetary_kernels(entries)
     kernels = {}
     for entry in entries:
         filename = _kernel_path(entry, path).resolve()
         kernels.pop(filename, None)
         kernels[filename] = entry
+    _check_planetary_kernels(kernels)
     return kernels
 
 

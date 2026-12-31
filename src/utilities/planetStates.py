@@ -46,6 +46,7 @@ def planetPositionVelocity(
     data entries or file paths as for ``gravBodyFactory.createSpiceInterface``
     in ``spiceKernelFileNames``. This replaces all automatic kernel selection.
     Include the leap-second kernel and any required orientation kernels.
+    Choose at most one of ``de430.bsp`` and ``de442.bsp``.
     Relative paths are resolved from the working directory. Only bare
     filenames may fall back to support data. Use a string such as
     ``"./custom.bsp"`` to require a file in the working directory.

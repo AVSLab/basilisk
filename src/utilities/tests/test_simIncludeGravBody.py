@@ -184,6 +184,43 @@ def test_planetary_kernel_override(factory, monkeypatch, tmp_path, frame):
     assert not spiceInterface.isKernelLoaded(str(legacy.resolve()))
 
 
+@pytest.mark.parametrize("reverse", [False, True])
+@pytest.mark.parametrize("api", ["factory", "helper"])
+def test_mixed_planetary_kernels(factory, tmp_path, monkeypatch, reverse, api):
+    """Reject both DE solutions before downloading files or modifying either pool."""
+    data = DataFile.EphemerisData
+
+    def unexpected_fetch(entry):
+        pytest.fail(f"Unexpected support-data request for {entry}")
+
+    monkeypatch.setattr(spiceKernels, "get_path", unexpected_fetch)
+    native_count = spiceInterface.countKernelsLoaded()
+    python_count = _pyswice_kernel_count()
+    for entries in ([data.de430, tmp_path / "DE442.BSP"], [data.de430, data.de442], ["./de430.bsp", "de442.bsp"]):
+        if reverse:
+            entries.reverse()
+        with pytest.raises(ValueError, match="Choose one planetary ephemeris"):
+            if api == "factory":
+                factory.createSpiceInterface(time=J2000, spiceKernelFileNames=iter(entries))
+            else:
+                planetStates.planetPositionVelocity("earth", J2000, spiceKernelFileNames=iter(entries))
+    assert spiceInterface.countKernelsLoaded() == native_count
+    assert _pyswice_kernel_count() == python_count
+
+
+def test_native_mixed_planetary_kernels(tmp_path):
+    """Give direct SPICE callers a single-interface diagnostic and roll back the load."""
+    paths = [tmp_path / name for name in ("de430.bsp", "de442.bsp")]
+    for path in paths:
+        _write_center_spk(path, 3)
+    initial_count = spiceInterface.countKernelsLoaded()
+    spice = spiceInterface.SpiceInterface(auto_configure_kernels=False)
+    spice.addKernelPaths([str(path) for path in paths])
+    with pytest.raises(bskLogging.BasiliskError, match="Choose one planetary ephemeris"):
+        spice.Reset(0)
+    assert spiceInterface.countKernelsLoaded() == initial_count
+
+
 @pytest.mark.parametrize("first, second", [("de430.bsp", "de442.bsp"), ("de442.bsp", "de430.bsp")])
 def test_conflicting_planetary_kernels(factory, tmp_path, first, second):
     """Reject a conflicting live factory without perturbing the active simulation."""

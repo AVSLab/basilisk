@@ -51,11 +51,15 @@ selection described there is provided by ``gravBodyFactory.createSpiceInterface(
 When configuring ``SpiceInterface`` directly, supply the required kernels for
 the selected targets and observer.
 
-All live interfaces in one process share SPICE data. Separate SPK files
-that cover the same target at the same time must be loaded on one interface
-in priority order. Loading them across interfaces raises a Basilisk error.
-Unload the first interface's kernels or use separate processes to compare
-overlapping solutions.
+All live interfaces in one process share SPICE data. Load every required
+kernel on each interface so that unloading one simulation cannot remove
+another's data. Use consistent time and orientation kernels across interfaces
+because they can affect every simulation in the process.
+
+Choose at most one of ``de430.bsp`` and ``de442.bsp``. Mission SPKs can
+overlap a planetary SPK on one interface in priority order. Loading distinct
+SPKs with overlapping coverage for the same target across interfaces raises
+a Basilisk error. Use separate processes to compare conflicting solutions.
 
 To setup a celestial body, use the module method ``addPlanetNames(vector<string>)`` in python.  Multiple object names can be
 provided by providing a list of names.  With each module update cycle, the corresponding celestial body

@@ -1,4 +1,4 @@
-- The default SPICE planetary ephemeris is now ``de442.bsp``. Positions and velocities can change. To use DE430, pass the same ``spiceKernelFileNames`` list to ``planetPositionVelocity()`` and ``createSpiceInterface()``. See :ref:`planetCenterOrBarycenter`.
+- The default SPICE planetary ephemeris is now ``de442.bsp``. Positions and velocities can change. ``planetPositionVelocity()`` and ``createSpiceInterface()`` reject lists combining DE430 and DE442. To use DE430, replace DE442 in the kernel list for both calls. See :ref:`planetCenterOrBarycenter`.
 - SPICE downloads now reject invalid SPK headers and incomplete records before caching.
 - Simulation interfaces now reject conflicting SPK coverage, including files in meta-kernels. Use separate processes to compare overlapping solutions.
 - Factory epoch messages use the interface's loaded leap seconds. Invalid epoch conversions raise a Basilisk error.
