@@ -38,7 +38,8 @@ string list containing the desired file names to upload. This script loads a sin
 Next, the ``loadSpiceKernel()`` method of class SpiceInterface should be called to load the custom Spice files.
 This method accepts a file name and the path to the desired file to load::
 
-    spiceObject.loadSpiceKernel(file, os.path.join(path, "dataForExamples", "Spice/"))
+    kernelPath = os.path.join(path, "dataForExamples", "Spice")
+    spiceObject.loadSpiceKernel(file, kernelPath)
 
 Note that setting up the orbital elements and initial conditions using the ``orbitalMotion`` module is no longer needed.
 
@@ -53,7 +54,7 @@ Finally, add the Spice object to the simulation task list::
 
 Ensure to unload the Spice kernels at the end of each simulation::
 
-    spiceObject.unloadSpiceKernel(file, os.path.join(path, "dataForExamples", "Spice/"))
+    spiceObject.unloadSpiceKernel(file, kernelPath)
 
 Simulation Visualization In Vizard
 ----------------------------------
@@ -119,7 +120,7 @@ def run():
 
     # Create gravitational bodies
     gravFactory = simIncludeGravBody.gravBodyFactory()
-    gravFactory.createBodies("earth", "sun", "venus", "mars barycenter")
+    gravFactory.createBodies("earth", "sun", "venus", "mars")
     gravFactory.addBodiesTo(scObject)
 
     # Create and configure the default SPICE support module.
@@ -130,8 +131,9 @@ def run():
     customSpiceFiles = ["spacecraft_21T01.bsp"]
 
     # Load the custom Spice files using the SpiceInterface class loadSpiceKernel() method
+    kernelPath = os.path.join(path, "dataForExamples", "Spice")
     for file in customSpiceFiles:
-        spiceObject.loadSpiceKernel(file, os.path.join(path, "dataForExamples", "Spice/"))
+        spiceObject.loadSpiceKernel(file, kernelPath)
 
     # Add spacecraft name
     scNames = ["-60000"]
@@ -193,7 +195,7 @@ def run():
     # Unload custom Spice kernels at the end of each simulation
     gravFactory.unloadSpiceKernels()
     for file in customSpiceFiles:
-        spiceObject.unloadSpiceKernel(file, os.path.join(path, "Data", "Spice/"))
+        spiceObject.unloadSpiceKernel(file, kernelPath)
 
     return
 

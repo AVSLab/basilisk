@@ -194,8 +194,7 @@ def run(show_plots, missionType, saveVizardFile):
     else:
         simulationTime = macros.min2nano(6.25)
         gravFactory = simIncludeGravBody.gravBodyFactory()
-        # setup Earth Gravity Body
-        mars = gravFactory.createMarsBarycenter()
+        mars = gravFactory.createMars()
         mars.isCentralBody = True  # ensure this is the central gravitational body
         mu = mars.mu
         cameraConfig = messaging.CameraConfigMsgPayload(

@@ -50,7 +50,8 @@ done using the ``timeIntString`` variable::
 Next the custom Spice file must be loaded. The ``loadSpiceKernel()`` method of class ``SpiceInterface``
 is called to load the file. This method accepts the file name and the path to the desired file to load::
 
-    spiceObject.loadSpiceKernel("max_21T01.bsp", os.path.join(path, "dataForExamples", "Spice/"))
+    kernelPath = os.path.join(path, "dataForExamples", "Spice")
+    spiceObject.loadSpiceKernel("spacecraft_21T01.bsp", kernelPath)
 
 Note that setting up the orbital elements and initial conditions using the ``orbitalMotion`` module is no longer needed.
 
@@ -214,7 +215,7 @@ To execute the desired attitude-pointing mode, the ``run`` function must be call
 
 Ensure to unload the Spice kernel at the end of each simulation::
 
-    spiceObject.unloadSpiceKernel("max_21T01.bsp", os.path.join(path, "Data", "Spice/"))
+    spiceObject.unloadSpiceKernel("spacecraft_21T01.bsp", kernelPath)
 
 
 Simulation Visualization In Vizard
@@ -298,7 +299,7 @@ def run(planetCase):
 
     # Create gravitational bodies
     gravFactory = simIncludeGravBody.gravBodyFactory()
-    gravFactory.createBodies("earth", "sun", "moon", "venus", "mars barycenter")
+    gravFactory.createBodies("earth", "sun", "moon", "venus", "mars")
     earth = gravFactory.gravBodies["earth"]
     earth.isCentralBody = True
     gravFactory.addBodiesTo(scObject)
@@ -306,7 +307,7 @@ def run(planetCase):
     # Define planet gravitational parameters needed for the attitude pointing modes
     earthMu = earth.mu
     venusMu = gravFactory.gravBodies["venus"].mu
-    marsMu = gravFactory.gravBodies["mars barycenter"].mu
+    marsMu = gravFactory.gravBodies["mars"].mu
 
     # Set planet index values
     earthIdx = 0
@@ -336,7 +337,8 @@ def run(planetCase):
     spiceObject.addSpacecraftNames(messaging.StringVector(scNames))
 
     # Load the custom spacecraft trajectory Spice file using the SpiceInterface class loadSpiceKernel() method
-    spiceObject.loadSpiceKernel("spacecraft_21T01.bsp", os.path.join(path, "dataForExamples", "Spice/"))
+    kernelPath = os.path.join(path, "dataForExamples", "Spice")
+    spiceObject.loadSpiceKernel("spacecraft_21T01.bsp", kernelPath)
 
     # Connect the configured Spice translational output message to spacecraft object's transRefInMsg input message
     scObject.transRefInMsg.subscribeTo(spiceObject.transRefStateOutMsgs[0])
@@ -565,7 +567,7 @@ def run(planetCase):
 
     # Unload custom Spice kernel at the end of each simulation
     gravFactory.unloadSpiceKernels()
-    spiceObject.unloadSpiceKernel("spacecraft_21T01.bsp", os.path.join(path, "Data", "Spice/"))
+    spiceObject.unloadSpiceKernel("spacecraft_21T01.bsp", kernelPath)
 
     return
 

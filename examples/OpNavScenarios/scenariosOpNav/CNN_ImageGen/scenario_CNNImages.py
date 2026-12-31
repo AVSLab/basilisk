@@ -33,7 +33,6 @@ from Basilisk.utilities import RigidBodyKinematics as rbk
 
 # Import utilities
 from Basilisk.utilities import orbitalMotion, macros
-from Basilisk.utilities.supportDataTools.dataFetcher import get_path, DataFile
 
 filename = inspect.getframeinfo(inspect.currentframe()).filename
 path = os.path.dirname(os.path.abspath(filename))
@@ -80,7 +79,7 @@ class scenario_OpNav(BSKSim):
         oe.Omega = 25.0 * macros.D2R
         oe.omega = 190.0 * macros.D2R
         oe.f = 100.0 * macros.D2R  # 90 good
-        mu = self.get_DynModel().gravFactory.gravBodies["mars barycenter"].mu
+        mu = self.get_DynModel().gravFactory.gravBodies["mars"].mu
 
         rN, vN = orbitalMotion.elem2rv(mu, oe)
         orbitalMotion.rv2elem(mu, rN, vN)
@@ -204,15 +203,7 @@ def run(TheScenario, runLog):
     phases = [("imageGen", 100.0)]  # [min]
     BSKScenario(TheScenario, showPlots=False).run_simulation(phases)
 
-    spice = TheScenario.get_DynModel().gravFactory.spiceObject
-    de430_path = get_path(DataFile.EphemerisData.de430)
-    naif0012_path = get_path(DataFile.EphemerisData.naif0012)
-    de403masses_path = get_path(DataFile.EphemerisData.de_403_masses)
-    pck00010_path = get_path(DataFile.EphemerisData.pck00010)
-    spice.unloadSpiceKernel(str(de430_path))
-    spice.unloadSpiceKernel(str(naif0012_path))
-    spice.unloadSpiceKernel(str(de403masses_path))
-    spice.unloadSpiceKernel(str(pck00010_path))
+    TheScenario.get_DynModel().gravFactory.unloadSpiceKernels()
 
     return
 

@@ -42,6 +42,11 @@ The simulation layout is shown in the following illustration.  The SPICE interfa
 the selection celestial objects, and ensures the gravity body object has the correct locations at
 each time step.
 
+The Earth and Moon are modeled separately, with Earth's spherical harmonics
+centered on Earth. Mars and Jupiter each represent a distant planetary system
+with one point mass at its system barycenter. See :ref:`planetCenterOrBarycenter`
+for how to choose the appropriate SPICE target for a trajectory.
+
 .. image:: /_images/static/test_scenarioOrbitMultiBody.svg
    :align: center
 
@@ -130,6 +135,7 @@ from Basilisk.utilities import vizSupport
 from Basilisk.utilities import simHelpers
 from Basilisk.utilities.pyswice_spk_utilities import spkRead
 from Basilisk.utilities.supportDataTools.dataFetcher import get_path, DataFile
+from Basilisk.utilities.supportDataTools.spiceKernels import DEFAULT_KERNELS
 
 bskPath = __path__[0]
 
@@ -251,14 +257,9 @@ def run(show_plots, scCase):
         scEphemerisPath = get_path(DataFile.EphemerisData.hst_edited)
 
     pyswice.furnsh_c(str(scEphemerisPath))  # Hubble Space Telescope data
-    de430_path = get_path(DataFile.EphemerisData.de430)
-    naif0012_path = get_path(DataFile.EphemerisData.naif0012)
-    de403masses_path = get_path(DataFile.EphemerisData.de_403_masses)
-    pck00010_path = get_path(DataFile.EphemerisData.pck00010)
-    pyswice.furnsh_c(str(de430_path))  # solar system bodies
-    pyswice.furnsh_c(str(naif0012_path))  # leap second file
-    pyswice.furnsh_c(str(de403masses_path))  # solar system masses
-    pyswice.furnsh_c(str(pck00010_path))  # generic Planetary Constants Kernel
+    kernelPaths = [str(get_path(entry)) for entry in DEFAULT_KERNELS]
+    for kernelPath in kernelPaths:
+        pyswice.furnsh_c(kernelPath)
 
     #
     #   Setup spacecraft initial states
@@ -486,10 +487,8 @@ def run(show_plots, scCase):
     #
     gravFactory.unloadSpiceKernels()
     pyswice.unload_c(str(scEphemerisPath))
-    pyswice.unload_c(str(de430_path))  # solar system bodies
-    pyswice.unload_c(str(naif0012_path))  # leap second file
-    pyswice.unload_c(str(de403masses_path))  # solar system masses
-    pyswice.unload_c(str(pck00010_path))  # generic Planetary Constants Kernel
+    for kernelPath in reversed(kernelPaths):
+        pyswice.unload_c(kernelPath)
 
     # each test method requires a single assert method to be called
     # this check below just makes sure no sub-test failures were found

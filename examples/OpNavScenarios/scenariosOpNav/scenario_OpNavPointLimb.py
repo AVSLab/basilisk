@@ -71,7 +71,7 @@ class scenario_OpNav(BSKScenario):
         oe.Omega = 25. * macros.D2R
         oe.omega = 190. * macros.D2R
         oe.f = 100. * macros.D2R  # 90 good
-        mu = self.masterSim.get_DynModel().gravFactory.gravBodies['mars barycenter'].mu
+        mu = self.masterSim.get_DynModel().gravFactory.gravBodies['mars'].mu
 
         rN, vN = orbitalMotion.elem2rv(mu, oe)
         orbitalMotion.rv2elem(mu, rN, vN)

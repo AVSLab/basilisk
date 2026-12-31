@@ -283,7 +283,7 @@ def run(show_plots, orbitCase, useSphericalHarmonics, planetCase, useCMOffset=Fa
     # dynamically updated.  See scenarioOrbitMultiBody.py to learn how this is
     # done via a SPICE object.
     if planetCase == "Mars":
-        planet = gravFactory.createMarsBarycenter()
+        planet = gravFactory.createMars()
         planet.isCentralBody = True  # ensure this is the central gravitational body
         if useSphericalHarmonics:
             # the get_path() method returns the data path to supportData folder
