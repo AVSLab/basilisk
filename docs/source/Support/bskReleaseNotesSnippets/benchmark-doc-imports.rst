@@ -1,0 +1,1 @@
+- Fixed local documentation builds that displayed outdated examples and API descriptions when archived Python files were present in benchmark output directories.

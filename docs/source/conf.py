@@ -19,11 +19,9 @@ import os
 import sys
 sys.path.insert(0, os.path.abspath("_ext"))
 
-benchmarkSourceRoot = os.path.abspath("../../benchmarks")
-if os.path.isdir(benchmarkSourceRoot):
-    for dirPath, _, fileNames in os.walk(benchmarkSourceRoot):
-        if any(fileName.endswith(".py") for fileName in fileNames):
-            sys.path.insert(0, dirPath)
+# Autodoc imports benchmark_state_effectors from the performance guide.
+# Archived scripts under benchmarks/outputFiles can shadow current examples and utilities.
+sys.path.insert(0, os.path.abspath("../../benchmarks/dynamics"))
 
 import numpy as np
 from packaging.version import Version
