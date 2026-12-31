@@ -1,2 +1,4 @@
 - Fixed :ref:`eclipse` missing shadows from more distant bodies, such as Earth's shadow in lunar orbit. Each spacecraft now reports the lowest illumination factor across all eligible bodies.
 - Fixed :ref:`eclipse` missing partial eclipses near the horizon.
+- :ref:`eclipse` now reports unwritten Sun, spacecraft and planet inputs and rejects non-finite custom radii even during a total eclipse.
+- The BskSim and OpNav examples now evaluate eclipses after the spacecraft and SPICE updates. The multithreaded constellation examples initialize in process priority order before parallel propagation.

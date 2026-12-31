@@ -109,6 +109,16 @@ bool Eclipse::getExtrapolateScStateToStepMidpoint() const
  */
 void Eclipse::readInputMessages(uint64_t CurrentSimNanos)
 {
+    if (!this->sunInMsg.isWritten()) {
+        bskLogger.bskError("Eclipse: sunInMsg has not been written.");
+    }
+    // Check every spacecraft before extrapolation reads its write time.
+    for (size_t scIdx = 0; scIdx < this->positionInMsgs.size(); ++scIdx) {
+        if (!this->positionInMsgs[scIdx].isWritten()) {
+            bskLogger.bskError("Eclipse: positionInMsgs[%zu] has not been written.", scIdx);
+        }
+    }
+
     this->scStateExtrapolation.prepareFromMessages(
         CurrentSimNanos, this->previousUpdateNanos, this->positionInMsgs, this->bskLogger);
 
@@ -120,11 +130,15 @@ void Eclipse::readInputMessages(uint64_t CurrentSimNanos)
     this->sunInMsgState =
         this->scStateExtrapolation.applyPlanetMessage(this->sunInMsg, CurrentSimNanos, this->previousUpdateNanos);
 
-    for (long unsigned int c = 0; c < this->planetInMsgs.size(); c++) {
-        this->planetBuffer[c] = this->scStateExtrapolation.applyPlanetMessage(
-            this->planetInMsgs[c], CurrentSimNanos, this->previousUpdateNanos);
+    for (size_t planetIdx = 0; planetIdx < this->planetInMsgs.size(); ++planetIdx) {
+        auto& planetInMsg = this->planetInMsgs[planetIdx];
+        if (!planetInMsg.isWritten()) {
+            bskLogger.bskError("Eclipse: planetInMsgs[%zu] has not been written.", planetIdx);
+        }
+        this->planetBuffer[planetIdx] =
+            this->scStateExtrapolation.applyPlanetMessage(planetInMsg, CurrentSimNanos, this->previousUpdateNanos);
         // Reject the system state even when the current geometry rules out an eclipse.
-        const auto& name = this->planetBuffer[c].PlanetName;
+        const auto& name = this->planetBuffer[planetIdx].PlanetName;
         if (std::strncmp(name, "earth barycenter", sizeof(name)) == 0 || std::strncmp(name, "3", sizeof(name)) == 0) {
             bskLogger.bskError("Eclipse requires Earth's center. Use 'earth' for the planet and reserve the "
                                "Earth-Moon barycenter for point-mass gravity.");

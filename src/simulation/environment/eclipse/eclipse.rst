@@ -196,6 +196,12 @@ Module Assumptions and Limitations
 User Guide
 ----------
 
+Connect the Sun, at least one spacecraft and at least one occulting body. Each input must be written
+before the first eclipse update. A write at simulation time zero is valid. If a message is unwritten,
+the error names ``sunInMsg`` or gives the zero-based index in ``positionInMsgs`` or ``planetInMsgs``.
+If the spacecraft :ref:`defers its initial state <spacecraft-ephemeris-timing>` until its first update,
+schedule ``eclipse`` after the spacecraft.
+
 Setting The Spacecraft State Input Messages
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 The spacecraft state messages are read in by the ``eclipse`` module to determine where the spacecraft is relative to the sun and the planet(s).  The module can handle a list of input messages, however, these are not set directly.  Rather, use the method::
@@ -213,9 +219,9 @@ The planet state input message is of type :ref:`SpicePlanetStateMsgPayload`.  To
 For a lunar orbiter, call ``addPlanetToModel()`` once for Earth and once for the Moon.
 The order of the calls does not affect the illumination factor.
 
-Setting the Sun State Input Message (Optional)
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-To connect to a sun state input message use::
+Setting the Sun State Input Message
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+Connect the required Sun ephemeris message of type :ref:`SpicePlanetStateMsgPayload` using::
 
     eclipseObject.sunInMsg.subscribeTo(sunMsg)
 
