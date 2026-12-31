@@ -60,9 +60,29 @@ The Jupiter case uses the degree-one coefficients and reference radius
 of JRM33. See :ref:`magneticFieldCenteredDipole` for the planetary models.
 
 This example keeps the planet at the inertial origin with its axes aligned
-with the inertial frame. To include planetary rotation, connect
-``magModule.planetPosInMsg`` to a SPICE planet state with the corresponding
-IAU body-fixed frame.
+with the inertial frame. To include rotation, supply a SPICE state with the
+planet's IAU orientation. The module subtracts the planet position from the
+spacecraft position, so both positions must use the same origin. For example,
+with Earth-relative spacecraft positions, set ``spice.zeroBase = "earth"``
+on the SPICE interface before initialization. For barycentric spacecraft
+positions, supply the planet state relative to the same barycenter.
+
+In the elliptical Earth case, connect both dipoles to the same Earth state
+so the rotation and the distance used for the switch agree. Add the
+following after creating both modules and before initializing the simulation.
+Earth is the only SPICE target here. Giving the SPICE interface a higher
+model priority makes it update Earth before the spacecraft and field modules run.
+
+.. code-block:: python
+
+    spice = gravFactory.createSpiceInterface(time="2025 June 27, 10:23:0.0 (UTC)")
+    spice.zeroBase = "earth"
+    scSim.AddModelToTask(simTaskName, spice, ModelPriority=1)
+    earthState = spice.planetStateOutMsgs[0]
+    magModule.planetPosInMsg.subscribeTo(earthState)
+    magModule2.planetPosInMsg.subscribeTo(earthState)
+
+Call ``gravFactory.unloadSpiceKernels()`` after the simulation.
 
 The magnetic field module can produce the magnetic field for a vector of
 spacecraft locations, not just for a
@@ -75,16 +95,9 @@ is added to the magnetic field module through::
 Note that this command can be repeated if the magnetic field should be
 evaluated for different spacecraft.
 
-Every time a spacecraft is added to the magnetic field module,
-an automated output message name is created.
-For `magModule` is "CenteredDipole_0_data" as the ModelTag string is
-``CenteredDipole`` and the spacecraft number is 0.
-This output name is created in the  ``addSpacecraftToModel()`` function.
-However, if the default output name is used for the second planetary
-magnetic field model, then both module share
-the same output name and one will overwrite the others output.
-To ensure the second magnetic field has a unique
-output name, the default name is replaced with a unique message.
+Each module owns its own output messages. For the first spacecraft,
+read ``magModule.envOutMsgs[0]`` and, in the elliptical Earth case,
+``magModule2.envOutMsgs[0]``.
 
 The reach of the magnetic field model is specified through the module
 variables ``envMinReach`` and ``envMaxReach``.
