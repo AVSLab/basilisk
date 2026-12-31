@@ -33,6 +33,7 @@ from Basilisk.architecture.swig_common_model import *
 
 %include "swig_conly_data.i"
 %include "std_string.i"
+%include "architecture/utilities/spiceEpoch.ih"
 %include "std_vector.i"
 %include "std_pair.i"
 %include "swig_deprecated.i"

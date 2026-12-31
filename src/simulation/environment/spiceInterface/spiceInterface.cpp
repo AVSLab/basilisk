@@ -46,28 +46,20 @@ constexpr double secondsPerDay = 86400.0;     //!< [s] Seconds in a Julian day
  *
  * Sets SPICE error action to RETURN while the guard is alive so that
  * calls report failures via failed_c() instead of aborting. Restores
- * the previous error action and print settings on destruction.
+ * the previous error action on destruction. Printing is left untouched.
  */
 struct SpiceErrorModeGuard
 {
     char oldAction[32];
-    char oldPrint[32];
 
     SpiceErrorModeGuard()
     {
         erract_c("GET", sizeof(oldAction), oldAction);
-        errprt_c("GET", sizeof(oldPrint), oldPrint);
-
-        // Only override the abort behavior
-        erract_c("SET", 0, const_cast<char*>("RETURN"));
-        // DO NOT suppress printing: errprt is left untouched
+        SpiceChar action[] = "RETURN";
+        erract_c("SET", 0, action);
     }
 
-    ~SpiceErrorModeGuard()
-    {
-        erract_c("SET", 0, oldAction);
-        errprt_c("SET", 0, oldPrint);
-    }
+    ~SpiceErrorModeGuard() { erract_c("SET", 0, oldAction); }
 };
 
 /**
@@ -709,32 +701,33 @@ void SpiceInterface::Reset(uint64_t CurrenSimNanos)
 
     //!- Load the SPICE kernels if they haven't already been loaded
     if (!this->SPICELoaded) {
-        if (hasExplicitKernels) {
-            // Load kernels by explicit path list
-            for (const auto& kp : this->kernelPaths) {
-                auto kernel = SpiceKernel::request(std::filesystem::path(kp));
-                if (!kernel->wasLoadSuccesful()) {
-                    bskLogger.bskError("Unable to load SPICE kernel: %s", kp.c_str());
-                    continue;
-                }
-                this->loadedKernels[kernel->getPath()] = kernel;
-            }
-        } else {
-            // Load default kernels from SPICEDataPath
-            if (loadSpiceKernel((char*)"naif0012.tls", this->SPICEDataPath.c_str())) {
-                bskLogger.bskError("Unable to load %s", "naif0012.tls");
-            }
-            if (loadSpiceKernel((char*)"pck00010.tpc", this->SPICEDataPath.c_str())) {
-                bskLogger.bskError("Unable to load %s", "pck00010.tpc");
-            }
-            if (loadSpiceKernel((char*)"de-403-masses.tpc", this->SPICEDataPath.c_str())) {
-                bskLogger.bskError("Unable to load %s", "de-403-masses.tpc");
-            }
-            if (loadSpiceKernel((char*)"de430.bsp", this->SPICEDataPath.c_str())) {
-                bskLogger.bskError("Unable to load %s", "de430.tpc");
+        auto paths = this->kernelPaths;
+        if (!hasExplicitKernels) {
+            const std::filesystem::path directory(this->SPICEDataPath);
+            for (const auto* name : { "naif0012.tls", "pck00010.tpc", "de-403-masses.tpc", "de430.bsp" }) {
+                paths.push_back((directory / name).string());
             }
         }
 
+        // A rejected load must release the files added by this attempt while
+        // preserving kernels the caller loaded manually before Reset.
+        std::vector<std::string> added;
+        try {
+            for (const auto& path : paths) {
+                auto kernel = SpiceKernel::request(path, this->loadedKernels);
+                if (!kernel->wasLoadSuccesful()) {
+                    bskLogger.bskError("Unable to load SPICE kernel: %s", path.c_str());
+                }
+                if (this->loadedKernels.emplace(kernel->getPath(), kernel).second) {
+                    added.push_back(kernel->getPath());
+                }
+            }
+        } catch (...) {
+            for (auto it = added.rbegin(); it != added.rend(); ++it) {
+                this->loadedKernels.erase(*it);
+            }
+            throw;
+        }
         this->SPICELoaded = true;
     }
 
@@ -1067,6 +1060,9 @@ void SpiceInterface::pullSpiceData(std::vector<SpicePlanetStateMsgPayload>* spic
     //! never overwrite a spacecraft's state). The raw sim time drives the knot grid.
     const uint64_t tNanos = CurrentSimNanos;
 
+    // A satellite SPK can run out of coverage partway through a simulation.
+    // Guard exact queries once per pass, leaving cached reconstruction alone.
+    std::optional<SpiceErrorModeGuard> guard;
     size_t c = 0; // celestial body counter
     for (planit = spiceData->begin(); planit != spiceData->end(); planit++) {
         //! Look up this planet's reconstruction config (when allowed). A null entry, or a
@@ -1096,6 +1092,9 @@ void SpiceInterface::pullSpiceData(std::vector<SpicePlanetStateMsgPayload>* spic
             this->recon->position(*pi, planit->PlanetName, tNanos, planit->PositionVector, planit->VelocityVector)) {
             // handled by reconstruction or disabled (values already written)
         } else {
+            if (!guard) {
+                guard.emplace();
+            }
             double lighttime;
             double localState[6];
             spkezr_c(planit->PlanetName,
@@ -1105,6 +1104,16 @@ void SpiceInterface::pullSpiceData(std::vector<SpicePlanetStateMsgPayload>* spic
                      this->zeroBase.c_str(),
                      localState,
                      &lighttime);
+            if (failed_c()) {
+                SpiceChar cause[SPICE_ERROR_SMSGLN];
+                getmsg_c("SHORT", sizeof(cause), cause);
+                reset_c();
+                bskLogger.bskError("SPICE state of '%s' relative to '%s' at ET %.17g failed: %s. Check SPK coverage.",
+                                   planit->PlanetName,
+                                   this->zeroBase.c_str(),
+                                   this->J2000Current,
+                                   cause);
+            }
             v3Copy(&localState[0], planit->PositionVector);
             v3Copy(&localState[3], planit->VelocityVector);
             v3Scale(1000., planit->PositionVector, planit->PositionVector);
@@ -1123,9 +1132,8 @@ void SpiceInterface::pullSpiceData(std::vector<SpicePlanetStateMsgPayload>* spic
                           *pi, planit->PlanetName, planetFrame, tNanos, planit->J20002Pfix, planit->J20002Pfix_dot)) {
                 // handled by reconstruction or disabled (values already written)
             } else {
-                std::optional<SpiceErrorModeGuard> fallbackGuard;
-                if (pi && pi->orientCfg.mode == SpiceReconstruction::ChannelMode::Reconstruct) {
-                    fallbackGuard.emplace();
+                if (!guard) {
+                    guard.emplace();
                 }
                 double aux[6][6];
 
@@ -1136,7 +1144,7 @@ void SpiceInterface::pullSpiceData(std::vector<SpicePlanetStateMsgPayload>* spic
                                // in Spice.
 
                 this->countSpiceQuery(planit->PlanetName, false);
-                if (fallbackGuard && failed_c()) {
+                if (failed_c()) {
                     SpiceChar cause[SPICE_ERROR_SMSGLN];
                     getmsg_c("SHORT", sizeof(cause), cause);
                     reset_c();
@@ -1232,7 +1240,7 @@ int SpiceInterface::loadSpiceKernel(char* kernelName, const char* dataPath)
 {
     std::filesystem::path base(dataPath);
     std::filesystem::path fullPath = base / kernelName;
-    auto kernel = SpiceKernel::request(fullPath.string());
+    auto kernel = SpiceKernel::request(fullPath, this->loadedKernels);
     if (!kernel->wasLoadSuccesful())
         return 1;
     this->loadedKernels[kernel->getPath()] = kernel;
@@ -1283,28 +1291,84 @@ std::string SpiceInterface::getCurrentTimeString()
 std::mutex SpiceKernel::mutex;
 std::unordered_map<std::string, std::weak_ptr<SpiceKernel>> SpiceKernel::cache;
 
-std::shared_ptr<SpiceKernel> SpiceKernel::request(const std::filesystem::path& path)
+std::shared_ptr<SpiceKernel> SpiceKernel::request(const std::filesystem::path& path, const Handles& owned)
 {
     const std::string key = absolutize(path);
-
-    std::lock_guard<std::mutex> lock(mutex);
-
-    auto it = cache.find(key);
-    if (it != cache.end()) {
-        if (auto existing = it->second.lock()) {
-            // Already have a live handle to this kernel
-            return existing;
-        }
-        // Weak pointer expired - fall through and create a new one
+    if (auto it = owned.find(key); it != owned.end()) {
+        return it->second;
     }
 
-    // First live handle for this absolute path in this process
-    auto handle = std::shared_ptr<SpiceKernel>(new SpiceKernel(key));
+    // Keep strong references outside the lock's lifetime. On rejection the new
+    // handle unloads its files before the exception reaches the caller.
+    std::shared_ptr<SpiceKernel> kernel;
+    std::vector<std::shared_ptr<SpiceKernel>> active;
+    std::lock_guard<std::mutex> lock(mutex);
+    if (auto it = cache.find(key); it != cache.end()) {
+        kernel = it->second.lock();
+    }
+    if (!kernel) {
+        kernel.reset(new SpiceKernel(key));
+        if (!kernel->loadSucceeded) {
+            return kernel;
+        }
+    }
 
-    if (handle->loadSucceeded)
-        cache[key] = handle;
+    // Check cached requests too. A later SPK on the first interface may
+    // already have overridden the requested file.
+    if (kernel->coverage.empty()) {
+        cache[key] = kernel;
+        return kernel;
+    }
+    const auto filename = normalizeBodyName(path.filename().string());
+    for (const auto& [name, weak] : cache) {
+        if (name == key || weak.expired()) {
+            continue;
+        }
+        // Only the sole owner may layer mission SPKs over its own files.
+        // Retain the check against specifying both standard DE solutions.
+        if (owned.count(name) && weak.use_count() == 1) {
+            const auto current = normalizeBodyName(std::filesystem::path(name).filename().string());
+            const bool mixedDE = (filename == "DE430.BSP" && current == "DE442.BSP") ||
+                                 (filename == "DE442.BSP" && current == "DE430.BSP");
+            if (!mixedDE) {
+                continue;
+            }
+        }
+        active.push_back(weak.lock());
+        if (active.back()) {
+            if (auto target = kernel->overlappingTarget(*active.back())) {
+                throw BasiliskError("Overlapping SPK coverage for target " + std::to_string(*target) + " in " + key +
+                                    " and " + name +
+                                    ". Unload the first interface or run the "
+                                    "simulations in separate processes.");
+            }
+        }
+    }
+    cache[key] = kernel;
+    return kernel;
+}
 
-    return handle;
+std::optional<int> SpiceKernel::overlappingTarget(const SpiceKernel& other) const
+{
+    for (const auto& [target, intervals] : coverage) {
+        auto it = other.coverage.find(target);
+        if (it == other.coverage.end()) {
+            continue;
+        }
+        // Both lists are sorted by start time. SPK coverage includes both endpoints.
+        auto a = intervals.begin();
+        auto b = it->second.begin();
+        while (a != intervals.end() && b != it->second.end()) {
+            if (a->second < b->first) {
+                ++a;
+            } else if (b->second < a->first) {
+                ++b;
+            } else {
+                return target;
+            }
+        }
+    }
+    return std::nullopt;
 }
 
 SpiceKernel::~SpiceKernel() noexcept
@@ -1325,11 +1389,54 @@ SpiceKernel::SpiceKernel(std::string path_)
     : path(std::move(path_))
 {
     SpiceErrorModeGuard guard;
+    SpiceInt before = 0;
+    ktotal_c("ALL", &before);
+    SpiceInt firstSpk = 0;
+    ktotal_c("SPK", &firstSpk);
     furnsh_c(path.c_str());
 
+    // SPICE expands meta-kernels here. Read only the new SPK descriptors,
+    // including embedded Earth/Sun segments in some spacecraft kernels.
+    SpiceInt endSpk = 0;
+    ktotal_c("SPK", &endSpk);
+    for (SpiceInt i = firstSpk; i < endSpk && !failed_c(); ++i) {
+        SpiceChar file[512]{}, type[32]{}, source[512]{};
+        SpiceInt handle = 0;
+        SpiceBoolean found = SPICEFALSE;
+        kdata_c(i, "SPK", sizeof(file), sizeof(type), sizeof(source), file, type, source, &handle, &found);
+        if (!found) {
+            continue;
+        }
+        dafbfs_c(handle);
+        daffna_c(&found);
+        while (found && !failed_c()) {
+            // Reserve the full DAF summary capacity. Only the two times and
+            // six packed integers in an SPK descriptor are needed.
+            SpiceDouble descriptor[125]{};
+            SpiceDouble times[2]{};
+            SpiceInt ids[6]{};
+            dafgs_c(descriptor);
+            dafus_c(descriptor, 2, 6, times, ids);
+            this->coverage[ids[0]].emplace_back(times[0], times[1]);
+            daffna_c(&found);
+        }
+    }
+    for (auto& entry : this->coverage) {
+        std::sort(entry.second.begin(), entry.second.end());
+    }
+
     if (failed_c()) {
-        reset_c();             // SPICE already printed diagnostics
-        loadSucceeded = false; // destructor will not unload
+        reset_c();
+        // A failed meta-kernel can leave itself and some of its files loaded.
+        SpiceInt after = 0;
+        ktotal_c("ALL", &after);
+        if (after > before) {
+            unload_c(path.c_str());
+            if (failed_c()) {
+                reset_c();
+            }
+        }
+        loadSucceeded = false;
     } else {
         loadSucceeded = true;
     }

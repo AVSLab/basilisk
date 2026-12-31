@@ -33,13 +33,11 @@ from datetime import datetime, timedelta
 
 import numpy as np
 
-from Basilisk import __path__
 from Basilisk.architecture import messaging
 from Basilisk.architecture import bskUtilities
 from Basilisk.topLevelModules import pyswice
 from Basilisk.utilities.supportDataTools.dataFetcher import get_path, DataFile
 
-bskPath = __path__[0]
 _matplotlibDefaultsApplied = False
 
 
@@ -98,56 +96,32 @@ def addTimeColumn(time, data):
     return np.transpose(np.vstack([[time], np.transpose(data)]))
 
 
-def timeStringToGregorianUTCMsg(DateSpice, **kwargs):
+def timeStringToGregorianUTCMsg(DateSpice, *, leapSecondKernel=None, **kwargs):
     """Convert a SPICE time string to a Gregorian UTC epoch message.
+
+    Set ``leapSecondKernel`` to the path of a local leap-second kernel to
+    use it for the conversion. The default is ``naif0012.tls``.
 
     The caller, subscribers, recorders, and payload views retain the returned
     message. It can be garbage collected once none of these owners need it.
     """
-    # set the data path
-    if "dataPath" in kwargs:
-        dataPath = kwargs["dataPath"]
-        if not isinstance(dataPath, str):
-            print("ERROR: dataPath must be a string argument")
-            exit(1)
-    else:
-        dataPath = bskPath + "/supportData/EphemerisData/"  # default value
+    if "dataPath" in kwargs and not isinstance(kwargs["dataPath"], str):
+        raise TypeError("dataPath must be a string")
+    if leapSecondKernel is None:
+        leapSecondKernel = get_path(DataFile.EphemerisData.naif0012)
+    return _epochMessage(pyswice._epochUTC(DateSpice, str(leapSecondKernel)))
 
-    # load spice kernel and convert the string into a UTC date/time string
-    naif0012_path = get_path(DataFile.EphemerisData.naif0012)
-    pyswice.furnsh_c(str(naif0012_path))
-    et = pyswice.new_doubleArray(1)
-    pyswice.str2et_c(DateSpice, et)
-    etEpoch = pyswice.doubleArray_getitem(et, 0)
-    pyswice.delete_doubleArray(et)  # free the SWIG-allocated array (leaked otherwise)
-    ep1 = pyswice.et2utc_c(etEpoch, "C", 6, 255, "Yo")
-    pyswice.unload_c(str(naif0012_path))
 
-    try:
-        # convert UTC string to datetime object
-        datetime_object = datetime.strptime(ep1, "%Y %b %d %H:%M:%S.%f")
-
-        # Validate month is in range 1-12
-        if datetime_object.month < 1 or datetime_object.month > 12:
-            raise ValueError(f"Invalid month value: {datetime_object.month}")
-
-        # populate the epochMsg with the gregorian UTC date/time information
-        epochMsgStructure = messaging.EpochMsgPayload()
-        epochMsgStructure.year = datetime_object.year
-        epochMsgStructure.month = datetime_object.month
-        epochMsgStructure.day = datetime_object.day
-        epochMsgStructure.hours = datetime_object.hour
-        epochMsgStructure.minutes = datetime_object.minute
-        epochMsgStructure.seconds = (
-            datetime_object.second + datetime_object.microsecond / 1e6
-        )
-
-        return messaging.EpochMsg().write(epochMsgStructure)
-
-    except Exception as e:
-        print(f"Error processing date string '{ep1}': {str(e)}")
-        print(f"Original input string was: {DateSpice}")
-        raise
+def _epochMessage(utc):
+    """Build an epoch from the SPICE ISO calendar string, including UTC leap seconds."""
+    date, clock = utc.split("T")
+    epoch = messaging.EpochMsgPayload()
+    epoch.year, epoch.month, epoch.day = map(int, date.split("-"))
+    hours, minutes, seconds = clock.split(":")
+    epoch.hours = int(hours)
+    epoch.minutes = int(minutes)
+    epoch.seconds = float(seconds)
+    return messaging.EpochMsg().write(epoch)
 
 
 def writeTableLaTeX(tableName, tableHeaders, caption, array, path):

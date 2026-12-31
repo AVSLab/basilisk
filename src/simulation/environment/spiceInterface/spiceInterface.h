@@ -30,6 +30,7 @@
 #include <map>
 #include <memory>
 #include <mutex>
+#include <optional>
 #include <set>
 #include <string>
 #include <unordered_map>
@@ -55,14 +56,17 @@
 class SpiceKernel
 {
   public:
+    //! Kernel handles owned by one interface, keyed by absolute path.
+    using Handles = std::unordered_map<std::string, std::shared_ptr<SpiceKernel>>;
+
     /**
-     * Request a shared handle for the kernel at the given path.
-     *
-     * The first call for a canonical path constructs a SpiceKernel, which
-     * furnishes the kernel once. Later calls for the same path reuse the
-     * existing instance as long as it is still alive.
+     * @brief Request a shared handle without overriding another interface's SPK coverage.
+     * @param path Kernel file to furnish or reuse.
+     * @param owned Kernels already held by the requesting interface, in any order.
+     * @return A handle whose load status indicates whether SPICE accepted the file.
+     * @throws BasiliskError If overlapping SPKs would make the result depend on another interface.
      */
-    static std::shared_ptr<SpiceKernel> request(const std::filesystem::path& path);
+    static std::shared_ptr<SpiceKernel> request(const std::filesystem::path& path, const Handles& owned = {});
 
     /**
      * Destructor unloads the kernel from SPICE if the load succeeded.
@@ -97,6 +101,16 @@ class SpiceKernel
 
     /// True if furnsh_c succeeded for this kernel.
     bool loadSucceeded;
+
+    /**
+     * @brief Find a body for which two SPKs have intersecting time intervals.
+     * @param other Kernel to compare with this one.
+     * @return A common NAIF target ID or an empty optional if all segments are disjoint.
+     */
+    std::optional<int> overlappingTarget(const SpiceKernel& other) const;
+
+    //! SPK segment intervals in ephemeris seconds from J2000, grouped by NAIF target ID.
+    std::map<int, std::vector<std::pair<double, double>>> coverage;
 
     /**
      * Static mutex guarding the shared kernel cache.
@@ -276,7 +290,7 @@ class SpiceInterface : public SysModel
      * destructor to unload the kernel when all shared_ptr copies are
      * gone.
      */
-    std::unordered_map<std::string, std::shared_ptr<SpiceKernel>> loadedKernels;
+    SpiceKernel::Handles loadedKernels;
 
     //! Opaque holder for the opt-in reconstruction state (per-planet knot caches, configuration,
     //! and interpolation math). Defined entirely in the .cpp so this header stays free of the
