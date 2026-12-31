@@ -1071,33 +1071,39 @@ class SimBaseClass:
         fileName=None,
         graphvizFormat="svg",
         graphvizLayout="vertical",
+        *,
+        svgLayout="auto",
+        svgRecorders="auto",
     ):
         """
         Show how Basilisk messages are connected between simulation modules.
 
         Args:
             show_plots (bool): If ``True``, display the Matplotlib figure or
-                open the rendered Graphviz output file.
+                open the rendered SVG or Graphviz file.
             extraMessages (dict or list[dict], optional): Stand-alone messages to
                 draw as source messages.  The dictionary keys are used as labels.
             includeUnlinked (bool): If ``True``, draw unlinked input message
                 endpoints.
             includeRecorders (bool): If ``True``, draw message recorder modules.
             renderer (str): Rendering backend.  Use ``"matplotlib"`` to return a
-                Matplotlib figure, or ``"graphviz"`` to render through the
-                Graphviz ``dot`` executable.
-            fileName (str, optional): Output path for the Graphviz renderer.  If
-                no extension is provided, ``graphvizFormat`` is appended.
+                Matplotlib figure, ``"svg"`` for a standalone SVG file, or
+                ``"graphviz"`` to render through the Graphviz ``dot`` executable.
+            fileName (str, optional): SVG or Graphviz output path. A missing
+                extension defaults to ``.svg`` or the chosen Graphviz format.
             graphvizFormat (str): Graphviz output format, such as ``"svg"``,
                 ``"png"``, ``"pdf"``, or ``"dot"``.
             graphvizLayout (str): Graphviz module layout direction.  Use
                 ``"vertical"`` for a top-to-bottom layout or ``"horizontal"``
                 for a left-to-right layout.
+            svgLayout (str): SVG layout, ``"auto"``, ``"vertical"`` or ``"horizontal"``.
+            svgRecorders (str): Show recorders as separate cards (``"expanded"``)
+                or port marks (``"compact"``). The default ``"auto"`` uses marks
+                for larger diagrams. Only applies when including recorders.
 
         Returns:
             matplotlib.figure.Figure or str: Matplotlib figure for the
-            ``"matplotlib"`` renderer, or the Graphviz output file path for the
-            ``"graphviz"`` renderer.
+            ``"matplotlib"`` renderer, or the rendered file path.
         """
         graph = self.GetMessageConnectionGraph(
             extraMessages=extraMessages,
@@ -1105,6 +1111,12 @@ class SimBaseClass:
             includeRecorders=includeRecorders,
         )
 
+        if renderer == "svg":
+            from Basilisk.utilities import messageConnectionSVG
+
+            return messageConnectionSVG.write_svg(
+                graph, fileName, layout=svgLayout, recorders=svgRecorders, show=show_plots
+            )
         if renderer == "graphviz":
             return self._renderMessageConnectionGraphviz(
                 graph,
@@ -1114,7 +1126,7 @@ class SimBaseClass:
                 show_plots=show_plots,
             )
         if renderer != "matplotlib":
-            raise ValueError("renderer must be either 'matplotlib' or 'graphviz'.")
+            raise ValueError("renderer must be 'matplotlib', 'svg' or 'graphviz'.")
 
         fig = self._drawMessageConnectionFigure(graph)
 
