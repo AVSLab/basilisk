@@ -86,7 +86,7 @@ class BSKDynamicModels():
         SimBase.AddModelToTask(self.taskName, self.gravFactory.spiceObject, 200)
         SimBase.AddModelToTask(self.taskName, self.EarthEphemObject, 199)
         SimBase.AddModelToTask(self.taskName, self.CSSConstellationObject, 108)
-        SimBase.AddModelToTask(self.taskName, self.eclipseObject, 204)
+        SimBase.AddModelToTask(self.taskName, self.eclipseObject, 198)  # After spacecraft and SPICE
         SimBase.AddModelToTask(self.taskName, self.rwStateEffector, 301)
         SimBase.AddModelToTask(self.taskName, self.extForceTorqueObject, 300)
         SimBase.AddModelToTask(self.taskName, self.magModule, 200)
