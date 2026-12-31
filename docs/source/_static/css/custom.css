@@ -421,6 +421,14 @@ img.logo {
     float: none;
 }
 
+/* Keep diagram labels at their designed size unless the column is narrower. */
+.rst-content img.bsk-module-io {
+    display: block;
+    max-width: 100%;
+    height: auto;
+    margin: 0 auto 1em;
+}
+
 /* Opt-in image enlargement ------------------------------------------------- */
 
 .bsk-enlarge a.image-reference {
@@ -889,7 +897,7 @@ figure {
         border-color: gray;
     }
 
-    img[src$="svg"],
+    img[src$="svg"]:not(.bsk-module-io),
     object.graphviz {
         background-color: white;
         filter: invert(100%) hue-rotate(180deg) saturate(200%);

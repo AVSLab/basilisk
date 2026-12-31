@@ -31,6 +31,7 @@ System matrices :math:`\mathbf{A},\mathbf{B},\mathbf{C},\mathbf{D}` are configur
 Message Interfaces
 ------------------
 .. bsk-module-io:: singleActuatorLTI
+   :module-type: C++
 
    input inMsg SingleActuatorMsgPayload
       Input scalar actuator command. The ``input`` field maps to :math:`u`.

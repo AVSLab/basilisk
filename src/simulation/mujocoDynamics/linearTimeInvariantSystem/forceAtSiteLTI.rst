@@ -36,6 +36,7 @@ All quantities are expressed in the site frame :math:`S`, consistent with ``Forc
 Message Interfaces
 ------------------
 .. bsk-module-io:: forceAtSiteLTI
+   :module-type: C++
 
    input inMsg ForceAtSiteMsgPayload
       Input 3D force vector in site frame. ``force_S`` maps to :math:`\mathbf{u}`.
