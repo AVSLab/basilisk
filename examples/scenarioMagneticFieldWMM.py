@@ -44,49 +44,37 @@ module which outputs the local magnetic field in inertial frame components.
 .. image:: /_images/static/test_scenario_MagneticFieldWMM.svg
    :align: center
 
-When the simulation completes 2 plots are shown for each case.  One plot always shows
-the inertial position vector components, while the second plot
-shows the local magnetic field
-vector components with respect to the inertial frame.
+The first plot shows the distance from Earth's center in kilometers.
+The second shows the inertial components of the magnetic field in nanotesla.
 
-As this :ref:`MagneticFieldWMM` model is specific to Earth, there are
-no parameters to set of tune.  Rather, the ``WMM2025.COF`` WMM coefficient
-file is set via the ``configureWMMFile()`` method and loaded on reset.
+The :ref:`MagneticFieldWMM` module loads the Earth coefficients from
+``WMM2025.COF`` on reset. Set the file with ``configureWMMFile()`` and
+select a date within the model's five-year validity period. This example,
+:ref:`scenarioTAM` and :ref:`scenarioTAMcomparison` start the WMM calculation
+on 27 June 2025 at 10:23 UTC.
 
-The default planet's position vector is assumed to be the inertial
-frame origin and an identity orientation matrix.
-If a different planet state message is required this can be
-specified through the optional input message ``planetPosInMsg``.
+Use ``simHelpers.timeStringToGregorianUTCMsg()`` to supply the UTC epoch
+through ``epochInMsg``. This message takes precedence over the decimal year
+in ``epochDateFractionalYear``. If neither is set, Basilisk uses its default
+epoch in 2019, outside the validity period of WMM2025.
 
-As with :ref:`scenarioMagneticFieldCenteredDipole`, the magnetic
-field module can produce the magnetic field for a vector of spacecraft
-locations, not just for a single spacecraft.
+Earth stays at the inertial origin with its axes aligned with the inertial
+axes unless a planet state is supplied through ``planetPosInMsg``. As in
+:ref:`scenarioMagneticFieldCenteredDipole`, each call to ``addSpacecraftToModel()``
+adds an output to ``envOutMsgs`` in registration order.
 
-The WMM module requires an epoch time to determine the magnetic field.
-If this is not set, then the BSK
-default epoch time is used.  To set a general epoch time, the module
-can read in an epoch message with a
-gregorian UTC date.  This is set using the support method
-``timeStringToGregorianUTCMsg``.
+The radial limits ``envMinReach`` and ``envMaxReach`` are distances from
+Earth's center in meters. A value of -1 disables the corresponding limit.
+The elliptical case sets the field to zero at and outside the limits of
+10,000 and 20,000 km from Earth's center.
 
-The WMM model is driven of a time variable that is a decimal year value.
-The module can set this as well by specifying the module parameter
-``epochDateFractionalYear``.  However, note that if the epoch message is
-specified, the message information is used instead of the
-``epochDateFractionalYear`` variable.
+.. note::
 
-Every time a spacecraft is added to the magnetic field module, an
-extra output message is autmatically created. For `magModule` is "WMM_0_data"
-as the ModelTag string is ``WMM`` and the spacecraft number is 0.
-This output name is created in the  ``addSpacecraftToModel()``
-function.  However, if the default output name is used for the second
-planetary magnetic field model, then both module share  the same
-output name and one will overwrite the others output.
-
-The reach of the magnetic field model is specified through the
-module variables ``envMinReach`` and ``envMaxReach``. Their
-default values are -1 which turns off this feature, giving
-the magnetic field evaluation infinite reach.
+    The elliptical case demonstrates how the radial limits work. The active
+    interval corresponds to altitudes of roughly 3,600 to 13,600 km, above
+    the accuracy ranges reported for the three field components in Table 17
+    of the `WMM2025 technical report <https://www.ncei.noaa.gov/sites/default/files/2025-08/WWM_Report_2025.pdf>`__.
+    Use the circular case for a low Earth orbit example.
 
 Illustration of Simulation Results
 ----------------------------------
@@ -210,12 +198,12 @@ def run(show_plots, orbitCase):
 
     # set the minReach and maxReach values if on an elliptic orbit
     if orbitCase == "elliptical":
-        magModule.envMinReach = 10000 * 1000.0
-        magModule.envMaxReach = 20000 * 1000.0
+        magModule.envMinReach = 10000 * 1000.0  # [m]
+        magModule.envMaxReach = 20000 * 1000.0  # [m]
 
     # set epoch date/time message
     epochMsg = simHelpers.timeStringToGregorianUTCMsg(
-        "2019 June 27, 10:23:0.0 (UTC)"
+        "2025 June 27, 10:23:0.0 (UTC)"
     )
 
     # add spacecraft to the magnetic field module so it can read the sc position messages
