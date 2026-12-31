@@ -40,30 +40,30 @@ import scenarioTAM
 # Noise-free field [nT] checked against Kepler propagation and the negative
 # gradient of the magnetic potential. The circular and elliptical sample
 # intervals are 50 s and 170 s for WMM2025 (27 June 2025, 10:23 UTC) and
-# 120 s and 370 s for the degree-one JRM33 field.
-@pytest.mark.parametrize("orbitCase, planetCase, useBias, useBounds, fieldSamples", [
-    ("circular", "Earth", False, False, [
+# 120 s and 370 s for the degree-one JRM33 field. Each count includes t = 0.
+@pytest.mark.parametrize("orbitCase, planetCase, useBias, useBounds, expectedCount, fieldSamples", [
+    ("circular", "Earth", False, False, 117, [
         [-9738.300, -15468.179, -39779.734],
         [17595.941, 13436.268, 14799.865],
         [-380.448, -22138.569, -31263.998],
         [19808.443, 14837.889, 8845.382],
         [-11909.277, -17524.905, -38077.680],
     ]),
-    ("elliptical", "Earth", True, False, [
+    ("elliptical", "Earth", True, False, 105, [
         [-2906.298, -5776.960, -12650.917],
         [0.0, 0.0, 0.0],
         [0.0, 0.0, 0.0],
         [-1558.155, -3050.607, -1021.159],
         [-2934.289, -5809.280, -12662.431],
     ]),
-    ("circular", "Jupiter", False, True, [
+    ("circular", "Jupiter", False, True, 103, [
         [168678.815, 222427.325, 524945.481],
         [-190647.536, -272787.482, -186090.393],
         [177978.697, 231449.770, 514440.273],
         [-199429.840, -281101.940, -174601.589],
         [187052.797, 240160.512, 503484.207],
     ]),
-    ("elliptical", "Jupiter", False, False, [
+    ("elliptical", "Jupiter", False, False, 101, [
         [54272.668, 71566.333, 168902.015],
         [-11951.589, -14554.243, 1737.468],
         [-284.678, -2799.559, -10093.313],
@@ -72,13 +72,17 @@ import scenarioTAM
     ]),
 ])
 @pytest.mark.scenarioTest
-def test_scenarioTAM(show_plots, orbitCase, planetCase, useBias, useBounds, fieldSamples):
-    """Check the ambient field independently of sensor noise, bias and saturation."""
+def test_scenarioTAM(show_plots, orbitCase, planetCase, useBias, useBounds, expectedCount, fieldSamples):
+    """Check both full recordings, the ambient field, sensor bias, saturation and per-axis noise."""
     magData, tamData, figureList, _ = scenarioTAM.run(
         show_plots, orbitCase, planetCase, useBias, useBounds
     )
 
-    indices = np.linspace(0, len(magData) - 1, len(fieldSamples), dtype=int)
+    assert magData.shape == (expectedCount, 3), "Incomplete ambient field recording"
+    assert tamData.shape == (expectedCount, 3), "Incomplete magnetometer recording"
+    assert np.all(np.isfinite(magData)), "Nonfinite ambient magnetic field"
+    assert np.all(np.isfinite(tamData)), "Nonfinite magnetometer reading"
+    indices = np.linspace(0, expectedCount - 1, len(fieldSamples), dtype=int)
     np.testing.assert_allclose(
         magData[indices], np.array(fieldSamples) * 1e-9,  # [T]
         rtol=0.0, atol=1e-11,  # [T]
@@ -88,13 +92,27 @@ def test_scenarioTAM(show_plots, orbitCase, planetCase, useBias, useBounds, fiel
     expected = magData.copy()
     if useBias:
         expected[:, 2] -= 1e-6  # [T]
-    if useBounds:
-        limit = 3.5e-4  # [T]
-        expected = np.clip(expected, -limit, limit)
-        assert np.all(np.abs(tamData) <= limit)
-
     noiseStd = 100e-9  # [T] per axis
-    np.testing.assert_allclose(tamData, expected, rtol=0.0, atol=6.0 * noiseStd)
+    margin = 6.0 * noiseStd  # [T]
+    limit = 3.5e-4 if useBounds else np.inf  # [T]
+    clipped = np.clip(expected, -limit, limit)
+    np.testing.assert_allclose(tamData, clipped, rtol=0.0, atol=margin)
+    if useBounds:
+        assert np.all(np.abs(tamData) <= limit)
+        saturated = np.abs(expected) > limit + margin
+        assert np.any(saturated)
+        np.testing.assert_array_equal(tamData[saturated], clipped[saturated])
+
+    # Exclude samples close to either limit so clipping cannot bias the noise
+    # statistics. Allow five standard errors for each Gaussian estimate.
+    for axis in range(3):
+        interior = np.abs(expected[:, axis]) < limit - margin
+        residual = tamData[interior, axis] - expected[interior, axis]
+        count = len(residual)
+        # At 51 samples the five-standard-error tolerance for sigma is half its nominal value.
+        assert count >= 51, f"Only {count} samples clear of saturation on axis {axis}"
+        assert abs(np.mean(residual)) < 5.0 * noiseStd / np.sqrt(count)
+        assert abs(np.std(residual, ddof=1) - noiseStd) < 5.0 * noiseStd / np.sqrt(2 * (count - 1))
 
     for pltName, plt in figureList.items():
         simHelpers.saveScenarioFigure(pltName, plt, path)
