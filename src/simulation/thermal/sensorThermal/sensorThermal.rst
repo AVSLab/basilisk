@@ -156,9 +156,3 @@ The relevant messages are then connected to the module:
     sensorThermalModel.stateInMsg.subscribeTo(scStateMsg)
     sensorThermalModel.sensorStatusInMsg.subscribeTo(sensorStatusMsg)
     unitTestSim.AddModelToTask(unitTaskName, sensorThermalModel)
-
-.. warning::
-
-   ``shadowFactor`` is **deprecated** in favor of ``illuminationFactor``.
-   In C/C++ both names work until **Dec 31, 2026**. After that date, code must
-   use ``illuminationFactor`` exclusively.
