@@ -170,7 +170,7 @@ def sunline_individual_test():
             else:
                 okeefeEKF.doubleArray_setitem(stateTransition, NUMSTATES*i+j, 0.0)
 
-    okeefeEKF.sunlineStateSTMProp(expDynMat.flatten().tolist(), dt, inputOmega, states, prev_states, stateTransition)
+    okeefeEKF.okeefeEKFStateSTMProp(expDynMat.flatten().tolist(), dt, inputOmega, states, prev_states, stateTransition)
 
     PropStateOut = []
     PropSTMOut = []
@@ -223,7 +223,9 @@ def sunline_individual_test():
         okeefeEKF.doubleArray_setitem(obs, i, 0.0)
         okeefeEKF.doubleArray_setitem(yMeas, i, 0.0)
 
-    okeefeEKF.sunlineHMatrixYMeas(inputStates, numCSS, cssCos, sensorTresh, cssNormals, cssBias, obs, yMeas, numObs, measMat)
+    okeefeEKF.okeefeEKFHMatrixYMeas(
+        inputStates, numCSS, cssCos, sensorTresh, cssNormals, cssBias, obs, yMeas, numObs, measMat
+    )
 
     obsOut = []
     yMeasOut = []

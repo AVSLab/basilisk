@@ -17,18 +17,22 @@
 
  */
 
-#ifndef _SUNLINE_UKF_H_
-#define _SUNLINE_UKF_H_
+#ifndef SUNLINE_SUKF_H
+#define SUNLINE_SUKF_H
 
+#include <stddef.h>
 #include <stdint.h>
-#include <string.h>
 
 #include "cMsgCInterface/CSSArraySensorMsg_C.h"
 #include "cMsgCInterface/CSSConfigMsg_C.h"
 #include "cMsgCInterface/NavAttMsg_C.h"
 #include "cMsgCInterface/SunlineFilterMsg_C.h"
 
+#include "architecture/msgPayloadDefC/CSSArraySensorMsgPayload.h"
+#include "architecture/msgPayloadDefC/NavAttMsgPayload.h"
+#include "architecture/msgPayloadDefC/SunlineFilterMsgPayload.h"
 #include "architecture/utilities/bskLogging.h"
+#include "architecture/utilities/macroDefinitions.h"
 
 /*! structure containing the fitting parameters
  */
@@ -113,7 +117,7 @@ extern "C"
     void Reset_sunlineSuKF(SunlineSuKFConfig* configData, uint64_t callTime, int64_t moduleID);
     int sunlineSuKFTimeUpdate(SunlineSuKFConfig* configData, double updateTime);
     int sunlineSuKFMeasUpdate(SunlineSuKFConfig* configData, double updateTime);
-    void sunlineStateProp(double* stateInOut, double* b_vec, double dt);
+    void sunlineSuKFStateProp(double* stateInOut, double* b_vec, double dt);
     void sunlineSuKFMeasModel(SunlineSuKFConfig* configData);
     void sunlineSuKFComputeDCM_BS(double sunheading[SKF_N_STATES_HALF], double bVec[SKF_N_STATES_HALF], double* dcm);
     void sunlineSuKFSwitch(double* bVec_B, double* states, double* covar);

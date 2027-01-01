@@ -144,15 +144,15 @@ void Update_sunlineSEKF(sunlineSEKFConfig* configData, uint64_t callTime, int64_
           propagate and update the filter*/
     newTimeTag = (double)timeOfMsgWritten * NANO2SEC;
     if (newTimeTag >= configData->timeTag && isWritten) {
-        sunlineTimeUpdate(configData, newTimeTag);
-        sunlineMeasUpdate(configData, newTimeTag);
+        sunlineSEKFTimeUpdate(configData, newTimeTag);
+        sunlineSEKFMeasUpdate(configData, newTimeTag);
     }
 
     /*! - If current clock time is further ahead than the measured time, then
           propagate to this current time-step*/
     newTimeTag = (double)callTime * NANO2SEC;
     if (newTimeTag > configData->timeTag) {
-        sunlineTimeUpdate(configData, newTimeTag);
+        sunlineSEKFTimeUpdate(configData, newTimeTag);
         vCopy(configData->xBar, EKF_N_STATES_SWITCH, configData->x);
         mCopy(configData->covarBar, EKF_N_STATES_SWITCH, EKF_N_STATES_SWITCH, configData->covar);
     }
@@ -194,7 +194,7 @@ void Update_sunlineSEKF(sunlineSEKFConfig* configData, uint64_t callTime, int64_
      @param configData The configuration data associated with the CSS estimator
      @param updateTime The time that we need to fix the filter to (seconds)
 */
-void sunlineTimeUpdate(sunlineSEKFConfig* configData, double updateTime)
+void sunlineSEKFTimeUpdate(sunlineSEKFConfig* configData, double updateTime)
 {
     double stmT[EKF_N_STATES_SWITCH * EKF_N_STATES_SWITCH], covPhiT[EKF_N_STATES_SWITCH * EKF_N_STATES_SWITCH];
     double Gamma[EKF_N_STATES_SWITCH][EKF_N_STATES_SWITCH - 3];
@@ -208,8 +208,8 @@ void sunlineTimeUpdate(sunlineSEKFConfig* configData, double updateTime)
     configData->dt = updateTime - configData->timeTag;
 
     /*! - Propagate the previous reference states and STM to the current time */
-    sunlineDynMatrix(configData->state, configData->bVec_B, configData->dt, configData->dynMat);
-    sunlineStateSTMProp(
+    sunlineSEKFDynMatrix(configData->state, configData->bVec_B, configData->dt, configData->dynMat);
+    sunlineSEKFStateSTMProp(
         configData->dynMat, configData->bVec_B, configData->dt, configData->state, configData->stateTransition);
 
     /* Do the time update on the state error */
@@ -275,11 +275,11 @@ void sunlineTimeUpdate(sunlineSEKFConfig* configData, double updateTime)
     @param dt time step
     @param stateTransition
  */
-void sunlineStateSTMProp(double dynMat[EKF_N_STATES_SWITCH * EKF_N_STATES_SWITCH],
-                         double bVec[SKF_N_STATES_HALF],
-                         double dt,
-                         double* stateInOut,
-                         double* stateTransition)
+void sunlineSEKFStateSTMProp(double dynMat[EKF_N_STATES_SWITCH * EKF_N_STATES_SWITCH],
+                             double bVec[SKF_N_STATES_HALF],
+                             double dt,
+                             double* stateInOut,
+                             double* stateTransition)
 {
 
     double deltatASTM[EKF_N_STATES_SWITCH * EKF_N_STATES_SWITCH];
@@ -322,7 +322,7 @@ void sunlineStateSTMProp(double dynMat[EKF_N_STATES_SWITCH * EKF_N_STATES_SWITCH
  @param dynMat Pointer to the Dynamic Matrix
  */
 
-void sunlineDynMatrix(double states[EKF_N_STATES_SWITCH], double bVec[SKF_N_STATES_HALF], double dt, double* dynMat)
+void sunlineSEKFDynMatrix(double states[EKF_N_STATES_SWITCH], double bVec[SKF_N_STATES_HALF], double dt, double* dynMat)
 {
     (void)dt;
     double skewOmega[SKF_N_STATES_HALF][SKF_N_STATES_HALF];
@@ -362,24 +362,24 @@ void sunlineDynMatrix(double states[EKF_N_STATES_SWITCH], double bVec[SKF_N_STAT
  @param configData The configuration data associated with the CSS estimator
  @param updateTime The time that we need to fix the filter to (seconds)
  */
-void sunlineMeasUpdate(sunlineSEKFConfig* configData, double updateTime)
+void sunlineSEKFMeasUpdate(sunlineSEKFConfig* configData, double updateTime)
 {
     (void)updateTime;
     /*! - Compute the valid observations and the measurement model for all observations*/
     int numObsInt = (int)configData->numObs;
-    sunlineHMatrixYMeas(configData->state,
-                        configData->numCSSTotal,
-                        configData->cssSensorInBuffer.CosValue,
-                        configData->sensorUseThresh,
-                        configData->cssNHat_B,
-                        configData->obs,
-                        configData->yMeas,
-                        &(numObsInt),
-                        configData->measMat);
+    sunlineSEKFHMatrixYMeas(configData->state,
+                            configData->numCSSTotal,
+                            configData->cssSensorInBuffer.CosValue,
+                            configData->sensorUseThresh,
+                            configData->cssNHat_B,
+                            configData->obs,
+                            configData->yMeas,
+                            &(numObsInt),
+                            configData->measMat);
     configData->numObs = (size_t)numObsInt;
 
     /*! - Compute the Kalman Gain. */
-    sunlineKalmanGain(
+    sunlineSEKFKalmanGain(
         configData->covarBar, configData->measMat, configData->qObsVal, configData->numObs, configData->kalmanGain);
 
     /* Logic to switch from EKF to CKF. If the covariance is too large, switching references through an EKF could lead
@@ -388,15 +388,15 @@ void sunlineMeasUpdate(sunlineSEKFConfig* configData, double updateTime)
 
     if (vMaxAbs(configData->covar, EKF_N_STATES_SWITCH * EKF_N_STATES_SWITCH) > configData->eKFSwitch) {
         /*! - Compute the update with a CKF */
-        sunlineCKFUpdate(configData->xBar,
-                         configData->kalmanGain,
-                         configData->covarBar,
-                         configData->qObsVal,
-                         configData->numObs,
-                         configData->yMeas,
-                         configData->measMat,
-                         configData->x,
-                         configData->covar);
+        sunlineSEKFCKFUpdate(configData->xBar,
+                             configData->kalmanGain,
+                             configData->covarBar,
+                             configData->qObsVal,
+                             configData->numObs,
+                             configData->yMeas,
+                             configData->measMat,
+                             configData->x,
+                             configData->covar);
     } else {
         /* - Compute the update with a EKF, notice the reference state is added as an argument because it is changed by
          * the filter update */
@@ -425,15 +425,15 @@ void sunlineMeasUpdate(sunlineSEKFConfig* configData, double updateTime)
  @param covar Pointer to the covariance after update
  */
 
-void sunlineCKFUpdate(double xBar[EKF_N_STATES_SWITCH],
-                      double kalmanGain[EKF_N_STATES_SWITCH * MAX_N_CSS_MEAS],
-                      double covarBar[EKF_N_STATES_SWITCH * EKF_N_STATES_SWITCH],
-                      double qObsVal,
-                      size_t numObs,
-                      double yObs[MAX_N_CSS_MEAS],
-                      double hObs[MAX_N_CSS_MEAS * EKF_N_STATES_SWITCH],
-                      double* x,
-                      double* covar)
+void sunlineSEKFCKFUpdate(double xBar[EKF_N_STATES_SWITCH],
+                          double kalmanGain[EKF_N_STATES_SWITCH * MAX_N_CSS_MEAS],
+                          double covarBar[EKF_N_STATES_SWITCH * EKF_N_STATES_SWITCH],
+                          double qObsVal,
+                          size_t numObs,
+                          double yObs[MAX_N_CSS_MEAS],
+                          double hObs[MAX_N_CSS_MEAS * EKF_N_STATES_SWITCH],
+                          double* x,
+                          double* covar)
 {
     double measMatx[MAX_N_CSS_MEAS], innov[MAX_N_CSS_MEAS], kInnov[EKF_N_STATES_SWITCH];
     double eye[EKF_N_STATES_SWITCH * EKF_N_STATES_SWITCH], kH[EKF_N_STATES_SWITCH * EKF_N_STATES_SWITCH];
@@ -582,15 +582,15 @@ void sunlineSEKFUpdate(double kalmanGain[EKF_N_STATES_SWITCH * MAX_N_CSS_MEAS],
  @param measMat Point to the H measurement matrix
  */
 
-void sunlineHMatrixYMeas(double states[EKF_N_STATES_SWITCH],
-                         size_t numCSS,
-                         double cssSensorCos[MAX_N_CSS_MEAS],
-                         double sensorUseThresh,
-                         double cssNHat_B[MAX_NUM_CSS_SENSORS * 3],
-                         double* obs,
-                         double* yMeas,
-                         int* numObs,
-                         double* measMat)
+void sunlineSEKFHMatrixYMeas(double states[EKF_N_STATES_SWITCH],
+                             size_t numCSS,
+                             double cssSensorCos[MAX_N_CSS_MEAS],
+                             double sensorUseThresh,
+                             double cssNHat_B[MAX_NUM_CSS_SENSORS * 3],
+                             double* obs,
+                             double* yMeas,
+                             int* numObs,
+                             double* measMat)
 {
     uint32_t i, obsCounter;
     double sensorNormal[3];
@@ -623,11 +623,11 @@ void sunlineHMatrixYMeas(double states[EKF_N_STATES_SWITCH],
  @param kalmanGain Pointer to the Kalman Gain
  */
 
-void sunlineKalmanGain(double covarBar[EKF_N_STATES_SWITCH * EKF_N_STATES_SWITCH],
-                       double hObs[MAX_N_CSS_MEAS * EKF_N_STATES_SWITCH],
-                       double qObsVal,
-                       size_t numObs,
-                       double* kalmanGain)
+void sunlineSEKFKalmanGain(double covarBar[EKF_N_STATES_SWITCH * EKF_N_STATES_SWITCH],
+                           double hObs[MAX_N_CSS_MEAS * EKF_N_STATES_SWITCH],
+                           double qObsVal,
+                           size_t numObs,
+                           double* kalmanGain)
 {
     double hObsT[EKF_N_STATES_SWITCH * MAX_N_CSS_MEAS];
     double covHT[EKF_N_STATES_SWITCH * MAX_N_CSS_MEAS];
