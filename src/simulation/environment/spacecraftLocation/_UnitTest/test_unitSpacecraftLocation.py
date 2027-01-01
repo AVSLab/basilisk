@@ -729,6 +729,17 @@ def test_spacecraftLocationViewAngleRequiresNormal():
             1,  # [-]
         ),
         (
+            "eclipse_at_threshold",
+            np.pi / 6,  # [rad]
+            np.pi / 4,  # [rad]
+            0.5,  # [-]
+            0.5,  # [-]
+            True,
+            True,
+            1,  # [-]
+            1,  # [-]
+        ),
+        (
             "eclipse_below_threshold",
             np.pi / 6,  # [rad]
             np.pi / 4,  # [rad]
@@ -784,7 +795,7 @@ def test_spacecraftLocationIlluminationRequirements(
     Test Parameter Discussion
     -------------------------
     The cases place the Sun inside or outside ``theta_solar``, put the eclipse
-    illumination factor above or below ``min_illumination_factor``, omit the
+    illumination factor above, at or below ``min_illumination_factor``, omit the
     optional eclipse input, and omit the optional Sun input.
 
     Expected Results
