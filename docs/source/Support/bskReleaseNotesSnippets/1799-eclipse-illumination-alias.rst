@@ -1,0 +1,2 @@
+- Fixed ``EclipseMsgPayload.illuminationFactor`` being unavailable on messages read after importing a module such as :ref:`eclipse` or :ref:`radiationPressure`. The Python alias no longer depends on import order (issue #1799).
+- Reading ``recorder.illuminationFactor`` from an ``EclipseMsg`` recorder no longer raises a ``shadowFactor`` deprecation warning.
