@@ -30,7 +30,7 @@ from Basilisk.fswAlgorithms import okeefeEKF, sunlineEKF, sunlineSEKF
         (sunlineEKF, sunlineEKF.SKF_N_STATES, sunlineEKF.sunlineKalmanGain),
         (
             sunlineSEKF, sunlineSEKF.EKF_N_STATES_SWITCH,
-            sunlineSEKF.sunlineKalmanGain,
+            sunlineSEKF.sunlineSEKFKalmanGain,
         ),
         (
             okeefeEKF, okeefeEKF.SKF_N_STATES_HALF,

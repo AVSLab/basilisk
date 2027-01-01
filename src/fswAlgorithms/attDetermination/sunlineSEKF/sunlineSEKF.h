@@ -17,9 +17,10 @@
 
  */
 
-#ifndef _SUNLINE_EKF_H_
-#define _SUNLINE_EKF_H_
+#ifndef SUNLINE_SEKF_H
+#define SUNLINE_SEKF_H
 
+#include <stddef.h>
 #include <stdint.h>
 
 #include "cMsgCInterface/CSSArraySensorMsg_C.h"
@@ -27,8 +28,11 @@
 #include "cMsgCInterface/NavAttMsg_C.h"
 #include "cMsgCInterface/SunlineFilterMsg_C.h"
 
+#include "architecture/msgPayloadDefC/CSSArraySensorMsgPayload.h"
+#include "architecture/msgPayloadDefC/NavAttMsgPayload.h"
+#include "architecture/msgPayloadDefC/SunlineFilterMsgPayload.h"
 #include "architecture/utilities/bskLogging.h"
-#include <string.h>
+#include "architecture/utilities/macroDefinitions.h"
 
 /*! @brief Top level structure for the CSS-based Switch Extended Kalman Filter.
  Used to estimate the sun state in the vehicle body frame. */
@@ -91,44 +95,44 @@ extern "C"
     void SelfInit_sunlineSEKF(sunlineSEKFConfig* configData, int64_t moduleID);
     void Reset_sunlineSEKF(sunlineSEKFConfig* configData, uint64_t callTime, int64_t moduleID);
     void Update_sunlineSEKF(sunlineSEKFConfig* configData, uint64_t callTime, int64_t moduleID);
-    void sunlineTimeUpdate(sunlineSEKFConfig* configData, double updateTime);
-    void sunlineMeasUpdate(sunlineSEKFConfig* configData, double updateTime);
-    void sunlineStateSTMProp(double dynMat[EKF_N_STATES_SWITCH * EKF_N_STATES_SWITCH],
-                             double bVec[SKF_N_STATES_HALF],
-                             double dt,
-                             double* stateInOut,
-                             double* stateTransition);
+    void sunlineSEKFTimeUpdate(sunlineSEKFConfig* configData, double updateTime);
+    void sunlineSEKFMeasUpdate(sunlineSEKFConfig* configData, double updateTime);
+    void sunlineSEKFStateSTMProp(double dynMat[EKF_N_STATES_SWITCH * EKF_N_STATES_SWITCH],
+                                 double bVec[SKF_N_STATES_HALF],
+                                 double dt,
+                                 double* stateInOut,
+                                 double* stateTransition);
 
-    void sunlineHMatrixYMeas(double states[EKF_N_STATES_SWITCH],
-                             size_t numCSS,
-                             double cssSensorCos[MAX_N_CSS_MEAS],
-                             double sensorUseThresh,
-                             double cssNHat_B[MAX_NUM_CSS_SENSORS * 3],
-                             double* obs,
-                             double* yMeas,
-                             int* numObs,
-                             double* measMat);
+    void sunlineSEKFHMatrixYMeas(double states[EKF_N_STATES_SWITCH],
+                                 size_t numCSS,
+                                 double cssSensorCos[MAX_N_CSS_MEAS],
+                                 double sensorUseThresh,
+                                 double cssNHat_B[MAX_NUM_CSS_SENSORS * 3],
+                                 double* obs,
+                                 double* yMeas,
+                                 int* numObs,
+                                 double* measMat);
 
-    void sunlineKalmanGain(double covarBar[EKF_N_STATES_SWITCH * EKF_N_STATES_SWITCH],
-                           double hObs[MAX_N_CSS_MEAS * EKF_N_STATES_SWITCH],
-                           double qObsVal,
-                           size_t numObs,
-                           double* kalmanGain);
+    void sunlineSEKFKalmanGain(double covarBar[EKF_N_STATES_SWITCH * EKF_N_STATES_SWITCH],
+                               double hObs[MAX_N_CSS_MEAS * EKF_N_STATES_SWITCH],
+                               double qObsVal,
+                               size_t numObs,
+                               double* kalmanGain);
 
-    void sunlineDynMatrix(double states[EKF_N_STATES_SWITCH],
-                          double bVec[SKF_N_STATES_HALF],
-                          double dt,
-                          double* dynMat);
+    void sunlineSEKFDynMatrix(double states[EKF_N_STATES_SWITCH],
+                              double bVec[SKF_N_STATES_HALF],
+                              double dt,
+                              double* dynMat);
 
-    void sunlineCKFUpdate(double xBar[EKF_N_STATES_SWITCH],
-                          double kalmanGain[EKF_N_STATES_SWITCH * MAX_N_CSS_MEAS],
-                          double covarBar[EKF_N_STATES_SWITCH * EKF_N_STATES_SWITCH],
-                          double qObsVal,
-                          size_t numObs,
-                          double yObs[MAX_N_CSS_MEAS],
-                          double hObs[MAX_N_CSS_MEAS * EKF_N_STATES_SWITCH],
-                          double* x,
-                          double* covar);
+    void sunlineSEKFCKFUpdate(double xBar[EKF_N_STATES_SWITCH],
+                              double kalmanGain[EKF_N_STATES_SWITCH * MAX_N_CSS_MEAS],
+                              double covarBar[EKF_N_STATES_SWITCH * EKF_N_STATES_SWITCH],
+                              double qObsVal,
+                              size_t numObs,
+                              double yObs[MAX_N_CSS_MEAS],
+                              double hObs[MAX_N_CSS_MEAS * EKF_N_STATES_SWITCH],
+                              double* x,
+                              double* covar);
 
     void sunlineSEKFUpdate(double kalmanGain[EKF_N_STATES_SWITCH * MAX_N_CSS_MEAS],
                            double covarBar[EKF_N_STATES_SWITCH * EKF_N_STATES_SWITCH],

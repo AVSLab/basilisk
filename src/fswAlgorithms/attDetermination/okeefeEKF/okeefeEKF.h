@@ -17,9 +17,10 @@
 
  */
 
-#ifndef _SUNLINE_EKF_H_
-#define _SUNLINE_EKF_H_
+#ifndef OKEEFE_EKF_H
+#define OKEEFE_EKF_H
 
+#include <stddef.h>
 #include <stdint.h>
 
 #include "cMsgCInterface/CSSArraySensorMsg_C.h"
@@ -27,8 +28,11 @@
 #include "cMsgCInterface/NavAttMsg_C.h"
 #include "cMsgCInterface/SunlineFilterMsg_C.h"
 
+#include "architecture/msgPayloadDefC/CSSArraySensorMsgPayload.h"
+#include "architecture/msgPayloadDefC/NavAttMsgPayload.h"
+#include "architecture/msgPayloadDefC/SunlineFilterMsgPayload.h"
 #include "architecture/utilities/bskLogging.h"
-#include <string.h>
+#include "architecture/utilities/macroDefinitions.h"
 
 /*!@brief Data structure for CSS Extended kalman filter estimator without gyros measurements.
  */
@@ -89,25 +93,25 @@ extern "C"
     void SelfInit_okeefeEKF(okeefeEKFConfig* configData, int64_t moduleID);
     void Reset_okeefeEKF(okeefeEKFConfig* configData, uint64_t callTime, int64_t moduleID);
     void Update_okeefeEKF(okeefeEKFConfig* configData, uint64_t callTime, int64_t moduleID);
-    void sunlineTimeUpdate(okeefeEKFConfig* configData, double updateTime);
-    void sunlineMeasUpdate(okeefeEKFConfig* configData, double updateTime);
-    void sunlineStateSTMProp(double dynMat[SKF_N_STATES_HALF * SKF_N_STATES_HALF],
-                             double dt,
-                             double omega[SKF_N_STATES_HALF],
-                             double* stateInOut,
-                             double* prevstates,
-                             double* stateTransition);
+    void okeefeEKFTimeUpdate(okeefeEKFConfig* configData, double updateTime);
+    void okeefeEKFMeasUpdate(okeefeEKFConfig* configData, double updateTime);
+    void okeefeEKFStateSTMProp(double dynMat[SKF_N_STATES_HALF * SKF_N_STATES_HALF],
+                               double dt,
+                               double omega[SKF_N_STATES_HALF],
+                               double* stateInOut,
+                               double* prevstates,
+                               double* stateTransition);
 
-    void sunlineHMatrixYMeas(double states[SKF_N_STATES_HALF],
-                             size_t numCSS,
-                             double cssSensorCos[MAX_N_CSS_MEAS],
-                             double sensorUseThresh,
-                             double cssNHat_B[MAX_NUM_CSS_SENSORS * 3],
-                             double CBias[MAX_NUM_CSS_SENSORS],
-                             double* obs,
-                             double* yMeas,
-                             int* numObs,
-                             double* measMat);
+    void okeefeEKFHMatrixYMeas(double states[SKF_N_STATES_HALF],
+                               size_t numCSS,
+                               double cssSensorCos[MAX_N_CSS_MEAS],
+                               double sensorUseThresh,
+                               double cssNHat_B[MAX_NUM_CSS_SENSORS * 3],
+                               double CBias[MAX_NUM_CSS_SENSORS],
+                               double* obs,
+                               double* yMeas,
+                               int* numObs,
+                               double* measMat);
 
     void sunlineKalmanGainOkeefe(double covarBar[SKF_N_STATES_HALF * SKF_N_STATES_HALF],
                                  double hObs[MAX_N_CSS_MEAS * SKF_N_STATES_HALF],

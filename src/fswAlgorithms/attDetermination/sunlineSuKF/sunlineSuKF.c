@@ -259,7 +259,7 @@ void Update_sunlineSuKF(SunlineSuKFConfig* configData, uint64_t callTime, int64_
     @param b_Vec b vector
     @param dt time step (s)
 */
-void sunlineStateProp(double* stateInOut, double* b_Vec, double dt)
+void sunlineSuKFStateProp(double* stateInOut, double* b_Vec, double dt)
 {
 
     double propagatedVel[SKF_N_STATES_HALF];
@@ -313,7 +313,7 @@ int sunlineSuKFTimeUpdate(SunlineSuKFConfig* configData, double updateTime)
     /*! - Copy over the current state estimate into the 0th Sigma point and propagate by dt*/
     vCopy(configData->state, configData->numStates, &(configData->SP[0 * configData->numStates + 0]));
     mSetZero(rAT, configData->countHalfSPs, configData->countHalfSPs);
-    sunlineStateProp(&(configData->SP[0]), configData->bVec_B, configData->dt);
+    sunlineSuKFStateProp(&(configData->SP[0]), configData->bVec_B, configData->dt);
     /*! - Scale that Sigma point by the appopriate scaling factor (Wm[0])*/
     vScale(configData->wM[0], &(configData->SP[0]), configData->numStates, configData->xBar);
     /*! - Get the transpose of the sBar matrix because it is easier to extract Rows vs columns*/
@@ -326,7 +326,7 @@ int sunlineSuKFTimeUpdate(SunlineSuKFConfig* configData, double updateTime)
         vCopy(&sBarT[i * configData->numStates], configData->numStates, spPtr);
         vScale(configData->gamma, spPtr, configData->numStates, spPtr);
         vAdd(spPtr, configData->numStates, configData->state, spPtr);
-        sunlineStateProp(spPtr, configData->bVec_B, configData->dt);
+        sunlineSuKFStateProp(spPtr, configData->bVec_B, configData->dt);
         vScale(configData->wM[Index], spPtr, configData->numStates, xComp);
         vAdd(xComp, configData->numStates, configData->xBar, configData->xBar);
 
@@ -335,7 +335,7 @@ int sunlineSuKFTimeUpdate(SunlineSuKFConfig* configData, double updateTime)
         vCopy(&sBarT[i * configData->numStates], configData->numStates, spPtr);
         vScale(-configData->gamma, spPtr, configData->numStates, spPtr);
         vAdd(spPtr, configData->numStates, configData->state, spPtr);
-        sunlineStateProp(spPtr, configData->bVec_B, configData->dt);
+        sunlineSuKFStateProp(spPtr, configData->bVec_B, configData->dt);
         vScale(configData->wM[Index], spPtr, configData->numStates, xComp);
         vAdd(xComp, configData->numStates, configData->xBar, configData->xBar);
     }

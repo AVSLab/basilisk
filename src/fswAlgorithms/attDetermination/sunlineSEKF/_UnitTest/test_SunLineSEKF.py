@@ -135,7 +135,7 @@ def sunline_individual_test():
     dynMat = sunlineSEKF.new_doubleArray(numStates*numStates)
     for i in range(numStates*numStates):
         sunlineSEKF.doubleArray_setitem(dynMat, i, 0.0)
-    sunlineSEKF.sunlineDynMatrix(inputStates, bVec, dt, dynMat)
+    sunlineSEKF.sunlineSEKFDynMatrix(inputStates, bVec, dt, dynMat)
 
     DynOut = []
     for i in range(numStates*numStates):
@@ -169,7 +169,7 @@ def sunline_individual_test():
             else:
                 sunlineSEKF.doubleArray_setitem(stateTransition, numStates*i+j, 0.0)
 
-    sunlineSEKF.sunlineStateSTMProp(expDynMat.flatten().tolist(), bVec_test, dt, states, stateTransition)
+    sunlineSEKF.sunlineSEKFStateSTMProp(expDynMat.flatten().tolist(), bVec_test, dt, states, stateTransition)
 
     PropStateOut = []
     PropSTMOut = []
@@ -236,7 +236,9 @@ def sunline_individual_test():
         sunlineSEKF.doubleArray_setitem(obs, i, 0.0)
         sunlineSEKF.doubleArray_setitem(yMeas, i, 0.0)
 
-    sunlineSEKF.sunlineHMatrixYMeas(inputStates, numCSS, cssCos, sensorTresh, cssNormals, obs, yMeas, numObs, measMat)
+    sunlineSEKF.sunlineSEKFHMatrixYMeas(
+        inputStates, numCSS, cssCos, sensorTresh, cssNormals, obs, yMeas, numObs, measMat
+    )
 
     obsOut = []
     yMeasOut = []
@@ -289,7 +291,7 @@ def sunline_individual_test():
     for i in range(8 * numStates):
         sunlineSEKF.doubleArray_setitem(Kalman, i, 0.)
 
-    sunlineSEKF.sunlineKalmanGain(covar, h, noise, numObs, Kalman)
+    sunlineSEKF.sunlineSEKFKalmanGain(covar, h, noise, numObs, Kalman)
 
     KalmanOut = []
     for i in range(8 * numStates):
@@ -402,7 +404,7 @@ def sunline_individual_test():
         for j in range(numStates):
             sunlineSEKF.doubleArray_setitem(covarMat, i + j, 0.)
 
-    sunlineSEKF.sunlineCKFUpdate(xbar, KGain, covar, noise, numObs, inputY, h, stateError, covarMat)
+    sunlineSEKF.sunlineSEKFCKFUpdate(xbar, KGain, covar, noise, numObs, inputY, h, stateError, covarMat)
 
     covarOut = []
     errorOut = []

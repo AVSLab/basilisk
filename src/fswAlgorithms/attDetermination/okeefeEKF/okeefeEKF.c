@@ -132,15 +132,15 @@ void Update_okeefeEKF(okeefeEKFConfig* configData, uint64_t callTime, int64_t mo
           propagate and update the filter*/
     newTimeTag = (double)timeOfMsgWritten * NANO2SEC;
     if (newTimeTag >= configData->timeTag && isWritten) {
-        sunlineTimeUpdate(configData, newTimeTag);
-        sunlineMeasUpdate(configData, newTimeTag);
+        okeefeEKFTimeUpdate(configData, newTimeTag);
+        okeefeEKFMeasUpdate(configData, newTimeTag);
     }
 
     /*! - If current clock time is further ahead than the measured time, then
           propagate to this current time-step*/
     newTimeTag = (double)callTime * NANO2SEC;
     if (newTimeTag > configData->timeTag) {
-        sunlineTimeUpdate(configData, newTimeTag);
+        okeefeEKFTimeUpdate(configData, newTimeTag);
         vCopy(configData->xBar, SKF_N_STATES_HALF, configData->x);
         mCopy(configData->covarBar, SKF_N_STATES_HALF, SKF_N_STATES_HALF, configData->covar);
     }
@@ -178,7 +178,7 @@ void Update_okeefeEKF(okeefeEKFConfig* configData, uint64_t callTime, int64_t mo
      @param configData The configuration data associated with the CSS estimator
      @param updateTime The time that we need to fix the filter to (seconds)
 */
-void sunlineTimeUpdate(okeefeEKFConfig* configData, double updateTime)
+void okeefeEKFTimeUpdate(okeefeEKFConfig* configData, double updateTime)
 {
     double stmT[SKF_N_STATES_HALF * SKF_N_STATES_HALF], covPhiT[SKF_N_STATES_HALF * SKF_N_STATES_HALF];
     double qGammaT[SKF_N_STATES_HALF * SKF_N_STATES_HALF], gammaQGammaT[SKF_N_STATES_HALF * SKF_N_STATES_HALF];
@@ -188,12 +188,12 @@ void sunlineTimeUpdate(okeefeEKFConfig* configData, double updateTime)
 
     /*! - Propagate the previous reference states and STM to the current time */
     sunlineDynMatrixOkeefe(configData->omega, configData->dt, configData->dynMat);
-    sunlineStateSTMProp(configData->dynMat,
-                        configData->dt,
-                        configData->omega,
-                        configData->state,
-                        configData->prev_states,
-                        configData->stateTransition);
+    okeefeEKFStateSTMProp(configData->dynMat,
+                          configData->dt,
+                          configData->omega,
+                          configData->state,
+                          configData->prev_states,
+                          configData->stateTransition);
     sunlineRateCompute(configData->state, configData->dt, configData->prev_states, configData->omega);
 
     /* xbar = Phi*x */
@@ -293,12 +293,12 @@ void sunlineRateCompute(double states[SKF_N_STATES_HALF],
     @param prevstates pointer to previous states
     @param stateTransition pointer to state transition matrix
  */
-void sunlineStateSTMProp(double dynMat[SKF_N_STATES_HALF * SKF_N_STATES_HALF],
-                         double dt,
-                         double omega[SKF_N_STATES_HALF],
-                         double* stateInOut,
-                         double* prevstates,
-                         double* stateTransition)
+void okeefeEKFStateSTMProp(double dynMat[SKF_N_STATES_HALF * SKF_N_STATES_HALF],
+                           double dt,
+                           double omega[SKF_N_STATES_HALF],
+                           double* stateInOut,
+                           double* prevstates,
+                           double* stateTransition)
 {
 
     double propagatedVel[SKF_N_STATES_HALF];
@@ -357,21 +357,21 @@ void sunlineDynMatrixOkeefe(double omega[SKF_N_STATES_HALF], double dt, double* 
  @param configData The configuration data associated with the CSS estimator
  @param updateTime The time that we need to fix the filter to (seconds)
  */
-void sunlineMeasUpdate(okeefeEKFConfig* configData, double updateTime)
+void okeefeEKFMeasUpdate(okeefeEKFConfig* configData, double updateTime)
 {
     (void)updateTime;
     /*! - Compute the valid observations and the measurement model for all observations*/
     int numObsInt = (int)configData->numObs;
-    sunlineHMatrixYMeas(configData->state,
-                        configData->numCSSTotal,
-                        configData->cssSensorInBuffer.CosValue,
-                        configData->sensorUseThresh,
-                        configData->cssNHat_B,
-                        configData->CBias,
-                        configData->obs,
-                        configData->yMeas,
-                        &(numObsInt),
-                        configData->measMat);
+    okeefeEKFHMatrixYMeas(configData->state,
+                          configData->numCSSTotal,
+                          configData->cssSensorInBuffer.CosValue,
+                          configData->sensorUseThresh,
+                          configData->cssNHat_B,
+                          configData->CBias,
+                          configData->obs,
+                          configData->yMeas,
+                          &(numObsInt),
+                          configData->measMat);
     configData->numObs = (size_t)numObsInt;
 
     /*! - Compute the Kalman Gain. */
@@ -564,16 +564,16 @@ void okeefeEKFUpdate(double kalmanGain[SKF_N_STATES_HALF * MAX_N_CSS_MEAS],
  @param CBias Vector of biases
  */
 
-void sunlineHMatrixYMeas(double states[SKF_N_STATES_HALF],
-                         size_t numCSS,
-                         double cssSensorCos[MAX_N_CSS_MEAS],
-                         double sensorUseThresh,
-                         double cssNHat_B[MAX_NUM_CSS_SENSORS * 3],
-                         double CBias[MAX_NUM_CSS_SENSORS],
-                         double* obs,
-                         double* yMeas,
-                         int* numObs,
-                         double* measMat)
+void okeefeEKFHMatrixYMeas(double states[SKF_N_STATES_HALF],
+                           size_t numCSS,
+                           double cssSensorCos[MAX_N_CSS_MEAS],
+                           double sensorUseThresh,
+                           double cssNHat_B[MAX_NUM_CSS_SENSORS * 3],
+                           double CBias[MAX_NUM_CSS_SENSORS],
+                           double* obs,
+                           double* yMeas,
+                           int* numObs,
+                           double* measMat)
 {
     uint32_t i, obsCounter;
     double sensorNormal[3];
