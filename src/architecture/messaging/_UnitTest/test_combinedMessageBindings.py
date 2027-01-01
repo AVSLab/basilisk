@@ -121,6 +121,8 @@ def test_eclipse_payload_after_module_imports():
         assert payload.__fields__() == payload.__dtype__.names == ("illuminationFactor",)
         for source in (message, messaging.EclipseMsg_C().write(payload)):
             recorder = source.recorder()
+            field = type(recorder).illuminationFactor
+            assert isinstance(field, property) and field.fset is None
             recorder.UpdateState(0)  # [ns]
             assert recorder.illuminationFactor.tolist() == [fraction]
         """)
