@@ -17,6 +17,9 @@
 
  */
 
+#ifndef BSK_BSPLINE_H
+#define BSK_BSPLINE_H
+
 #include "architecture/utilities/avsEigenSupport.h"
 #include "architecture/utilities/macroDefinitions.h"
 #include <Eigen/Dense>
@@ -99,3 +102,5 @@ void interpolate(const InputDataSet& Input, int Num, int P, OutputDataSet* Outpu
 void approximate(const InputDataSet& Input, int Num, int Q, int P, OutputDataSet* Output);
 
 void basisFunction(double t, const Eigen::VectorXd& U, int I, int P, double* NN, double* NN1, double* NN2);
+
+#endif /* BSK_BSPLINE_H */

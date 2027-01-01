@@ -17,6 +17,9 @@
 
  */
 
+#ifndef BSK_SIM_DEFINITIONS_H
+#define BSK_SIM_DEFINITIONS_H
+
 #define EPOCH_YEAR 2019
 #define EPOCH_MONTH 01
 #define EPOCH_DAY 01
@@ -27,3 +30,5 @@
 #define SIGNAL_NOMINAL 0
 #define SIGNAL_OFF 1
 #define SIGNAL_STUCK 2
+
+#endif /* BSK_SIM_DEFINITIONS_H */
