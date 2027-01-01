@@ -39,7 +39,7 @@ provides information on what this message is used for.
     input sunInMsg SpicePlanetStateMsgPayload
         (optional) Sun state input message. Used for illumination and glare checking when connected.
     input eclipseInMsg EclipseMsgPayload
-        (optional) eclipse input message. Used for illumination checking if the message is connected and ``min_illumination_factor`` is set.
+        (optional) illuminated fraction used when ``sunInMsg`` is connected and ``min_illumination_factor`` is positive.
     output accessOutMsgs AccessMsgPayload
         output vector of ground location access messages.
 
@@ -131,9 +131,10 @@ The illumination incidence condition is met if
 .. math::
     \arccos \left( \hat{\bf a} \cdot \hat{\bf l} \right) = \theta_{\text{solar}} \le \theta_{\text{solar,max}}.
 
-If an eclipse message is connected and ``min_illumination_factor`` is set, the module will also check that the
-illumination factor is above this threshold. The eclipse factor is supplied by a separate :ref:`eclipse` model so
-eclipse geometry is not duplicated here. Spacecraft self-shadowing is not modeled.
+When both ``sunInMsg`` and ``eclipseInMsg`` are connected and ``min_illumination_factor`` is positive,
+access requires an illuminated fraction at least equal to ``min_illumination_factor``.
+The :ref:`eclipse` model supplies this fraction through ``illuminationFactor``.
+Spacecraft self-shadowing is not modeled.
 
 Determining the Viewing Angle
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -246,9 +247,3 @@ The access output messages can be logged through::
 
     dataRec0 = location.accessOutMsgs[0].recorder()
     dataRec1 = location.accessOutMsgs[1].recorder()
-
-.. warning::
-
-   ``min_shadow_factor`` is **deprecated** in favor of ``min_illumination_factor``.
-   In C/C++ both names work until **Dec 31, 2026**. After that date, code must
-   use ``min_illumination_factor`` exclusively.

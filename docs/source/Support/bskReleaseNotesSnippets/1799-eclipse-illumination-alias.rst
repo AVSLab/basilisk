@@ -1,2 +1,3 @@
 - Removed the deprecated ``EclipseMsgPayload.shadowFactor`` field. Use ``illuminationFactor`` in C, C++, Python, recorders and NumPy field lookups. The value remains the illuminated fraction, from 0 (fully shadowed) to 1 (fully illuminated).
+- Removed the deprecated ``SpacecraftLocation.min_shadow_factor`` setting. Use ``min_illumination_factor`` with the same threshold. Rebuild external C++ code that uses ``SpacecraftLocation`` because its class layout has changed.
 - Fixed Python eclipse message reads that could lose ``illuminationFactor`` after importing modules such as :ref:`eclipse` or :ref:`radiationPressure` (issue #1799).
