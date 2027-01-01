@@ -56,8 +56,6 @@ def _check_payload(reader, payload):
     """Compare values across the distinct SWIG payload proxy classes."""
     actual = reader()
     for field in type(payload).__fields__():
-        if field == "shadowFactor":
-            field = "illuminationFactor"
         np.testing.assert_array_equal(getattr(actual, field), getattr(payload, field))
 
 

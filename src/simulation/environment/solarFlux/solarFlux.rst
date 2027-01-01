@@ -72,12 +72,6 @@ The names below are only special in that they are useful defaults and are actual
 
     dataLog = sf.solarFluxOutMsg.recorder()
 
-.. warning::
-
-   ``shadowFactor`` is **deprecated** in favor of ``illuminationFactor``.
-   In C/C++ both names work until **Dec 31, 2026**. After that date, code must
-   use ``illuminationFactor`` exclusively.
-
 Spacecraft State Timing
 -----------------------
 The module is normally executed before the spacecraft within a task, so the spacecraft state message it reads was written

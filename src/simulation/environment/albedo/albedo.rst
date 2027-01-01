@@ -198,11 +198,6 @@ The model can  be added to a task like other simModels.
       unitTestSim.AddModelToTask(simTaskName, albModule)
 
 .. warning::
-   ``shadowFactor`` is **deprecated** in favor of ``illuminationFactor``.
-   In C/C++ both names work until **Dec 31, 2026**. After that date, code must
-   use ``illuminationFactor`` exclusively.
-
-.. warning::
    ``eclipseCase`` will become a protected member, prefer using getter/setter.
    In C/C++ both names work until **May 1, 2027**. After that date, code must
    use getter/setter exclusively.

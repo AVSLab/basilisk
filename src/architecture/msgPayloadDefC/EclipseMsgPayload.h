@@ -24,20 +24,7 @@
 typedef struct
 {
     //! Fraction of illumination due to eclipse. 0 = fully shadowed, 1 = fully illuminated.
-    double shadowFactor;
+    double illuminationFactor;
 } EclipseMsgPayload;
-
-#ifdef SWIG
-// Each SWIG module that includes this header has its own Python payload class.
-%pythoncode %{
-from Basilisk.utilities.eclipsePayloadAlias import addIlluminationFactorAlias
-addIlluminationFactorAlias(EclipseMsgPayload)
-%}
-#endif
-
-//! illuminationFactor alias to be used instead of shadowFactor. shadowFactor will be deprecated by
-#ifndef BSK_DISABLE_ILLUMINATIONFACTOR_ALIAS
-#define illuminationFactor shadowFactor
-#endif
 
 #endif /* eclipseSimMsg_h */

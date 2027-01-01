@@ -99,6 +99,35 @@ def test_recorders_work_before_explicit_messaging_import():
     assert result.returncode == 0, result.stdout + result.stderr
 
 
+def test_eclipse_payload_after_module_imports():
+    """Read the illuminated fraction after SWIG registers another payload class."""
+    # Start with a fresh SWIG registry so pytest collection cannot mask issue #1799.
+    code = textwrap.dedent("""\
+        import importlib
+        from Basilisk.architecture import messaging
+
+        fraction = 0.25  # [-]
+        payload = messaging.EclipseMsgPayload(illuminationFactor=fraction)
+        message = messaging.EclipseMsg().write(payload)
+        reader = message.addSubscriber()
+        for name in ("eclipse", "radiationPressure", "coarseSunSensor", "facetSRPDynamicEffector",
+                     "facetedSRPEffector", "groundOpticalVisibility", "sensorThermal", "simpleAntenna",
+                     "simpleSolarPanel", "solarFlux", "spacecraftLocation"):
+            module = importlib.import_module("Basilisk.simulation." + name)
+            assert hasattr(module.EclipseMsgPayload, "illuminationFactor"), name
+            assert message.read().illuminationFactor == fraction, name
+            assert reader().illuminationFactor == fraction, name
+
+        assert payload.__fields__() == payload.__dtype__.names == ("illuminationFactor",)
+        for source in (message, messaging.EclipseMsg_C().write(payload)):
+            recorder = source.recorder()
+            recorder.UpdateState(0)  # [ns]
+            assert recorder.illuminationFactor.tolist() == [fraction]
+        """)
+    result = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True)
+    assert result.returncode == 0, result.stdout + result.stderr
+
+
 @pytest.mark.parametrize("first_import", ["package", "private"])
 @pytest.mark.parametrize("second_import", ["private", "other_private", "package"])
 @pytest.mark.parametrize("fail_first", [False, True], ids=["success", "retry"])

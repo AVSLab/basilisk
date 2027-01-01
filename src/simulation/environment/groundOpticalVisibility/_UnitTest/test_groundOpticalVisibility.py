@@ -43,21 +43,11 @@ def make_model():
     payloads["groundState"].rHat_LP_N = [0.0, 0.0, 2.0]  # [-] tests normalization
     payloads["targetState"].r_BN_N = [1000.0, 0.0, 0.0]  # [m]
     payloads["sun"].PositionVector = [1000.0, 1000.0, 0.0]  # [m] synthetic geometry
-    set_fraction(payloads["eclipse"], 1.0)
+    payloads["eclipse"].illuminationFactor = 1.0  # [-]
     model.setMaxSunElevation(0.0)  # [rad] allow Sun exactly at horizon
     model.Reset(0)
     publish(writers, payloads)
     return model, writers, payloads
-
-
-def set_fraction(payload, value):
-    """Set the solar disk fraction using the installed payload spelling."""
-    name = (
-        "illuminationFactor"
-        if hasattr(payload, "illuminationFactor")
-        else "shadowFactor"
-    )
-    setattr(payload, name, value)
 
 
 def publish(writers, payloads, time=0):
@@ -247,7 +237,7 @@ def test_nearly_vertical_sun_elevation(side):
 def test_settable_thresholds(setter, getter, delta):
     """Accept equality and apply configuration changes on the next update."""
     model, writers, payloads = make_model()
-    set_fraction(payloads["eclipse"], 0.995)
+    payloads["eclipse"].illuminationFactor = 0.995  # [-]
     publish(writers, payloads)
     model.UpdateState(0)
     boundary = getter(model)
@@ -335,7 +325,7 @@ def test_message_age_boundary(name, max_age_ns):
 def test_illumination(fraction, expected_reason):
     """Check the inclusive 0.99 default threshold and reject invalid fractions."""
     model, writers, payloads = make_model()
-    set_fraction(payloads["eclipse"], fraction)
+    payloads["eclipse"].illuminationFactor = fraction
     publish(writers, payloads)
     model.UpdateState(0)
     assert model.getReason() == expected_reason
@@ -353,7 +343,7 @@ def test_zero_illumination_threshold():
     """Allow full shadow when the illumination threshold is disabled."""
     model, writers, payloads = make_model()
     model.setMinIlluminationFraction(0.0)  # [-]
-    set_fraction(payloads["eclipse"], 0.0)
+    payloads["eclipse"].illuminationFactor = 0.0  # [-]
     publish(writers, payloads)
     model.UpdateState(0)
     assert model.getInputsValid() and model.getIlluminatedEnough()
@@ -421,13 +411,13 @@ def test_native_telescope_connection():
     assert telescope.getStatus() == "SLEWING"
     telescope.UpdateState(2_000_000_000)  # [ns]
     assert telescope.getStatus() == "TRACKING"
-    set_fraction(payloads["eclipse"], 0)
+    payloads["eclipse"].illuminationFactor = 0.0  # [-]
     publish(writers, payloads, 2_000_000_000)
     model.UpdateState(2_000_000_000)
     telescope.UpdateState(2_000_000_000)
     assert telescope.getReason() == "invisible"
     assert telescope.getRates() == (0, 0)
-    set_fraction(payloads["eclipse"], 1)
+    payloads["eclipse"].illuminationFactor = 1.0  # [-]
     publish(writers, payloads, 2_000_000_000)
     model.UpdateState(2_000_000_000)
     telescope.UpdateState(2_000_000_000)
