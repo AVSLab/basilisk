@@ -1,0 +1,2 @@
+- Fixed duplicate include guards in location, attitude guidance and sunline filter headers. Added missing guards to ``BSpline.h``, ``nrlmsise-00.h`` and ``simDefinitions.h``.
+- Renamed conflicting internal helpers in ``okeefeEKF``, ``sunlineSEKF`` and ``sunlineSuKF`` to use the module name as their prefix in both C and Python. For example, ``okeefeEKF.sunlineTimeUpdate`` is now ``okeefeEKF.okeefeEKFTimeUpdate``.
