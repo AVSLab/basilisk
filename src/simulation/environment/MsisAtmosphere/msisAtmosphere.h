@@ -22,22 +22,21 @@
 
 #include "architecture/_GeneralModuleFiles/sys_model.h"
 #include <Eigen/Dense>
+#include <cstdint>
 #include <string>
 #include <time.h>
 #include <vector>
 
 #include "simulation/environment/_GeneralModuleFiles/atmosphereBase.h"
 
+#include "architecture/messaging/messaging.h"
+#include "architecture/msgPayloadDefC/AtmoPropsMsgPayload.h"
 #include "architecture/msgPayloadDefC/SwDataMsgPayload.h"
-
 #include "architecture/utilities/bskLogging.h"
 
-extern "C"
-{
 #include "nrlmsise-00.h"
-}
 
-/*! @brief MSIS athomsphere model */
+/*! @brief MSIS atmosphere model */
 class MsisAtmosphere : public AtmosphereBase
 {
   public:
@@ -83,4 +82,4 @@ class MsisAtmosphere : public AtmosphereBase
         false; //!< [-] if true NRLMSISE-00 uses the 3-hour Ap history (switch 9 set to -1), otherwise the daily Ap
 };
 
-#endif /* EXPONENTIAL_ATMOSPHERE_H */
+#endif /* MSIS_ATMOSPHERE_H */

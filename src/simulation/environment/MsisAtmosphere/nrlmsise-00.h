@@ -16,6 +16,9 @@
  * updated releases of this package.
  */
 
+#ifndef NRLMSISE_00_H
+#define NRLMSISE_00_H
+
 /* ------------------------------------------------------------------- */
 /* ------------------------------- INPUT ----------------------------- */
 /* ------------------------------------------------------------------- */
@@ -166,30 +169,39 @@ struct nrlmsise_output
 /* --------------------------- PROTOTYPES ---------------------------- */
 /* ------------------------------------------------------------------- */
 
-/* GTD7 */
-/*   Neutral Atmosphere Empircial Model from the surface to lower
- *   exosphere.
- */
-void gtd7(struct nrlmsise_input* input, struct nrlmsise_flags* flags, struct nrlmsise_output* output);
+#ifdef __cplusplus
+extern "C"
+{
+#endif
 
-/* GTD7D */
-/*   This subroutine provides Effective Total Mass Density for output
- *   d[5] which includes contributions from "anomalous oxygen" which can
- *   affect satellite drag above 500 km. See the section "output" for
- *   additional details.
- */
-void gtd7d(struct nrlmsise_input* input, struct nrlmsise_flags* flags, struct nrlmsise_output* output);
+    /* GTD7 */
+    /*   Neutral Atmosphere Empirical Model from the surface to lower
+     *   exosphere.
+     */
+    void gtd7(struct nrlmsise_input* input, struct nrlmsise_flags* flags, struct nrlmsise_output* output);
 
-/* GTS7 */
-/*   Thermospheric portion of NRLMSISE-00
- */
-void gts7(struct nrlmsise_input* input, struct nrlmsise_flags* flags, struct nrlmsise_output* output);
+    /* GTD7D */
+    /*   This subroutine provides Effective Total Mass Density for output
+     *   d[5] which includes contributions from "anomalous oxygen" which can
+     *   affect satellite drag above 500 km. See the section "output" for
+     *   additional details.
+     */
+    void gtd7d(struct nrlmsise_input* input, struct nrlmsise_flags* flags, struct nrlmsise_output* output);
 
-/* GHP7 */
-/*   To specify outputs at a pressure level (press) rather than at
- *   an altitude.
- */
-void ghp7(struct nrlmsise_input* input, struct nrlmsise_flags* flags, struct nrlmsise_output* output, double press);
+    /* GTS7 */
+    /*   Thermospheric portion of NRLMSISE-00
+     */
+    void gts7(struct nrlmsise_input* input, struct nrlmsise_flags* flags, struct nrlmsise_output* output);
+
+    /* GHP7 */
+    /*   To specify outputs at a pressure level (press) rather than at
+     *   an altitude.
+     */
+    void ghp7(struct nrlmsise_input* input, struct nrlmsise_flags* flags, struct nrlmsise_output* output, double press);
+
+#ifdef __cplusplus
+}
+#endif
 
 /* ------------------------------------------------------------------- */
 /* ----------------------- COMPILATION TWEAKS ------------------------ */
@@ -206,3 +218,5 @@ void ghp7(struct nrlmsise_input* input, struct nrlmsise_flags* flags, struct nrl
 #else
 #define __inline_double double
 #endif
+
+#endif /* NRLMSISE_00_H */
