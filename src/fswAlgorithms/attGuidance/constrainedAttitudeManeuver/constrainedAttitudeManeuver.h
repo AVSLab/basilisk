@@ -17,8 +17,8 @@
 
  */
 
-#ifndef WAYPOINTREFERENCE_H
-#define WAYPOINTREFERENCE_H
+#ifndef CONSTRAINED_ATTITUDE_MANEUVER_H
+#define CONSTRAINED_ATTITUDE_MANEUVER_H
 
 #include "architecture/_GeneralModuleFiles/sys_model.h"
 #include "architecture/messaging/messaging.h"

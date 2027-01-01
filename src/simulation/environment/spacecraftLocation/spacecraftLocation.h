@@ -17,8 +17,8 @@
 
  */
 
-#ifndef GROUND_LOCATION_H
-#define GROUND_LOCATION_H
+#ifndef SPACECRAFT_LOCATION_H
+#define SPACECRAFT_LOCATION_H
 
 #include "architecture/_GeneralModuleFiles/sys_model.h"
 #include <Eigen/Dense>
@@ -95,4 +95,4 @@ class SpacecraftLocation : public SysModel
     std::vector<std::unique_ptr<Message<AccessMsgPayload>>> ownedAccessOutMsgs; //!< Storage for accessOutMsgs.
 };
 
-#endif /* GroundLocation */
+#endif /* SPACECRAFT_LOCATION_H */
