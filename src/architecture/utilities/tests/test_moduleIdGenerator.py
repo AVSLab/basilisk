@@ -20,11 +20,22 @@
 
 from concurrent.futures import ThreadPoolExecutor
 import ctypes
+import subprocess
 import sys
 
 import pytest
 
 from Basilisk.architecture import cSysModel, moduleIdGenerator
+
+
+def test_module_id_import():
+    """Load the allocator in a fresh interpreter with lazy imports where supported."""
+    options = ["-X", "lazy_imports=all"] if sys.version_info >= (3, 15) else []
+    script = (
+        "from importlib import import_module\n"
+        "import_module('Basilisk.architecture.moduleIdGenerator')"
+    )
+    subprocess.run([sys.executable, *options, "-c", script], check=True, timeout=60)  # [s]
 
 
 def test_module_id_capsule():
