@@ -1,0 +1,1 @@
+- Basilisk now allocates thread-safe, unique ``moduleID`` values across core models and native extension wheels. Rebuild native extensions and message wheels with the matching BSK-SDK for extension ABI version 4. Simulation scripts need no changes.
