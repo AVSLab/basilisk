@@ -1116,7 +1116,7 @@ bsk_generate_build_info("${CMAKE_BINARY_DIR}/Basilisk")
 
 if(WIN32)
   file(WRITE "${CMAKE_BINARY_DIR}/Basilisk/__init__.py"
-       "#init file written by the build\n" "import sys, os\n" "from Basilisk import __path__\n"
+       "#init file written by the build\n" "import sys, os\n"
        "bskPath = __path__[0]\n" "os.add_dll_directory(bskPath)\n"
        "from Basilisk._buildInfo import getBuildInfo, hasBuildFeature, printBuildInfo\n"
        "from Basilisk.architecture import messaging\n"

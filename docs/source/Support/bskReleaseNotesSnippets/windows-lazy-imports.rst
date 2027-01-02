@@ -1,0 +1,1 @@
+- Fixed a Windows startup error when importing Basilisk with Python 3.15's ``-X lazy_imports=all`` option.
