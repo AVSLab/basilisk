@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="845" height="150" viewBox="0 0 845 150" role="img" id="dark">
+<title>rustModuleTemplate module input and output messages</title>
+<style>
+text { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Helvetica Neue", Arial, "Liberation Sans", sans-serif; }
+.module { fill: #963c2b; }
+.message { fill: #fff; stroke: #c5ced5; }
+.name { fill: #1e252b; font-size: 15px; font-weight: 600; }
+.payload { fill: #525f69; font-size: 13px; }
+.optional { fill: #775a21; font-size: 11px; font-weight: 500; text-anchor: end; }
+.language { fill: #f2db9d; font-size: 11px; font-weight: 600; letter-spacing: 1.2px; }
+.module-name { fill: #fff; font-size: 17px; font-weight: 600; letter-spacing: -0.3px; }
+path { fill: none; stroke: #556675; stroke-width: 1.6; stroke-linejoin: round; stroke-linecap: round; }
+@media screen and (prefers-color-scheme: dark) {
+    svg .module { stroke: #ffcbbd; stroke-opacity: 0.55; }
+    svg .message { fill: #20262c; stroke: #52616d; }
+    svg .name { fill: #e3e9ee; }
+    svg .payload { fill: #b2c1cd; }
+    svg .optional { fill: #e8c685; }
+    svg path { stroke: #9aafbf; }
+}
+@media screen {
+    svg:target .module { stroke: #ffcbbd; stroke-opacity: 0.55; }
+    svg:target .message { fill: #20262c; stroke: #52616d; }
+    svg:target .name { fill: #e3e9ee; }
+    svg:target .payload { fill: #b2c1cd; }
+    svg:target .optional { fill: #e8c685; }
+    svg:target path { stroke: #9aafbf; }
+}
+</style>
+<g class="input">
+<rect class="message" x="12" y="12" width="238" height="58" rx="7"/>
+<text class="name" x="24" y="38">dataInMsg</text>
+<text class="optional" x="238" y="38">Optional</text>
+<text class="payload" x="24" y="57">CModuleTemplateMsgPayload</text>
+<path d="M255 41 C285 41 274 64 298 64 H306 m-6 -4 l6 4 -6 4"/>
+</g>
+<g class="input">
+<rect class="message" x="12" y="80" width="238" height="58" rx="7"/>
+<text class="name" x="24" y="106">dataInMsgs</text>
+<text class="optional" x="238" y="106">Optional</text>
+<text class="payload" x="24" y="125">CModuleTemplateMsgPayload</text>
+<path d="M255 109 C285 109 274 86 298 86 H306 m-6 -4 l6 4 -6 4"/>
+</g>
+<g text-anchor="middle">
+<rect class="module" x="312" y="35" width="221" height="80" rx="9"/>
+<text class="language" x="422" y="65">RUST MODULE</text>
+<text class="module-name" x="422" y="90">rustModuleTemplate</text>
+</g>
+<g class="output">
+<rect class="message" x="595" y="12" width="238" height="58" rx="7"/>
+<text class="name" x="607" y="38">dataOutMsg</text>
+<text class="payload" x="607" y="57">CModuleTemplateMsgPayload</text>
+<path d="M538 64 C568 64 557 41 581 41 H589 m-6 -4 l6 4 -6 4"/>
+</g>
+<g class="output">
+<rect class="message" x="595" y="80" width="238" height="58" rx="7"/>
+<text class="name" x="607" y="106">dataOutMsgs</text>
+<text class="payload" x="607" y="125">CModuleTemplateMsgPayload</text>
+<path d="M538 86 C568 86 557 109 581 109 H589 m-6 -4 l6 4 -6 4"/>
+</g>
+</svg>

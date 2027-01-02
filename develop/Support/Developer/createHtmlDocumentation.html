@@ -1,0 +1,470 @@
+
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Creating the HTML Basilisk Documentation using Sphinx/Doxygen &mdash; Basilisk 2.14.0b0
+ documentation</title>
+      <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../../_static/graphviz.css?v=4ae1632d" />
+      <link rel="stylesheet" type="text/css" href="../../_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" type="text/css" href="../../_static/css/custom.css?v=35aa3d8f" />
+
+  
+      <script src="../../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../../_static/documentation_options.js?v=28616e24"></script>
+      <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
+      <script src="../../_static/copybutton.js?v=3cd7d658"></script>
+      <script src="../../_static/js/sidebar.js?v=d885a88b"></script>
+      <script src="../../_static/js/message-flow.js?v=a258c728"></script>
+      <script src="../../_static/js/image-viewer.js?v=95337d4d"></script>
+      <script src="../../_static/js/sticky-tables.js?v=230b6c4d"></script>
+    <script src="../../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../../genindex.html" />
+    <link rel="search" title="Search" href="../../search.html" />
+    <link rel="next" title="Basilisk Module Checkout List" href="bskModuleCheckoutList.html" />
+    <link rel="prev" title="Using Sphinx to Document Basilisk Modules and Folders" href="addSphinxDoc.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search"  style="background: #CFB87C" >
+  
+
+          
+          
+          <a href="../../index.html">
+            
+              <img src="../../_static/Basilisk-Logo.png" class="logo" alt="Logo"/>
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+  
+  <span class="beta-label bsk-logo-beta" role="img"
+        aria-label="Beta documentation for the upcoming Basilisk release"
+        title="Documentation for the upcoming Basilisk release">BETA</span>
+  
+  <nav class="bsk-version-switcher" aria-label="Documentation version">
+    <a href="https://avslab.github.io/basilisk/"
+       >Latest stable</a>
+    <a href="https://avslab.github.io/basilisk/develop/"
+       aria-current="true">Beta</a>
+  </nav>
+
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Basilisk:</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../../Install.html">Install</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../Build.html">Building from Source</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../Learn.html">Learning Basilisk</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="../../Support.html">Support</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="../bskReleaseNotes.html">Basilisk Release Notes</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../bskKnownIssues.html">Basilisk Known Issues</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../User.html">User Information</a></li>
+<li class="toctree-l2 current"><a class="reference internal" href="../Developer.html">Developer Information</a><ul class="current">
+<li class="toctree-l3"><a class="reference internal" href="CodingGuidlines.html">Coding Guidelines</a></li>
+<li class="toctree-l3"><a class="reference internal" href="Debugging.html">Accessing the Debugger for C/C++ Basilisk Modules</a></li>
+<li class="toctree-l3"><a class="reference internal" href="deprecatingCode.html">Deprecating code in Basilisk</a></li>
+<li class="toctree-l3"><a class="reference internal" href="makingNewBskModule.html">Making a New C/C++ Basilisk Module</a></li>
+<li class="toctree-l3"><a class="reference internal" href="addSphinxDoc.html">Using Sphinx to Document Basilisk Modules and Folders</a></li>
+<li class="toctree-l3 current"><a class="current reference internal" href="#">Creating the HTML Basilisk Documentation using Sphinx/Doxygen</a></li>
+<li class="toctree-l3"><a class="reference internal" href="bskModuleCheckoutList.html">Basilisk Module Checkout List</a></li>
+<li class="toctree-l3"><a class="reference internal" href="UnderstandingBasilisk.html">Basilisk Architecture Support Documentation</a></li>
+<li class="toctree-l3"><a class="reference internal" href="performanceBenchmarks.html">Optional Performance Benchmarks</a></li>
+<li class="toctree-l3"><a class="reference internal" href="usageMetrics.html">Usage Metrics</a></li>
+<li class="toctree-l3"><a class="reference internal" href="addSupportData.html">Adding Support Data Files</a></li>
+<li class="toctree-l3"><a class="reference internal" href="bskReleaseGuide.html">BSK Release Guide</a></li>
+<li class="toctree-l3"><a class="reference internal" href="bskSdkReleaseGuide.html">BSK-SDK Release Guide</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../Documentation/index.html">Documentation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../supportData.html">Support Data Files</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../ExternalSites.html">External Sites</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">BSK_SDK:</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../Extensions/overview.html">About Extensions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../Extensions/installing.html">Installing Basilisk Extensions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../Extensions/writing.html">Quick Start: Writing a Basilisk Extension</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">BSK_RL:</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference external" href="https://avslab.github.io/bsk_rl/">Documentation</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Vizard:</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../Vizard/Vizard.html">About Vizard</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../Vizard/VizardDownload.html">Download</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../Vizard/buildFromSource/index.html">Building from Source</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../Vizard/VizardReleaseNotes.html">Release Notes</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../Vizard/VizardGUI.html">User Guide</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../Vizard/vizardAdvanced/index.html">Advanced Features</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../Vizard/vizardGallery.html">Video Gallery</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu"  style="background: #CFB87C" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../index.html">Basilisk</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content style-external-links">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../../Support.html">Support</a></li>
+          <li class="breadcrumb-item"><a href="../Developer.html">Developer Information</a></li>
+      <li class="breadcrumb-item active">Creating the HTML Basilisk Documentation using Sphinx/Doxygen</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../../_sources/Support/Developer/createHtmlDocumentation.rst.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="creating-the-html-basilisk-documentation-using-sphinx-doxygen">
+<span id="createhtmldocumentation"></span><h1>Creating the HTML Basilisk Documentation using Sphinx/Doxygen<a class="headerlink" href="#creating-the-html-basilisk-documentation-using-sphinx-doxygen" title="Link to this heading"></a></h1>
+<details class="bsk-page-navigation">
+  <summary>On this page</summary>
+  <nav aria-label="On this page">
+    <ul>
+      
+      <li>
+        <a href="#tool-requirements">Tool Requirements</a>
+      </li>
+      
+      <li>
+        <a href="#preparing-a-basilisk-checkout">Preparing a Basilisk Checkout</a>
+      </li>
+      
+      <li>
+        <a href="#making-the-html-documentation-folder">Making the HTML Documentation Folder</a>
+      </li>
+      
+      <li>
+        <a href="#incremental-builds-and-caching">Incremental Builds and Caching</a>
+      </li>
+      
+      <li>
+        <a href="#testing-the-documentation-tools">Testing the Documentation Tools</a>
+      </li>
+      
+      <li>
+        <a href="#optional-runtime-tables">Optional Runtime Tables</a>
+      </li>
+      
+      <li>
+        <a href="#cleaning-the-build">Cleaning the Build</a>
+      </li>
+      
+      <li>
+        <a href="#including-generated-rust-module-apis">Including Generated Rust Module APIs</a>
+      </li>
+      
+      <li>
+        <a href="#rendering-a-single-documentation-page">Rendering a Single Documentation Page</a>
+      </li>
+      
+    </ul>
+  </nav>
+</details>
+<p>Sphinx combines the guides, examples and API references into a local HTML site.
+You can also browse the <a class="reference external" href="https://avslab.github.io/basilisk/">stable documentation</a>
+or the <a class="reference external" href="https://avslab.github.io/basilisk/develop/">development documentation</a>.</p>
+<img alt="../../_images/bskHTML.png" class="align-center" src="../../_images/bskHTML.png" />
+<section id="tool-requirements">
+<h2>Tool Requirements<a class="headerlink" href="#tool-requirements" title="Link to this heading"></a></h2>
+<p>Install Doxygen for C/C++ API documentation and Graphviz for the extension
+architecture overview and the Graphviz example in <a class="reference internal" href="../../Learn/bskPrinciples/bskPrinciples-5a.html#bskprinciples-5a"><span class="std std-ref">Visualizing Message Connections</span></a>.
+The HTML <code class="docutils literal notranslate"><span class="pre">bsk-module-io</span></code> directive and the scenario message flow diagrams
+use built-in SVG renderers. LaTeX and Texinfo builds use Graphviz for module diagrams.</p>
+<p>On macOS, use <a class="reference external" href="https://brew.sh">Homebrew</a>.</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>brew<span class="w"> </span>install<span class="w"> </span>doxygen<span class="w"> </span>graphviz
+</pre></div>
+</div>
+<p>On Ubuntu or Debian, install the command-line tools and Make.</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>sudo<span class="w"> </span>apt<span class="w"> </span>install<span class="w"> </span>doxygen<span class="w"> </span>graphviz<span class="w"> </span>make
+</pre></div>
+</div>
+<p>On Windows, install <a class="reference external" href="https://www.doxygen.nl/download.html">Doxygen</a> and
+<a class="reference external" href="https://graphviz.org/download/">Graphviz</a> and add their executable
+directories to <code class="docutils literal notranslate"><span class="pre">PATH</span></code>. The repository includes a Windows build script.</p>
+<p>In a conda environment, you can also install Graphviz from conda-forge.</p>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="go">conda install conda-forge::graphviz</span>
+</pre></div>
+</div>
+<p>Check that both tools are available in the terminal you will use for the build.</p>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="go">doxygen --version</span>
+<span class="go">dot -V</span>
+</pre></div>
+</div>
+</section>
+<section id="preparing-a-basilisk-checkout">
+<h2>Preparing a Basilisk Checkout<a class="headerlink" href="#preparing-a-basilisk-checkout" title="Link to this heading"></a></h2>
+<p>Follow the platform setup for <a class="reference internal" href="../../Build/installOnMacOS.html#installmacos"><span class="std std-ref">Setup On macOS</span></a>, <a class="reference internal" href="../../Build/installOnLinux.html#installlinux"><span class="std std-ref">Setup On Linux</span></a> or
+<a class="reference internal" href="../../Build/installOnWindows.html#installwindows"><span class="std std-ref">Setup On Windows</span></a> to install the development tools and activate a virtual
+environment. Sphinx imports Basilisk, and the plot generation step runs tests
+with the example dependencies. For a new checkout, run these commands from
+the repository root.</p>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="go">python -m pip install -r requirements.txt -r requirements_dev.txt -r requirements_doc.txt</span>
+<span class="go">python conanfile.py --opNav True --mujoco True</span>
+<span class="go">python -m pip install --no-build-isolation -e ".[examples]"</span>
+<span class="go">bskLargeData</span>
+</pre></div>
+</div>
+<p>MuJoCo is required for the dynamics-comparison figures. The documentation
+CI build also enables optical navigation and adds <code class="docutils literal notranslate"><span class="pre">--rustModules</span> <span class="pre">True</span></code> for
+the generated Rust APIs. See <a class="reference internal" href="../../Build/installBuild.html#configurebuild"><span class="std std-ref">Building the Software Framework</span></a> for build options.</p>
+<p>If you already have an editable build with the example dependencies and
+support data, install the documentation packages with
+<code class="docutils literal notranslate"><span class="pre">python</span> <span class="pre">-m</span> <span class="pre">pip</span> <span class="pre">install</span> <span class="pre">-r</span> <span class="pre">requirements_doc.txt</span></code>. Rebuild Basilisk if the
+required features are missing. You only need to register the editable
+installation once per virtual environment.</p>
+</section>
+<section id="making-the-html-documentation-folder">
+<h2>Making the HTML Documentation Folder<a class="headerlink" href="#making-the-html-documentation-folder" title="Link to this heading"></a></h2>
+<p>Generate the plots from the repository root before the first full build and
+whenever their inputs change. To match CI, set <code class="docutils literal notranslate"><span class="pre">MPLBACKEND</span></code> to <code class="docutils literal notranslate"><span class="pre">Agg</span></code>
+with <code class="docutils literal notranslate"><span class="pre">export</span> <span class="pre">MPLBACKEND=Agg</span></code> on macOS or Linux, or
+<code class="docutils literal notranslate"><span class="pre">$env:MPLBACKEND</span> <span class="pre">=</span> <span class="pre">&quot;Agg&quot;</span></code> in PowerShell.</p>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="go">cd src</span>
+<span class="go">python -m pytest -n auto -m "not ciSkip" -rs --dist=loadscope</span>
+<span class="go">cd ..</span>
+<span class="go">python examples/dynamicsComparison/runAllComparisons.py --documentation-figures</span>
+</pre></div>
+</div>
+<p>The test selection excludes live Vizard and documentation integration tests.
+The comparison runner uses the reduced CI settings and saves the figures
+in <code class="docutils literal notranslate"><span class="pre">docs/source/_images/Scenarios</span></code>. Running the tests alone leaves these
+images missing on a fresh checkout.</p>
+<p>Build the site from the <code class="docutils literal notranslate"><span class="pre">docs</span></code> directory on macOS or Linux.</p>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="go">cd docs</span>
+<span class="go">make html</span>
+</pre></div>
+</div>
+<p>On Windows, use the batch file from PowerShell or Command Prompt.</p>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="go">cd docs</span>
+<span class="go">.\make.bat html</span>
+</pre></div>
+</div>
+<p>Open <code class="docutils literal notranslate"><span class="pre">docs/build/html/index.html</span></code> in a browser. On macOS, <code class="docutils literal notranslate"><span class="pre">make</span> <span class="pre">view</span></code>
+opens this file from the <code class="docutils literal notranslate"><span class="pre">docs</span></code> directory.</p>
+<p>An incremental HTML build refreshes the embedded message diagrams when the
+Sphinx extension or the renderer’s shared styles change. It also updates links
+when module guides or payload definitions are added, moved or removed.
+Each HTML output tracks its own links, even when <code class="docutils literal notranslate"><span class="pre">make</span> <span class="pre">html</span></code>, <code class="docutils literal notranslate"><span class="pre">make</span> <span class="pre">dirhtml</span></code>
+and <code class="docutils literal notranslate"><span class="pre">make</span> <span class="pre">text</span></code> share the same Sphinx cache.
+If the layout, port metadata or simulation changes, rerun the affected scenario
+or tutorial tests first to regenerate the source SVGs. The HTML build does not
+run simulations.</p>
+<p>For a strict build that fails on warnings, run <code class="docutils literal notranslate"><span class="pre">make</span> <span class="pre">html</span> <span class="pre">SPHINXOPTS=&quot;-W&quot;</span></code>
+or set the <code class="docutils literal notranslate"><span class="pre">SPHINXOPTS</span></code> environment variable to <code class="docutils literal notranslate"><span class="pre">-W</span></code> before running
+<code class="docutils literal notranslate"><span class="pre">.\make.bat</span> <span class="pre">html</span></code> on Windows.</p>
+</section>
+<section id="incremental-builds-and-caching">
+<h2>Incremental Builds and Caching<a class="headerlink" href="#incremental-builds-and-caching" title="Link to this heading"></a></h2>
+<p>After the first build, later <code class="docutils literal notranslate"><span class="pre">make</span> <span class="pre">html</span></code> invocations preserve generated API
+source files whose contents have not changed. This allows Sphinx to reuse its
+saved environment and rebuild only outdated pages. Removed or renamed modules
+are still pruned from the generated documentation tree. Use <code class="docutils literal notranslate"><span class="pre">make</span> <span class="pre">clean</span></code>
+when a deliberately fresh build is required.</p>
+<p>Doxygen XML is cached separately for each C/C++ module in the selected build
+directory, beside the HTML output (by default, <code class="docutils literal notranslate"><span class="pre">docs/build/doxygen-cache</span></code>).
+A module is processed again only when its input
+files, transitively included local files, Doxygen configuration, or Doxygen
+version changes. Headers resolved from the including file’s directory or the
+Sphinx configuration directory (<code class="docutils literal notranslate"><span class="pre">docs/source</span></code>) are tracked transitively,
+including additions and removals. Includes in inactive conditional branches
+are also tracked conservatively, including headers when <code class="docutils literal notranslate"><span class="pre">SEARCH_INCLUDES=NO</span></code>.
+The updated XML is synchronized by content so API pages are not rebuilt when
+Doxygen produces identical output.</p>
+<p><code class="docutils literal notranslate"><span class="pre">make</span> <span class="pre">html</span></code> continues to use serial Sphinx processing by default. On macOS
+and Linux, parallel Sphinx processing can be requested explicitly with
+<code class="docutils literal notranslate"><span class="pre">make</span> <span class="pre">html</span> <span class="pre">SPHINXOPTS=&quot;-j</span> <span class="pre">2&quot;</span></code>. XML dependencies recorded by each worker are
+merged so later header edits refresh every affected API page. Doxygen projects
+are still generated sequentially. The first build after this dependency-tracking
+fix rereads the Sphinx pages once to replace older saved environments; valid
+Doxygen XML caches remain reusable.</p>
+<p>Sphinx command-line overrides for <code class="docutils literal notranslate"><span class="pre">breathe_doxygen_config_options</span></code> and
+<code class="docutils literal notranslate"><span class="pre">breathe_doxygen_aliases</span></code> are applied before XML generation and cache lookup.
+Configuration options retain their mapping insertion order: put <code class="docutils literal notranslate"><span class="pre">&#64;INCLUDE_PATH</span></code>
+before <code class="docutils literal notranslate"><span class="pre">&#64;INCLUDE</span></code>, and place overrides before or after an included configuration
+according to the intended precedence.
+Doxygen runs from the Sphinx configuration directory (<code class="docutils literal notranslate"><span class="pre">docs/source</span></code>), so
+relative paths in settings such as <code class="docutils literal notranslate"><span class="pre">INCLUDE_PATH</span></code>, <code class="docutils literal notranslate"><span class="pre">TAGFILES</span></code>, and
+<code class="docutils literal notranslate"><span class="pre">INPUT_FILTER</span></code> are resolved from that directory. The cache extension controls
+<code class="docutils literal notranslate"><span class="pre">OUTPUT_DIRECTORY</span></code> and <code class="docutils literal notranslate"><span class="pre">XML_OUTPUT</span></code> to keep generated XML in its staging
+directory, regardless of overrides for these two settings.
+Projects using computed include filenames or external dependency settings
+(such as <code class="docutils literal notranslate"><span class="pre">INCLUDE_PATH</span></code>, input filters, <code class="docutils literal notranslate"><span class="pre">TAGFILES</span></code>, or bibliography inputs
+in <code class="docutils literal notranslate"><span class="pre">CITE_BIB_FILES</span></code>) are regenerated on each build because their dependencies
+cannot be safely resolved by the local include scanner.
+Configuration containing environment-variable references such
+as <code class="docutils literal notranslate"><span class="pre">$(VARIABLE)</span></code>, including references in aliases, also bypasses XML cache
+reuse so Doxygen evaluates the current environment on every build. File-inclusion
+documentation commands such as <code class="docutils literal notranslate"><span class="pre">&#64;include{doc}</span></code> and <code class="docutils literal notranslate"><span class="pre">&#64;snippet</span></code>, whether present
+in source text or alias definitions, also bypass reuse, even with
+<code class="docutils literal notranslate"><span class="pre">ENABLE_PREPROCESSING=NO</span></code>. Detection is conservative, so literal examples of
+these commands can also trigger regeneration. If publishing
+updated XML is interrupted, the next build regenerates that project’s cache,
+even if the source changes have been reverted.</p>
+</section>
+<section id="testing-the-documentation-tools">
+<h2>Testing the Documentation Tools<a class="headerlink" href="#testing-the-documentation-tools" title="Link to this heading"></a></h2>
+<p>From the repository root, run the module diagram tests to check SVG layout,
+language labels, file integrity, incremental builds and message tables.</p>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="go">python -m pytest src/tests/test_bsk_module_io.py</span>
+</pre></div>
+</div>
+<p>The documentation CI job runs the following integration tests separately
+from plot generation. These tests carry both the <code class="docutils literal notranslate"><span class="pre">docsIntegration</span></code> and
+<code class="docutils literal notranslate"><span class="pre">ciSkip</span></code> markers. The full suite requires Doxygen, Sphinx, Breathe and Graphviz.
+It checks the Graphviz export from the downloaded Tutorial 5a script. The
+regular test suite checks that the same script runs without Graphviz.
+Parallel read tests require a POSIX system, and the alternate-build cleanup
+test requires POSIX Make.</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>python<span class="w"> </span>-m<span class="w"> </span>pytest<span class="w"> </span>-m<span class="w"> </span>docsIntegration<span class="w"> </span>-rs<span class="w"> </span><span class="se">\</span>
+<span class="w">    </span>src/tests/test_doxygen_cache.py<span class="w"> </span><span class="se">\</span>
+<span class="w">    </span>src/tests/test_documentation_search.py<span class="w"> </span><span class="se">\</span>
+<span class="w">    </span>src/tests/test_generated_documentation_sync.py<span class="w"> </span><span class="se">\</span>
+<span class="w">    </span>src/tests/test_bsk_module_io.py<span class="w"> </span><span class="se">\</span>
+<span class="w">    </span>src/tests/test_bskPrinciples.py<span class="w"> </span><span class="se">\</span>
+<span class="w">    </span>src/tests/test_module_catalog.py<span class="w"> </span><span class="se">\</span>
+<span class="w">    </span>src/tests/test_scenario_documentation_navigation.py<span class="w"> </span><span class="se">\</span>
+<span class="w">    </span>src/tests/test_documentation_snippets.py
+</pre></div>
+</div>
+<p>To reject skipped tests as CI does, install <code class="docutils literal notranslate"><span class="pre">pytest-error-for-skips</span></code> and
+add <code class="docutils literal notranslate"><span class="pre">--error-for-skips</span></code> to the command. The separate search ranking tests
+require <code class="docutils literal notranslate"><span class="pre">node</span></code> on <code class="docutils literal notranslate"><span class="pre">PATH</span></code>. CI uses Node.js 24. Run these tests from the
+repository root with <code class="docutils literal notranslate"><span class="pre">python</span> <span class="pre">-m</span> <span class="pre">pytest</span> <span class="pre">docs/tests/test_search_scorer.py</span></code>.</p>
+<p>After building the HTML site, CI runs headless Chrome tests of message navigation,
+highlighting, keyboard focus and printing in the <a class="reference internal" href="../../examples/BskSim/scenarios/scenario_FeedbackRW.html#scenario-feedbackrw"><span class="std std-ref">scenario_FeedbackRW</span></a> diagram.
+They also check expansion and zoom on the <a class="reference internal" href="../../Documentation/simulation/environment/magneticFieldWMM/magneticFieldWMM.html#magneticfieldwmm"><span class="std std-ref">C++ Module: magneticFieldWMM</span></a> module I/O diagram.
+To run them locally, use <code class="docutils literal notranslate"><span class="pre">python</span> <span class="pre">-m</span> <span class="pre">pytest</span> <span class="pre">docs/tests/test_message_flow.py</span></code> from
+the repository root. The tests use a temporary profile and look for Chrome
+or Chromium on <code class="docutils literal notranslate"><span class="pre">PATH</span></code> or in the standard Google Chrome application folder on
+macOS. A missing browser or diagram page skips the affected tests locally and fails CI.</p>
+</section>
+<section id="optional-runtime-tables">
+<h2>Optional Runtime Tables<a class="headerlink" href="#optional-runtime-tables" title="Link to this heading"></a></h2>
+<p>The dynamics-engine comparison runtime tables are optional local benchmarks
+and are not generated by <code class="docutils literal notranslate"><span class="pre">make</span> <span class="pre">html</span></code>. To measure them with a clean,
+MuJoCo-enabled Release build, run this command from <code class="docutils literal notranslate"><span class="pre">docs</span></code>.</p>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="go">make comparison-runtime-tables</span>
+</pre></div>
+</div>
+<p>On Windows, run <code class="docutils literal notranslate"><span class="pre">.\make.bat</span> <span class="pre">comparison-runtime-tables</span></code> instead.
+The command writes CSV tables under
+<code class="docutils literal notranslate"><span class="pre">examples/dynamicsComparison/results</span></code>. Absolute times depend on the host and
+should not be treated as documentation-build results.</p>
+</section>
+<section id="cleaning-the-build">
+<h2>Cleaning the Build<a class="headerlink" href="#cleaning-the-build" title="Link to this heading"></a></h2>
+<p>From <code class="docutils literal notranslate"><span class="pre">docs</span></code>, run <code class="docutils literal notranslate"><span class="pre">make</span> <span class="pre">clean</span></code> on macOS or Linux, or <code class="docutils literal notranslate"><span class="pre">.\make.bat</span> <span class="pre">clean</span></code>
+on Windows. Both commands remove the generated HTML, Sphinx environment,
+Doxygen XML cache, generated API source trees and <code class="docutils literal notranslate"><span class="pre">breathe.data</span></code>.
+They preserve the scenario figures in <code class="docutils literal notranslate"><span class="pre">docs/source/_images/Scenarios</span></code>.</p>
+<p>If you override <code class="docutils literal notranslate"><span class="pre">BUILDDIR</span></code> with the Makefile, use the same value when cleaning:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">make</span> <span class="n">html</span> <span class="n">BUILDDIR</span><span class="o">=</span><span class="n">build</span><span class="o">-</span><span class="n">preview</span>
+<span class="n">make</span> <span class="n">clean</span> <span class="n">BUILDDIR</span><span class="o">=</span><span class="n">build</span><span class="o">-</span><span class="n">preview</span>
+</pre></div>
+</div>
+<p>The XML cache then lives in <code class="docutils literal notranslate"><span class="pre">build-preview/doxygen-cache</span></code> and is removed with
+that build. Other build directories are left untouched.</p>
+</section>
+<section id="including-generated-rust-module-apis">
+<h2>Including Generated Rust Module APIs<a class="headerlink" href="#including-generated-rust-module-apis" title="Link to this heading"></a></h2>
+<p>Rust module pages can include the C-compatible configuration interface
+generated from their Rust source. After installing the <a class="reference internal" href="../../Learn/makingModules/rustModules.html#rustmodules"><span class="std std-ref">Rust toolchain</span></a>,
+add <code class="docutils literal notranslate"><span class="pre">--rustModules</span> <span class="pre">True</span></code> to the Basilisk build command at the repository root.
+The documentation CI configuration enables all three features.</p>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="go">python conanfile.py --opNav True --mujoco True --rustModules True</span>
+</pre></div>
+</div>
+<p>Sphinx looks for the generated headers in <code class="docutils literal notranslate"><span class="pre">dist3/rust/include</span></code> and sends
+each available module header through the existing Doxygen/Breathe pipeline.</p>
+<p>The generated API sections are omitted when a Rust module header is
+unavailable, so Rust remains optional for normal documentation builds.</p>
+<p>If Basilisk was built in a non-default directory, set
+<code class="docutils literal notranslate"><span class="pre">BSK_RUST_HEADER_DIR</span></code> to that build’s <code class="docutils literal notranslate"><span class="pre">rust/include</span></code> directory before
+running Sphinx.</p>
+</section>
+<section id="rendering-a-single-documentation-page">
+<h2>Rendering a Single Documentation Page<a class="headerlink" href="#rendering-a-single-documentation-page" title="Link to this heading"></a></h2>
+<p>On macOS or Linux, run <code class="docutils literal notranslate"><span class="pre">make</span></code> with the page path from the <code class="docutils literal notranslate"><span class="pre">docs</span></code> folder.
+This command previews the current known-issues series.</p>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="go">make source/Support/bskKnownIssues/2.14.rst</span>
+</pre></div>
+</div>
+<p>On Windows, invoke Sphinx directly from <code class="docutils literal notranslate"><span class="pre">docs</span></code>.</p>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="go">python -m sphinx -b html source build/html source/Support/bskKnownIssues/2.14.rst</span>
+</pre></div>
+</div>
+<p>This builds only the requested page in <code class="docutils literal notranslate"><span class="pre">docs/build/html</span></code> and skips module
+source generation. Sphinx can warn about undefined labels because it does
+not read the pages that define them. Leave <code class="docutils literal notranslate"><span class="pre">-W</span></code> off for single-page previews
+and use a strict full-site build to check links and navigation.</p>
+<p>Release-note and known-issue snippets are compiled automatically before Sphinx
+reads pages, including in single-page mode and direct Sphinx invocations.
+Full builds fail if a nonempty snippet collection has no active include;
+single-page previews skip this check because the selected page may not include
+either collection.</p>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="addSphinxDoc.html" class="btn btn-neutral float-left" title="Using Sphinx to Document Basilisk Modules and Folders" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="bskModuleCheckoutList.html" class="btn btn-neutral float-right" title="Basilisk Module Checkout List" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2027, Autonomous Vehicle Systems (AVS) Laboratory.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(false);
+      });
+  </script> 
+
+</body>
+</html>

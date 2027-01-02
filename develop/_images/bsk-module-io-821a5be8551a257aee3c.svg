@@ -1,0 +1,90 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1175" height="218" viewBox="0 0 1175 218" role="group" id="dark">
+<title>linearTranslationNDOFStateEffector module input and output messages</title>
+<style>
+text { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Helvetica Neue", Arial, "Liberation Sans", sans-serif; }
+.module { fill: #325e80; }
+.message { fill: #fff; stroke: #c5ced5; }
+.name { fill: #1e252b; font-size: 15px; font-weight: 600; }
+.payload { fill: #525f69; font-size: 13px; }
+.optional { fill: #775a21; font-size: 11px; font-weight: 500; text-anchor: end; }
+.language { fill: #f2db9d; font-size: 11px; font-weight: 600; letter-spacing: 1.2px; }
+.module-name { fill: #fff; font-size: 17px; font-weight: 600; letter-spacing: -0.3px; }
+path { fill: none; stroke: #556675; stroke-width: 1.6; stroke-linejoin: round; stroke-linecap: round; }
+
+.base rect { fill: #f1f5f8; stroke: #acbdca; }
+.base text { fill: #355772; font-size: 13px; font-weight: 600; text-anchor: middle; }
+.base:is(:hover, :focus) rect { stroke: #246b9d; stroke-width: 2; }
+.base:is(:hover, :focus) text { text-decoration: underline; }
+.inheritance { stroke-width: 1.3; }
+@media screen and (prefers-color-scheme: dark) {
+    svg .module { stroke: #bcdcf4; stroke-opacity: 0.55; }
+    svg .message { fill: #20262c; stroke: #52616d; }
+    svg .name { fill: #e3e9ee; }
+    svg .payload { fill: #b2c1cd; }
+    svg .optional { fill: #e8c685; }
+    svg path { stroke: #9aafbf; }
+
+    svg .base rect { fill: #253340; stroke: #697f91; }
+    svg .base text { fill: #c4def2; }
+    svg .base:is(:hover, :focus) rect { stroke: #91cdfb; }
+}
+@media screen {
+    svg:target .module { stroke: #bcdcf4; stroke-opacity: 0.55; }
+    svg:target .message { fill: #20262c; stroke: #52616d; }
+    svg:target .name { fill: #e3e9ee; }
+    svg:target .payload { fill: #b2c1cd; }
+    svg:target .optional { fill: #e8c685; }
+    svg:target path { stroke: #9aafbf; }
+
+    svg:target .base rect { fill: #253340; stroke: #697f91; }
+    svg:target .base text { fill: #c4def2; }
+    svg:target .base:is(:hover, :focus) rect { stroke: #91cdfb; }
+}
+</style>
+<a class="base" href="../Documentation/simulation/dynamics/_GeneralModuleFiles/stateEffector.html" target="_blank" rel="noopener noreferrer" aria-label="linearTranslationNDOFStateEffector inherits from StateEffector. Open StateEffector documentation in a new tab"><title>linearTranslationNDOFStateEffector inherits from StateEffector. Open StateEffector documentation in a new tab</title>
+<rect x="471" y="19" width="117" height="28" rx="5"/>
+<text x="529" y="38">StateEffector</text></a>
+<path class="inheritance" d="M583 69 V62 H529 V57 m-5 0 l5 -8 5 8 Z"/>
+<a class="base" href="../Documentation/architecture/_GeneralModuleFiles/sys_model.html" target="_blank" rel="noopener noreferrer" aria-label="linearTranslationNDOFStateEffector inherits from SysModel. Open SysModel documentation in a new tab"><title>linearTranslationNDOFStateEffector inherits from SysModel. Open SysModel documentation in a new tab</title>
+<rect x="600" y="19" width="96" height="28" rx="5"/>
+<text x="648" y="38">SysModel</text></a>
+<path class="inheritance" d="M583 69 V62 H648 V57 m-5 0 l5 -8 5 8 Z"/>
+<g class="input">
+<rect class="message" x="12" y="12" width="320" height="58" rx="7"/>
+<text class="name" x="24" y="38">motorForceInMsg</text>
+<text class="optional" x="320" y="38">Optional</text>
+<text class="payload" x="24" y="57">ArrayMotorForceMsgPayload</text>
+<path d="M337 41 C370 41 359 87 386 87 H394 m-6 -4 l6 4 -6 4"/>
+</g>
+<g class="input">
+<rect class="message" x="12" y="80" width="320" height="58" rx="7"/>
+<text class="name" x="24" y="106">motorLockInMsg</text>
+<text class="optional" x="320" y="106">Optional</text>
+<text class="payload" x="24" y="125">ArrayEffectorLockMsgPayload</text>
+<path d="M337 109 C370 109 359 109 386 109 H394 m-6 -4 l6 4 -6 4"/>
+</g>
+<g class="input">
+<rect class="message" x="12" y="148" width="320" height="58" rx="7"/>
+<text class="name" x="24" y="174">translatingBodyRefInMsgs</text>
+<text class="optional" x="320" y="174">Optional</text>
+<text class="payload" x="24" y="193">LinearTranslationRigidBodyMsgPayload</text>
+<path d="M337 177 C370 177 359 131 386 131 H394 m-6 -4 l6 4 -6 4"/>
+</g>
+<g text-anchor="middle">
+<rect class="module" x="400" y="69" width="366" height="80" rx="9"/>
+<text class="language" x="583" y="99">C++ MODULE</text>
+<text class="module-name" x="583" y="124">linearTranslationNDOFStateEffector</text>
+</g>
+<g class="output">
+<rect class="message" x="828" y="46" width="335" height="58" rx="7"/>
+<text class="name" x="840" y="72">translatingBodyOutMsgs</text>
+<text class="payload" x="840" y="91">LinearTranslationRigidBodyMsgPayload</text>
+<path d="M771 98 C801 98 790 75 814 75 H822 m-6 -4 l6 4 -6 4"/>
+</g>
+<g class="output">
+<rect class="message" x="828" y="114" width="335" height="58" rx="7"/>
+<text class="name" x="840" y="140">translatingBodyConfigLogOutMsgs</text>
+<text class="payload" x="840" y="159">SCStatesMsgPayload</text>
+<path d="M771 120 C801 120 790 143 814 143 H822 m-6 -4 l6 4 -6 4"/>
+</g>
+</svg>

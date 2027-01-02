@@ -1,0 +1,84 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="873" height="354" viewBox="0 0 873 354" role="img" id="dark">
+<title>spacecraftReconfig module input and output messages</title>
+<style>
+text { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Helvetica Neue", Arial, "Liberation Sans", sans-serif; }
+.module { fill: #61574e; }
+.message { fill: #fff; stroke: #c5ced5; }
+.name { fill: #1e252b; font-size: 15px; font-weight: 600; }
+.payload { fill: #525f69; font-size: 13px; }
+.optional { fill: #775a21; font-size: 11px; font-weight: 500; text-anchor: end; }
+.language { fill: #f2db9d; font-size: 11px; font-weight: 600; letter-spacing: 1.2px; }
+.module-name { fill: #fff; font-size: 17px; font-weight: 600; letter-spacing: -0.3px; }
+path { fill: none; stroke: #556675; stroke-width: 1.6; stroke-linejoin: round; stroke-linecap: round; }
+@media screen and (prefers-color-scheme: dark) {
+    svg .module { stroke: #e4dace; stroke-opacity: 0.55; }
+    svg .message { fill: #20262c; stroke: #52616d; }
+    svg .name { fill: #e3e9ee; }
+    svg .payload { fill: #b2c1cd; }
+    svg .optional { fill: #e8c685; }
+    svg path { stroke: #9aafbf; }
+}
+@media screen {
+    svg:target .module { stroke: #e4dace; stroke-opacity: 0.55; }
+    svg:target .message { fill: #20262c; stroke: #52616d; }
+    svg:target .name { fill: #e3e9ee; }
+    svg:target .payload { fill: #b2c1cd; }
+    svg:target .optional { fill: #e8c685; }
+    svg:target path { stroke: #9aafbf; }
+}
+</style>
+<g class="input">
+<rect class="message" x="12" y="12" width="224" height="58" rx="7"/>
+<text class="name" x="24" y="38">chiefTransInMsg</text>
+<text class="payload" x="24" y="57">NavTransMsgPayload</text>
+<path d="M241 41 C280 41 269 133 302 133 H310 m-6 -4 l6 4 -6 4"/>
+</g>
+<g class="input">
+<rect class="message" x="12" y="80" width="224" height="58" rx="7"/>
+<text class="name" x="24" y="106">deputyTransInMsg</text>
+<text class="payload" x="24" y="125">NavTransMsgPayload</text>
+<path d="M241 109 C280 109 269 155 302 155 H310 m-6 -4 l6 4 -6 4"/>
+</g>
+<g class="input">
+<rect class="message" x="12" y="148" width="224" height="58" rx="7"/>
+<text class="name" x="24" y="174">thrustConfigInMsg</text>
+<text class="payload" x="24" y="193">THRArrayConfigMsgPayload</text>
+<path d="M241 177 C280 177 269 177 302 177 H310 m-6 -4 l6 4 -6 4"/>
+</g>
+<g class="input">
+<rect class="message" x="12" y="216" width="224" height="58" rx="7"/>
+<text class="name" x="24" y="242">attRefInMsg</text>
+<text class="optional" x="224" y="242">Optional</text>
+<text class="payload" x="24" y="261">AttRefMsgPayload</text>
+<path d="M241 245 C280 245 269 199 302 199 H310 m-6 -4 l6 4 -6 4"/>
+</g>
+<g class="input">
+<rect class="message" x="12" y="284" width="224" height="58" rx="7"/>
+<text class="name" x="24" y="310">vehicleConfigInMsg</text>
+<text class="payload" x="24" y="329">VehicleConfigMsgPayload</text>
+<path d="M241 313 C280 313 269 221 302 221 H310 m-6 -4 l6 4 -6 4"/>
+</g>
+<g text-anchor="middle">
+<rect class="module" x="316" y="116" width="209" height="122" rx="9"/>
+<text class="language" x="420" y="167">C MODULE</text>
+<text class="module-name" x="420" y="192">spacecraftReconfig</text>
+</g>
+<g class="output">
+<rect class="message" x="593" y="80" width="268" height="58" rx="7"/>
+<text class="name" x="605" y="106">attRefOutMsg</text>
+<text class="payload" x="605" y="125">AttRefMsgPayload</text>
+<path d="M530 155 C563 155 552 109 579 109 H587 m-6 -4 l6 4 -6 4"/>
+</g>
+<g class="output">
+<rect class="message" x="593" y="148" width="268" height="58" rx="7"/>
+<text class="name" x="605" y="174">onTimeOutMsg</text>
+<text class="payload" x="605" y="193">THRArrayOnTimeCmdMsgPayload</text>
+<path d="M530 177 C563 177 552 177 579 177 H587 m-6 -4 l6 4 -6 4"/>
+</g>
+<g class="output">
+<rect class="message" x="593" y="216" width="268" height="58" rx="7"/>
+<text class="name" x="605" y="242">burnArrayInfoOutMsg</text>
+<text class="payload" x="605" y="261">ReconfigBurnArrayInfoMsgPayload</text>
+<path d="M530 199 C563 199 552 245 579 245 H587 m-6 -4 l6 4 -6 4"/>
+</g>
+</svg>

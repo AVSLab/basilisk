@@ -1,0 +1,712 @@
+
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>test_groundOpticalVisibility &mdash; Basilisk 2.13.0
+ documentation</title>
+      <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../_static/graphviz.css?v=4ae1632d" />
+      <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" type="text/css" href="../_static/css/custom.css?v=76b26ab1" />
+
+  
+      <script src="../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../_static/documentation_options.js?v=f5edd4dd"></script>
+      <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
+      <script src="../_static/copybutton.js?v=3cd7d658"></script>
+      <script src="../_static/js/sidebar.js?v=d885a88b"></script>
+      <script src="../_static/js/image-viewer.js?v=2f0cd447"></script>
+      <script src="../_static/js/sticky-tables.js?v=230b6c4d"></script>
+    <script src="../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search"  style="background: #CFB87C" >
+  
+
+          
+          
+          <a href="../index.html">
+            
+              <img src="../_static/Basilisk-Logo.png" class="logo" alt="Logo"/>
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+  
+  <nav class="bsk-version-switcher" aria-label="Documentation version">
+    <a href="https://avslab.github.io/basilisk/"
+       aria-current="true">Latest stable</a>
+    <a href="https://avslab.github.io/basilisk/develop/"
+       >Beta</a>
+  </nav>
+
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Basilisk:</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../Install.html">Install</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../Build.html">Building from Source</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../Learn.html">Learning Basilisk</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../Support.html">Support</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../Documentation/index.html">Documentation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../supportData.html">Support Data Files</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../ExternalSites.html">External Sites</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">BSK_SDK:</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../Extensions/overview.html">About Extensions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../Extensions/installing.html">Installing Basilisk Extensions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../Extensions/writing.html">Quick Start: Writing a Basilisk Extension</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">BSK_RL:</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference external" href="https://avslab.github.io/bsk_rl/">Documentation</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Vizard:</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../Vizard/Vizard.html">About Vizard</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../Vizard/VizardDownload.html">Download</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../Vizard/buildFromSource/index.html">Building from Source</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../Vizard/VizardReleaseNotes.html">Release Notes</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../Vizard/VizardGUI.html">User Guide</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../Vizard/vizardAdvanced/index.html">Advanced Features</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../Vizard/vizardGallery.html">Video Gallery</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu"  style="background: #CFB87C" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../index.html">Basilisk</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content style-external-links">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="index.html">Module code</a></li>
+      <li class="breadcrumb-item active">test_groundOpticalVisibility</li>
+      <li class="wy-breadcrumbs-aside">
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <h1>Source code for test_groundOpticalVisibility</h1><div class="highlight"><pre>
+<span></span><span class="c1"># ISC License</span>
+<span class="c1"># Copyright (c) 2026, Autonomous Vehicle Systems Lab, University of Colorado at Boulder</span>
+<span class="c1"># Permission to use, copy, modify, and/or distribute this software for any purpose</span>
+<span class="c1"># with or without fee is hereby granted, provided that the above copyright notice</span>
+<span class="c1"># and this permission notice appear in all copies.</span>
+<span class="c1"># THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH</span>
+<span class="c1"># REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF MERCHANTABILITY</span>
+<span class="c1"># AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR ANY SPECIAL, DIRECT,</span>
+<span class="c1"># INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES WHATSOEVER RESULTING FROM</span>
+<span class="c1"># LOSS OF USE, DATA OR PROFITS, WHETHER IN AN ACTION OF CONTRACT, NEGLIGENCE OR</span>
+<span class="c1"># OTHER TORTIOUS ACTION, ARISING OUT OF OR IN CONNECTION WITH THE USE OR</span>
+<span class="c1"># PERFORMANCE OF THIS SOFTWARE.</span>
+
+<span class="sd">"""Verify optical geometry, configurable gates, and native message connections."""</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">gc</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">math</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">weakref</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">pytest</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">Basilisk.architecture</span><span class="w"> </span><span class="kn">import</span> <span class="n">messaging</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">Basilisk.architecture.bskLogging</span><span class="w"> </span><span class="kn">import</span> <span class="n">BasiliskError</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">Basilisk.simulation</span><span class="w"> </span><span class="kn">import</span> <span class="n">eclipse</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">Basilisk.simulation.groundOpticalVisibility</span><span class="w"> </span><span class="kn">import</span> <span class="n">GroundOpticalVisibility</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">Basilisk.simulation.groundTelescope</span><span class="w"> </span><span class="kn">import</span> <span class="n">GroundTelescope</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">Basilisk.utilities</span><span class="w"> </span><span class="kn">import</span> <span class="n">SimulationBaseClass</span><span class="p">,</span> <span class="n">macros</span>
+
+
+<div class="viewcode-block" id="make_model">
+<a class="viewcode-back" href="../Documentation/simulation/environment/groundOpticalVisibility/_UnitTest/test_groundOpticalVisibility.html#test_groundOpticalVisibility.make_model">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">make_model</span><span class="p">():</span>
+<span class="w">    </span><span class="sd">"""Create retained native writers and a known right-triangle geometry."""</span>
+    <span class="n">model</span> <span class="o">=</span> <span class="n">GroundOpticalVisibility</span><span class="p">()</span>
+    <span class="n">writers</span><span class="p">,</span> <span class="n">payloads</span> <span class="o">=</span> <span class="p">{},</span> <span class="p">{}</span>
+    <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">kind</span> <span class="ow">in</span> <span class="p">(</span>
+        <span class="p">(</span><span class="s2">"groundState"</span><span class="p">,</span> <span class="s2">"GroundState"</span><span class="p">),</span>
+        <span class="p">(</span><span class="s2">"targetState"</span><span class="p">,</span> <span class="s2">"SCStates"</span><span class="p">),</span>
+        <span class="p">(</span><span class="s2">"sun"</span><span class="p">,</span> <span class="s2">"SpicePlanetState"</span><span class="p">),</span>
+        <span class="p">(</span><span class="s2">"eclipse"</span><span class="p">,</span> <span class="s2">"Eclipse"</span><span class="p">),</span>
+    <span class="p">):</span>
+        <span class="n">writers</span><span class="p">[</span><span class="n">name</span><span class="p">]</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">messaging</span><span class="p">,</span> <span class="n">kind</span> <span class="o">+</span> <span class="s2">"Msg"</span><span class="p">)()</span>
+        <span class="n">payloads</span><span class="p">[</span><span class="n">name</span><span class="p">]</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">messaging</span><span class="p">,</span> <span class="n">kind</span> <span class="o">+</span> <span class="s2">"MsgPayload"</span><span class="p">)()</span>
+        <span class="nb">getattr</span><span class="p">(</span><span class="n">model</span><span class="p">,</span> <span class="n">name</span> <span class="o">+</span> <span class="s2">"InMsg"</span><span class="p">)</span><span class="o">.</span><span class="n">subscribeTo</span><span class="p">(</span><span class="n">writers</span><span class="p">[</span><span class="n">name</span><span class="p">])</span>
+    <span class="n">payloads</span><span class="p">[</span><span class="s2">"groundState"</span><span class="p">]</span><span class="o">.</span><span class="n">r_LN_N</span> <span class="o">=</span> <span class="p">[</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">]</span>  <span class="c1"># [m]</span>
+    <span class="n">payloads</span><span class="p">[</span><span class="s2">"groundState"</span><span class="p">]</span><span class="o">.</span><span class="n">rHat_LP_N</span> <span class="o">=</span> <span class="p">[</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="mf">2.0</span><span class="p">]</span>  <span class="c1"># [-] tests normalization</span>
+    <span class="n">payloads</span><span class="p">[</span><span class="s2">"targetState"</span><span class="p">]</span><span class="o">.</span><span class="n">r_BN_N</span> <span class="o">=</span> <span class="p">[</span><span class="mf">1000.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">]</span>  <span class="c1"># [m]</span>
+    <span class="n">payloads</span><span class="p">[</span><span class="s2">"sun"</span><span class="p">]</span><span class="o">.</span><span class="n">PositionVector</span> <span class="o">=</span> <span class="p">[</span><span class="mf">1000.0</span><span class="p">,</span> <span class="mf">1000.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">]</span>  <span class="c1"># [m] synthetic geometry</span>
+    <span class="n">set_fraction</span><span class="p">(</span><span class="n">payloads</span><span class="p">[</span><span class="s2">"eclipse"</span><span class="p">],</span> <span class="mf">1.0</span><span class="p">)</span>
+    <span class="n">model</span><span class="o">.</span><span class="n">setMaxSunElevation</span><span class="p">(</span><span class="mf">0.0</span><span class="p">)</span>  <span class="c1"># [rad] allow Sun exactly at horizon</span>
+    <span class="n">model</span><span class="o">.</span><span class="n">Reset</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
+    <span class="n">publish</span><span class="p">(</span><span class="n">writers</span><span class="p">,</span> <span class="n">payloads</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">model</span><span class="p">,</span> <span class="n">writers</span><span class="p">,</span> <span class="n">payloads</span></div>
+
+
+
+<div class="viewcode-block" id="set_fraction">
+<a class="viewcode-back" href="../Documentation/simulation/environment/groundOpticalVisibility/_UnitTest/test_groundOpticalVisibility.html#test_groundOpticalVisibility.set_fraction">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">set_fraction</span><span class="p">(</span><span class="n">payload</span><span class="p">,</span> <span class="n">value</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Set the solar disk fraction using the installed payload spelling."""</span>
+    <span class="n">name</span> <span class="o">=</span> <span class="p">(</span>
+        <span class="s2">"illuminationFactor"</span>
+        <span class="k">if</span> <span class="nb">hasattr</span><span class="p">(</span><span class="n">payload</span><span class="p">,</span> <span class="s2">"illuminationFactor"</span><span class="p">)</span>
+        <span class="k">else</span> <span class="s2">"shadowFactor"</span>
+    <span class="p">)</span>
+    <span class="nb">setattr</span><span class="p">(</span><span class="n">payload</span><span class="p">,</span> <span class="n">name</span><span class="p">,</span> <span class="n">value</span><span class="p">)</span></div>
+
+
+
+<div class="viewcode-block" id="publish">
+<a class="viewcode-back" href="../Documentation/simulation/environment/groundOpticalVisibility/_UnitTest/test_groundOpticalVisibility.html#test_groundOpticalVisibility.publish">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">publish</span><span class="p">(</span><span class="n">writers</span><span class="p">,</span> <span class="n">payloads</span><span class="p">,</span> <span class="n">time</span><span class="o">=</span><span class="mi">0</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Write a complete set of native input messages at time [ns]."""</span>
+    <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">writer</span> <span class="ow">in</span> <span class="n">writers</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+        <span class="n">writer</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="n">payloads</span><span class="p">[</span><span class="n">name</span><span class="p">],</span> <span class="n">time</span><span class="p">)</span></div>
+
+
+
+<div class="viewcode-block" id="test_configuration_accessors">
+<a class="viewcode-back" href="../Documentation/simulation/environment/groundOpticalVisibility/_UnitTest/test_groundOpticalVisibility.html#test_groundOpticalVisibility.test_configuration_accessors">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">test_configuration_accessors</span><span class="p">():</span>
+<span class="w">    </span><span class="sd">"""Read back the configured optical thresholds and apply them on update."""</span>
+    <span class="n">model</span><span class="p">,</span> <span class="n">_writers</span><span class="p">,</span> <span class="n">_payloads</span> <span class="o">=</span> <span class="n">make_model</span><span class="p">()</span>
+    <span class="n">model</span><span class="o">.</span><span class="n">setMaxSunElevation</span><span class="p">(</span><span class="o">-</span><span class="mf">0.1</span><span class="p">)</span>  <span class="c1"># [rad]</span>
+    <span class="n">model</span><span class="o">.</span><span class="n">setMinSunSeparation</span><span class="p">(</span><span class="mf">0.2</span><span class="p">)</span>  <span class="c1"># [rad]</span>
+    <span class="n">model</span><span class="o">.</span><span class="n">setMinIlluminationFraction</span><span class="p">(</span><span class="mf">0.75</span><span class="p">)</span>  <span class="c1"># [-]</span>
+    <span class="n">model</span><span class="o">.</span><span class="n">setMaxInputAge</span><span class="p">(</span><span class="mf">2.0</span><span class="p">)</span>  <span class="c1"># [s]</span>
+    <span class="k">assert</span> <span class="n">model</span><span class="o">.</span><span class="n">getMaxSunElevation</span><span class="p">()</span> <span class="o">==</span> <span class="o">-</span><span class="mf">0.1</span>  <span class="c1"># [rad]</span>
+    <span class="k">assert</span> <span class="n">model</span><span class="o">.</span><span class="n">getMinSunSeparation</span><span class="p">()</span> <span class="o">==</span> <span class="mf">0.2</span>  <span class="c1"># [rad]</span>
+    <span class="k">assert</span> <span class="n">model</span><span class="o">.</span><span class="n">getMinIlluminationFraction</span><span class="p">()</span> <span class="o">==</span> <span class="mf">0.75</span>  <span class="c1"># [-]</span>
+    <span class="k">assert</span> <span class="n">model</span><span class="o">.</span><span class="n">getMaxInputAge</span><span class="p">()</span> <span class="o">==</span> <span class="mf">2.0</span>  <span class="c1"># [s]</span>
+    <span class="n">model</span><span class="o">.</span><span class="n">UpdateState</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
+    <span class="k">assert</span> <span class="ow">not</span> <span class="n">model</span><span class="o">.</span><span class="n">getVisible</span><span class="p">()</span>
+    <span class="k">assert</span> <span class="n">model</span><span class="o">.</span><span class="n">getReason</span><span class="p">()</span> <span class="o">==</span> <span class="s2">"daylight"</span></div>
+
+
+
+<div class="viewcode-block" id="test_visibility_diagnostics_are_read_only">
+<a class="viewcode-back" href="../Documentation/simulation/environment/groundOpticalVisibility/_UnitTest/test_groundOpticalVisibility.html#test_groundOpticalVisibility.test_visibility_diagnostics_are_read_only">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">test_visibility_diagnostics_are_read_only</span><span class="p">():</span>
+<span class="w">    </span><span class="sd">"""Check the individual gate flags and the absence of diagnostic setters."""</span>
+    <span class="n">model</span><span class="p">,</span> <span class="n">_writers</span><span class="p">,</span> <span class="n">_payloads</span> <span class="o">=</span> <span class="n">make_model</span><span class="p">()</span>
+    <span class="n">model</span><span class="o">.</span><span class="n">UpdateState</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
+    <span class="k">assert</span> <span class="n">model</span><span class="o">.</span><span class="n">getInputsValid</span><span class="p">()</span> <span class="ow">and</span> <span class="n">model</span><span class="o">.</span><span class="n">getVisible</span><span class="p">()</span>
+    <span class="k">assert</span> <span class="n">model</span><span class="o">.</span><span class="n">getDarkEnough</span><span class="p">()</span>
+    <span class="k">assert</span> <span class="n">model</span><span class="o">.</span><span class="n">getSunSeparated</span><span class="p">()</span>
+    <span class="k">assert</span> <span class="n">model</span><span class="o">.</span><span class="n">getIlluminatedEnough</span><span class="p">()</span>
+    <span class="k">assert</span> <span class="n">model</span><span class="o">.</span><span class="n">getReason</span><span class="p">()</span> <span class="o">==</span> <span class="s2">""</span>
+    <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="p">(</span>
+        <span class="s2">"SunElevation"</span><span class="p">,</span>
+        <span class="s2">"SunSeparation"</span><span class="p">,</span>
+        <span class="s2">"PhaseAngle"</span><span class="p">,</span>
+        <span class="s2">"IlluminationFraction"</span><span class="p">,</span>
+        <span class="s2">"InputsValid"</span><span class="p">,</span>
+        <span class="s2">"DarkEnough"</span><span class="p">,</span>
+        <span class="s2">"SunSeparated"</span><span class="p">,</span>
+        <span class="s2">"IlluminatedEnough"</span><span class="p">,</span>
+        <span class="s2">"Visible"</span><span class="p">,</span>
+        <span class="s2">"Reason"</span><span class="p">,</span>
+    <span class="p">):</span>
+        <span class="k">assert</span> <span class="ow">not</span> <span class="nb">hasattr</span><span class="p">(</span><span class="n">model</span><span class="p">,</span> <span class="n">name</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">lower</span><span class="p">()</span> <span class="o">+</span> <span class="n">name</span><span class="p">[</span><span class="mi">1</span><span class="p">:])</span>
+        <span class="k">assert</span> <span class="ow">not</span> <span class="nb">hasattr</span><span class="p">(</span><span class="n">model</span><span class="p">,</span> <span class="s2">"set"</span> <span class="o">+</span> <span class="n">name</span><span class="p">)</span></div>
+
+
+
+<div class="viewcode-block" id="test_geometry_and_defaults">
+<a class="viewcode-back" href="../Documentation/simulation/environment/groundOpticalVisibility/_UnitTest/test_groundOpticalVisibility.html#test_groundOpticalVisibility.test_geometry_and_defaults">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">test_geometry_and_defaults</span><span class="p">():</span>
+<span class="w">    </span><span class="sd">"""Check analytic angles, default thresholds, and normalized surface normal."""</span>
+    <span class="n">defaults</span> <span class="o">=</span> <span class="n">GroundOpticalVisibility</span><span class="p">()</span>
+    <span class="k">assert</span> <span class="n">defaults</span><span class="o">.</span><span class="n">getMaxSunElevation</span><span class="p">()</span> <span class="o">==</span> <span class="n">math</span><span class="o">.</span><span class="n">radians</span><span class="p">(</span><span class="o">-</span><span class="mi">12</span><span class="p">)</span>
+    <span class="k">assert</span> <span class="n">defaults</span><span class="o">.</span><span class="n">getMinSunSeparation</span><span class="p">()</span> <span class="o">==</span> <span class="n">math</span><span class="o">.</span><span class="n">radians</span><span class="p">(</span><span class="mi">30</span><span class="p">)</span>
+    <span class="k">assert</span> <span class="n">defaults</span><span class="o">.</span><span class="n">getMinIlluminationFraction</span><span class="p">()</span> <span class="o">==</span> <span class="mf">0.99</span>
+    <span class="k">assert</span> <span class="n">defaults</span><span class="o">.</span><span class="n">getMaxInputAge</span><span class="p">()</span> <span class="o">==</span> <span class="mf">1.0</span>
+    <span class="n">model</span><span class="p">,</span> <span class="n">writers</span><span class="p">,</span> <span class="n">payloads</span> <span class="o">=</span> <span class="n">make_model</span><span class="p">()</span>
+    <span class="n">model</span><span class="o">.</span><span class="n">UpdateState</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
+    <span class="k">assert</span> <span class="n">model</span><span class="o">.</span><span class="n">getSunElevation</span><span class="p">()</span> <span class="o">==</span> <span class="n">pytest</span><span class="o">.</span><span class="n">approx</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
+    <span class="k">assert</span> <span class="n">model</span><span class="o">.</span><span class="n">getSunSeparation</span><span class="p">()</span> <span class="o">==</span> <span class="n">pytest</span><span class="o">.</span><span class="n">approx</span><span class="p">(</span><span class="n">math</span><span class="o">.</span><span class="n">pi</span> <span class="o">/</span> <span class="mi">4</span><span class="p">)</span>
+    <span class="k">assert</span> <span class="n">model</span><span class="o">.</span><span class="n">getPhaseAngle</span><span class="p">()</span> <span class="o">==</span> <span class="n">pytest</span><span class="o">.</span><span class="n">approx</span><span class="p">(</span><span class="n">math</span><span class="o">.</span><span class="n">pi</span> <span class="o">/</span> <span class="mi">2</span><span class="p">)</span>
+    <span class="k">assert</span> <span class="n">model</span><span class="o">.</span><span class="n">getVisible</span><span class="p">()</span> <span class="ow">and</span> <span class="n">model</span><span class="o">.</span><span class="n">getInputsValid</span><span class="p">()</span>
+    <span class="k">assert</span> <span class="n">model</span><span class="o">.</span><span class="n">visibilityOutMsg</span><span class="o">.</span><span class="n">read</span><span class="p">()</span><span class="o">.</span><span class="n">deviceStatus</span> <span class="o">==</span> <span class="mi">1</span>
+    <span class="c1"># Geometry is translation invariant when all inputs share an origin.</span>
+    <span class="k">for</span> <span class="n">payload</span><span class="p">,</span> <span class="n">field</span> <span class="ow">in</span> <span class="p">(</span>
+        <span class="p">(</span><span class="n">payloads</span><span class="p">[</span><span class="s2">"groundState"</span><span class="p">],</span> <span class="s2">"r_LN_N"</span><span class="p">),</span>
+        <span class="p">(</span><span class="n">payloads</span><span class="p">[</span><span class="s2">"targetState"</span><span class="p">],</span> <span class="s2">"r_BN_N"</span><span class="p">),</span>
+        <span class="p">(</span><span class="n">payloads</span><span class="p">[</span><span class="s2">"sun"</span><span class="p">],</span> <span class="s2">"PositionVector"</span><span class="p">),</span>
+    <span class="p">):</span>
+        <span class="nb">setattr</span><span class="p">(</span><span class="n">payload</span><span class="p">,</span> <span class="n">field</span><span class="p">,</span> <span class="p">[</span><span class="n">x</span> <span class="o">+</span> <span class="mi">5000</span> <span class="k">for</span> <span class="n">x</span> <span class="ow">in</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">payload</span><span class="p">,</span> <span class="n">field</span><span class="p">)])</span>  <span class="c1"># [m]</span>
+    <span class="n">publish</span><span class="p">(</span><span class="n">writers</span><span class="p">,</span> <span class="n">payloads</span><span class="p">)</span>
+    <span class="n">model</span><span class="o">.</span><span class="n">UpdateState</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
+    <span class="k">assert</span> <span class="n">model</span><span class="o">.</span><span class="n">getPhaseAngle</span><span class="p">()</span> <span class="o">==</span> <span class="n">pytest</span><span class="o">.</span><span class="n">approx</span><span class="p">(</span><span class="n">math</span><span class="o">.</span><span class="n">pi</span> <span class="o">/</span> <span class="mi">2</span><span class="p">)</span>
+    <span class="k">assert</span> <span class="n">model</span><span class="o">.</span><span class="n">getVisible</span><span class="p">()</span></div>
+
+
+
+<div class="viewcode-block" id="assert_optical_gate">
+<a class="viewcode-back" href="../Documentation/simulation/environment/groundOpticalVisibility/_UnitTest/test_groundOpticalVisibility.html#test_groundOpticalVisibility.assert_optical_gate">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">assert_optical_gate</span><span class="p">(</span><span class="n">model</span><span class="p">,</span> <span class="n">separation</span><span class="p">,</span> <span class="n">phase</span><span class="p">,</span> <span class="n">visible</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Check the angular diagnostics [rad] and the gate sent to the telescope."""</span>
+    <span class="k">assert</span> <span class="n">model</span><span class="o">.</span><span class="n">getInputsValid</span><span class="p">()</span>
+    <span class="k">assert</span> <span class="n">model</span><span class="o">.</span><span class="n">getSunSeparated</span><span class="p">()</span> <span class="o">==</span> <span class="n">visible</span>
+    <span class="k">assert</span> <span class="n">model</span><span class="o">.</span><span class="n">getVisible</span><span class="p">()</span> <span class="o">==</span> <span class="n">visible</span>
+    <span class="k">assert</span> <span class="n">model</span><span class="o">.</span><span class="n">getReason</span><span class="p">()</span> <span class="o">==</span> <span class="p">(</span><span class="s2">""</span> <span class="k">if</span> <span class="n">visible</span> <span class="k">else</span> <span class="s2">"sun_separation"</span><span class="p">)</span>
+    <span class="k">assert</span> <span class="n">model</span><span class="o">.</span><span class="n">visibilityOutMsg</span><span class="o">.</span><span class="n">read</span><span class="p">()</span><span class="o">.</span><span class="n">deviceStatus</span> <span class="o">==</span> <span class="nb">int</span><span class="p">(</span><span class="n">visible</span><span class="p">)</span>
+    <span class="n">tolerance</span> <span class="o">=</span> <span class="mf">1e-15</span>  <span class="c1"># [rad] Use absolute error at both ends of the interval.</span>
+    <span class="k">assert</span> <span class="n">model</span><span class="o">.</span><span class="n">getSunSeparation</span><span class="p">()</span> <span class="o">==</span> <span class="n">pytest</span><span class="o">.</span><span class="n">approx</span><span class="p">(</span><span class="n">separation</span><span class="p">,</span> <span class="n">rel</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="nb">abs</span><span class="o">=</span><span class="n">tolerance</span><span class="p">)</span>
+    <span class="k">assert</span> <span class="n">model</span><span class="o">.</span><span class="n">getPhaseAngle</span><span class="p">()</span> <span class="o">==</span> <span class="n">pytest</span><span class="o">.</span><span class="n">approx</span><span class="p">(</span><span class="n">phase</span><span class="p">,</span> <span class="n">rel</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="nb">abs</span><span class="o">=</span><span class="n">tolerance</span><span class="p">)</span></div>
+
+
+
+<div class="viewcode-block" id="test_collinear_sight_lines">
+<a class="viewcode-back" href="../Documentation/simulation/environment/groundOpticalVisibility/_UnitTest/test_groundOpticalVisibility.html#test_groundOpticalVisibility.test_collinear_sight_lines">[docs]</a>
+<span class="nd">@pytest</span><span class="o">.</span><span class="n">mark</span><span class="o">.</span><span class="n">parametrize</span><span class="p">(</span>
+    <span class="s2">"target_scale, minimum, separation, phase, visible"</span><span class="p">,</span>  <span class="c1"># [m], [rad], [rad], [rad], [-]</span>
+    <span class="p">[</span>
+        <span class="p">(</span><span class="mf">1e6</span><span class="p">,</span> <span class="mf">1e-8</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="n">math</span><span class="o">.</span><span class="n">pi</span><span class="p">,</span> <span class="kc">False</span><span class="p">),</span>
+        <span class="p">(</span><span class="o">-</span><span class="mf">1e6</span><span class="p">,</span> <span class="n">math</span><span class="o">.</span><span class="n">pi</span><span class="p">,</span> <span class="n">math</span><span class="o">.</span><span class="n">pi</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="kc">True</span><span class="p">),</span>
+    <span class="p">],</span>
+    <span class="n">ids</span><span class="o">=</span><span class="p">[</span><span class="s2">"aligned"</span><span class="p">,</span> <span class="s2">"opposite"</span><span class="p">],</span>
+<span class="p">)</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">test_collinear_sight_lines</span><span class="p">(</span><span class="n">target_scale</span><span class="p">,</span> <span class="n">minimum</span><span class="p">,</span> <span class="n">separation</span><span class="p">,</span> <span class="n">phase</span><span class="p">,</span> <span class="n">visible</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Reject exact alignment and accept exact opposition at the inclusive pi limit."""</span>
+    <span class="n">model</span><span class="p">,</span> <span class="n">writers</span><span class="p">,</span> <span class="n">payloads</span> <span class="o">=</span> <span class="n">make_model</span><span class="p">()</span>
+    <span class="c1"># A diagonal sight line exposes rounding in the normalized dot product.</span>
+    <span class="n">payloads</span><span class="p">[</span><span class="s2">"sun"</span><span class="p">]</span><span class="o">.</span><span class="n">PositionVector</span> <span class="o">=</span> <span class="p">[</span><span class="mf">1e11</span><span class="p">,</span> <span class="mf">1e11</span><span class="p">,</span> <span class="o">-</span><span class="mf">1e11</span><span class="p">]</span>  <span class="c1"># [m]</span>
+    <span class="n">payloads</span><span class="p">[</span><span class="s2">"targetState"</span><span class="p">]</span><span class="o">.</span><span class="n">r_BN_N</span> <span class="o">=</span> <span class="p">[</span><span class="n">target_scale</span><span class="p">,</span> <span class="n">target_scale</span><span class="p">,</span> <span class="o">-</span><span class="n">target_scale</span><span class="p">]</span>  <span class="c1"># [m]</span>
+    <span class="n">model</span><span class="o">.</span><span class="n">setMinSunSeparation</span><span class="p">(</span><span class="n">minimum</span><span class="p">)</span>
+    <span class="n">publish</span><span class="p">(</span><span class="n">writers</span><span class="p">,</span> <span class="n">payloads</span><span class="p">)</span>
+    <span class="n">model</span><span class="o">.</span><span class="n">UpdateState</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
+
+    <span class="n">assert_optical_gate</span><span class="p">(</span><span class="n">model</span><span class="p">,</span> <span class="n">separation</span><span class="p">,</span> <span class="n">phase</span><span class="p">,</span> <span class="n">visible</span><span class="p">)</span></div>
+
+
+
+<div class="viewcode-block" id="test_nearly_collinear_sight_lines">
+<a class="viewcode-back" href="../Documentation/simulation/environment/groundOpticalVisibility/_UnitTest/test_groundOpticalVisibility.html#test_groundOpticalVisibility.test_nearly_collinear_sight_lines">[docs]</a>
+<span class="nd">@pytest</span><span class="o">.</span><span class="n">mark</span><span class="o">.</span><span class="n">parametrize</span><span class="p">(</span>
+    <span class="s2">"target_x"</span><span class="p">,</span> <span class="p">[</span><span class="mf">1e6</span><span class="p">,</span> <span class="o">-</span><span class="mf">1e6</span><span class="p">],</span> <span class="n">ids</span><span class="o">=</span><span class="p">[</span><span class="s2">"near-aligned"</span><span class="p">,</span> <span class="s2">"near-opposite"</span><span class="p">]</span>  <span class="c1"># [m]</span>
+<span class="p">)</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">test_nearly_collinear_sight_lines</span><span class="p">(</span><span class="n">target_x</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Resolve small offsets from zero and pi at both the station and target."""</span>
+    <span class="n">model</span><span class="p">,</span> <span class="n">writers</span><span class="p">,</span> <span class="n">payloads</span> <span class="o">=</span> <span class="n">make_model</span><span class="p">()</span>
+    <span class="n">sun_x</span> <span class="o">=</span> <span class="mf">1e11</span>  <span class="c1"># [m]</span>
+    <span class="n">offset</span> <span class="o">=</span> <span class="mf">0.01</span>  <span class="c1"># [m] transverse target offset</span>
+    <span class="n">payloads</span><span class="p">[</span><span class="s2">"sun"</span><span class="p">]</span><span class="o">.</span><span class="n">PositionVector</span> <span class="o">=</span> <span class="p">[</span><span class="n">sun_x</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">]</span>  <span class="c1"># [m]</span>
+    <span class="n">payloads</span><span class="p">[</span><span class="s2">"targetState"</span><span class="p">]</span><span class="o">.</span><span class="n">r_BN_N</span> <span class="o">=</span> <span class="p">[</span><span class="n">target_x</span><span class="p">,</span> <span class="n">offset</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">]</span>  <span class="c1"># [m]</span>
+    <span class="n">publish</span><span class="p">(</span><span class="n">writers</span><span class="p">,</span> <span class="n">payloads</span><span class="p">)</span>
+
+    <span class="c1"># The three interior angles of the station-target-Sun triangle sum to pi.</span>
+    <span class="n">deviation</span> <span class="o">=</span> <span class="n">math</span><span class="o">.</span><span class="n">atan</span><span class="p">(</span><span class="n">offset</span> <span class="o">/</span> <span class="nb">abs</span><span class="p">(</span><span class="n">target_x</span><span class="p">))</span>  <span class="c1"># [rad]</span>
+    <span class="n">sun_angle</span> <span class="o">=</span> <span class="n">math</span><span class="o">.</span><span class="n">atan</span><span class="p">(</span><span class="n">offset</span> <span class="o">/</span> <span class="p">(</span><span class="n">sun_x</span> <span class="o">-</span> <span class="n">target_x</span><span class="p">))</span>  <span class="c1"># [rad]</span>
+    <span class="n">separation</span> <span class="o">=</span> <span class="n">deviation</span> <span class="k">if</span> <span class="n">target_x</span> <span class="o">&gt;</span> <span class="mi">0</span> <span class="k">else</span> <span class="n">math</span><span class="o">.</span><span class="n">pi</span> <span class="o">-</span> <span class="n">deviation</span>  <span class="c1"># [rad]</span>
+    <span class="n">phase</span> <span class="o">=</span> <span class="p">(</span><span class="n">math</span><span class="o">.</span><span class="n">pi</span> <span class="o">-</span> <span class="n">deviation</span> <span class="k">if</span> <span class="n">target_x</span> <span class="o">&gt;</span> <span class="mi">0</span> <span class="k">else</span> <span class="n">deviation</span><span class="p">)</span> <span class="o">-</span> <span class="n">sun_angle</span>  <span class="c1"># [rad]</span>
+    <span class="k">for</span> <span class="n">delta</span><span class="p">,</span> <span class="n">visible</span> <span class="ow">in</span> <span class="p">[(</span><span class="mf">2e-9</span><span class="p">,</span> <span class="kc">False</span><span class="p">),</span> <span class="p">(</span><span class="o">-</span><span class="mf">2e-9</span><span class="p">,</span> <span class="kc">True</span><span class="p">)]:</span>  <span class="c1"># [rad] threshold offset</span>
+        <span class="n">model</span><span class="o">.</span><span class="n">setMinSunSeparation</span><span class="p">(</span><span class="n">separation</span> <span class="o">+</span> <span class="n">delta</span><span class="p">)</span>
+        <span class="n">model</span><span class="o">.</span><span class="n">UpdateState</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
+        <span class="n">assert_optical_gate</span><span class="p">(</span><span class="n">model</span><span class="p">,</span> <span class="n">separation</span><span class="p">,</span> <span class="n">phase</span><span class="p">,</span> <span class="n">visible</span><span class="p">)</span></div>
+
+
+
+<div class="viewcode-block" id="test_vertical_sun_elevation">
+<a class="viewcode-back" href="../Documentation/simulation/environment/groundOpticalVisibility/_UnitTest/test_groundOpticalVisibility.html#test_groundOpticalVisibility.test_vertical_sun_elevation">[docs]</a>
+<span class="nd">@pytest</span><span class="o">.</span><span class="n">mark</span><span class="o">.</span><span class="n">parametrize</span><span class="p">(</span><span class="s2">"side"</span><span class="p">,</span> <span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">],</span> <span class="n">ids</span><span class="o">=</span><span class="p">[</span><span class="s2">"nadir"</span><span class="p">,</span> <span class="s2">"zenith"</span><span class="p">])</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">test_vertical_sun_elevation</span><span class="p">(</span><span class="n">side</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Accept equality at either vertical direction for a diagonal station normal."""</span>
+    <span class="n">model</span><span class="p">,</span> <span class="n">writers</span><span class="p">,</span> <span class="n">payloads</span> <span class="o">=</span> <span class="n">make_model</span><span class="p">()</span>
+    <span class="n">payloads</span><span class="p">[</span><span class="s2">"groundState"</span><span class="p">]</span><span class="o">.</span><span class="n">rHat_LP_N</span> <span class="o">=</span> <span class="p">[</span><span class="mf">1.0</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">]</span>  <span class="c1"># [-]</span>
+    <span class="n">payloads</span><span class="p">[</span><span class="s2">"sun"</span><span class="p">]</span><span class="o">.</span><span class="n">PositionVector</span> <span class="o">=</span> <span class="p">[</span><span class="n">side</span> <span class="o">*</span> <span class="mf">1e11</span><span class="p">,</span> <span class="n">side</span> <span class="o">*</span> <span class="mf">1e11</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">]</span>  <span class="c1"># [m]</span>
+    <span class="n">limit</span> <span class="o">=</span> <span class="n">side</span> <span class="o">*</span> <span class="n">math</span><span class="o">.</span><span class="n">pi</span> <span class="o">/</span> <span class="mi">2</span>  <span class="c1"># [rad]</span>
+    <span class="n">model</span><span class="o">.</span><span class="n">setMaxSunElevation</span><span class="p">(</span><span class="n">limit</span><span class="p">)</span>
+    <span class="n">publish</span><span class="p">(</span><span class="n">writers</span><span class="p">,</span> <span class="n">payloads</span><span class="p">)</span>
+    <span class="n">model</span><span class="o">.</span><span class="n">UpdateState</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
+    <span class="k">assert</span> <span class="n">model</span><span class="o">.</span><span class="n">getSunElevation</span><span class="p">()</span> <span class="o">==</span> <span class="n">pytest</span><span class="o">.</span><span class="n">approx</span><span class="p">(</span><span class="n">limit</span><span class="p">,</span> <span class="nb">abs</span><span class="o">=</span><span class="mf">1e-15</span><span class="p">)</span>  <span class="c1"># [rad]</span>
+    <span class="k">assert</span> <span class="n">model</span><span class="o">.</span><span class="n">getDarkEnough</span><span class="p">()</span> <span class="ow">and</span> <span class="n">model</span><span class="o">.</span><span class="n">getVisible</span><span class="p">()</span>
+    <span class="k">assert</span> <span class="n">model</span><span class="o">.</span><span class="n">visibilityOutMsg</span><span class="o">.</span><span class="n">read</span><span class="p">()</span><span class="o">.</span><span class="n">deviceStatus</span> <span class="o">==</span> <span class="mi">1</span></div>
+
+
+
+<div class="viewcode-block" id="test_nearly_vertical_sun_elevation">
+<a class="viewcode-back" href="../Documentation/simulation/environment/groundOpticalVisibility/_UnitTest/test_groundOpticalVisibility.html#test_groundOpticalVisibility.test_nearly_vertical_sun_elevation">[docs]</a>
+<span class="nd">@pytest</span><span class="o">.</span><span class="n">mark</span><span class="o">.</span><span class="n">parametrize</span><span class="p">(</span><span class="s2">"side"</span><span class="p">,</span> <span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">],</span> <span class="n">ids</span><span class="o">=</span><span class="p">[</span><span class="s2">"near-nadir"</span><span class="p">,</span> <span class="s2">"near-zenith"</span><span class="p">])</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">test_nearly_vertical_sun_elevation</span><span class="p">(</span><span class="n">side</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Resolve a small horizontal Sun component on both sides of the darkness threshold."""</span>
+    <span class="n">model</span><span class="p">,</span> <span class="n">writers</span><span class="p">,</span> <span class="n">payloads</span> <span class="o">=</span> <span class="n">make_model</span><span class="p">()</span>
+    <span class="n">horizontal</span> <span class="o">=</span> <span class="mf">500.0</span>  <span class="c1"># [m]</span>
+    <span class="n">vertical</span> <span class="o">=</span> <span class="mf">1e11</span>  <span class="c1"># [m]</span>
+    <span class="n">payloads</span><span class="p">[</span><span class="s2">"sun"</span><span class="p">]</span><span class="o">.</span><span class="n">PositionVector</span> <span class="o">=</span> <span class="p">[</span><span class="n">horizontal</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="n">side</span> <span class="o">*</span> <span class="n">vertical</span><span class="p">]</span>  <span class="c1"># [m]</span>
+    <span class="n">publish</span><span class="p">(</span><span class="n">writers</span><span class="p">,</span> <span class="n">payloads</span><span class="p">)</span>
+    <span class="n">elevation</span> <span class="o">=</span> <span class="n">side</span> <span class="o">*</span> <span class="p">(</span><span class="n">math</span><span class="o">.</span><span class="n">pi</span> <span class="o">/</span> <span class="mi">2</span> <span class="o">-</span> <span class="n">math</span><span class="o">.</span><span class="n">atan</span><span class="p">(</span><span class="n">horizontal</span> <span class="o">/</span> <span class="n">vertical</span><span class="p">))</span>  <span class="c1"># [rad]</span>
+    <span class="k">for</span> <span class="n">delta</span><span class="p">,</span> <span class="n">visible</span> <span class="ow">in</span> <span class="p">[(</span><span class="o">-</span><span class="mf">3e-9</span><span class="p">,</span> <span class="kc">False</span><span class="p">),</span> <span class="p">(</span><span class="mf">3e-9</span><span class="p">,</span> <span class="kc">True</span><span class="p">)]:</span>  <span class="c1"># [rad] threshold offset</span>
+        <span class="n">model</span><span class="o">.</span><span class="n">setMaxSunElevation</span><span class="p">(</span><span class="n">elevation</span> <span class="o">+</span> <span class="n">delta</span><span class="p">)</span>
+        <span class="n">model</span><span class="o">.</span><span class="n">UpdateState</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
+        <span class="k">assert</span> <span class="n">model</span><span class="o">.</span><span class="n">getSunElevation</span><span class="p">()</span> <span class="o">==</span> <span class="n">pytest</span><span class="o">.</span><span class="n">approx</span><span class="p">(</span><span class="n">elevation</span><span class="p">,</span> <span class="nb">abs</span><span class="o">=</span><span class="mf">1e-15</span><span class="p">)</span>  <span class="c1"># [rad]</span>
+        <span class="k">assert</span> <span class="n">model</span><span class="o">.</span><span class="n">getDarkEnough</span><span class="p">()</span> <span class="o">==</span> <span class="n">visible</span>
+        <span class="k">assert</span> <span class="n">model</span><span class="o">.</span><span class="n">getVisible</span><span class="p">()</span> <span class="o">==</span> <span class="n">visible</span>
+        <span class="k">assert</span> <span class="n">model</span><span class="o">.</span><span class="n">getReason</span><span class="p">()</span> <span class="o">==</span> <span class="p">(</span><span class="s2">""</span> <span class="k">if</span> <span class="n">visible</span> <span class="k">else</span> <span class="s2">"daylight"</span><span class="p">)</span>
+        <span class="k">assert</span> <span class="n">model</span><span class="o">.</span><span class="n">visibilityOutMsg</span><span class="o">.</span><span class="n">read</span><span class="p">()</span><span class="o">.</span><span class="n">deviceStatus</span> <span class="o">==</span> <span class="nb">int</span><span class="p">(</span><span class="n">visible</span><span class="p">)</span></div>
+
+
+
+<div class="viewcode-block" id="test_settable_thresholds">
+<a class="viewcode-back" href="../Documentation/simulation/environment/groundOpticalVisibility/_UnitTest/test_groundOpticalVisibility.html#test_groundOpticalVisibility.test_settable_thresholds">[docs]</a>
+<span class="nd">@pytest</span><span class="o">.</span><span class="n">mark</span><span class="o">.</span><span class="n">parametrize</span><span class="p">(</span>
+    <span class="s2">"setter, getter, delta"</span><span class="p">,</span>
+    <span class="p">[</span>
+        <span class="p">(</span>
+            <span class="n">GroundOpticalVisibility</span><span class="o">.</span><span class="n">setMaxSunElevation</span><span class="p">,</span>
+            <span class="n">GroundOpticalVisibility</span><span class="o">.</span><span class="n">getSunElevation</span><span class="p">,</span>
+            <span class="o">-</span><span class="mf">1e-8</span><span class="p">,</span>  <span class="c1"># [rad]</span>
+        <span class="p">),</span>
+        <span class="p">(</span>
+            <span class="n">GroundOpticalVisibility</span><span class="o">.</span><span class="n">setMinSunSeparation</span><span class="p">,</span>
+            <span class="n">GroundOpticalVisibility</span><span class="o">.</span><span class="n">getSunSeparation</span><span class="p">,</span>
+            <span class="mf">1e-8</span><span class="p">,</span>  <span class="c1"># [rad]</span>
+        <span class="p">),</span>
+        <span class="p">(</span>
+            <span class="n">GroundOpticalVisibility</span><span class="o">.</span><span class="n">setMinIlluminationFraction</span><span class="p">,</span>
+            <span class="n">GroundOpticalVisibility</span><span class="o">.</span><span class="n">getIlluminationFraction</span><span class="p">,</span>
+            <span class="mf">1e-8</span><span class="p">,</span>  <span class="c1"># [-]</span>
+        <span class="p">),</span>
+    <span class="p">],</span>
+<span class="p">)</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">test_settable_thresholds</span><span class="p">(</span><span class="n">setter</span><span class="p">,</span> <span class="n">getter</span><span class="p">,</span> <span class="n">delta</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Accept equality and apply configuration changes on the next update."""</span>
+    <span class="n">model</span><span class="p">,</span> <span class="n">writers</span><span class="p">,</span> <span class="n">payloads</span> <span class="o">=</span> <span class="n">make_model</span><span class="p">()</span>
+    <span class="n">set_fraction</span><span class="p">(</span><span class="n">payloads</span><span class="p">[</span><span class="s2">"eclipse"</span><span class="p">],</span> <span class="mf">0.995</span><span class="p">)</span>
+    <span class="n">publish</span><span class="p">(</span><span class="n">writers</span><span class="p">,</span> <span class="n">payloads</span><span class="p">)</span>
+    <span class="n">model</span><span class="o">.</span><span class="n">UpdateState</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
+    <span class="n">boundary</span> <span class="o">=</span> <span class="n">getter</span><span class="p">(</span><span class="n">model</span><span class="p">)</span>
+    <span class="n">setter</span><span class="p">(</span><span class="n">model</span><span class="p">,</span> <span class="n">boundary</span><span class="p">)</span>
+    <span class="n">model</span><span class="o">.</span><span class="n">UpdateState</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
+    <span class="k">assert</span> <span class="n">model</span><span class="o">.</span><span class="n">getVisible</span><span class="p">()</span>
+    <span class="n">setter</span><span class="p">(</span><span class="n">model</span><span class="p">,</span> <span class="n">boundary</span> <span class="o">+</span> <span class="n">delta</span><span class="p">)</span>
+    <span class="n">model</span><span class="o">.</span><span class="n">UpdateState</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
+    <span class="k">assert</span> <span class="ow">not</span> <span class="n">model</span><span class="o">.</span><span class="n">getVisible</span><span class="p">()</span> <span class="ow">and</span> <span class="n">model</span><span class="o">.</span><span class="n">getInputsValid</span><span class="p">()</span></div>
+
+
+
+<div class="viewcode-block" id="test_native_link_lifecycle">
+<a class="viewcode-back" href="../Documentation/simulation/environment/groundOpticalVisibility/_UnitTest/test_groundOpticalVisibility.html#test_groundOpticalVisibility.test_native_link_lifecycle">[docs]</a>
+<span class="nd">@pytest</span><span class="o">.</span><span class="n">mark</span><span class="o">.</span><span class="n">parametrize</span><span class="p">(</span><span class="s2">"name"</span><span class="p">,</span> <span class="p">[</span><span class="s2">"groundState"</span><span class="p">,</span> <span class="s2">"targetState"</span><span class="p">,</span> <span class="s2">"sun"</span><span class="p">,</span> <span class="s2">"eclipse"</span><span class="p">])</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">test_native_link_lifecycle</span><span class="p">(</span><span class="n">name</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Close the gate for absent, unwritten, old, or future input and recover."""</span>
+    <span class="n">model</span><span class="p">,</span> <span class="n">writers</span><span class="p">,</span> <span class="n">payloads</span> <span class="o">=</span> <span class="n">make_model</span><span class="p">()</span>
+    <span class="n">reader</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">model</span><span class="p">,</span> <span class="n">name</span> <span class="o">+</span> <span class="s2">"InMsg"</span><span class="p">)</span>
+    <span class="n">reader</span><span class="o">.</span><span class="n">unsubscribe</span><span class="p">()</span>
+    <span class="n">model</span><span class="o">.</span><span class="n">UpdateState</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
+    <span class="k">assert</span> <span class="n">model</span><span class="o">.</span><span class="n">getReason</span><span class="p">()</span> <span class="o">==</span> <span class="s2">"missing_"</span> <span class="o">+</span> <span class="n">name</span>
+    <span class="k">assert</span> <span class="ow">not</span> <span class="n">model</span><span class="o">.</span><span class="n">getVisible</span><span class="p">()</span> <span class="ow">and</span> <span class="n">math</span><span class="o">.</span><span class="n">isnan</span><span class="p">(</span><span class="n">model</span><span class="o">.</span><span class="n">getSunElevation</span><span class="p">())</span>
+    <span class="n">replacement</span> <span class="o">=</span> <span class="nb">type</span><span class="p">(</span><span class="n">writers</span><span class="p">[</span><span class="n">name</span><span class="p">])()</span>
+    <span class="n">reader</span><span class="o">.</span><span class="n">subscribeTo</span><span class="p">(</span><span class="n">replacement</span><span class="p">)</span>
+    <span class="n">model</span><span class="o">.</span><span class="n">UpdateState</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
+    <span class="k">assert</span> <span class="n">model</span><span class="o">.</span><span class="n">getReason</span><span class="p">()</span> <span class="o">==</span> <span class="s2">"unwritten_"</span> <span class="o">+</span> <span class="n">name</span>
+    <span class="n">replacement</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="n">payloads</span><span class="p">[</span><span class="n">name</span><span class="p">],</span> <span class="mi">2_000_000_000</span><span class="p">)</span>  <span class="c1"># [ns]</span>
+    <span class="n">model</span><span class="o">.</span><span class="n">UpdateState</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
+    <span class="k">assert</span> <span class="n">model</span><span class="o">.</span><span class="n">getReason</span><span class="p">()</span> <span class="o">==</span> <span class="s2">"stale_"</span> <span class="o">+</span> <span class="n">name</span>
+    <span class="n">reader</span><span class="o">.</span><span class="n">subscribeTo</span><span class="p">(</span><span class="n">writers</span><span class="p">[</span><span class="n">name</span><span class="p">])</span>
+    <span class="n">now</span> <span class="o">=</span> <span class="mi">15_000_000_000</span>  <span class="c1"># [ns]</span>
+    <span class="n">publish</span><span class="p">(</span><span class="n">writers</span><span class="p">,</span> <span class="n">payloads</span><span class="p">,</span> <span class="n">now</span><span class="p">)</span>
+    <span class="n">writers</span><span class="p">[</span><span class="n">name</span><span class="p">]</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="n">payloads</span><span class="p">[</span><span class="n">name</span><span class="p">],</span> <span class="n">now</span> <span class="o">-</span> <span class="mi">1_000_000_000</span><span class="p">)</span>  <span class="c1"># [ns]</span>
+    <span class="n">model</span><span class="o">.</span><span class="n">UpdateState</span><span class="p">(</span><span class="n">now</span><span class="p">)</span>  <span class="c1"># Only this reader is exactly at the age limit.</span>
+    <span class="k">assert</span> <span class="n">model</span><span class="o">.</span><span class="n">getVisible</span><span class="p">()</span>
+    <span class="k">assert</span> <span class="n">model</span><span class="o">.</span><span class="n">visibilityOutMsg</span><span class="o">.</span><span class="n">read</span><span class="p">()</span><span class="o">.</span><span class="n">deviceStatus</span> <span class="o">==</span> <span class="mi">1</span>
+    <span class="n">model</span><span class="o">.</span><span class="n">UpdateState</span><span class="p">(</span><span class="n">now</span> <span class="o">+</span> <span class="mi">1</span><span class="p">)</span>  <span class="c1"># [ns] only this reader is stale</span>
+    <span class="k">assert</span> <span class="n">model</span><span class="o">.</span><span class="n">getReason</span><span class="p">()</span> <span class="o">==</span> <span class="s2">"stale_"</span> <span class="o">+</span> <span class="n">name</span> <span class="ow">and</span> <span class="ow">not</span> <span class="n">model</span><span class="o">.</span><span class="n">getInputsValid</span><span class="p">()</span>
+    <span class="k">assert</span> <span class="ow">not</span> <span class="n">model</span><span class="o">.</span><span class="n">getVisible</span><span class="p">()</span> <span class="ow">and</span> <span class="n">model</span><span class="o">.</span><span class="n">visibilityOutMsg</span><span class="o">.</span><span class="n">read</span><span class="p">()</span><span class="o">.</span><span class="n">deviceStatus</span> <span class="o">==</span> <span class="mi">0</span>
+    <span class="n">writers</span><span class="p">[</span><span class="n">name</span><span class="p">]</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="n">payloads</span><span class="p">[</span><span class="n">name</span><span class="p">],</span> <span class="n">now</span> <span class="o">+</span> <span class="mi">1</span><span class="p">)</span>
+    <span class="n">model</span><span class="o">.</span><span class="n">UpdateState</span><span class="p">(</span><span class="n">now</span> <span class="o">+</span> <span class="mi">1</span><span class="p">)</span>
+    <span class="k">assert</span> <span class="n">model</span><span class="o">.</span><span class="n">getVisible</span><span class="p">()</span> <span class="ow">and</span> <span class="n">model</span><span class="o">.</span><span class="n">visibilityOutMsg</span><span class="o">.</span><span class="n">read</span><span class="p">()</span><span class="o">.</span><span class="n">deviceStatus</span> <span class="o">==</span> <span class="mi">1</span></div>
+
+
+
+<div class="viewcode-block" id="test_message_age_boundary">
+<a class="viewcode-back" href="../Documentation/simulation/environment/groundOpticalVisibility/_UnitTest/test_groundOpticalVisibility.html#test_groundOpticalVisibility.test_message_age_boundary">[docs]</a>
+<span class="nd">@pytest</span><span class="o">.</span><span class="n">mark</span><span class="o">.</span><span class="n">parametrize</span><span class="p">(</span><span class="s2">"name"</span><span class="p">,</span> <span class="p">[</span><span class="s2">"groundState"</span><span class="p">,</span> <span class="s2">"targetState"</span><span class="p">,</span> <span class="s2">"sun"</span><span class="p">,</span> <span class="s2">"eclipse"</span><span class="p">])</span>
+<span class="nd">@pytest</span><span class="o">.</span><span class="n">mark</span><span class="o">.</span><span class="n">parametrize</span><span class="p">(</span>
+    <span class="s2">"max_age_ns"</span><span class="p">,</span>  <span class="c1"># [ns]</span>
+    <span class="p">[</span>
+        <span class="mi">1_001_000_000</span><span class="p">,</span>
+        <span class="mi">2</span><span class="o">**</span><span class="mi">23</span> <span class="o">*</span> <span class="mi">1_000_000_000</span> <span class="o">+</span> <span class="mi">1</span><span class="p">,</span>  <span class="c1"># [ns] First pair that rounds to the same double in seconds.</span>
+        <span class="mi">2</span><span class="o">**</span><span class="mi">53</span><span class="p">,</span>
+        <span class="mi">10_000_000_000_000_000</span><span class="p">,</span>
+        <span class="mi">2</span><span class="o">**</span><span class="mi">34</span> <span class="o">*</span> <span class="mi">1_000_000_000</span> <span class="o">+</span> <span class="mi">1_953_125</span><span class="p">,</span>  <span class="c1"># [ns] 2**34 s plus 1/512 s</span>
+    <span class="p">],</span>
+<span class="p">)</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">test_message_age_boundary</span><span class="p">(</span><span class="n">name</span><span class="p">,</span> <span class="n">max_age_ns</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Close the gate one nanosecond past the inclusive age limit for each input."""</span>
+    <span class="n">model</span><span class="p">,</span> <span class="n">writers</span><span class="p">,</span> <span class="n">payloads</span> <span class="o">=</span> <span class="n">make_model</span><span class="p">()</span>
+    <span class="n">model</span><span class="o">.</span><span class="n">setMaxInputAge</span><span class="p">(</span><span class="n">max_age_ns</span> <span class="o">/</span> <span class="mi">1_000_000_000</span><span class="p">)</span>  <span class="c1"># [s]</span>
+    <span class="n">written_ns</span> <span class="o">=</span> <span class="mi">3_100_000_000</span>  <span class="c1"># [ns]</span>
+    <span class="n">now_ns</span> <span class="o">=</span> <span class="n">written_ns</span> <span class="o">+</span> <span class="n">max_age_ns</span>  <span class="c1"># [ns]</span>
+    <span class="n">publish</span><span class="p">(</span><span class="n">writers</span><span class="p">,</span> <span class="n">payloads</span><span class="p">,</span> <span class="n">now_ns</span><span class="p">)</span>
+    <span class="n">writers</span><span class="p">[</span><span class="n">name</span><span class="p">]</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="n">payloads</span><span class="p">[</span><span class="n">name</span><span class="p">],</span> <span class="n">written_ns</span><span class="p">)</span>
+    <span class="n">model</span><span class="o">.</span><span class="n">UpdateState</span><span class="p">(</span><span class="n">now_ns</span><span class="p">)</span>
+    <span class="k">assert</span> <span class="n">model</span><span class="o">.</span><span class="n">getInputsValid</span><span class="p">()</span> <span class="ow">and</span> <span class="n">model</span><span class="o">.</span><span class="n">getVisible</span><span class="p">()</span>
+    <span class="k">assert</span> <span class="n">model</span><span class="o">.</span><span class="n">visibilityOutMsg</span><span class="o">.</span><span class="n">read</span><span class="p">()</span><span class="o">.</span><span class="n">deviceStatus</span> <span class="o">==</span> <span class="mi">1</span>
+
+    <span class="n">model</span><span class="o">.</span><span class="n">UpdateState</span><span class="p">(</span><span class="n">now_ns</span> <span class="o">+</span> <span class="mi">1</span><span class="p">)</span>  <span class="c1"># [ns]</span>
+    <span class="k">assert</span> <span class="n">model</span><span class="o">.</span><span class="n">getReason</span><span class="p">()</span> <span class="o">==</span> <span class="s2">"stale_"</span> <span class="o">+</span> <span class="n">name</span>
+    <span class="k">assert</span> <span class="ow">not</span> <span class="n">model</span><span class="o">.</span><span class="n">getInputsValid</span><span class="p">()</span> <span class="ow">and</span> <span class="ow">not</span> <span class="n">model</span><span class="o">.</span><span class="n">getVisible</span><span class="p">()</span>
+    <span class="k">assert</span> <span class="n">model</span><span class="o">.</span><span class="n">visibilityOutMsg</span><span class="o">.</span><span class="n">read</span><span class="p">()</span><span class="o">.</span><span class="n">deviceStatus</span> <span class="o">==</span> <span class="mi">0</span></div>
+
+
+
+<div class="viewcode-block" id="test_illumination">
+<a class="viewcode-back" href="../Documentation/simulation/environment/groundOpticalVisibility/_UnitTest/test_groundOpticalVisibility.html#test_groundOpticalVisibility.test_illumination">[docs]</a>
+<span class="nd">@pytest</span><span class="o">.</span><span class="n">mark</span><span class="o">.</span><span class="n">parametrize</span><span class="p">(</span>
+    <span class="s2">"fraction, expected_reason"</span><span class="p">,</span>  <span class="c1"># fraction [-]</span>
+    <span class="p">[</span>
+        <span class="p">(</span><span class="mf">0.0</span><span class="p">,</span> <span class="s2">"insufficient_illumination"</span><span class="p">),</span>
+        <span class="p">(</span><span class="mf">0.5</span><span class="p">,</span> <span class="s2">"insufficient_illumination"</span><span class="p">),</span>
+        <span class="p">(</span><span class="mf">0.989</span><span class="p">,</span> <span class="s2">"insufficient_illumination"</span><span class="p">),</span>
+        <span class="p">(</span><span class="mf">0.99</span><span class="p">,</span> <span class="s2">""</span><span class="p">),</span>
+        <span class="p">(</span><span class="mf">1.0</span><span class="p">,</span> <span class="s2">""</span><span class="p">),</span>
+        <span class="p">(</span><span class="o">-</span><span class="mf">0.1</span><span class="p">,</span> <span class="s2">"invalid_illumination"</span><span class="p">),</span>
+        <span class="p">(</span><span class="mf">1.1</span><span class="p">,</span> <span class="s2">"invalid_illumination"</span><span class="p">),</span>
+        <span class="p">(</span><span class="n">math</span><span class="o">.</span><span class="n">nan</span><span class="p">,</span> <span class="s2">"invalid_illumination"</span><span class="p">),</span>
+    <span class="p">],</span>
+<span class="p">)</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">test_illumination</span><span class="p">(</span><span class="n">fraction</span><span class="p">,</span> <span class="n">expected_reason</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Check the inclusive 0.99 default threshold and reject invalid fractions."""</span>
+    <span class="n">model</span><span class="p">,</span> <span class="n">writers</span><span class="p">,</span> <span class="n">payloads</span> <span class="o">=</span> <span class="n">make_model</span><span class="p">()</span>
+    <span class="n">set_fraction</span><span class="p">(</span><span class="n">payloads</span><span class="p">[</span><span class="s2">"eclipse"</span><span class="p">],</span> <span class="n">fraction</span><span class="p">)</span>
+    <span class="n">publish</span><span class="p">(</span><span class="n">writers</span><span class="p">,</span> <span class="n">payloads</span><span class="p">)</span>
+    <span class="n">model</span><span class="o">.</span><span class="n">UpdateState</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
+    <span class="k">assert</span> <span class="n">model</span><span class="o">.</span><span class="n">getReason</span><span class="p">()</span> <span class="o">==</span> <span class="n">expected_reason</span>
+    <span class="k">assert</span> <span class="n">model</span><span class="o">.</span><span class="n">getVisible</span><span class="p">()</span> <span class="o">==</span> <span class="p">(</span><span class="n">expected_reason</span> <span class="o">==</span> <span class="s2">""</span><span class="p">)</span>
+    <span class="k">assert</span> <span class="n">model</span><span class="o">.</span><span class="n">visibilityOutMsg</span><span class="o">.</span><span class="n">read</span><span class="p">()</span><span class="o">.</span><span class="n">deviceStatus</span> <span class="o">==</span> <span class="nb">int</span><span class="p">(</span><span class="n">model</span><span class="o">.</span><span class="n">getVisible</span><span class="p">())</span>
+    <span class="k">if</span> <span class="n">expected_reason</span> <span class="o">==</span> <span class="s2">"invalid_illumination"</span><span class="p">:</span>
+        <span class="k">assert</span> <span class="ow">not</span> <span class="n">model</span><span class="o">.</span><span class="n">getInputsValid</span><span class="p">()</span>
+        <span class="k">assert</span> <span class="n">math</span><span class="o">.</span><span class="n">isnan</span><span class="p">(</span><span class="n">model</span><span class="o">.</span><span class="n">getIlluminationFraction</span><span class="p">())</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="k">assert</span> <span class="n">model</span><span class="o">.</span><span class="n">getInputsValid</span><span class="p">()</span>
+        <span class="k">assert</span> <span class="n">model</span><span class="o">.</span><span class="n">getIlluminationFraction</span><span class="p">()</span> <span class="o">==</span> <span class="n">fraction</span></div>
+
+
+
+<div class="viewcode-block" id="test_zero_illumination_threshold">
+<a class="viewcode-back" href="../Documentation/simulation/environment/groundOpticalVisibility/_UnitTest/test_groundOpticalVisibility.html#test_groundOpticalVisibility.test_zero_illumination_threshold">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">test_zero_illumination_threshold</span><span class="p">():</span>
+<span class="w">    </span><span class="sd">"""Allow full shadow when the illumination threshold is disabled."""</span>
+    <span class="n">model</span><span class="p">,</span> <span class="n">writers</span><span class="p">,</span> <span class="n">payloads</span> <span class="o">=</span> <span class="n">make_model</span><span class="p">()</span>
+    <span class="n">model</span><span class="o">.</span><span class="n">setMinIlluminationFraction</span><span class="p">(</span><span class="mf">0.0</span><span class="p">)</span>  <span class="c1"># [-]</span>
+    <span class="n">set_fraction</span><span class="p">(</span><span class="n">payloads</span><span class="p">[</span><span class="s2">"eclipse"</span><span class="p">],</span> <span class="mf">0.0</span><span class="p">)</span>
+    <span class="n">publish</span><span class="p">(</span><span class="n">writers</span><span class="p">,</span> <span class="n">payloads</span><span class="p">)</span>
+    <span class="n">model</span><span class="o">.</span><span class="n">UpdateState</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
+    <span class="k">assert</span> <span class="n">model</span><span class="o">.</span><span class="n">getInputsValid</span><span class="p">()</span> <span class="ow">and</span> <span class="n">model</span><span class="o">.</span><span class="n">getIlluminatedEnough</span><span class="p">()</span>
+    <span class="k">assert</span> <span class="n">model</span><span class="o">.</span><span class="n">getVisible</span><span class="p">()</span> <span class="ow">and</span> <span class="n">model</span><span class="o">.</span><span class="n">getReason</span><span class="p">()</span> <span class="o">==</span> <span class="s2">""</span>
+    <span class="k">assert</span> <span class="n">model</span><span class="o">.</span><span class="n">visibilityOutMsg</span><span class="o">.</span><span class="n">read</span><span class="p">()</span><span class="o">.</span><span class="n">deviceStatus</span> <span class="o">==</span> <span class="mi">1</span></div>
+
+
+
+<div class="viewcode-block" id="test_invalid_geometry">
+<a class="viewcode-back" href="../Documentation/simulation/environment/groundOpticalVisibility/_UnitTest/test_groundOpticalVisibility.html#test_groundOpticalVisibility.test_invalid_geometry">[docs]</a>
+<span class="nd">@pytest</span><span class="o">.</span><span class="n">mark</span><span class="o">.</span><span class="n">parametrize</span><span class="p">(</span>
+    <span class="s2">"name, field, value"</span><span class="p">,</span>
+    <span class="p">[</span>
+        <span class="p">(</span><span class="s2">"groundState"</span><span class="p">,</span> <span class="s2">"rHat_LP_N"</span><span class="p">,</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">]),</span>  <span class="c1"># [-]</span>
+        <span class="p">(</span><span class="s2">"targetState"</span><span class="p">,</span> <span class="s2">"r_BN_N"</span><span class="p">,</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">]),</span>  <span class="c1"># [m]</span>
+        <span class="p">(</span><span class="s2">"sun"</span><span class="p">,</span> <span class="s2">"PositionVector"</span><span class="p">,</span> <span class="p">[</span><span class="mi">1000</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">]),</span>  <span class="c1"># [m]</span>
+        <span class="p">(</span><span class="s2">"sun"</span><span class="p">,</span> <span class="s2">"PositionVector"</span><span class="p">,</span> <span class="p">[</span><span class="n">math</span><span class="o">.</span><span class="n">nan</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">]),</span>  <span class="c1"># [m]</span>
+    <span class="p">],</span>
+<span class="p">)</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">test_invalid_geometry</span><span class="p">(</span><span class="n">name</span><span class="p">,</span> <span class="n">field</span><span class="p">,</span> <span class="n">value</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Reject undefined sight lines and nonfinite positions without stale diagnostics."""</span>
+    <span class="n">model</span><span class="p">,</span> <span class="n">writers</span><span class="p">,</span> <span class="n">payloads</span> <span class="o">=</span> <span class="n">make_model</span><span class="p">()</span>
+    <span class="n">model</span><span class="o">.</span><span class="n">UpdateState</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
+    <span class="nb">setattr</span><span class="p">(</span><span class="n">payloads</span><span class="p">[</span><span class="n">name</span><span class="p">],</span> <span class="n">field</span><span class="p">,</span> <span class="n">value</span><span class="p">)</span>
+    <span class="n">publish</span><span class="p">(</span><span class="n">writers</span><span class="p">,</span> <span class="n">payloads</span><span class="p">)</span>
+    <span class="n">model</span><span class="o">.</span><span class="n">UpdateState</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
+    <span class="k">assert</span> <span class="ow">not</span> <span class="n">model</span><span class="o">.</span><span class="n">getVisible</span><span class="p">()</span> <span class="ow">and</span> <span class="ow">not</span> <span class="n">model</span><span class="o">.</span><span class="n">getInputsValid</span><span class="p">()</span>
+    <span class="k">assert</span> <span class="n">model</span><span class="o">.</span><span class="n">getReason</span><span class="p">()</span> <span class="o">==</span> <span class="s2">"invalid_geometry"</span>
+    <span class="k">assert</span> <span class="n">math</span><span class="o">.</span><span class="n">isnan</span><span class="p">(</span><span class="n">model</span><span class="o">.</span><span class="n">getPhaseAngle</span><span class="p">())</span></div>
+
+
+
+<div class="viewcode-block" id="test_invalid_configuration">
+<a class="viewcode-back" href="../Documentation/simulation/environment/groundOpticalVisibility/_UnitTest/test_groundOpticalVisibility.html#test_groundOpticalVisibility.test_invalid_configuration">[docs]</a>
+<span class="nd">@pytest</span><span class="o">.</span><span class="n">mark</span><span class="o">.</span><span class="n">parametrize</span><span class="p">(</span>
+    <span class="s2">"setter, value"</span><span class="p">,</span>
+    <span class="p">[</span>
+        <span class="p">(</span><span class="n">GroundOpticalVisibility</span><span class="o">.</span><span class="n">setMaxSunElevation</span><span class="p">,</span> <span class="n">math</span><span class="o">.</span><span class="n">pi</span><span class="p">),</span>  <span class="c1"># [rad]</span>
+        <span class="p">(</span><span class="n">GroundOpticalVisibility</span><span class="o">.</span><span class="n">setMinSunSeparation</span><span class="p">,</span> <span class="o">-</span><span class="mf">0.1</span><span class="p">),</span>  <span class="c1"># [rad]</span>
+        <span class="p">(</span><span class="n">GroundOpticalVisibility</span><span class="o">.</span><span class="n">setMinIlluminationFraction</span><span class="p">,</span> <span class="mf">1.1</span><span class="p">),</span>  <span class="c1"># [-]</span>
+        <span class="p">(</span><span class="n">GroundOpticalVisibility</span><span class="o">.</span><span class="n">setMaxInputAge</span><span class="p">,</span> <span class="mi">0</span><span class="p">),</span>  <span class="c1"># [s]</span>
+        <span class="p">(</span><span class="n">GroundOpticalVisibility</span><span class="o">.</span><span class="n">setMaxInputAge</span><span class="p">,</span> <span class="n">math</span><span class="o">.</span><span class="n">nan</span><span class="p">),</span>  <span class="c1"># [s]</span>
+    <span class="p">],</span>
+<span class="p">)</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">test_invalid_configuration</span><span class="p">(</span><span class="n">setter</span><span class="p">,</span> <span class="n">value</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Reject out-of-range settings at initialization and after runtime changes."""</span>
+    <span class="n">model</span> <span class="o">=</span> <span class="n">GroundOpticalVisibility</span><span class="p">()</span>
+    <span class="n">setter</span><span class="p">(</span><span class="n">model</span><span class="p">,</span> <span class="n">value</span><span class="p">)</span>
+    <span class="k">with</span> <span class="n">pytest</span><span class="o">.</span><span class="n">raises</span><span class="p">(</span><span class="n">BasiliskError</span><span class="p">):</span>
+        <span class="n">model</span><span class="o">.</span><span class="n">Reset</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
+    <span class="k">with</span> <span class="n">pytest</span><span class="o">.</span><span class="n">raises</span><span class="p">(</span><span class="n">BasiliskError</span><span class="p">):</span>
+        <span class="n">model</span><span class="o">.</span><span class="n">UpdateState</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span></div>
+
+
+
+<div class="viewcode-block" id="test_native_telescope_connection">
+<a class="viewcode-back" href="../Documentation/simulation/environment/groundOpticalVisibility/_UnitTest/test_groundOpticalVisibility.html#test_groundOpticalVisibility.test_native_telescope_connection">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">test_native_telescope_connection</span><span class="p">():</span>
+<span class="w">    </span><span class="sd">"""Drive a telescope gate through native messages as sunlight changes."""</span>
+    <span class="n">model</span><span class="p">,</span> <span class="n">writers</span><span class="p">,</span> <span class="n">payloads</span> <span class="o">=</span> <span class="n">make_model</span><span class="p">()</span>
+    <span class="n">telescope</span> <span class="o">=</span> <span class="n">GroundTelescope</span><span class="p">()</span>
+    <span class="n">telescope</span><span class="o">.</span><span class="n">setTrackingGain</span><span class="p">([</span><span class="mf">8.0</span><span class="p">,</span> <span class="mf">8.0</span><span class="p">])</span>  <span class="c1"># [1/s] short native gate test</span>
+    <span class="n">telescope</span><span class="o">.</span><span class="n">setMaxInputAge</span><span class="p">(</span><span class="mf">2.0</span><span class="p">)</span>  <span class="c1"># [s] stationary synthetic messages</span>
+    <span class="n">access</span> <span class="o">=</span> <span class="n">messaging</span><span class="o">.</span><span class="n">AccessMsg</span><span class="p">()</span>
+    <span class="n">geometry</span> <span class="o">=</span> <span class="n">messaging</span><span class="o">.</span><span class="n">AccessMsgPayload</span><span class="p">()</span>
+    <span class="n">geometry</span><span class="o">.</span><span class="n">hasAccess</span> <span class="o">=</span> <span class="mi">1</span>
+    <span class="n">geometry</span><span class="o">.</span><span class="n">elevation</span> <span class="o">=</span> <span class="mf">0.1</span>  <span class="c1"># [rad]</span>
+    <span class="n">access</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="n">geometry</span><span class="p">)</span>
+    <span class="n">telescope</span><span class="o">.</span><span class="n">accessInMsg</span><span class="o">.</span><span class="n">subscribeTo</span><span class="p">(</span><span class="n">access</span><span class="p">)</span>
+    <span class="n">telescope</span><span class="o">.</span><span class="n">visibilityInMsg</span><span class="o">.</span><span class="n">subscribeTo</span><span class="p">(</span><span class="n">model</span><span class="o">.</span><span class="n">visibilityOutMsg</span><span class="p">)</span>
+    <span class="n">telescope</span><span class="o">.</span><span class="n">Reset</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
+    <span class="n">model</span><span class="o">.</span><span class="n">UpdateState</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
+    <span class="n">telescope</span><span class="o">.</span><span class="n">UpdateState</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
+    <span class="k">assert</span> <span class="n">telescope</span><span class="o">.</span><span class="n">getStatus</span><span class="p">()</span> <span class="o">==</span> <span class="s2">"SLEWING"</span>
+    <span class="n">telescope</span><span class="o">.</span><span class="n">UpdateState</span><span class="p">(</span><span class="mi">2_000_000_000</span><span class="p">)</span>  <span class="c1"># [ns]</span>
+    <span class="k">assert</span> <span class="n">telescope</span><span class="o">.</span><span class="n">getStatus</span><span class="p">()</span> <span class="o">==</span> <span class="s2">"TRACKING"</span>
+    <span class="n">set_fraction</span><span class="p">(</span><span class="n">payloads</span><span class="p">[</span><span class="s2">"eclipse"</span><span class="p">],</span> <span class="mi">0</span><span class="p">)</span>
+    <span class="n">publish</span><span class="p">(</span><span class="n">writers</span><span class="p">,</span> <span class="n">payloads</span><span class="p">,</span> <span class="mi">2_000_000_000</span><span class="p">)</span>
+    <span class="n">model</span><span class="o">.</span><span class="n">UpdateState</span><span class="p">(</span><span class="mi">2_000_000_000</span><span class="p">)</span>
+    <span class="n">telescope</span><span class="o">.</span><span class="n">UpdateState</span><span class="p">(</span><span class="mi">2_000_000_000</span><span class="p">)</span>
+    <span class="k">assert</span> <span class="n">telescope</span><span class="o">.</span><span class="n">getReason</span><span class="p">()</span> <span class="o">==</span> <span class="s2">"invisible"</span>
+    <span class="k">assert</span> <span class="n">telescope</span><span class="o">.</span><span class="n">getRates</span><span class="p">()</span> <span class="o">==</span> <span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span>
+    <span class="n">set_fraction</span><span class="p">(</span><span class="n">payloads</span><span class="p">[</span><span class="s2">"eclipse"</span><span class="p">],</span> <span class="mi">1</span><span class="p">)</span>
+    <span class="n">publish</span><span class="p">(</span><span class="n">writers</span><span class="p">,</span> <span class="n">payloads</span><span class="p">,</span> <span class="mi">2_000_000_000</span><span class="p">)</span>
+    <span class="n">model</span><span class="o">.</span><span class="n">UpdateState</span><span class="p">(</span><span class="mi">2_000_000_000</span><span class="p">)</span>
+    <span class="n">telescope</span><span class="o">.</span><span class="n">UpdateState</span><span class="p">(</span><span class="mi">2_000_000_000</span><span class="p">)</span>
+    <span class="k">assert</span> <span class="n">telescope</span><span class="o">.</span><span class="n">getStatus</span><span class="p">()</span> <span class="o">==</span> <span class="s2">"TRACKING"</span></div>
+
+
+
+<div class="viewcode-block" id="test_native_visibility_output_lifetime">
+<a class="viewcode-back" href="../Documentation/simulation/environment/groundOpticalVisibility/_UnitTest/test_groundOpticalVisibility.html#test_groundOpticalVisibility.test_native_visibility_output_lifetime">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">test_native_visibility_output_lifetime</span><span class="p">():</span>
+<span class="w">    </span><span class="sd">"""Keep the gate's embedded output alive until the mount observes disconnection."""</span>
+    <span class="n">gate</span> <span class="o">=</span> <span class="n">GroundOpticalVisibility</span><span class="p">()</span>
+    <span class="n">gate</span><span class="o">.</span><span class="n">Reset</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
+    <span class="n">telescope</span> <span class="o">=</span> <span class="n">GroundTelescope</span><span class="p">()</span>
+    <span class="n">telescope</span><span class="o">.</span><span class="n">visibilityInMsg</span><span class="o">.</span><span class="n">subscribeTo</span><span class="p">(</span><span class="n">gate</span><span class="o">.</span><span class="n">visibilityOutMsg</span><span class="p">)</span>
+    <span class="n">telescope</span><span class="o">.</span><span class="n">Reset</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
+    <span class="n">producer</span> <span class="o">=</span> <span class="n">weakref</span><span class="o">.</span><span class="n">ref</span><span class="p">(</span><span class="n">gate</span><span class="p">)</span>
+    <span class="k">del</span> <span class="n">gate</span>
+    <span class="n">gc</span><span class="o">.</span><span class="n">collect</span><span class="p">()</span>
+    <span class="k">assert</span> <span class="n">producer</span><span class="p">()</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span>
+    <span class="k">assert</span> <span class="n">telescope</span><span class="o">.</span><span class="n">visibilityInMsg</span><span class="p">()</span><span class="o">.</span><span class="n">deviceStatus</span> <span class="o">==</span> <span class="mi">0</span>
+
+    <span class="n">telescope</span><span class="o">.</span><span class="n">visibilityInMsg</span><span class="o">.</span><span class="n">unsubscribe</span><span class="p">()</span>
+    <span class="n">gc</span><span class="o">.</span><span class="n">collect</span><span class="p">()</span>
+    <span class="k">assert</span> <span class="n">producer</span><span class="p">()</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span>
+    <span class="n">telescope</span><span class="o">.</span><span class="n">UpdateState</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
+    <span class="n">gc</span><span class="o">.</span><span class="n">collect</span><span class="p">()</span>
+    <span class="k">assert</span> <span class="n">producer</span><span class="p">()</span> <span class="ow">is</span> <span class="kc">None</span></div>
+
+
+
+<div class="viewcode-block" id="test_visibility_does_not_replace_access">
+<a class="viewcode-back" href="../Documentation/simulation/environment/groundOpticalVisibility/_UnitTest/test_groundOpticalVisibility.html#test_groundOpticalVisibility.test_visibility_does_not_replace_access">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">test_visibility_does_not_replace_access</span><span class="p">():</span>
+<span class="w">    </span><span class="sd">"""A below-horizon target can pass optical tests; access is a separate gate."""</span>
+    <span class="n">model</span><span class="p">,</span> <span class="n">writers</span><span class="p">,</span> <span class="n">payloads</span> <span class="o">=</span> <span class="n">make_model</span><span class="p">()</span>
+    <span class="n">payloads</span><span class="p">[</span><span class="s2">"targetState"</span><span class="p">]</span><span class="o">.</span><span class="n">r_BN_N</span> <span class="o">=</span> <span class="p">[</span><span class="mf">1000.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="o">-</span><span class="mf">1000.0</span><span class="p">]</span>  <span class="c1"># [m]</span>
+    <span class="n">publish</span><span class="p">(</span><span class="n">writers</span><span class="p">,</span> <span class="n">payloads</span><span class="p">)</span>
+    <span class="n">model</span><span class="o">.</span><span class="n">UpdateState</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
+    <span class="k">assert</span> <span class="n">model</span><span class="o">.</span><span class="n">getVisible</span><span class="p">()</span></div>
+
+
+
+<div class="viewcode-block" id="test_scheduled_native_eclipse">
+<a class="viewcode-back" href="../Documentation/simulation/environment/groundOpticalVisibility/_UnitTest/test_groundOpticalVisibility.html#test_groundOpticalVisibility.test_scheduled_native_eclipse">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">test_scheduled_native_eclipse</span><span class="p">():</span>
+<span class="w">    </span><span class="sd">"""Use real eclipse output in a scheduled simulation through shadow recovery."""</span>
+    <span class="n">model</span><span class="p">,</span> <span class="n">writers</span><span class="p">,</span> <span class="n">payloads</span> <span class="o">=</span> <span class="n">make_model</span><span class="p">()</span>
+    <span class="n">model</span><span class="o">.</span><span class="n">setMaxSunElevation</span><span class="p">(</span><span class="n">math</span><span class="o">.</span><span class="n">pi</span> <span class="o">/</span> <span class="mi">2</span><span class="p">)</span>  <span class="c1"># [rad] isolate the illumination gate</span>
+    <span class="n">model</span><span class="o">.</span><span class="n">setMinSunSeparation</span><span class="p">(</span><span class="mf">0.0</span><span class="p">)</span>  <span class="c1"># [rad]</span>
+    <span class="n">payloads</span><span class="p">[</span><span class="s2">"groundState"</span><span class="p">]</span><span class="o">.</span><span class="n">r_LN_N</span> <span class="o">=</span> <span class="p">[</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="mf">6378e3</span><span class="p">]</span>  <span class="c1"># [m]</span>
+    <span class="n">payloads</span><span class="p">[</span><span class="s2">"sun"</span><span class="p">]</span><span class="o">.</span><span class="n">PositionVector</span> <span class="o">=</span> <span class="p">[</span><span class="mf">149597870700.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">]</span>  <span class="c1"># [m]</span>
+    <span class="n">payloads</span><span class="p">[</span><span class="s2">"targetState"</span><span class="p">]</span><span class="o">.</span><span class="n">r_BN_N</span> <span class="o">=</span> <span class="p">[</span><span class="o">-</span><span class="mf">7000e3</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">]</span>  <span class="c1"># [m] behind Earth</span>
+    <span class="n">publish</span><span class="p">(</span><span class="n">writers</span><span class="p">,</span> <span class="n">payloads</span><span class="p">)</span>
+    <span class="n">earth_payload</span> <span class="o">=</span> <span class="n">messaging</span><span class="o">.</span><span class="n">SpicePlanetStateMsgPayload</span><span class="p">()</span>
+    <span class="n">earth_payload</span><span class="o">.</span><span class="n">PlanetName</span> <span class="o">=</span> <span class="s2">"earth"</span>
+    <span class="n">earth</span> <span class="o">=</span> <span class="n">messaging</span><span class="o">.</span><span class="n">SpicePlanetStateMsg</span><span class="p">()</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="n">earth_payload</span><span class="p">)</span>
+    <span class="n">shadow</span> <span class="o">=</span> <span class="n">eclipse</span><span class="o">.</span><span class="n">Eclipse</span><span class="p">()</span>
+    <span class="n">shadow</span><span class="o">.</span><span class="n">sunInMsg</span><span class="o">.</span><span class="n">subscribeTo</span><span class="p">(</span><span class="n">writers</span><span class="p">[</span><span class="s2">"sun"</span><span class="p">])</span>
+    <span class="n">shadow</span><span class="o">.</span><span class="n">addPlanetToModel</span><span class="p">(</span><span class="n">earth</span><span class="p">)</span>
+    <span class="n">shadow</span><span class="o">.</span><span class="n">addSpacecraftToModel</span><span class="p">(</span><span class="n">writers</span><span class="p">[</span><span class="s2">"targetState"</span><span class="p">])</span>
+    <span class="n">model</span><span class="o">.</span><span class="n">eclipseInMsg</span><span class="o">.</span><span class="n">subscribeTo</span><span class="p">(</span><span class="n">shadow</span><span class="o">.</span><span class="n">eclipseOutMsgs</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span>
+    <span class="n">simulation</span> <span class="o">=</span> <span class="n">SimulationBaseClass</span><span class="o">.</span><span class="n">SimBaseClass</span><span class="p">()</span>
+    <span class="n">process</span> <span class="o">=</span> <span class="n">simulation</span><span class="o">.</span><span class="n">CreateNewProcess</span><span class="p">(</span><span class="s2">"visibilityProcess"</span><span class="p">)</span>
+    <span class="n">process</span><span class="o">.</span><span class="n">addTask</span><span class="p">(</span><span class="n">simulation</span><span class="o">.</span><span class="n">CreateNewTask</span><span class="p">(</span><span class="s2">"visibilityTask"</span><span class="p">,</span> <span class="n">macros</span><span class="o">.</span><span class="n">sec2nano</span><span class="p">(</span><span class="mf">0.1</span><span class="p">)))</span>
+    <span class="n">simulation</span><span class="o">.</span><span class="n">AddModelToTask</span><span class="p">(</span><span class="s2">"visibilityTask"</span><span class="p">,</span> <span class="n">shadow</span><span class="p">,</span> <span class="mi">20</span><span class="p">)</span>
+    <span class="n">simulation</span><span class="o">.</span><span class="n">AddModelToTask</span><span class="p">(</span><span class="s2">"visibilityTask"</span><span class="p">,</span> <span class="n">model</span><span class="p">,</span> <span class="mi">10</span><span class="p">)</span>
+    <span class="n">simulation</span><span class="o">.</span><span class="n">InitializeSimulation</span><span class="p">()</span>
+    <span class="n">simulation</span><span class="o">.</span><span class="n">ConfigureStopTime</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
+    <span class="n">simulation</span><span class="o">.</span><span class="n">ExecuteSimulation</span><span class="p">()</span>
+    <span class="k">assert</span> <span class="n">model</span><span class="o">.</span><span class="n">getIlluminationFraction</span><span class="p">()</span> <span class="o">==</span> <span class="n">pytest</span><span class="o">.</span><span class="n">approx</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
+    <span class="k">assert</span> <span class="ow">not</span> <span class="n">model</span><span class="o">.</span><span class="n">getVisible</span><span class="p">()</span>
+    <span class="n">payloads</span><span class="p">[</span><span class="s2">"targetState"</span><span class="p">]</span><span class="o">.</span><span class="n">r_BN_N</span> <span class="o">=</span> <span class="p">[</span><span class="mf">7000e3</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">]</span>  <span class="c1"># [m] sunward of Earth</span>
+    <span class="n">publish</span><span class="p">(</span><span class="n">writers</span><span class="p">,</span> <span class="n">payloads</span><span class="p">,</span> <span class="n">macros</span><span class="o">.</span><span class="n">sec2nano</span><span class="p">(</span><span class="mf">0.1</span><span class="p">))</span>
+    <span class="n">simulation</span><span class="o">.</span><span class="n">ConfigureStopTime</span><span class="p">(</span><span class="n">macros</span><span class="o">.</span><span class="n">sec2nano</span><span class="p">(</span><span class="mf">0.1</span><span class="p">))</span>
+    <span class="n">simulation</span><span class="o">.</span><span class="n">ExecuteSimulation</span><span class="p">()</span>
+    <span class="k">assert</span> <span class="n">model</span><span class="o">.</span><span class="n">getIlluminationFraction</span><span class="p">()</span> <span class="o">==</span> <span class="n">pytest</span><span class="o">.</span><span class="n">approx</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span>
+    <span class="k">assert</span> <span class="n">model</span><span class="o">.</span><span class="n">getVisible</span><span class="p">()</span></div>
+
+</pre></div>
+
+           </div>
+          </div>
+          <footer>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2026, Autonomous Vehicle Systems (AVS) Laboratory.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(false);
+      });
+  </script> 
+
+</body>
+</html>

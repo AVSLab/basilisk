@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="737" height="104" viewBox="0 0 737 104" role="img" id="dark">
+<title>rateMsgConverter module input and output messages</title>
+<style>
+text { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Helvetica Neue", Arial, "Liberation Sans", sans-serif; }
+.module { fill: #61574e; }
+.message { fill: #fff; stroke: #c5ced5; }
+.name { fill: #1e252b; font-size: 15px; font-weight: 600; }
+.payload { fill: #525f69; font-size: 13px; }
+.optional { fill: #775a21; font-size: 11px; font-weight: 500; text-anchor: end; }
+.language { fill: #f2db9d; font-size: 11px; font-weight: 600; letter-spacing: 1.2px; }
+.module-name { fill: #fff; font-size: 17px; font-weight: 600; letter-spacing: -0.3px; }
+path { fill: none; stroke: #556675; stroke-width: 1.6; stroke-linejoin: round; stroke-linecap: round; }
+@media screen and (prefers-color-scheme: dark) {
+    svg .module { stroke: #e4dace; stroke-opacity: 0.55; }
+    svg .message { fill: #20262c; stroke: #52616d; }
+    svg .name { fill: #e3e9ee; }
+    svg .payload { fill: #b2c1cd; }
+    svg .optional { fill: #e8c685; }
+    svg path { stroke: #9aafbf; }
+}
+@media screen {
+    svg:target .module { stroke: #e4dace; stroke-opacity: 0.55; }
+    svg:target .message { fill: #20262c; stroke: #52616d; }
+    svg:target .name { fill: #e3e9ee; }
+    svg:target .payload { fill: #b2c1cd; }
+    svg:target .optional { fill: #e8c685; }
+    svg:target path { stroke: #9aafbf; }
+}
+</style>
+<g class="input">
+<rect class="message" x="12" y="23" width="222" height="58" rx="7"/>
+<text class="name" x="24" y="49">imuRateInMsg</text>
+<text class="payload" x="24" y="68">IMUSensorBodyMsgPayload</text>
+<path d="M239 52 C266 52 255 52 276 52 H284 m-6 -4 l6 4 -6 4"/>
+</g>
+<g text-anchor="middle">
+<rect class="module" x="290" y="12" width="193" height="80" rx="9"/>
+<text class="language" x="386" y="42">C MODULE</text>
+<text class="module-name" x="386" y="67">rateMsgConverter</text>
+</g>
+<g class="output">
+<rect class="message" x="539" y="23" width="186" height="58" rx="7"/>
+<text class="name" x="551" y="49">navRateOutMsg</text>
+<text class="payload" x="551" y="68">NavAttMsgPayload</text>
+<path d="M488 52 C515 52 504 52 525 52 H533 m-6 -4 l6 4 -6 4"/>
+</g>
+</svg>

@@ -1,0 +1,160 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1159" height="694" viewBox="0 0 1159 694" role="group" id="dark">
+<title>spacecraftChargingDynamics module input and output messages</title>
+<style>
+text { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Helvetica Neue", Arial, "Liberation Sans", sans-serif; }
+.module { fill: #325e80; }
+.message { fill: #fff; stroke: #c5ced5; }
+.name { fill: #1e252b; font-size: 15px; font-weight: 600; }
+.payload { fill: #525f69; font-size: 13px; }
+.optional { fill: #775a21; font-size: 11px; font-weight: 500; text-anchor: end; }
+.language { fill: #f2db9d; font-size: 11px; font-weight: 600; letter-spacing: 1.2px; }
+.module-name { fill: #fff; font-size: 17px; font-weight: 600; letter-spacing: -0.3px; }
+path { fill: none; stroke: #556675; stroke-width: 1.6; stroke-linejoin: round; stroke-linecap: round; }
+
+.base rect { fill: #f1f5f8; stroke: #acbdca; }
+.base text { fill: #355772; font-size: 13px; font-weight: 600; text-anchor: middle; }
+.base:is(:hover, :focus) rect { stroke: #246b9d; stroke-width: 2; }
+.base:is(:hover, :focus) text { text-decoration: underline; }
+.inheritance { stroke-width: 1.3; }
+@media screen and (prefers-color-scheme: dark) {
+    svg .module { stroke: #bcdcf4; stroke-opacity: 0.55; }
+    svg .message { fill: #20262c; stroke: #52616d; }
+    svg .name { fill: #e3e9ee; }
+    svg .payload { fill: #b2c1cd; }
+    svg .optional { fill: #e8c685; }
+    svg path { stroke: #9aafbf; }
+
+    svg .base rect { fill: #253340; stroke: #697f91; }
+    svg .base text { fill: #c4def2; }
+    svg .base:is(:hover, :focus) rect { stroke: #91cdfb; }
+}
+@media screen {
+    svg:target .module { stroke: #bcdcf4; stroke-opacity: 0.55; }
+    svg:target .message { fill: #20262c; stroke: #52616d; }
+    svg:target .name { fill: #e3e9ee; }
+    svg:target .payload { fill: #b2c1cd; }
+    svg:target .optional { fill: #e8c685; }
+    svg:target path { stroke: #9aafbf; }
+
+    svg:target .base rect { fill: #253340; stroke: #697f91; }
+    svg:target .base text { fill: #c4def2; }
+    svg:target .base:is(:hover, :focus) rect { stroke: #91cdfb; }
+}
+</style>
+<a class="base" href="../Documentation/architecture/_GeneralModuleFiles/sys_model.html" target="_blank" rel="noopener noreferrer" aria-label="DynamicObject inherits from SysModel. Open SysModel documentation in a new tab"><title>DynamicObject inherits from SysModel. Open SysModel documentation in a new tab</title>
+<rect x="468" y="131" width="96" height="28" rx="5"/>
+<text x="516" y="150">SysModel</text></a>
+<path class="inheritance" d="M516 181 V174 H516 V169 m-5 0 l5 -8 5 8 Z"/>
+<a class="base" href="../Documentation/simulation/dynamics/_GeneralModuleFiles/dynamicObject.html" target="_blank" rel="noopener noreferrer" aria-label="spacecraftChargingDynamics inherits from DynamicObject. Open DynamicObject documentation in a new tab"><title>spacecraftChargingDynamics inherits from DynamicObject. Open DynamicObject documentation in a new tab</title>
+<rect x="451" y="181" width="131" height="28" rx="5"/>
+<text x="516" y="200">DynamicObject</text></a>
+<path class="inheritance" d="M516 231 V224 H516 V219 m-5 0 l5 -8 5 8 Z"/>
+<g class="input">
+<rect class="message" x="12" y="114" width="262" height="58" rx="7"/>
+<text class="name" x="24" y="140">servicerStateInMsg</text>
+<text class="payload" x="24" y="159">SCStatesMsgPayload</text>
+<path d="M279 143 C324 143 313 281 352 281 H360 m-6 -4 l6 4 -6 4"/>
+</g>
+<g class="input">
+<rect class="message" x="12" y="182" width="262" height="58" rx="7"/>
+<text class="name" x="24" y="208">targetStateInMsg</text>
+<text class="payload" x="24" y="227">SCStatesMsgPayload</text>
+<path d="M279 211 C324 211 313 303 352 303 H360 m-6 -4 l6 4 -6 4"/>
+</g>
+<g class="input">
+<rect class="message" x="12" y="250" width="262" height="58" rx="7"/>
+<text class="name" x="24" y="276">servicerSurfaceAreaInMsg</text>
+<text class="payload" x="24" y="295">ProjectedAreaMsgPayload</text>
+<path d="M279 279 C324 279 313 325 352 325 H360 m-6 -4 l6 4 -6 4"/>
+</g>
+<g class="input">
+<rect class="message" x="12" y="318" width="262" height="58" rx="7"/>
+<text class="name" x="24" y="344">targetSurfaceAreaInMsg</text>
+<text class="payload" x="24" y="363">ProjectedAreaMsgPayload</text>
+<path d="M279 347 C324 347 313 347 352 347 H360 m-6 -4 l6 4 -6 4"/>
+</g>
+<g class="input">
+<rect class="message" x="12" y="386" width="262" height="58" rx="7"/>
+<text class="name" x="24" y="412">servicerSunlitAreaInMsg</text>
+<text class="payload" x="24" y="431">ProjectedAreaMsgPayload</text>
+<path d="M279 415 C324 415 313 369 352 369 H360 m-6 -4 l6 4 -6 4"/>
+</g>
+<g class="input">
+<rect class="message" x="12" y="454" width="262" height="58" rx="7"/>
+<text class="name" x="24" y="480">targetSunlitAreaInMsg</text>
+<text class="payload" x="24" y="499">ProjectedAreaMsgPayload</text>
+<path d="M279 483 C324 483 313 391 352 391 H360 m-6 -4 l6 4 -6 4"/>
+</g>
+<g class="input">
+<rect class="message" x="12" y="522" width="262" height="58" rx="7"/>
+<text class="name" x="24" y="548">electronBeamInMsg</text>
+<text class="optional" x="262" y="548">Optional</text>
+<text class="payload" x="24" y="567">ElectronBeamMsgPayload</text>
+<path d="M279 551 C324 551 313 413 352 413 H360 m-6 -4 l6 4 -6 4"/>
+</g>
+<g text-anchor="middle">
+<rect class="module" x="366" y="231" width="300" height="232" rx="9"/>
+<text class="language" x="516" y="337">C++ MODULE</text>
+<text class="module-name" x="516" y="362">spacecraftChargingDynamics</text>
+</g>
+<g class="output">
+<rect class="message" x="776" y="12" width="371" height="58" rx="7"/>
+<text class="name" x="788" y="38">servicerPotentialOutMsg</text>
+<text class="payload" x="788" y="57">VoltMsgPayload</text>
+<path d="M671 248 C725 248 714 41 762 41 H770 m-6 -4 l6 4 -6 4"/>
+</g>
+<g class="output">
+<rect class="message" x="776" y="80" width="371" height="58" rx="7"/>
+<text class="name" x="788" y="106">targetPotentialOutMsg</text>
+<text class="payload" x="788" y="125">VoltMsgPayload</text>
+<path d="M671 270 C725 270 714 109 762 109 H770 m-6 -4 l6 4 -6 4"/>
+</g>
+<g class="output">
+<rect class="message" x="776" y="148" width="371" height="58" rx="7"/>
+<text class="name" x="788" y="174">servicerEBCurrentOutMsg</text>
+<text class="payload" x="788" y="193">CurrentMsgPayload</text>
+<path d="M671 292 C725 292 714 177 762 177 H770 m-6 -4 l6 4 -6 4"/>
+</g>
+<g class="output">
+<rect class="message" x="776" y="216" width="371" height="58" rx="7"/>
+<text class="name" x="788" y="242">targetEBCurrentOutMsg</text>
+<text class="payload" x="788" y="261">CurrentMsgPayload</text>
+<path d="M671 314 C725 314 714 245 762 245 H770 m-6 -4 l6 4 -6 4"/>
+</g>
+<g class="output">
+<rect class="message" x="776" y="284" width="371" height="58" rx="7"/>
+<text class="name" x="788" y="310">servicerPhotoelectricCurrentOutMsg</text>
+<text class="payload" x="788" y="329">CurrentMsgPayload</text>
+<path d="M671 336 C725 336 714 313 762 313 H770 m-6 -4 l6 4 -6 4"/>
+</g>
+<g class="output">
+<rect class="message" x="776" y="352" width="371" height="58" rx="7"/>
+<text class="name" x="788" y="378">targetPhotoelectricCurrentOutMsg</text>
+<text class="payload" x="788" y="397">CurrentMsgPayload</text>
+<path d="M671 358 C725 358 714 381 762 381 H770 m-6 -4 l6 4 -6 4"/>
+</g>
+<g class="output">
+<rect class="message" x="776" y="420" width="371" height="58" rx="7"/>
+<text class="name" x="788" y="446">servicerPlasmaElectronCurrentOutMsg</text>
+<text class="payload" x="788" y="465">CurrentMsgPayload</text>
+<path d="M671 380 C725 380 714 449 762 449 H770 m-6 -4 l6 4 -6 4"/>
+</g>
+<g class="output">
+<rect class="message" x="776" y="488" width="371" height="58" rx="7"/>
+<text class="name" x="788" y="514">targetPlasmaElectronCurrentOutMsg</text>
+<text class="payload" x="788" y="533">CurrentMsgPayload</text>
+<path d="M671 402 C725 402 714 517 762 517 H770 m-6 -4 l6 4 -6 4"/>
+</g>
+<g class="output">
+<rect class="message" x="776" y="556" width="371" height="58" rx="7"/>
+<text class="name" x="788" y="582">servicerPlasmaIonCurrentOutMsg</text>
+<text class="payload" x="788" y="601">CurrentMsgPayload</text>
+<path d="M671 424 C725 424 714 585 762 585 H770 m-6 -4 l6 4 -6 4"/>
+</g>
+<g class="output">
+<rect class="message" x="776" y="624" width="371" height="58" rx="7"/>
+<text class="name" x="788" y="650">targetPlasmaIonCurrentOutMsg</text>
+<text class="payload" x="788" y="669">CurrentMsgPayload</text>
+<path d="M671 446 C725 446 714 653 762 653 H770 m-6 -4 l6 4 -6 4"/>
+</g>
+</svg>

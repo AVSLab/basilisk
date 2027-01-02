@@ -1,0 +1,757 @@
+.. Copyright (c) 2026, Autonomous Vehicle Systems Lab, University of Colorado at Boulder
+
+Version 2.13 Release Notes
+==========================
+
+.. raw:: html
+
+   <span id="version-release"></span>
+
+.. _bsk-release-2-13-0:
+
+Version 2.13.0 (December 21, 2026)
+----------------------------------
+
+Compatibility and migration
+~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Build requirements and native extensions
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+- Rebuild compiled extensions and the BSK-SDK against the Basilisk 2.13 headers, SDK extension ABI
+  version 3, and Eigen 5.0.1. The new ABI covers changes to dynamics, integrators, output messages,
+  and simulation threads. OpenCV uses the same Eigen version.
+- Source builds now require Conan 2.4.0 or newer. Vizard and optical navigation builds use C++
+  Protobuf 6.33.5. Optical navigation also uses OpenCV 4.14.0. Install Python Protobuf 6.33.5 or
+  newer. CMake refreshes the Protobuf compiler on dependency upgrades. The Vizard message schema is
+  unchanged.
+- Basilisk now supports standard CPython 3.9 through 3.15. Both ``conanfile.py`` and CMake enforce
+  the Python range in ``pyproject.toml``. Python 3.15 requires NumPy 2.5.2 or newer and uses Numba
+  0.68 for examples and development. For Python 3.12 through 3.14, install Numba 0.67 or newer. The
+  updated dependency ranges retain support for older interpreters.
+- The ``ArchitectureUtilities`` library now requires a C11-capable compiler. The pure-C
+  :ref:`linearAlgebra` API is unchanged. Rectangular and overlapping operations, comparisons,
+  inverses, and root and spectral calculations now handle boundary cases more reliably. Inverse
+  routines may reject nearly singular matrices (#1646).
+- Enabled strict compiler diagnostics by default for Basilisk C and C++ sources through Conan and
+  CMake. Use ``--strictWarnings False``, Conan's ``-o "&:strictWarnings=False"``, or CMake's
+  ``-DBSK_STRICT_WARNINGS=OFF`` to disable the additional diagnostics. See
+  :ref:`strictCompilerWarnings`.
+- For Rust builds on macOS, install the selected toolchain's ``llvm-tools-preview`` component as
+  described in :ref:`installMacOS`. CI and wheel builds now check that ``rust-objcopy`` can load
+  ``libLLVM.dylib`` and strip debug information (#1654).
+
+State registration and integration
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+- Replace ``StateVector``, ``ExtendedStateVector``, standalone or derived ``StateData`` objects,
+  state arithmetic, and mutable error-control flags with registered states and their views. Use
+  ``stateView()`` and ``derivativeView()`` for borrowed read-only access. The deprecated
+  ``getStateReference()`` and ``getStateDerivReference()`` aliases will be removed after September
+  30, 2027.
+- Call ``finalizeStates()`` on a standalone ``DynParamManager`` after declaring states and before
+  integration. Subsequent declarations reuse states by name with fixed shapes and noise
+  connections. Setup errors can leave partial changes in place after reset. Python retains
+  ``registerState(nRow, nCol, stateName)`` and adds ``registerStateSpec(stateName, spec)``. Keep
+  the owning dynamics object or scene alive while using embedded managers and states obtained in
+  callbacks.
+- ``DynamicObject`` now owns its integrator. In C++, replace assignments to ``integrator`` with
+  ``setIntegrator()`` and pass ``std::make_unique``, a moved
+  ``std::unique_ptr<StateVecIntegrator>``, or a raw pointer. Python supports both
+  ``setIntegrator(method)`` and ``integrator = method``, including explicitly disowned new objects.
+  Both interfaces consume new integrators even on rejection. Reinstalling the active method is
+  safe. After replacement, reacquire borrowed references because the old method is destroyed. See
+  :ref:`creatingDynObject` (#282).
+- C++ callers can replace direct ``DynamicObject::integrator`` reads with ``getIntegrator()``,
+  ``isDynamicsSynced`` reads with ``getIntegrationOwner() != nullptr``, and mutable
+  ``StateVecIntegrator::dynPtrs`` access with the read-only ``getDynamics()`` view.
+- Call ``syncDynamicsIntegration()`` through the owning Python primary object. It retains
+  secondaries, and destruction of either object removes the native link. Surviving secondaries can
+  integrate independently. Repeating a connection is harmless. Null, self, nested, and
+  competing-primary connections raise ``BasiliskError``. See
+  :ref:`bskSynchronizedDynamicsLifetime`.
+- Simulation workers now own their threads and join them before releasing state or changing process
+  assignments, including on failure. C++ code accessing ``threadList`` or ``threadContext`` must
+  use the new owning types. These internal fields are no longer exposed in Python. See
+  :ref:`bskThreadOwnership`.
+- C++ callers should configure MuJoCo attitude integration with
+  ``setHighOrderAttitudeIntegration()`` before reset. Python retains the
+  ``highOrderAttitudeIntegration`` property.
+- Review seeded results before updating regression baselines. Stochastic methods that need only
+  Wiener increments no longer draw unused auxiliary Gaussian values.
+- ``GaussMarkov::deriveSecondarySeed()`` avoids collisions for 64-bit inputs and normalizes
+  secondary seeds to 32 bits, changing sequences on platforms with a 64-bit
+  ``std::minstd_rand::result_type``. Primary seeding is unchanged. Raw engine sequences now agree
+  across standard libraries, but sampled noise and fault events can still differ (#1460, #1560).
+
+Spacecraft, effectors, and gravity
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+- Removed the deprecated ``spacecraftSystem`` module, including ``SpacecraftSystem``,
+  ``SpacecraftUnit``, and ``DockingData``, after its one-year deprecation period. Use
+  :ref:`spacecraft` with :ref:`constraintDynamicEffector` to connect spacecraft. See
+  :ref:`scenarioConstrainedDynamics`.
+- Remove uses of ``StateEffector.receiveMotherSpacecraftData()``, ``r_BP_P``, ``dcm_BP``, and
+  ``StateEffector.parentSpacecraftName``. Remove calls and overrides of
+  ``prependSpacecraftNameToStates()`` and assignments to ``nameOfSpacecraftAttachedTo`` in state
+  and gravity effectors. Use configured state and property names directly. Prescribed-motion
+  attachments still use the names set by ``addStateEffector()``. Vizard's ``parentSpacecraftName``
+  is unchanged.
+- Two-axis spinning-body default state and property names separate the axis and instance numbers
+  with ``_`` to prevent collisions with single-axis effectors. Use each effector's public name
+  fields when accessing these records.
+- :ref:`Spacecraft <spacecraft>` energy and inertial states now use the accepted spacecraft time.
+  Write each linked planet ephemeris before the first positive step. Direct calls to
+  ``computeEnergyMomentum(time)`` ignore ``time``. C++ overrides of
+  ``computeEnergyMomentum(double)`` run only on direct calls. Move per-step diagnostics to
+  ``runAcceptedStateCallbacks()``. See :ref:`spacecraft-ephemeris-timing` (#1684).
+- Spacecraft reset applies the attitude reference and available
+  :ref:`prescribed-motion commands <prescribedMotionStateEffector>` before converting the
+  center-of-mass state to the hub state. A written translation reference sets the hub position and
+  velocity directly. Prescribed positions and rates propagate from the write time. Attitude takes
+  effect on receipt. Inputs ignore repeated timestamps. Between runs, use
+  ``msg.write(payload, scSim.TotalSim.CurrentNanos)``. For same-tick telemetry, schedule the
+  effector after its publisher as in :ref:`scenarioDeployingSolarArrays`.
+- Schedule :ref:`thrusterStateEffector` to read each command. Disabling its task stops new reads
+  while accepted pulses continue. Commands read at their write tick take effect from that tick
+  regardless of task priority. Pulse boundaries preserve the integration schedule and stochastic
+  noise sequence. Reduce the spacecraft task period to check
+  :ref:`pointing, displacement and flexible-mode accuracy <thrusterAveragingLimits>`.
+- Both thruster models wait for matching hub and external mount poses after spacecraft reset.
+  Supply the initial pose before the first burn and update it at the spacecraft rate. Provide
+  ``v_BN_N`` for the same point as ``r_BN_N``. The first match updates instantaneous loads and flow
+  without changing the completed step's impulse or propellant use.
+- :ref:`sphericalHarmonicsGravityModel` keeps the reference radius from the coefficient file. Set
+  ``spherHarm.radEquator`` to override it. Set ``GravBodyData.mu`` to a finite, positive value for
+  consistent orbital gravity and gravity-gradient torque. To use the file's gravitational
+  parameter, set ``planet.mu = planet.spherHarm.muBody`` after loading the file and before
+  initialization (#1631).
+- :ref:`polyhedralGravityModel` now returns specific potential energy approaching ``-mu/r``. Remove
+  any compensating negation. Spacecraft energy uses body-fixed positions at the output epoch.
+  Custom C++ gravity models must accept body-fixed inputs for potential evaluation, and callers of
+  ``updateEnergyContributions()`` must supply the evaluation time in nanoseconds (#1689).
+- Give each :ref:`NBodyGravity` source its own initialized gravity model. For built-in models,
+  match ``muBody`` to the body's ``mu``. Call ``body.initBody(gravity.moduleID)`` for a standalone
+  factory body. Write linked ephemerides before the first evaluation, including direct acceleration
+  queries. Invalid configurations raise ``BasiliskError`` (#1754). Rebuild external C++ gravity
+  models for the new virtual ``GravityModel::matchesBodyMu()`` method. Models that copy the body's
+  gravitational parameter can override it to check consistency.
+- Remove direct access to the now private ``SpiceInterface.spiceBuffer`` and ``charBufferSize``
+  fields. SPICE scratch buffers are released even on failure.
+  ``SpiceInterface.getCurrentTimeString()`` raises ``BasiliskError`` for formats that leave too
+  little output space, including five- and six-character formats.
+
+Orbital calculations and data formats
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+- Element inputs to ``orbitalMotion`` now require inclinations between 0 and 180 degrees
+  (inclusive), expressed in radians. Existing methods, NumPy scalar outputs, and legacy conventions
+  remain available alongside optional checked APIs. See :ref:`orbitalMotionMigration` for
+  validation rules and limitations.
+- The C ``atmosphericDrag()`` diagnostic no longer reads past the position vector. For nonpositive
+  altitude, C reports the error and returns a NaN vector. Python raises ``ValueError`` (#1620).
+- ``RigidBodyKinematicsNumba`` now provides Python wrappers with Numba overloads in place of public
+  dispatcher objects. Python and Numba still accept lists, tuples, and noncontiguous PRV arrays.
+  See :ref:`numbaModules_rbkn` for compiled calls. Both provide ``MRPshadow()``, and Rust gains
+  additional attitude bindings.
+- ``astroFunctions.JulianDate`` counts fractional days from midnight. Pass ``day + 0.5`` for noon.
+  Any unmasked nonfinite or out-of-month day raises ``ValueError`` for the entire input. Complex
+  day arrays raise ``TypeError``. ``GregorianDate`` and ``exactGregorianDate`` now handle month and
+  year boundaries and Gregorian century leap years consistently (#1702).
+- :ref:`tleHandling` accepts only blank, ``0``, or ``2`` ephemeris types for SGP4. Type ``4``
+  (SGP4-XP) and other unsupported types raise ``ValueError``. Use
+  ``satTle2elem(path, on_error="skip")`` to skip complete sets with validation or conversion errors
+  and print warnings. The default ``on_error="raise"`` stops at the first error. Both modes raise
+  if every attempted set fails. File-level errors such as orphaned element lines still reject the
+  file. Prefix an intentional element-like title with ``0`` followed by a space (#1676).
+
+Flight software, messaging, and visualization
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+- ``LambertProblemMsgPayload.solverMethod`` is now an ``int``. Validate it before explicitly
+  casting it to ``SolverMethod`` in C++. :ref:`lambertSolver` accepts ``IZZO`` (0, default) and
+  ``GOODING`` (1). Unknown values raise ``BasiliskError``. A corrected request can proceed without
+  a reset.
+- :ref:`spacecraftReconfig` now interprets the first target as a normalized semimajor-axis
+  difference and accounts for its mean-anomaly drift. Divide targets supplied in meters by the
+  chief's semimajor axis in meters. Rebuild native clients that allocate
+  ``spacecraftReconfigConfig`` for its new epoch field. Ignition uses fractional half-burn
+  durations and integer time since the first planning update. All three burns can fire exactly at
+  the start of the window. The planner handles gaps over 104 days and replans after missed windows
+  (#1718).
+- C++ callers of :ref:`constrainedAttitudeManeuver` should use ``NodeList::list.data()`` when
+  passing its entries as a raw pointer. ``list`` is now a ``std::vector<Node*>``. Indexed access
+  and Python list methods are unchanged.
+- :ref:`opNavPoint` now rotates the camera-frame axis into body components for ``sigma_BR`` using
+  ``sigma_CB`` from ``cameraConfigInMsg``, including at 180 degrees. Replace ``eHat180_B`` with
+  ``eHat180_C`` and ``currentHeading_N`` with ``savedR_BN_N``. ``opNavMnvrVec`` now uses body
+  components. The module keeps valid headings at time zero and uses new observations immediately,
+  including at the timeout boundary. With ``timeOut=0``, each valid image is used for one update
+  (#1657).
+- Give each new observation a strictly increasing write timestamp. :ref:`pixelLineConverter`,
+  :ref:`horizonOpNav`, :ref:`faultDetection`, and :ref:`opNavPoint` defer future writes and consume
+  each measurement once. The converters and fault detection preserve their last output and
+  timestamp between writes. Fault detection uses only fresh, valid inputs. Positive guidance
+  timeouts start at the image write time, including on the first read.
+- Schedule ground and spacecraft publishers before antennas, then run :ref:`linkBudget`. It waits
+  for written inputs and a ground position for atmospheric links. After reset it rebuilds the
+  atmosphere for the actual station altitude. :ref:`simpleAntenna` forwards the ground surface
+  normal. See :ref:`linkbudget-initialization` for changes to reset outputs and initialization
+  error timing (#1671).
+- Renamed ``dummy`` to ``updateCounter`` and ``dumVector`` to ``sampleConfigVector`` in
+  :ref:`cModuleTemplate` and :ref:`cppModuleTemplate` to clarify runtime state versus
+  configuration. Update assignments, logger field names, and C++ calls to ``setUpdateCounter()``,
+  ``getUpdateCounter()``, ``setSampleConfigVector()``, and ``getSampleConfigVector()``. The old
+  names are no longer available. Reset behavior and sample calculations are unchanged.
+- Configure output redirection before connecting readers or recorders. Keep the modules alive and
+  use standalone gateways for redirected feedback. Native ownership cycles remain unsupported and
+  undetected. Redirecting to a borrowed message of unknown ownership, including a raw
+  pointer-vector copy or slice, raises ``ReferenceError``. Use the original module output, a
+  standalone message, or an entry from ``list(module.outputMsgs)``.
+- Periodic Vizard instrument camera screenshots are now off by default for live sessions,
+  broadcasts, and newly saved replays. Set ``viz.saveCameraImagesInVizard = True`` before
+  simulation initialization to restore the previous behavior. DirectComm image requests still
+  follow each camera's :ref:`renderRate <vizardCameraCadence>`.
+
+Build, installation, and CI
+~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Source builds and developer tools
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+- Reduced routine Conan, CMake, and Cargo output while retaining diagnostics and failure status.
+  Use ``python3 conanfile.py --verbose`` for detailed logs. See :ref:`buildOutput`.
+- Ninja and Makefile builds now export ``compile_commands.json`` by default. Point clangd to the
+  build directory as described in :ref:`clangdSetup`. Xcode and Visual Studio lack this export.
+  Setting ``exportCompileCommands=False`` also removes any existing database in the selected build
+  directory (#1598).
+- Incremental native builds now refresh ``Basilisk.getBuildInfo()`` when
+  ``docs/source/bskVersion.txt`` changes, including in existing build trees with an old
+  Conan-cached version (#1570).
+- Release builds use the toolchain's default optimization flags without an additional ``-O2``
+  override.
+- Fixed Ninja Multi-Config dependencies on C message interfaces and Visual Studio 2026
+  solution-wide clean failures. Native clean operations preserve configured C message sources.
+- Rust-enabled CMake builds now reconfigure correctly even when cached Corrosion files retain their
+  original timestamps.
+- Updated zlib to 1.3.2 and libpng to 1.6.58 for optical navigation. Resolving the common zlib
+  dependency of CFITSIO and Protobuf once removes duplicate archive entries and a macOS linker
+  warning (#1737).
+- Upgraded the optional MuJoCo dependency from 3.11.0 to 3.17.0. macOS builds refresh the framework
+  path after upgrades so headers and linked libraries match.
+- Reduced native binding startup overhead, especially after macOS rebuilds, by grouping message,
+  core FSW, core simulation, MuJoCo, and OpenCV bindings into separate libraries. Python imports,
+  message recorders, optional build features, and per-module compilation are preserved.
+- Avoided a macOS pipe-buffer deadlock during editable-install and wheel source discovery by
+  passing Git attribute queries as bounded command-line argument batches, preserving existing
+  packaging dependency ranges and Git export rules.
+
+Wheels and release workflows
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+- Conan retries and source backups now honor ``CONAN_HOME`` for Linux wheels and source
+  distribution tests. TLS and source checksums remain verified. The release workflow can recover
+  tested artifacts without moving a tag (#1649).
+- Container builds free runner disk space before Docker setup and can rebuild an existing release
+  tag after verifying the image version and multi-architecture manifest.
+- Wheel workflows now resolve stable Rust once per run and share the exact toolchain across core
+  and opNav builds, preventing packaging failures caused by runner toolchain drift.
+- Windows optional wheels accept compatible MSVC v14 updates while checking the ABI, type layouts,
+  and architecture. When shared runtime DLLs differ, the core must provide an equal or newer
+  release runtime. The manual workflow can validate existing nightly artifacts.
+- Wheel installation checks now run on CPython 3.15. Native message bindings target the NumPy 1.24
+  C API to retain compatibility with NumPy 1.24.4 on older Python versions.
+
+Simulation framework and module development
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+State storage and numerical integration
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+- State, derivative, and diffusion values now occupy contiguous buffers allocated once after
+  registration. Resets update values in place. ``DynParamManager::getStateRegistry()`` gives C++
+  callers access to ``StateRegistry``, ``StateBuffers``, ``StateBufferKind``, and
+  ``StateBufferSegment``. Typed views access storage directly. Setters accept both contiguous
+  inputs and strided matrix blocks.
+- Fixed and adaptive Runge–Kutta methods reuse preallocated storage across a synchronized group and
+  reduce copies in Euclidean state updates. Compiler optimizations such as fused multiply-add can
+  change rounding. Compare numerical results with accuracy tolerances.
+- Adaptive Runge-Kutta tolerances can be configured with the compatibility ``relTol`` and
+  ``absTol`` properties or with ``setRelativeTolerance()`` and ``setAbsoluteTolerance()``.
+- :ref:`scenarioVariableTimeStepIntegrators` now compares RKF45 and RKF78 with Kepler's equation on
+  an eccentric orbit. The task period caps the step size. Check the tolerances for your orbit
+  before using the defaults.
+- The new :ref:`integratorArchitecture` guide explains registration, state ownership, integration
+  workspaces, shared noise, MuJoCo update policies, and Python bindings. Allocation tests cover C
+  and C++ on macOS and ELF platforms. MSVC coverage is limited to C++ operators and Eigen's runtime
+  guard.
+- Corrected rotation conversions and composition near identity, half-turns, and Euler singularities
+  in C, Python, Numba, and the corresponding Rust bindings. PRV rate maps handle zero attitude, and
+  angles wrap across multiple revolutions. See :ref:`rbkNumericalLimits` (#1610, #1611).
+- The C ``ukfLUBckSlv()`` utility now solves correctly when the first nonzero component of the
+  pivoted right-hand side has magnitude below one (#1644).
+
+Messages, bindings, and object lifetimes
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+- Added :ref:`C and C++ message timestamp checks <bskMessageTimeChecks>` for inclusive age limits,
+  timeouts, new writes, and synchronization (#1751).
+- Rust ``MsgReader`` ports now report ``is_written``, ``time_written`` in nanoseconds, and
+  ``module_id`` for the subscribed source (#1573).
+- Dynamically allocated outputs now use private ``std::unique_ptr`` storage while preserving public
+  vectors, indexing, subscriptions, and recorders. The C++ ``addOwnedMessage()`` helper in
+  ``architecture/messaging/ownedMessage.h`` creates a message and its borrowed view together and
+  rolls back a failed insertion. See :ref:`bskOutputMessageOwnership` and
+  :ref:`bskOutputMessageCreation`.
+- Native readers and their copies retain standalone Python messages until unsubscribe, replacement,
+  or destruction. This covers spacecraft and planet inputs, SPICE conversion, formation and
+  small-body navigation, storage, transmitters, downlinks, mapping, antennas, articulated facets,
+  thruster mounts, and Vizard camera configuration. See :ref:`bskModuleInputMessageLifetime` for
+  remaining ownership requirements.
+- Python assignment now redirects C++ outputs correctly, restoring shared OpNav circles
+  measurements. Redirected outputs, readers, and recorders retain gateway storage and source
+  owners, including through message vectors, iterators, and temporary MuJoCo proxies. Deleted
+  owners raise ``ReferenceError``. Native copies and moves take independent snapshots (#1226).
+- Python assignments to one- and two-dimensional C arrays now check sizes and conversions before
+  modifying the destination. They reject null struct elements, oversized sequences, and ragged
+  rows, release temporary references on failure, and zero-pad shorter rectangular inputs (#1699).
+- Fixed import-order-dependent SWIG iterator crashes and vector conversion errors affecting storage
+  messages, :ref:`simpleInstrument`, ``zeroWindModel.VectorDouble``, :ref:`linkBudget` tables,
+  :ref:`jointArrayRefProfiler` with :ref:`hingedJointArrayMotor`, and ``DoubleVector`` and
+  ``MultiArray`` inputs shared by ``svIntegrators``, gravity, and MuJoCo.
+- :ref:`bskLogging` now preserves long UTF-8 messages in Python exceptions. On Windows, fatal
+  errors from C modules propagate to Python as ``BasiliskError``.
+
+Module development and simulation setup
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+- :ref:`makeDraftModule` now handles nested paths and test imports, preserves the working
+  directory, and stages drafts before replacing existing files. Generated smoke tests verify
+  scheduled execution, output publication, and recording and write timestamps. Add numerical
+  payload checks when implementing the algorithm (#281).
+- The C and C++ module templates now include runnable examples, a standard documentation outline,
+  and explanations of configuration, reset, and update behavior. See :ref:`makingModules-3` for RST
+  guidance.
+- ``SimThreadExecution::requestStop()`` wakes idle workers once. ``killThread()`` remains an alias.
+  The pool signals every worker before joining any of them. The :ref:`bskPrinciples-13` tutorial
+  covers process assignments, reinitialization, and shutdown.
+- Added :ref:`bskPrinciples-multiSim` and a runnable example explaining constructor-generated
+  effector state names, object and Python-process lifetimes, and custom names for repeatable
+  lookups across simulation builds (#288).
+- Support-data imports no longer query GitHub. Only a repository file download triggers the
+  release-tag lookup.
+- On Python 3.15, ``SimulationBaseClass`` defers importing Matplotlib until plotting is needed.
+  Earlier Python versions still import it at startup.
+
+Spacecraft dynamics and effectors
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Spacecraft state and articulated bodies
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+- :ref:`spacecraft` now evaluates mass properties and hinged-panel kinematics more efficiently.
+  Energy and accumulated delta-v account for prescribed motion. ``nonConservativeAccelpntB_B`` and
+  ``omegaDot_BN_B`` are zero until computed, including in ``pointMassTranslationalOnly`` mode.
+- :ref:`constraintDynamicEffector` stops applying forces and torques when commanded off and rejects
+  unsupported parent types before computing loads (#1393). Its telemetry reports the load on the
+  second attachment at the accepted spacecraft time.
+- You can now attach :ref:`linearSpringMassDamper` to a prescribed motion state effector (#1596).
+- :ref:`scenarioThrusterArm`, :ref:`scenarioRoboticGrappling`, and :ref:`scenarioAerobrake`
+  demonstrate supported parent and child effector combinations.
+  :ref:`scenarioBranchingVerification` checks the branched equations against integrator order and
+  impulse–momentum relations.
+- :ref:`scenarioRotTransArrayDeployment` demonstrates prescribed solar array rotation and
+  translation. Unequal deployment rates and heavier panels show the spacecraft hub's response
+  (#1554).
+
+Wheels, motors, and fuel tanks
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+- :ref:`reactionWheelStateEffector` can include mass, center of mass, inertia, energy, and momentum
+  for balanced and simple-jitter wheels with axisymmetric inertia. Enable
+  ``includeWheelMassProperties`` and adjust hub properties to avoid double-counting. Default
+  accounting is unchanged. Initialization checks spin inertia for all wheels and mass, transverse
+  inertia, and imbalance for fully coupled wheels (#600).
+- Reaction wheels reuse derivative buffers, and empty wheel and thruster effectors can run without
+  zero-sized states. Configured ``ReactionWheelStateEffector`` and ``VSCMGStateEffector`` instances
+  raise ``BasiliskError`` if device states are missing during updates or output writes (#1706).
+  Python configuration elements accessed by indexing or ``getVSCMGAt()`` retain the owning VSCMG
+  effector.
+- :ref:`stepperMotor` measures elapsed time from the step start, including after a nonzero reset.
+  Late updates stop at the target. A zero-step command finishes the active step, cancels the
+  remaining steps, and holds the resulting angle.
+- :ref:`fuelTank` now retains Python thruster effectors and fuel-slosh particles supplied to
+  ``addThrusterSet()`` and ``pushFuelSloshParticle()``, preventing dangling connections when local
+  Python references disappear. Null connections and dynamic-thruster connections without a tank
+  model raise ``BasiliskError``. Existing valid Python calls and C++ borrowed ownership are
+  unchanged.
+
+Thruster commands, loads, and propellant use
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+- :ref:`stepperMotor`, :ref:`thrusterDynamicEffector`, :ref:`thrusterStateEffector`,
+  :ref:`thrOnTimeToForce`, and :ref:`thrMomentumDumping` wait until the command write time. The
+  stepper motor and state effector distinguish commands one nanosecond apart. The on-time converter
+  uses integer timestamp differences (#1751).
+- :ref:`thrusterStateEffector` solves the first-order response analytically. The average thrust
+  factor over each spacecraft step drives force, torque, and propellant use, including for short
+  pulses. Telemetry reports instantaneous endpoint values. Resetting a faster thruster task
+  preserves impulse already delivered. The firing counter uses the idle threshold without
+  discarding residual thrust (#1753).
+- :ref:`thrusterDynamicEffector` now applies consistent ramp and blowdown factors to loads and tank
+  depletion. Starts and cutoffs at step boundaries affect the correct interval for either task
+  priority. When thrust and specific impulse reach zero together, flow stops after the final ramp
+  segment.
+- With matching mount poses at reset, both models include initial propellant flow when converting
+  center-of-mass velocity to hub velocity for an offset tank. A written hub translation reference
+  still takes precedence (#1752).
+- Disconnecting ``cmdsInMsg`` cancels the active request on the next thruster update. A write at
+  the disconnect tick is accepted. Older commands cannot restart firing. Both models clear stale
+  external nozzle messages on spacecraft reset without disconnecting subscribers. Nozzle telemetry
+  uses the latest matched mount pose.
+- With ``updateOnly = False``, both thruster models account for
+  :ref:`momentum carried by the exhaust <thrusterExpelledMomentum>` using the corrected reaction
+  signs, mount velocity, nozzle offset, and circular exit geometry.
+
+Environment, gravity, and ephemerides
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Gravity models and field evaluation
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+- :ref:`gravityEffector` advances planet orientation by a rotation, avoiding distortion of the
+  gravity field between ephemeris writes. ``J20002Pfix`` and ``J20002Pfix_dot`` now store the
+  documented :math:`[PN]` and :math:`[\dot{PN}]` matrices. Fixed Runge–Kutta stages subtract
+  integer nanosecond timestamps to preserve accuracy at multi-year epochs (#1750).
+- Fixed :ref:`gravityEffector` to subtract the acceleration at the central body when computing
+  third-body perturbations. This corrects spacecraft trajectories for perturbing bodies with
+  odd-degree spherical harmonics or asymmetric mass distributions (#1755).
+- :ref:`polyhedralGravityModel` uses signed volume to normalize fields for non-star-shaped bodies
+  (#1681). Supply a closed, outward-oriented mesh with one-based vertex indices and two distinct
+  facets per edge (#1744). Initialization rejects nonfinite or nonpositive volume and rebuilds
+  cached dyads on retry. Uninitialized models, changed mesh dimensions, and invalid indices now
+  raise ``BasiliskError`` during evaluation.
+- Fixed :ref:`sphericalHarmonicsGravityModel` coefficient-table validation and evaluation bounds
+  (#1682), replacing crashes from excessive degrees or incomplete tables with initialization errors
+  or ``BasiliskError``. Reinitialization now rebuilds recurrence caches, supporting degree changes
+  and retries after a rejected configuration.
+- Point masses with a zero gravitational parameter now return zero acceleration and potential at
+  their own position, including when a disabled source coincides with the central body.
+
+Orbital elements and ephemerides
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+- Added :ref:`ommHandling` to convert CCSDS Orbit Mean-Elements Messages (OMM) to osculating
+  elements from CelesTrak XML, JSON, CSV, and KVN. It supports standalone and NDM-wrapped XML with
+  or without namespaces, multiline CSV fields, and the ``SGP/SGP4`` label. It checks field
+  placement, CSV row widths, and ambiguous duplicate fields (#1314, #1669, #1673). Catalog numbers
+  through ``999999999`` can include a leading plus sign and leading zeros. Records without
+  identifiers remain distinct. Missing catalog numbers and international designators stay empty,
+  and supplied ``UNKNOWN`` designators are preserved. The documentation explains unscaled
+  mean-motion derivatives and the TLE coefficient convention. See :ref:`scenarioOrbitFromOmm` for
+  spacecraft initialization with bundled data and plots of orbit, altitude, and speed.
+- :ref:`tleHandling` reads blank international designators with ``launchDate=None``. It preserves
+  3LE names and 2LE titles starting with ``1`` or ``2`` and accepts trailing blank lines (#1676).
+- Corrected the GCRS to J2000 frame bias in ``tleHandling.frame_bias()`` (#1621).
+- Improved convergence and stability in C and Python ``orbitalMotion`` routines for Kepler solves,
+  orbital conversions, and singular or degenerate inputs. Corrected related controller, ephemeris,
+  and :ref:`eclipse` calculations (#1629).
+- :ref:`keplerianOrbit` now reports consistent characteristic energy, signed flight-path angles,
+  rates, and ``oe().rmag`` after construction, ``set_a()``, or ``set_mu()``. Its anomalies follow
+  ``orbitalMotion.f2E()`` and ``E2M()`` without extra normalization (#1609).
+- Fixed the missing short-period longitude term in the C and Python mean/osculating element
+  mappings, including legacy paths, for both conversion directions. Added independent regression
+  tests and :ref:`meanOscShortPeriodCorrection` documentation (#1728).
+- ``astroFunctions.RV2OE`` recovers orbital angles at 90 and 270 degrees and clamps inverse-cosine
+  arguments against roundoff (#1695). For radial motion it computes the semimajor axis from
+  specific orbital energy and returns unit eccentricity.
+- Corrected the quadratic time terms in ``astroFunctions.ephemeridesMeeus`` and fractional
+  equation-of-center coefficients in ``computeCOE``. Uranus and Neptune now share the other
+  planets' J2000.0 mean ecliptic and equinox.
+- ``astroFunctions.rotationMatrix`` now returns a length-preserving z-axis rotation.
+- :ref:`chebyPosEphem` evaluates the nearest interval endpoint in gaps and outside coverage. Reset
+  clears obsolete velocity coefficients when fits or coefficient counts change (#1685, #1687).
+- :ref:`spiceInterface` derives GPS time from atomic time, avoids ``GPSSeconds`` overflow after GPS
+  week 3550, and warns and returns zero GPS time for starts before the GPS epoch. UTC Julian dates
+  are no longer rounded to 1e-7 day and follow SPICE's midnight convention during an inserted leap
+  second (#1612).
+- :ref:`spiceInterface` preserves fractional seconds near minute boundaries. Position and
+  orientation reconstruction support knot intervals longer than 104.25 days. Ambiguous half-turns
+  trigger exact SPICE orientation and rate queries. Invalid epochs and missing coverage during
+  fallback raise ``BasiliskError`` (#1686, #1688).
+
+Atmosphere, magnetic fields, and radiation
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+- Added ``setExtrapolateScStateToStepMidpoint()`` and ``getExtrapolateScStateToStepMidpoint()`` to
+  :ref:`atmosphereBase` (including :ref:`msisAtmosphere`, :ref:`exponentialAtmosphere`, and
+  :ref:`tabularAtmosphere`), :ref:`windBase`, :ref:`magneticFieldBase`, :ref:`eclipse`, and
+  :ref:`solarFlux`. This opt-in setting advances spacecraft and celestial body geometry to the
+  middle of the next integration interval. Run the module before the spacecraft at the same period.
+  Extrapolation starts only when two spacecraft write times establish an interval matching the
+  module period. At startup, planet geometry follows the spacecraft epoch. Stale or mismatched
+  inputs disable extrapolation for the entire group.
+- :ref:`atmosphereBase` supports oblate-planet altitude through ``setPlanetPolarRadius()`` and
+  ``getPlanetPolarRadius()``. :ref:`msisAtmosphere` also uses the ellipsoid for latitude and adds
+  ``setUseApparentSolarTime()``, ``getUseApparentSolarTime()``, ``setUseApHistory()``, and
+  ``getUseApHistory()``. The three-hour Ap history includes the NRLMSISE-00 magnetic activity term
+  that depends on universal time and longitude (#1638). Defaults remain spherical geometry, mean
+  solar time, and daily Ap.
+- :ref:`msisAtmosphere`, :ref:`windBase`, :ref:`magneticFieldBase`, and :ref:`magneticFieldWMM` use
+  ``architecture/utilities/utcTime.h`` to convert epochs as UTC independently of local daylight
+  saving time. :ref:`msisAtmosphere` rebuilds its epoch on every reset (#1697).
+- ``readAtmTable`` retains the surface row of the Venus, Uranus, Titan, and Jupiter GRAM tables and
+  rejects Boolean or nonfinite samples with ``ValueError``. :ref:`tabularAtmosphere` returns the
+  final sample at its tabulated altitude. Corrected oblate-planet altitude at the upper boundary
+  and at the poles in ``PCPF2LLA()`` (#1698).
+- Fixed :ref:`magneticFieldWMM` coefficient-file parsing to reject incomplete records and invalid
+  degree/order indices, including integers outside the supported range, before writing
+  coefficients. Load failures now stop initialization instead of silently producing an incorrect
+  magnetic field (#1691).
+- :ref:`dentonFluxModel` interpolates correctly at whole hours and across local midnight, checks
+  electron and ion data files, and supports 1 through 50 output energies (#1692, #1693, #1694).
+- The C ``debyeLength()`` utility now stays within its table from 2,000 through 30,000 km. NaN
+  altitudes produce an error diagnostic and return NaN (#1581).
+- :ref:`eclipse` and ``PlanetRadiationBase`` now return the visible fraction of the Sun during
+  annular eclipses (#1615).
+- :ref:`albedo` and :ref:`earthRadiationModel` correctly center grids with odd row or column
+  counts, including both polar caps (#1701).
+- :ref:`facetSRPDynamicEffector` now uses the same ``SOLAR_FLUX_EARTH`` as
+  :ref:`radiationPressure`, 1361 W/m\ :sup:`2` at 1 AU. This reduces the facet force by about 0.5%.
+
+Ground access and visibility
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+- :ref:`groundLocation`, :ref:`stripLocation`, and :ref:`groundMapping` use consistent inertial
+  components for planet rotation and guard azimuth and angular rates at zenith. Ground locations
+  and mapping points also account for planet translation. These changes correct ``v_BL_L``,
+  ``range_dot``, ``az_dot``, and ``el_dot`` (#1605, #1606).
+- :ref:`groundMapping` computes the local south-east-zenith frame at each point and publishes
+  ``rHat_LP_N``. :ref:`stripLocation` publishes ``v_BL_L``, accounts for local frame rotation, and
+  stops the target at the strip endpoint (#1607).
+- :ref:`spacecraftLocation` adds optional viewing-angle and specular-glare limits. Sun and viewing
+  directions originate at the configured body-fixed point. Viewing angles are available without Sun
+  input, and initialization rejects NaN glare thresholds (#864).
+- Added :ref:`groundOpticalVisibility` with Python bindings and configurable limits for station
+  darkness, Sun separation, and target illumination. It checks input ages in nanoseconds and
+  resolves small angular offsets near zenith, nadir, alignment, and opposition.
+- Added :ref:`groundTelescope` with Python bindings, continuous azimuth and elevation tracking,
+  rate and travel limits, and automatic hold and resume. The mount checks input freshness and
+  selects the nearest reachable azimuth. It rejects new limits that exclude the current position.
+  :ref:`scenarioGroundTelescope` demonstrates tracking during an optical visibility window (#1731).
+
+Sensors and flight software
+~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Guidance, maneuvers, and control
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+- Added the :ref:`arcLineHoldRef` guidance module to generate inertial position, velocity, and
+  acceleration references for an arc-to-line-to-hold maneuver.
+- Fixed :ref:`celestialTwoBodyPoint` reference angular acceleration by removing dot products that
+  mixed component frames. Added finite-difference regression tests and corrected the documented
+  derivative equations (#1618).
+- Added opt-in prograde and retrograde mean-longitude equinoctial averaging to
+  :ref:`formationBarycenter` for circular and equatorial elliptic formations. Existing Cartesian
+  and default classical-element results remain unchanged (#1656).
+- :ref:`scenarioFormationReconfig` plots all six relative orbital element errors, samples attitude
+  error after guidance, and avoids recording unwritten burn commands.
+- Fixed :ref:`waypointReference` to restart waypoint playback after repeated initialization and
+  release file streams safely during reset and destruction (#1690).
+- :ref:`constrainedAttitudeManeuver` validates planner inputs, cones, and grid refinement
+  (``2 <= N <= 20``). Both searches report incomplete paths. Replanning discards stale references.
+  Fits start at reset, preserve endpoint rates across MRP shadow changes, and reject possible extra
+  turns. The worked example explains how to check cone clearance between waypoints (#1703, #1704).
+- Use ``costFcnType = 0`` and ``useShortestPath = True`` to minimize accumulated MRP edge distance
+  on the generated graph. The default heuristic is unchanged. Search storage grows dynamically, and
+  ``expandedNodeCount`` reports search work. Minimum effort and continuous cone clearance still
+  require separate checks. :ref:`scenarioAttitudeConstrainedManeuver` compares the two heuristics
+  from an alternate start (#1726).
+- :ref:`BSpline` enforces final-acceleration constraints, checks timing and weighted fits, and
+  evaluates short final knot spans correctly (#1563). Planner refits require finite attitudes. Only
+  standalone ``BSpline.approximate()`` permits missing coordinates at zero-weight interior points
+  with explicit times. Python ``NodeList`` retains appended Python-owned nodes and rejects copies
+  of grid-backed paths. Eigen bindings accept empty column vectors and preserve empty NumPy matrix
+  shapes.
+- :ref:`thrForceMapping` computes ``outTorqAngErr`` and the ``angErrThresh`` scaling decision in
+  body components, independent of control-axis order. Reset issues a ``BSK_WARNING`` for
+  nonorthogonal ``controlAxes_B`` (#1658). A constrained fallback prevents positive off-pulsing
+  commands by minimizing controlled torque error, then force norm. The guide explains clipping,
+  off-pulsing compensation, saturation, and center-of-mass updates.
+- :ref:`thrMomentumDumping` and :ref:`inertialUKF` recognize first writes at time zero. Momentum
+  dumping can fire on the first subsequent control interval and counts each interval once (#1751).
+
+Lambert transfers
+^^^^^^^^^^^^^^^^^
+
+- Added explicit prograde/retrograde transfer selection to :ref:`lambertSolver` through
+  ``LambertProblemMsgPayload.transferDirection`` and to :ref:`lambertPlanner` through
+  ``setTransferDirection``. The zero/default value preserves prograde behavior. Polar ties account
+  for floating-point cancellation, and unknown direction integers are rejected before enum
+  conversion (#1652).
+- Corrected the Gooding multi-revolution initial guesses and minimum-time search. Both methods
+  handle coalesced roots at the minimum transfer time (#1651). The corrected Izzo zero-revolution
+  starter reduces unnecessary iterations and :ref:`lambertValidator` rejections near the parabolic
+  boundary.
+- :ref:`lambertSolver` requires finite positive flight time and gravity, finite nonzero endpoint
+  vectors, and an alignment threshold strictly between 0 and 90 degrees. Invalid numeric inputs
+  raise ``BasiliskError``. Parallel or antiparallel endpoints invalidate only the current request.
+  Validation avoids spurious ``FE_INVALID`` flags. Failed branches return zero velocities with
+  cleared validity flags.
+
+Sensors, navigation, and estimation
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+- :ref:`imuSensor` computes ``DVFramePlatform`` from ``TotalAccumDV_CN_N`` and the change in sensor
+  velocity relative to the center of mass. Attitude changes no longer rotate prior accumulated
+  delta-v into the measurement. The first update after reset returns a zero message (#1619).
+- ``sensorThermal`` uses the CODATA Stefan–Boltzmann constant for radiative heat loss (#1741).
+- :ref:`hingedRigidBodyMotorSensor` supports zero noise.
+- The :ref:`tamComm` summary now identifies the sensor-frame input and body-frame output.
+- :ref:`smallBodyNavEKF` waits for complete inputs, checks each measurement time, defers future
+  samples, and skips repeated epochs. It retains predicted covariance across missed corrections,
+  rejects intervals over :math:`2^{53}` nanoseconds, and passes through asteroid states and
+  spacecraft accumulated delta-v. Invalid dimensions raise ``BasiliskError``.
+  ``scenarioSmallBodyNav`` supplies the correct 12-element initial state.
+- :ref:`inertialUKF` accepts initial star tracker samples at payload time zero and waits for both
+  write and measurement times, including at reset. It compares and subtracts integer timestamps.
+  Direct calls to ``inertialUKFTimeUpdate()`` reject invalid times. The filter checks
+  ``maxTimeJump`` safely without a logger.
+- :ref:`camera`, :ref:`houghCircles`, :ref:`limbFinding` and :ref:`centerRadiusCNN` wait for both
+  the image write time and the capture time before decoding an image.
+- :ref:`pixelLineConverter` maps the geometric image center to the boresight for odd and even
+  dimensions (#1717).
+- :ref:`headingSuKF` uses the body-to-camera rotation for ``r_BN_C`` and no longer overruns its
+  covariance buffer.
+- Fixed ``pixelLineBiasUKF`` residual storage to hold all six measurements without overwriting
+  adjacent fields, clear all residuals on updates without a measurement, and publish the filter
+  state's time of validity in the navigation output (#1707).
+- :ref:`horizonOpNav` uses the configured target when the limb message has planet ID zero.
+  Unsupported planet identifiers now raise ``BasiliskError`` in this module,
+  ``pixelLineConverter``, ``pixelLineBiasUKF``, and ``relativeODuKF``.
+
+Communications and storage
+^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+- :ref:`linkBudget` uses the ground ray invariant for slant attenuation and integrates to 100 km on
+  a finite exponential grid. Midpoint sampling and splits at atmospheric formula boundaries improve
+  accuracy near absorption lines. A sea-level grid now uses 931 cells instead of 70,979. A
+  reproducible fine-grid comparison checks attenuation and the unchanged 0.0872 sine threshold
+  (#1632).
+- ``SimpleTransmitter`` and ``SpaceToGroundTransmitter`` publish zero baud and an empty partition
+  name when storage is unavailable. Reset, calling ``addStorageUnitToTransmitter()``, or losing or
+  changing the selected source discards partial packets. Commanding the device off pauses progress.
+  A packet resumes if the same source and partition still have data and required access is
+  available. Suspending the task counts the gap in the next interval. Any connected ground station
+  can provide access (#1705).
+
+MuJoCo and stochastic integration
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+- :ref:`MJScene` now stores joint states separately, uses quaternion update policies, and checks
+  the state layout during recompilation. ``getEvaluationTime()`` exposes signed stage times in
+  seconds. Synchronized scenes publish outputs before accepted-state callbacks. Independent scenes
+  can reuse those kinematics with ``extraEoMCall = True``.
+- :ref:`MJSite` now zeroes fields it cannot supply, including center-of-mass states and accumulated
+  delta-v.
+- :ref:`MJScene` compiles pending changes before XML export and reports write failures.
+- :ref:`NBodyGravity` samples each source once per update for all targets and follows source
+  translation and rotation between ephemeris writes.
+- Stochastic integrators use preallocated workspaces and preserve the order of each state's
+  increments for shared noise. Declare noise counts through ``StateSpec``. The registration-time
+  ``StateData.setNumNoiseSources()`` interface is deprecated. Euler–Maruyama and RKMil reduce
+  temporary data movement for Euclidean updates.
+- Spacecraft gravity and ``ExtPulsedTorque`` now handle SOSRI stages before time zero (#1684).
+- New MuJoCo examples demonstrate hinged-panel dynamics and an orbital burn in
+  :ref:`scenarioHingedRigidBodyMuJoCo`, flexible-panel attitude control in
+  :ref:`scenarioFlexiblePanelMuJoCo`, and thruster-based momentum dumping in
+  :ref:`scenarioMomentumDumpingMuJoCo` (#1564).
+- Added :ref:`cmdTorqueBodyToTorqueAtSite`, a Python module that converts a ``CmdTorqueBodyMsg``
+  into a ``TorqueAtSiteMsg`` with an optional constant body-to-site rotation.
+- :ref:`scenarioThrArmControl` now uses configuration-driven MuJoCo dynamics and flight software
+  for regulation. :ref:`scenarioThrArmTracking` demonstrates position and attitude tracking with
+  articulated thruster arms (#1608).
+
+Visualization and data handling
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Vizard sessions and recordings
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+- :ref:`vizInterface` limits two-way startup through the first acknowledged scene and each headless
+  request to 30 seconds by default. Configure ``startupTimeoutMs`` and ``headlessTimeoutMs`` before
+  initialization. A live disconnect ends the wait, while a connected viewer can still pause
+  indefinitely after startup. Vizard 2.4.1 reports incompatible scenes. See
+  :ref:`vizardLiveSceneCompatibility` before reusing a viewer.
+- DirectComm now supports deferred startup and validates replies and user-input protobufs. A failed
+  image request preserves the last frame. Headless recordings include complete frame data, and a
+  failed startup preserves existing files. Reset or failure releases sockets. Reset restarts scene
+  initialization and clears images and input without disconnecting subscribers.
+- The nine OpNav scenarios support ``saveFile`` and ``liveStream`` independently. Use
+  ``saveFile=True`` to replace the shared recording. The examples use the SPICE start epoch, launch
+  Unity in batch mode for ``-noDisplay``, and keep the interactive window for ``-directComm``.
+  Fixed duplicate camera requests and viewer cleanup on failure (#1759). ``run_all_test.py`` runs
+  the live Vizard OpNav scenarios after the parallel tests pass, with a 300-second limit for the
+  entire live phase.
+- :ref:`dataFileToViz` now assigns the correct thruster and reaction-wheel geometry and limits to
+  each spacecraft. It handles spacecraft without thrusters and validates cluster counts before
+  changing the configuration. The multi-spacecraft examples show the required inputs (#1696,
+  #1700).
+- Simulation message graphs show per-spacecraft subscriptions in :ref:`vizInterface`.
+- The :ref:`model size multipliers <vizardSizeMultipliers>` guide explains how to override saved
+  scales and double factory sizes in Planet View and Solar System View.
+
+Cameras and images
+^^^^^^^^^^^^^^^^^^
+
+- Headless sessions require a registered camera. Unwritten configurations and zero ``renderRate``
+  values now pause image requests safely. Headless mode skips unnecessary scene serialization
+  between exposures after startup (#1737). Copy image bytes before the producer replaces them.
+  Recorders retain messages only.
+- :ref:`scenarioCameraDemo` images a nearby satellite in color, monochrome, and depth in meters,
+  with adjustable noise, blur, and bloom. It records request times and settings, limits frame
+  waits, and reports incomplete captures and unusable depth without renumbering frames (#1745).
+- :ref:`scenarioMovingCamera` shows two moving, message-driven camera platforms on a spacecraft
+  with fixed prescribed attitude. The example displays camera frustums in Vizard and includes
+  offline pose and wiring tests. Use this approach to move a camera without a camera pose-input
+  port (#1309).
+
+Monte Carlo campaigns
+^^^^^^^^^^^^^^^^^^^^^
+
+- Monte Carlo campaigns reuse a process pool and recycle workers after eight simulations by
+  default. Configure ``setMaxTasksPerChild()`` and ``setRetentionQueueSize()`` to control worker
+  lifetime and queue capacity. Runs no longer pause for a second after queuing data. The controller
+  waits for the writer to finish, raises ``RuntimeError`` on writer failure, and cleans up
+  resources even during initial-condition reruns (#1663).
+
+Documentation, examples, and validation
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+- Added :ref:`accuracyComparison` to compare orbit propagation with GMAT and Orekit across LEO,
+  Sun-synchronous, Molniya, GTO, and GEO cases. It covers gravity through degree and order 70,
+  third bodies, solar radiation pressure, and drag. Orekit comparisons include a fixed and a
+  spinning box spacecraft. Scripts in ``benchmarks/accuracyComparison`` generate reference
+  ephemerides, validate case metadata and checksums, and compare atmosphere samples before
+  propagation (#1456).
+- Expanded :ref:`Learning Basilisk <learningBasilisk>` and the
+  :ref:`module catalog <Folder_Documentation>` with guidance on finding modules by message payload,
+  checking message compatibility, and locating example usage (#1743).
+- The documentation sidebar links the latest stable and beta versions and groups example scripts by
+  topic. It expands the current scenario's category automatically.
+- Release notes and known issues now have version-series pages with preserved bookmarks. Contribute
+  known issues as individual RST files in ``docs/source/Support/bskKnownIssuesSnippets``. Update
+  pending entries in place and add new entries for changes to published issues. Include issues
+  affecting tagged versions and limitations shipping in the next release. Issues introduced and
+  resolved entirely in one beta cycle need only the applicable release notes. Sphinx compiles both
+  collections and rejects full builds that omit nonempty collections.
+- Updated :ref:`bskSdkReleaseGuide` with beta and release workflows, the single-command
+  ``--refresh-example`` version update, and nightly source verification.
+- Fixed documentation build failures when C/C++ source folders share a name, such as ``_UnitTest``,
+  by keeping their Doxygen projects separate (#1737).
+- Corrected two left-handed gimbal frames that prevented the ``vscmg`` benchmark in
+  ``benchmarks/dynamics/benchmark_state_effectors.py`` from initializing (#1587).
+- Python tests reuse a writable checkout-local Matplotlib cache and respect ``MPLCONFIGDIR``.
+- :ref:`usageMetrics` now shows a daily total and trend plot of recorded requests for known
+  Basilisk ``.whl`` files. The page excludes identified mirrors and explains coverage dates and
+  counting limits.

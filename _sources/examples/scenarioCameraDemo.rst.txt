@@ -1,0 +1,15 @@
+.. _scenarioCameraDemo:
+
+scenarioCameraDemo
+==================
+
+.. toctree::
+   :maxdepth: 1
+   :caption: Files:
+
+.. bsk-module-guide-end::
+
+.. automodule:: scenarioCameraDemo
+   :members:
+   :show-inheritance:
+

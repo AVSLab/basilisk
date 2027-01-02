@@ -1,0 +1,1030 @@
+.. Copyright (c) 2026, Autonomous Vehicle Systems Lab, University of Colorado at Boulder
+
+Version 2.13 Known Issues
+=========================
+
+.. raw:: html
+
+   <span id="version-release"></span>
+
+.. _bsk-known-issues-2-13-0:
+
+Version 2.13.0 (December 21, 2026)
+----------------------------------
+
+Compatibility and migration
+~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Build and API changes
+^^^^^^^^^^^^^^^^^^^^^
+
+- Builds with Vizard or optical navigation used Protobuf C++ 3.21.12, which is no longer supported
+  upstream. They now use Protobuf 6.33.5, with OpenCV 4.14.0 for optical navigation. Source builds
+  require Conan 2.4.0 or newer, and the generated visualization bindings require Python Protobuf
+  6.33.5 or newer. The Vizard message schema is unchanged. CMake now refreshes the Protobuf
+  compiler path when dependencies change, preventing existing build directories from retaining an
+  incompatible compiler.
+- Some Apple Silicon Rust toolchains, including 1.99.1, report ``rust-objcopy`` debug-stripping
+  failures because ``libLLVM.dylib`` is missing from the tool's library search path (#1654).
+  Compilation and tests can still succeed despite these warnings. Rust-enabled macOS CI and wheel
+  jobs now install the selected toolchain's matching ``llvm-tools-preview`` component and verify
+  direct tool execution and debug stripping before building. Local source builds need the same
+  component. See :ref:`installMacOS` for installation and verification commands.
+- The deprecated ``Basilisk.simulation.spacecraftSystem`` module and its supporting effector APIs
+  have been removed. Use :ref:`spacecraft` with :ref:`constraintDynamicEffector` as shown in
+  :ref:`scenarioConstrainedDynamics`. See the :ref:`2.13.0 release notes <bsk-release-2-13-0>` for
+  API changes. Prescribed-motion branches no longer warn about a missing, unused hub-attitude
+  state.
+- Two-axis spinning-body default names could collide with single-axis state and property names once
+  instance counters reached multiple digits. The two-axis names now separate the axis and instance
+  numbers with ``_``. Access these records through each effector's public name fields.
+- Dynamics managers embedded in objects and state handles created in callbacks are borrowed. Keep
+  the owning dynamics object or MuJoCo scene alive while using them. After replacing an integrator,
+  reacquire the ``integrator`` property. Python rejects reinstalling an expired integrator after
+  replacement or destruction of its owner.
+- The C and C++ module template fields ``dummy`` and ``dumVector`` are now named ``updateCounter``
+  and ``sampleConfigVector`` (#281). Update Python assignments and logger field names accordingly.
+  The C++ accessors are now ``setUpdateCounter()``, ``getUpdateCounter()``,
+  ``setSampleConfigVector()``, and ``getSampleConfigVector()``. The old names are no longer
+  available. ``Reset()`` still clears the counter and preserves the sample configuration vector,
+  which is used for logging examples.
+- SPICE scratch buffers could leak when spacecraft-name validation or allocation raised an
+  exception (#282). Fixed-size arrays and an automatically managed time-output buffer now guarantee
+  cleanup. The internal ``SpiceInterface.spiceBuffer`` and ``charBufferSize`` fields are now
+  private. Custom code must remove direct access to them. Standard simulation configuration is
+  unchanged. Time-output formats that leave insufficient buffer capacity now raise
+  ``BasiliskError`` before calling SPICE.
+
+Numerical conventions and configuration
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+- C and Python orbital utilities could fail to converge or lose accuracy on singular or degenerate
+  orbits, including during mean/osculating conversion (#1629). The fixes also cover
+  :ref:`keplerianOrbit` characteristic energy and related controller, ephemeris, and eclipse
+  calculations. Supply inclinations from 0 to 180 degrees in radians. Invalid calculations can now
+  fail explicitly. Existing methods and NumPy scalar outputs remain available. See
+  :ref:`orbitalMotionMigration` for checked APIs and limitations.
+- In Basilisk 2.12.2, ``astroFunctions.JulianDate`` rounds calendar dates up to noon, and
+  ``GregorianDate`` can return day zero or month 13 near month ends (#1702). Both ``GregorianDate``
+  and ``exactGregorianDate`` also count 1900 and 2100 as leap years. All three helpers now use
+  Gregorian leap-year rules and count fractional calendar days from midnight. Callers that intended
+  noon should pass ``day + 0.5`` to ``JulianDate``.
+- The spherical harmonics gravity model replaced the coefficient file's reference radius with the
+  gravity body's ``radEquator`` during initialization, scaling degree :math:`n` by
+  :math:`(R_{body}/R_{file})^n` (#1631). Override the radius on ``spherHarm`` if needed.
+  Initialization requires a finite, positive body ``mu`` so that gravity and gravity-gradient
+  torque use consistent parameters. To use the file value, set
+  ``planet.mu = planet.spherHarm.muBody`` after loading and before initialization.
+- In releases 2.6.0 through 2.12.2, :ref:`polyhedralGravityModel` returned positive gravitational
+  potential, opposite to the specific potential-energy convention of the other gravity models
+  (#1689). Spacecraft orbital-energy reporting also passed inertial positions directly to the
+  body-fixed polyhedral potential calculation. Consequently, ``totOrbEnergy`` had the wrong
+  potential sign and, for a rotated or rotating body, evaluated the potential at the wrong
+  location. The fix returns negative specific potential energy and transforms relative positions
+  into each body's frame at the energy evaluation epoch. Planet translation and orientation use the
+  output time rather than the last integrator-stage time. On affected releases, compute the
+  specific potential independently as the negative of ``poly.computePotentialEnergy()`` evaluated
+  at the correct body-fixed position. Remove that extra negation after upgrading. This sign
+  correction does not change the acceleration. For a uniformly rotating non-axisymmetric body,
+  check the Jacobi integral rather than expecting orbital energy alone to be conserved.
+- In Basilisk 1.7.2 through 2.12.2, :ref:`spacecraftReconfig` interpreted the normalized
+  semimajor-axis target as meters. Zero targets were unaffected. On those releases, backport the
+  conversion and the one-orbit mean-anomaly drift correction for nonzero targets. After upgrading,
+  divide any target previously supplied in meters by the chief's semimajor axis in meters.
+- :ref:`lambertSolver` previously assumed prograde motion about the input frame's positive z-axis,
+  so retrograde problems could return the opposite transfer with a valid flag (#1652).
+  ``LambertProblemMsgPayload.transferDirection`` now selects ``PROGRADE`` (the zero/default value)
+  or ``RETROGRADE`` for both algorithms. :ref:`lambertPlanner` forwards the selection made with
+  ``setTransferDirection``. Existing callers retain prograde behavior. Retrograde callers must
+  select their intended direction explicitly. Polar geometry uses a deterministic short/long
+  transfer convention that accounts for floating-point cancellation. Unknown direction values are
+  validated as integers before enum conversion, so rejection does not depend on undefined enum
+  behavior.
+- In Basilisk 2.10.0 through 2.12.2, :ref:`linkBudget` could classify unwritten antenna messages as
+  a space-to-space link during reset, disable atmospheric attenuation, and apply an erroneous
+  ground-antenna pointing loss (#1671). Separately, :ref:`simpleAntenna` did not forward the ground
+  surface normal needed for atmospheric slant paths, so attenuation did not vary with elevation.
+  Publishing antenna outputs during reset alone could also cache sea-level conditions before an
+  elevated ground station published its position. The modules now forward the surface normal and
+  initialize the link on the first update with written antenna inputs and, when atmosphere is
+  enabled, a nonzero ground position. Schedule ground and spacecraft producers before antennas, and
+  antennas before the link budget. For older versions, explicitly populate the normal and
+  initialize the link only after all upstream producers have published their states. See
+  :ref:`linkbudget-initialization` for compatibility changes to output publication during reset and
+  the timing of initialization errors.
+
+Build, installation, and CI
+~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Source builds and imports
+^^^^^^^^^^^^^^^^^^^^^^^^^
+
+- In Basilisk 2.12.1, direct ``conanfile.py`` and CMake builds could accept Python versions outside
+  the range declared in package metadata, even though package installation rejected them. Both
+  build paths now enforce ``project.requires-python`` from ``pyproject.toml``. For affected
+  releases, create a virtual environment with a supported Python version before building and
+  installing Basilisk.
+- Incremental native builds could retain an old version in ``Basilisk.getBuildInfo()`` after
+  ``docs/source/bskVersion.txt`` changed. CMake now tracks that file and reads the current source
+  version instead of Conan's cached version. Running ``ninja -j 12`` in an existing build directory
+  applies the fix and refreshes the metadata without a clean build.
+- Compilation database export requires Ninja or a Makefile generator (#1598). Xcode and Visual
+  Studio do not support export. Clangd does not automatically discover the generated database in
+  the default ``dist3`` build directory. Configure clangd to use the directory containing
+  ``compile_commands.json``. See :ref:`clangdSetup` for generator selection and the default and
+  custom build-directory settings. Disabling export now removes an existing database from the
+  selected build directory so clangd cannot keep reading stale compilation commands.
+- Visual Studio 2026 solution-wide clean could fail because the C-message target used an absolute
+  path as its solution folder. It now uses a valid relative folder name.
+- Ninja Multi-Config builds could fail on C message interface dependencies. CMake now preserves
+  these configured sources across native clean operations and avoids dependencies on other build
+  configurations.
+- macOS builds could retain the previous MuJoCo framework after a dependency upgrade, mixing new
+  headers with the old library and failing to load the resulting binaries. Framework discovery now
+  refreshes during configuration, so an existing build directory follows the selected MuJoCo
+  package.
+- Editable installs and wheel builds could hang during Git source discovery on macOS. Packaging now
+  avoids the pipe deadlock without requiring dependency downgrades.
+- On macOS, validating many native extensions could delay the first Basilisk import after a build.
+  Message, core FSW, core simulation, MuJoCo, and OpenCV bindings now use fewer libraries to reduce
+  this overhead. Python imports and recorder APIs are unchanged. Rebuilt libraries still require
+  validation, so first imports can remain slower than subsequent runs.
+- In Basilisk 2.12.1, importing the support-data loader checks GitHub for a release tag even when
+  local or cached files are available, adding network-dependent startup delays. The lookup is now
+  deferred until a repository-hosted file needs downloading. Local files, valid cached files, and
+  explicit external download URLs avoid the lookup. Release-tag selection and the fallback to
+  ``develop`` are preserved when a download is required.
+
+Packaging and release workflows
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+- Linux wheel builds could fail on upstream source-download errors despite an available backup
+  because the Conan configuration helper ignored ``CONAN_HOME`` and wrote settings to an unused
+  cache (#1649). The helper now configures the selected cache, retaining TLS and source-checksum
+  verification. Source-distribution release validation also runs this helper before installation,
+  so an upstream download failure can use the same backup server as wheel builds.
+- Optional wheel packaging could fail when independent runners supplied different Rust and Cargo
+  versions. Nightly, release, and optional-wheel test workflows now resolve stable Rust once per
+  run and use that exact toolchain for all core and opNav wheel builds, including builds inside
+  Linux containers.
+- Windows optional-wheel packaging in Basilisk 2.11.x and 2.12.x can reject core and opNav wheels
+  built with different compatible MSVC versions during GitHub runner-image updates. The packager
+  now distinguishes MSVC compiler provenance from ABI compatibility while retaining checks for
+  architecture, runtime settings, type layouts, and shared runtime DLLs. A differing shared runtime
+  is accepted when the core provides an equal or newer release DLL of the same architecture.
+  Previously, rebuilding both inputs with a matching toolchain was the workaround. Rerunning
+  packaging with the same mismatched inputs did not help.
+- Container builds could exhaust runner disk space. The release workflow now frees space before
+  Docker setup and can rebuild an existing tag without moving it.
+
+Simulation framework and module development
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Ownership and simulation lifetime
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+- Passing the active integrator back to ``setIntegrator()`` could delete it and leave the dynamics
+  object with a dangling pointer (#282). The operation is now a no-op, and persistent integrator
+  ownership uses ``std::unique_ptr``. Python ``integrator`` attribute assignment now transfers
+  ownership through the same setter. Explicitly disowning a newly constructed Python integrator
+  before installation remains supported. Custom C++ dynamics classes should replace direct
+  raw-pointer assignments to the owning member with
+  ``setIntegrator(std::make_unique<IntegratorType>(this))`` or transfer an existing ``unique_ptr``
+  with ``std::move``. See :ref:`creatingDynObject`.
+- Synchronized dynamics could retain a dangling pointer after a secondary was destroyed, or leave a
+  surviving secondary marked as synchronized after its primary was destroyed (#282). Python
+  connections now retain their supplied secondary objects, and native destruction removes
+  synchronization links in either order. Repeated connections are harmless. Invalid self, nested,
+  or competing-primary connections now raise ``BasiliskError``. Python calls through borrowed
+  primary proxies are rejected before changing connections. Use the owning primary object so
+  retention survives temporary aliases. See :ref:`bskSynchronizedDynamicsLifetime`.
+- Resetting simulation threads could clear process assignments while a worker was still using them,
+  and shutdown requests used an unsynchronized flag (#282). Worker ownership now guarantees stop
+  and join before releasing thread state or changing assignments. ``requestStop()`` and the
+  compatible ``killThread()`` now wake idle workers on the first stop request. Repeated calls are
+  harmless. Pool shutdown signals all workers before joining. See :ref:`bskThreadOwnership` for
+  configuration and C++ migration details.
+- Dynamically allocated output messages now use private ``std::unique_ptr`` storage, preserving the
+  public message-vector interfaces (#282). This fixes missing cleanup in the two-axis spinning-body
+  effector, joint controllers, thruster on-time converter, and the nested wheel/thruster outputs of
+  ``DataFileToViz``. Partially constructed output collections are also cleaned up when allocation
+  fails. The shared ``addOwnedMessage()`` helper rolls back each owner/view insertion if either
+  append fails. Earlier module configuration changes are not rolled back. See
+  :ref:`bskOutputMessageOwnership` for the ownership and reconfiguration contract.
+- Spacecraft-input configuration methods in the atmosphere, magnetic-field, wind, eclipse,
+  location, charging, MSM, and formation-barycenter models could retain pointers to standalone
+  Python messages after those messages were collected (#282). These methods, along with
+  ``Eclipse.addPlanetToModel()`` and ``EphemerisConverter.addSpiceInputMsg()``, now retain each
+  source through its native reader and release it on unsubscribe, replacement, or reader
+  destruction. The same protection now covers power and data storage, transmitters, downlink
+  handling, mapping instruments, simple-antenna and albedo planet inputs, articulated facets,
+  thruster attached-body inputs, small-body navigation thruster inputs, and Vizard camera
+  configuration messages. Pending and copied readers retain their sources until the last connected
+  copy is released. Module-owned outputs still require their producing module to remain alive. See
+  :ref:`bskModuleInputMessageLifetime`.
+- C++ output redirection could break shared OpNav measurements or lose the owner of a message
+  accessed through a vector after subsequent module imports (#1226). The fix shipped in 2.12.2.
+  Configure redirection before connecting readers or recorders. Keep modules alive and leave
+  output-vector entries intact. Redirect through the original module output or a selection from a
+  Python list. Raw pointer-vector copies and slices raise ``ReferenceError``. Use standalone
+  gateways for feedback. Native ownership cycles remain unsupported and are not detected
+  automatically.
+
+Python bindings and error reporting
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+- Fixed Python iterator crashes and numeric-vector access errors that depended on module import
+  order, including storage-message reads and :ref:`linkBudget` lookup tables. Importing
+  :ref:`hingedJointArrayMotor` could also cause a ``TypeError`` when indexing joint states from
+  :ref:`jointArrayRefProfiler`. Both modules now use the same vector type as the messaging
+  bindings.
+- Importing ``svIntegrators`` could make shared ``DoubleVector`` and ``MultiArray`` inputs fail
+  SWIG conversion depending on import and first-use order, including when gravity and MuJoCo tests
+  ran together. The integrator bindings now use matching vector type declarations, preserving both
+  shared vector objects and Python lists as inputs.
+- In Basilisk 2.12.2 and earlier, failed Python numeric conversions or sequence operations during
+  one-dimensional C-array assignment could overwrite the destination, mask the original exception,
+  or leak references. Sequences that grew while being read could also exceed the checked array
+  bound, including in arrays of wrapped structs. The converters now stop on errors before
+  assignment, release acquired references, bound iteration by the validated length, and reject null
+  pointer elements. On affected releases, use ordinary lists or tuples within the declared
+  capacity, validate numeric elements before assignment, and supply valid wrapped objects for
+  struct arrays.
+- In Basilisk 2.12.2 and earlier, assigning malformed or oversized nested sequences to
+  two-dimensional C arrays from Python could crash or corrupt memory. Smaller inputs could copy
+  uninitialized values, and failed element conversions could still overwrite the destination
+  (#1699). The shared SWIG conversion now validates both dimensions and row consistency, propagates
+  errors before assignment, and zero-pads smaller rectangular inputs. On affected releases, supply
+  fully populated rectangular arrays matching the declared dimensions, with every element
+  convertible to the destination type.
+- Windows builds could abort Python when a directly wrapped C function raised ``BasiliskError``,
+  including invalid planet identifiers passed to ``pixelLineBiasUKFMeasModel``. The MSVC exception
+  settings now allow these errors to propagate through C calls to the Python exception handler.
+- In Basilisk 2.12.2 and earlier affected releases, :ref:`bskLogging` could truncate messages
+  longer than 254 bytes. Cutting a UTF-8 character in a fatal error could raise
+  ``UnicodeDecodeError`` in Python and hide the original ``BasiliskError``. Keep formatted messages
+  within 254 bytes on affected releases. The logger now allocates space for the full message.
+
+Module templates and interfaces
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+- The C and C++ template documentation now explains the implemented calculation, optional inputs,
+  reset behavior, and runnable usage (#281). General RST authoring examples previously embedded in
+  :ref:`cModuleTemplate` are now in :ref:`makingModules-3`.
+- :ref:`makeDraftModule` could generate invalid test imports for nested paths or paths without a
+  trailing separator, change the caller's working directory, and delete an existing module before
+  rejecting an invalid specification (#281). Generation now normalizes paths, preserves the working
+  directory, validates inputs, and stages complete drafts before replacement. Failures raise Python
+  exceptions.
+- Draft module tests generated by :ref:`makeDraftModule` previously reported success without
+  checking execution or outputs (#281). Newly generated tests check scheduled call counts, output
+  written status, and recording and write timestamps. Existing module tests must be updated
+  manually. Regenerating a draft replaces its folder.
+- Rust input ``MsgReader`` ports exposed ``is_linked`` but not whether the subscribed source had
+  been written, when it was written, or which module wrote it (#1573). Readers now provide
+  ``is_written``, ``time_written`` in nanoseconds, and ``module_id``, following the subscribed
+  source header. A linked message that has never been published reports unwritten, time zero, and
+  an error for the module ID. Output writers do not expose these queries.
+
+Numerical utilities
+^^^^^^^^^^^^^^^^^^^
+
+- The :ref:`linearAlgebra` utilities had correctness and memory-safety defects in rectangular
+  matrix operations, overlapping-buffer use, comparisons, zero and empty inputs, matrix inverses,
+  and root and spectral calculations (#1646). These are corrected while retaining the pure-C
+  implementation and public API. Matrices near numerical singularity may now be rejected by inverse
+  routines. See the API documentation for the numerical checks, supported dimensions, overlap
+  rules, and remaining numerical limits.
+- The C ``ukfLUBckSlv()`` routine cast the first nonzero entry of the pivoted right-hand side to
+  ``int``. Magnitudes below one could be mistaken for zero and yield a wrong solution (#1644). The
+  test now preserves fractional values. No module calls this function directly, and ``ukfMatInv()``
+  solves for unit vectors and was unaffected.
+- Rigid-body kinematics conversions and composition could lose identity, small rotations,
+  half-turns, or the represented attitude at Euler singularities (#1610, #1611). The fixes preserve
+  the rotation, use analytic PRV rate limits at zero, and wrap multiple revolutions. Compare
+  rotations when Euler triples differ. Python and Numba retain sequence inputs and noncontiguous
+  PRV arrays. Check :ref:`numbaModules_rbkn` for the Numba wrapper interface and
+  :ref:`rbkNumericalLimits` for remaining singularities and floating-point limits.
+- In Basilisk 2.12.2, ``astroFunctions.rotationMatrix`` overwrites an off-diagonal element and
+  leaves a diagonal element at one. This can distort rotated vectors and produces a nonidentity
+  matrix at zero angle. The helper now fills the correct diagonal element. The existing
+  ``TisserandPlot`` caller uses only the unaffected first column, so its curves are unchanged.
+- ``BSpline.approximate()`` could ignore the second and third components of the final-acceleration
+  constraint by reading uninitialized entries (#1563). All three components now use the correct
+  row.
+- In 2.12.2, invalid :ref:`BSpline` inputs or a very short final knot span can yield an incorrect
+  fit, and an empty Python sequence passed to an Eigen vector setter can terminate Python. On that
+  release, use finite waypoint coordinates, strictly increasing times starting at zero, and enough
+  independent weighted waypoints to determine the fit. Avoid very short final knot spans and empty
+  Eigen inputs. The fitters now check their inputs, the evaluator respects the final knot span, and
+  the Python bindings handle empty vectors.
+
+Spacecraft dynamics and effectors
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+State, telemetry, and connections
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+- These timing and telemetry issues were present in Basilisk 2.12.2 (#1684). Some also affected
+  earlier releases.
+
+  - Spacecraft state and energy could describe different times. Write initial ephemerides and
+    motion references before initialization. Subscribe directly to the original ephemeris to
+    preserve its timestamp. Leave ``attRefInMsg`` disconnected on translation-only spacecraft.
+  - Spacecraft sharing a gravity body or using a central body away from the inertial origin could
+    report incorrect gravity-gradient torques. Give each spacecraft its own ``GravBodyData`` and
+    express ephemerides relative to the central body.
+  - Spacecraft reset could convert the initial center-of-mass state to the hub state before
+    applying the hub attitude reference or a prescribed-motion command. Prescribed-motion telemetry
+    could also lag its commands. Publish a fresh command before each effector update. Constraints
+    could report spurious loads on articulated bodies. For constraint telemetry, schedule the
+    effector once per dynamics tick after both spacecraft.
+  - SOSRI stages before zero could give incorrect gravity or stop a run using ``ExtPulsedTorque``.
+    For additive-noise models, SOSRA avoids the negative stage.
+  - Thruster messages could report trial-stage loads. To reconstruct nozzle loads, use the accepted
+    thrust factor from the state named by ``nameOfKappaState`` and the mount geometry. External
+    mounts could also apply the wrong initial load or combine poses from different times. For a
+    fixed mount, configure the equivalent nozzle location and direction directly in the hub frame.
+  - For time-dependent MuJoCo callbacks using SOSRI, start late enough to keep stage times
+    nonnegative. At nonnegative stages, publish moving or rotating sources' ephemerides on the
+    scene dynamics task before :ref:`NBodyGravity` runs. Read synchronized telemetry on a scheduled
+    task after the scene and spacecraft updates.
+- :ref:`spacecraft` did not initialize ``nonConservativeAccelpntB_B`` and ``omegaDot_BN_B`` of
+  ``scStateOutMsg``. They held uninitialized values in the message written before the first
+  integration step and, with ``pointMassTranslationalOnly``, during the whole simulation. They are
+  now zero until computed.
+- :ref:`constraintDynamicEffector` could continue applying loads while commanded off, even though
+  its logged force was zero (#1393). Device status now gates the force and torque as well as the
+  telemetry.
+- In Basilisk 2.12.2, a scheduled ``ReactionWheelStateEffector`` or ``VSCMGStateEffector`` can
+  terminate the simulation process if its spacecraft has not registered its device states (#1706).
+  Attach the effector to the spacecraft and add the spacecraft to a simulation task before
+  initialization. A configured effector now raises ``BasiliskError`` if its states are missing on
+  update.
+- Empty reaction-wheel and thruster effectors can run without registering zero-sized state records.
+  Set device counts before registering states. The counts cannot change after successful
+  registration.
+- Fuel tanks could keep dangling pointers to thruster effectors and fuel-slosh particles created in
+  a local Python scope (#282). ``addThrusterSet()`` and ``pushFuelSloshParticle()`` now retain
+  their supplied Python objects until the tank is destroyed. Null connections, and dynamic-thruster
+  connections made before ``setTankModel()``, now raise ``BasiliskError``. C++ callers must still
+  keep borrowed effectors alive. See :ref:`fuelTank`.
+
+Actuator timing
+^^^^^^^^^^^^^^^
+
+- In Basilisk 2.12.2, :ref:`stepperMotor` and :ref:`thrusterStateEffector` could ignore distinct
+  commands because floating-point timestamps lost nanosecond precision. :ref:`thrOnTimeToForce`
+  could also miscalculate short pulses at large simulation times. The modules now compare integer
+  write times and subtract integer update times before converting elapsed time to seconds (#1751).
+  On affected releases, space commands and updates far enough apart to remain distinguishable in
+  seconds.
+- In Basilisk 2.12.2, :ref:`stepperMotor`, :ref:`thrusterDynamicEffector`,
+  :ref:`thrusterStateEffector`, :ref:`thrOnTimeToForce` and :ref:`thrMomentumDumping` could act on
+  future commands early. Scheduled updates now wait for the command write time (#1751). On affected
+  releases, publish each command at its intended execution time.
+- In Basilisk 2.12.2, :ref:`stepperMotor` could overshoot after a nonzero reset or missed step
+  boundary. A zero-step command could freeze it mid-step with a nonzero rate (#1751). Start at
+  zero, choose an update period that divides the step duration evenly, and issue zero-step commands
+  only between steps on that release. The motor now measures time from reset or the step start and
+  completes the active step before stopping.
+- In Basilisk 2.12.2, :ref:`thrusterDynamicEffector`, :ref:`thrOnTimeToForce` and
+  :ref:`vizInterface` could ignore a first write at ``UINT64_MAX`` nanoseconds. They now track the
+  first read explicitly (#1751). On affected releases, avoid using that timestamp for the first
+  write.
+
+Thruster loads and flow
+^^^^^^^^^^^^^^^^^^^^^^^
+
+- In 2.12.2, :ref:`thrusterStateEffector` could omit the initial flow of an already firing nozzle
+  when the spacecraft converted center-of-mass velocity to hub velocity. With an offset tank, the
+  reported center-of-mass velocity could then change without elapsed time. The fix includes initial
+  flow even when an external mount first publishes its pose during reset (#1752). On affected
+  releases, start with zero thrust factors and command the burn after initialization if the startup
+  transient is acceptable.
+- In releases 2.1.4 through 2.12.2, :ref:`thrusterStateEffector` held force and torque constant
+  between spacecraft updates. This could suppress the first step's impulse during startup or
+  overestimate it during shutdown. In 2.4.0 through 2.12.2, propellant flow also used a previous
+  integration stage's thrust factor. Commands could affect the preceding interval if the thruster
+  ran before the spacecraft, and a stage at a pulse boundary could extend the firing. The fix
+  accounts for each observed command at its write time and uses the analytical average thrust
+  factor for force, torque and flow over the spacecraft step (#1753). On affected releases, run the
+  spacecraft before the thruster set, reduce the dynamics task period relative to the thruster time
+  constant and check convergence of impulse and propellant use.
+- In 2.12.2, :ref:`thrusterDynamicEffector` could use the preceding stage's thrust factor for tank
+  depletion. A new command could also change the preceding interval, and a cutoff at a step
+  boundary could contribute thrust to the next step. When thrust and specific impulse ramped down
+  to zero together, roundoff could leave full flow at shutdown. The fix evaluates thrust and flow
+  at the same stage, assigns step-aligned firings to the correct interval and clears flow when the
+  ramp finishes (#1753). On affected releases, run the spacecraft before the thruster set, shorten
+  the dynamics step and check impulse and fuel use against the commanded duration.
+- In releases 2.1.5 through 2.12.2, :ref:`thrusterDynamicEffector` could apply an external nozzle's
+  load at the hub before receiving its first mount pose. It could also combine parent and mount
+  poses from different times, producing an incorrect moment arm. Nozzle telemetry could still
+  report loads from the previous mount pose. The fix waits for a matching pair, samples both poses
+  at spacecraft step boundaries and recomputes nozzle loads at publication (#1753). On affected
+  releases, run the spacecraft, mount publisher and thruster set in that order at the same rate.
+  Supply the initial pose before firing. For moving mounts, reconstruct instantaneous loads from
+  the matched pose and thrust factor.
+- With ``updateOnly = False``, :ref:`thrusterDynamicEffector` (0.1.1 through 2.12.2) and
+  :ref:`thrusterStateEffector` (2.1.4 through 2.12.2) applied the wrong sign to the force and
+  torque from expelled momentum. The torque also used the thrust direction in place of the nozzle
+  position and could vary with the choice of body axes. The fix uses the nozzle exit position and
+  circular disk moments with a positive outward flow convention. For external mounts, treating the
+  whole lever arm as rotating with the nozzle could also produce spurious loads. The fix uses the
+  mount origin's velocity and the arm from that origin to the exit. On affected releases, leave the
+  nozzle and tank in update-only mode if neglecting these effects is acceptable.
+- In releases 2.1.4 through 2.12.2, :ref:`thrusterStateEffector` could undercount separate firings
+  because the thrust factor remained slightly positive after shutdown. The C++ firing counter now
+  uses the same idle threshold as the minimum on-time check (#1753). On affected releases, count
+  starts from the command history and recorded thrust factors.
+
+Environment, gravity, and ephemerides
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Gravity and potential energy
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+- The gravity effector advanced the planet orientation of a SPICE-driven planet with a first-order
+  update of the matrix elements, which is not orthonormal and distorted even a point-mass field by
+  a relative error of order :math:`(\omega\,\Delta t)^2`. The orientation is now advanced as a
+  rotation about the planet angular velocity.
+- In Basilisk 2.12.2 and earlier releases, rounding the spacecraft stage time at multi-year epochs
+  could cause gravity to extrapolate a moving or rotating planet even when its ephemeris was
+  written at that stage (#1750). Fixed Runge–Kutta stages now subtract the integer ephemeris
+  timestamp from the stage tick before converting to seconds. On affected releases, start the
+  simulation clock near zero and set the mission epoch separately.
+- In releases 0.1.0 through 2.12.2, :ref:`gravityEffector` assumed that reversing the displacement
+  from a perturbing body reverses its gravitational field (#1755). With a central body selected,
+  this can introduce a spurious relative acceleration if the perturbing body has odd-degree
+  spherical harmonics or an asymmetric polyhedral shape. The fix subtracts the perturbing body's
+  field evaluated at the central body. On affected releases, use a point-mass model for the
+  perturbing body if the required accuracy permits it.
+- In releases 2.2.1 through 2.12.2, :ref:`sphericalHarmonicsGravityModel` accepted a ``maxDeg``
+  larger than its manually configured ``cBar`` or ``sBar`` tables, as well as rows with missing
+  orders (#1682). Field evaluation could read outside coefficient storage and crash. Changing the
+  degree after initialization could also exceed the recurrence storage, and repeated initialization
+  appended caches instead of rebuilding them, potentially producing incorrect acceleration.
+  Initialization now requires at least ``maxDeg + 1`` rows in each table and at least ``l + 1``
+  entries in each retained row ``l``. It rebuilds all recurrence caches and invalidates failed
+  attempts. Field evaluation raises ``BasiliskError`` for missing initialization, insufficient
+  initialized degree, or incomplete coefficient storage. On affected versions, use the file loader
+  with a supported degree or validate manual table dimensions, and create a fresh model when
+  changing the degree. With the fix, correct rejected inputs and initialize successfully before
+  evaluating the field again.
+- In releases 2.1.4 through 2.12.2, polyhedral gravity summed the absolute values of face
+  tetrahedral volumes (#1681). For a closed, outward-oriented body that is not star-shaped about
+  its center of mass, this overestimates the volume and scales both acceleration and potential by
+  the ratio of the true volume to the overestimated volume. For example, the fourteen-cube C-shaped
+  body in the issue produces 14/18 of the correct field. The corrected
+  :ref:`polyhedralGravityModel` sums signed contributions and rejects nonfinite or nonpositive
+  totals. Initialization also clears cached facet and edge dyads on each attempt, allowing
+  corrected meshes to be retried without retaining invalid or outdated gravity data. Consistently
+  inward-oriented meshes must have their facet winding reversed before initialization. On affected
+  versions, use a mesh that is star-shaped about its center of mass or upgrade to a version
+  containing this fix. The shipped ``eros007790.tab`` mesh is unaffected by the volume correction.
+- In Basilisk 2.12.2 and earlier affected versions, :ref:`polyhedralGravityModel` could read
+  outside the vertex table or overrun edge storage on an open mesh (#1744). Validate shape files
+  before loading them. Use one-based indices within the vertex table and a closed triangular
+  surface with two distinct facets per edge. Initialization now checks both conditions.
+- In Basilisk 2.12.2 and earlier affected releases, evaluating a loaded
+  :ref:`polyhedralGravityModel` before initialization could crash the simulation. Acceleration and
+  potential evaluations now raise ``BasiliskError`` until initialization succeeds. On affected
+  releases, call ``initializeParameters()`` after loading or changing the mesh and check for
+  success before evaluating the model. For a standalone factory body, call
+  ``body.initBody(moduleID)``.
+
+Orbital elements, TLEs, and time
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+- :ref:`keplerianOrbit` returned incorrect eccentric and mean anomalies, lost the sign of the
+  flight-path angle, and returned zero rates after construction or stale rates after ``set_a()``
+  (#1609). These outputs are now consistent with the current elliptic orbit. ``set_mu()`` now
+  refreshes the derived state immediately, and ``oe().rmag`` reports the current radius instead of
+  zero. Anomalies follow the ``orbitalMotion.f2E()`` and ``E2M()`` conventions without additional
+  normalization to the interval from zero to two pi radians.
+- Basilisk 2.12.2 omits a short-period longitude term in ``clMeanOscMap`` (issue
+  `1728 <https://github.com/AVSLab/basilisk/issues/1728>`__). This biases the mapped argument of
+  periapsis for eccentric orbits and can cause kilometer-scale position errors. The C and Python
+  mappings, including checked and legacy paths, now include the term in both directions. Upgrade
+  and recompute affected reference results, or apply the correction described in
+  :ref:`meanOscShortPeriodCorrection` to an older implementation. Circular inputs are unaffected by
+  this omission. The theory's first-order accuracy and critical-inclination limitations remain.
+- In Basilisk 2.12.2, ``astroFunctions.RV2OE`` can return zero inclination for polar orbits, or
+  zero/360-degree node, periapsis, or anomaly angles when a defining component or dot product is
+  exactly zero (#1695). Roundoff in inverse-cosine arguments can also produce nonfinite angles. The
+  function now tests the relevant vector magnitudes for undefined angles and clamps each
+  inverse-cosine argument to ``[-1, 1]``. Its existing zero placeholders for singular angles are
+  retained. These placeholders can discard orientation information for circular, equatorial, or
+  radial states.
+- In Basilisk 2.12.2, ``astroFunctions.RV2OE`` can return a zero semimajor axis for bound or
+  unbound radial motion because radial orbits have unit eccentricity at every energy. It now uses
+  specific orbital energy to compute the semimajor axis. Radial motion in any direction returns
+  unit eccentricity even when the cross product is nonzero from roundoff. Angular momentum and
+  energy are evaluated with at least double precision, including for integer and mixed-precision
+  inputs. Both radial and nonradial states at escape energy within roundoff return ``a = 0`` and
+  ``e = 1``.
+- In Basilisk 2.12.2, ``astroFunctions.ephemeridesMeeus`` evaluates the quadratic time coefficients
+  for Saturn, Uranus, and Neptune as linear terms. Uranus and Neptune also use angular elements
+  referred to the equinox of date, which introduces a frame mismatch with the other planets away
+  from J2000.0. Both now use the mean ecliptic and equinox of J2000.0. The quadratic terms are
+  corrected, and ``computeCOE`` now uses the fractional coefficients of the fifth-order equation of
+  center in computing true anomaly.
+- ``tleHandling.frame_bias()`` reversed the GCRS to mean J2000 bias rotations and used the wrong
+  sign of :math:`\xi_0` (#1621). This shifted TLE initial states by about 1.3 m in LEO. The
+  corrected TEME to J2000/ICRF conversion also applies to the new :ref:`ommHandling` reader.
+- In versions 2.8.28 through 2.12.2, :ref:`tleHandling` rejected a file if any international
+  designator was blank (line 1, columns 10–17), as in CelesTrak analyst objects (#1676). Omit the
+  affected sets or backport the reader fix. The corrected reader leaves ``launchDate=None``. The
+  defaults ``launchNo=1`` and ``pol="A"`` do not identify the actual launch. :ref:`ommHandling`
+  first became available during the 2.13 beta.
+- In versions 2.8.28 through 2.12.2, :ref:`tleHandling` ``satTle2elem()`` converted TLEs with
+  ephemeris type 4 (SGP4-XP) using plain SGP4, which can produce incorrect states because those
+  sets carry BTERM and AGOM in the B* and second-derivative columns. Unsupported sets now raise
+  ``ValueError`` by default. With ``on_error="skip"``, they are skipped with a printed warning,
+  while other readable sets are returned. If every attempted set fails in skip mode, the first
+  error is raised. A file containing only otherwise valid type-4 sets raises ``ValueError`` in
+  either mode. With an affected version, check column 63 of line 1 and exclude complete sets unless
+  that field is blank, ``0`` or ``2``. Changing a type-4 field to ``0`` or ``2`` does not convert
+  SGP4-XP data to SGP4.
+- In versions 2.8.28 through 2.12.2, :ref:`tleHandling` could treat 3LE names starting with ``1``
+  or ``2`` as element lines and reject the whole file (#1676). Rename those satellites or file
+  titles on affected versions. The reader now accepts those prefixes in names and 2LE titles and
+  ignores trailing blank lines. It rejects recognizable orphaned elements, even with truncated
+  headers or malformed catalog fields. Prefix intentional element-like titles with ``0`` and a
+  space. That prefix is retained in ``satName`` for satellite names.
+- In versions 2.8.28 through 2.12.2, one bad set could prevent :ref:`tleHandling` from returning
+  any valid sets. The default still raises the first error. To recover valid sets, call
+  ``satTle2elem(path, on_error="skip")``. This skips complete sets with validation or arithmetic
+  errors, including epoch overflow and division by zero, and prints warnings. If all attempted sets
+  fail, the first error is raised. File-level errors, including orphaned element lines, still
+  reject the file.
+
+SPICE and Chebyshev ephemerides
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+- :ref:`spiceInterface` used elapsed TDB for GPS time, introducing millisecond errors in
+  ``GPSSeconds`` and possible week-boundary errors in ``GPSWeek`` and ``GPSRollovers`` (#1612).
+  ``GPSSeconds`` could overflow after GPS week 3550. The corrected calculation uses atomic time and
+  returns zero GPS outputs with a warning for starts before the GPS epoch. ``JulianDateCurrent`` is
+  no longer quantized to 1e-7 day. It stays at the following midnight throughout an inserted leap
+  second, as in SPICE.
+- In Basilisk 2.12.2, :ref:`spiceInterface` could round seconds just below 60 in a linked
+  ``epochInMsg`` up to 60 and terminate the process during initialization (#1686). On affected
+  releases, leave the epoch message unlinked and supply the full fractional seconds in a valid
+  ``UTCCalInit`` string. The fix preserves sub-microsecond input precision at the minute boundary
+  and raises a catchable ``BasiliskError`` when SPICE rejects an epoch.
+- In Basilisk 2.12.x, multi-knot :ref:`spiceInterface` orientation fits could err by up to 180
+  degrees when the body turned more than half a revolution across the fit (#1688). Knot spacing
+  above about 104.25 days could also produce nonfinite orientation and rate. On affected releases,
+  use shorter intervals that keep the angular travel across the entire stencil well below 180
+  degrees, or use exact SPICE orientation with coverage at each requested time. The fix supports
+  long orientation intervals and uses an exact query when even the local pair is ambiguous.
+- In Basilisk 2.12.x, :ref:`spiceInterface` position reconstruction could return nonfinite position
+  and velocity for knot intervals longer than :math:`2^{53}` nanoseconds (about 104.25 days). The
+  fix uses the configured interval in seconds for each knot query. On affected releases, use a
+  shorter position knot interval or exact SPICE position queries.
+- In Basilisk 2.12.2, :ref:`chebyPosEphem` falls back to record zero when no record covers the
+  requested ephemeris time. With multiple records, times after the last interval or in a gap can
+  therefore return position and velocity from the wrong endpoint (#1685). The fix selects the
+  nearest configured interval endpoint, ignores unused slots, and retains array-order priority for
+  overlaps and equal-distance ties. On affected versions, keep requested times within configured
+  coverage or load only the intended record into slot zero before resetting and evaluating the
+  module.
+- In Basilisk 2.12.2, reconfiguring :ref:`chebyPosEphem` with a different coefficient count and
+  resetting it can retain derivative coefficients from the previous fit, producing incorrect
+  velocity while position remains correct (#1687). The fix clears each record's velocity
+  coefficient cache before rebuilding it. On affected versions, create a new module instance or
+  explicitly zero every record's ``velChebyCoeff`` array before resetting the module.
+
+Atmosphere, magnetic fields, and radiation
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+- The atmosphere, wind, magnetic field, eclipse, and solar flux modules can use the previous
+  spacecraft state, delaying entry into and exit from shadow by a step. To evaluate geometry at
+  mid-step, run the module before the spacecraft at the same period and enable
+  ``setExtrapolateScStateToStepMidpoint(True)``. Extrapolation is off by default and requires
+  matching write intervals.
+- Atmospheric drag still has a second-order step-size error when the atmosphere is sampled once per
+  integration step. Reduce the step size to check convergence.
+- :ref:`msisAtmosphere` defaults to spherical altitude, mean solar time, and daily Ap, so storm
+  responses can follow the daily average. Use ``setPlanetPolarRadius()`` for oblate geometry,
+  ``setUseApparentSolarTime(True)`` for apparent solar time, and ``setUseApHistory(True)`` for the
+  three-hour Ap history.
+- The use of local ``mktime`` in :ref:`msisAtmosphere`, :ref:`windBase`, :ref:`magneticFieldBase`,
+  and :ref:`magneticFieldWMM` could shift local solar time by an hour when a simulation crossed a
+  daylight saving transition. Epoch conversion now uses UTC.
+- In Basilisk 2.12.2, :ref:`msisAtmosphere` can change its epoch on repeated initialization when
+  ``epochDoy`` is greater than 31, producing different density and temperature outputs for
+  otherwise identical inputs (#1697). Changing the day or reverting to the default epoch can also
+  retain the previous month or year. The module now rebuilds the complete default epoch before
+  applying ``epochDoy``. For affected releases, supply an explicit ``epochInMsg``. This path
+  already reconstructs the epoch on each reset and retains precedence over ``epochDoy``.
+- In Basilisk 2.12.x, ``readAtmTable`` skipped the surface row in the nominal Venus, Uranus, Titan,
+  and Jupiter GRAM CSV files. :ref:`tabularAtmosphere` then returned zero density and temperature
+  below the first retained row. It also returned zeros exactly at the highest altitude of any
+  table. The fix retains the surface row and returns the final row at its altitude (#1698). On
+  affected releases, load all numeric rows directly and use the final row's values when querying
+  the exact upper endpoint.
+- In Basilisk 2.12.x, Boolean or nonfinite samples in custom Venus, Uranus, Titan, and Jupiter GRAM
+  CSVs could propagate into the model output. On affected releases, check that height, density, and
+  temperature contain only finite numbers before loading a profile. The updated readers reject
+  these invalid samples (#1698).
+- In Basilisk 2.12.2 and earlier, malformed WMM coefficient records could reuse values from a
+  preceding line and silently change the computed magnetic field. Negative degree/order indices
+  could write outside coefficient arrays, and oversized integers could wrap into valid indices
+  (#1691). The WMM reader now validates integer conversions, parsed fields, and index bounds, and
+  failed loads release the partial model and stop initialization. On affected releases, use an
+  unmodified official WMM coefficient file and validate any custom file before loading it.
+- The C ``debyeLength()`` utility could read beyond its lookup arrays for altitudes from 2,000 km
+  through 30,000 km, producing undefined results such as NaN (#1581). The interval search now
+  includes the final table endpoint and returns the intended constant value of 0.0396 m throughout
+  this range. NaN altitudes could also trigger an out-of-bounds read. They now produce an error
+  diagnostic and return NaN before interpolation.
+- :ref:`dentonFluxModel` in Basilisk 2.12.2 reads beyond its local-time table between 23 h and 24
+  h, producing incorrect electron and ion fluxes and a discontinuity at midnight (#1692). At
+  whole-hour local times, it also selects the lower energy bin instead of interpolating in energy
+  (#1693). The fixes wrap local time and table lookups at midnight and restore whole-hour energy
+  interpolation. Recompute affected flux histories with the corrected module. The model data files
+  and configuration are unchanged.
+- In Basilisk 2.12.2, :ref:`dentonFluxModel` does not check numeric reads from its electron and ion
+  data files. Truncated or malformed files can leave table entries uninitialized or retain values
+  from an earlier load, producing incorrect fluxes without an error (#1694). Initialization now
+  checks every required value, including unused statistics, and raises ``BasiliskError`` with the
+  file path and value number on failure. On affected versions, use complete, unmodified Denton data
+  files and replace any damaged copies.
+- In Basilisk 2.12.2, :ref:`dentonFluxModel` accepts 41 through 50 output energies despite having
+  space for only 40 in its internal energy array. These counts cause out-of-bounds accesses and
+  incorrect output energies and fluxes. A count of zero also reaches an integer division by zero.
+  The internal output-energy array now matches the flux message capacity, and initialization
+  rejects counts outside 1 through 50. On affected versions, use 1 through 40 output energies.
+- The :ref:`eclipse` module returned the occulted fraction :math:`(b/a)^2` of the solar disk
+  instead of the visible fraction :math:`1 - (b/a)^2` when the disk of the occulting body lies
+  entirely inside the solar disk, where :math:`a` and :math:`b` are the apparent radii of the Sun
+  and the body (#1615). The same formula in ``PlanetRadiationBase``, used by :ref:`albedo` and
+  :ref:`earthRadiationModel`, was also corrected, even though that case is not reached for patches
+  on the planet surface.
+- In Basilisk 2.11.x and 2.12.x, :ref:`albedo` and :ref:`earthRadiationModel` shifted grids with an
+  odd number of rows half a cell north, omitting polar area and underestimating infrared flux over
+  the poles. An odd number of columns shifted map values half a cell east. Earlier :ref:`albedo`
+  releases, including 1.8.1 and 2.10.2, left the last latitude or longitude coordinate at zero when
+  its count was odd. On affected releases, use even latitude and longitude counts and resample
+  odd-sized albedo maps to an even number of rows and columns (#1701).
+- The :ref:`facetSRPDynamicEffector` module used a solar flux of 1368 W/m\ :sup:`2` at 1 AU, while
+  :ref:`radiationPressure` uses 1361 W/m\ :sup:`2`. Both now use ``SOLAR_FLUX_EARTH``.
+
+Ground access and visibility
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+- :ref:`groundLocation`, :ref:`stripLocation`, and :ref:`groundMapping` mixed planet-fixed angular
+  velocity with inertial vectors for tilted spin axes (#1605). Ground locations and mapping points
+  also omitted planet translation (#1606). The corrected ``v_BL_L``, ``range_dot``, ``az_dot``, and
+  ``el_dot`` account for rotation and translation in a common frame.
+- :ref:`groundMapping` used an uninitialized planet-fixed to south-east-zenith (SEZ) rotation,
+  corrupting reported relative positions, velocities, azimuths, and rates. It now builds the
+  rotation at each point and populates ``rHat_LP_N``. :ref:`stripLocation` now copies the computed
+  SEZ velocity into ``v_BL_L``, which previously stayed zero (#1607).
+- The moving :ref:`stripLocation` target retained its acquisition velocity after completion. Its
+  velocity relative to the planet now falls to zero at the endpoint. The reported ``v_BL_L``,
+  ``az_dot``, and ``el_dot`` include local frame rotation along the strip. This rotation leaves
+  range rate unchanged.
+- :ref:`groundLocation` and :ref:`groundMapping` could divide by zero or produce large angular
+  rates for a spacecraft directly overhead. All three ground access modules now zero ``azimuth``,
+  ``az_dot``, and ``el_dot`` at zenith while preserving resolvable offsets. The check accounts for
+  both distant-origin quantization and local frame roundoff.
+- :ref:`spacecraftLocation` formed its Sun direction from the inertial origin and its viewing
+  direction from the primary spacecraft center instead of the configured body-fixed location.
+  Illumination and viewing angles for translated or offset locations are corrected in 2.13.0
+  (#864). NaN ``glareThreshold`` values are now rejected during initialization rather than silently
+  bypassing glare rejection.
+
+Sensors and flight software
+~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Guidance and maneuvers
+^^^^^^^^^^^^^^^^^^^^^^
+
+- The classical orbital-element choice in :ref:`formationBarycenter`, including the implementation
+  in tagged release 2.12.0, can place a reference far from a compact near-circular formation
+  because separately averaged classical angles are singular (#1656). This choice remains unchanged
+  for compatibility. Select the new prograde or retrograde mean-longitude equinoctial option for
+  supported elliptic formations, or use the existing Cartesian method when a physical center of
+  mass is required. Each equinoctial representation excludes one equatorial pole. Non-elliptic
+  inputs and undefined circular-mean longitudes are rejected rather than silently falling back.
+- :ref:`celestialTwoBodyPoint` mixed reference-frame angular-rate components with inertial-frame
+  basis-vector derivatives when computing ``domega_RN_N`` (#1618). The resulting angular
+  acceleration was incorrect for general reference motion, including the single-body fallback. The
+  zero-valued geometric terms are now omitted. The reference attitude and angular rate are
+  unchanged.
+- In Basilisk 2.12.2, :ref:`waypointReference` retains its end-of-file flag after reinitialization,
+  causing subsequent runs to hold an early waypoint instead of advancing through the file (#1690).
+  Repeated resets also leak file streams, and destruction before the first file-open attempt can
+  dereference an uninitialized pointer. Reset now clears the end-of-file flag and replaces an owned
+  file stream. Destruction safely releases that stream. For affected releases, use a fresh,
+  successfully initialized module for each run to avoid stale playback state.
+- In Basilisk 2.12.2, :ref:`constrainedAttitudeManeuver` can overrun fixed arrays or use
+  uninitialized endpoints when the grid has no free node (#1703, #1704). On that release, set
+  ``2 <= N <= 20`` before each grid build, limit each boresight list to ten entries, and check that
+  the grid has distinct, usable endpoints. The planner now validates these limits and reports
+  endpoint selection failures before search.
+- In 2.12.2, an incomplete search, stale inputs, or an MRP shadow change can produce a partial,
+  nonfinite, or unnecessarily long reference. Resetting after time zero can skip part of the
+  maneuver. On that release, start at simulation time zero, supply written inputs, and verify the
+  final attitude, endpoint rates, and angular travel before using the reference. The planner now
+  checks search completion and fitted motion and times the maneuver from reset. Cone clearance
+  between waypoints still requires a separate check, as described in the
+  :ref:`constrainedAttitudeManeuver` User Guide. The default distance heuristic can still select a
+  longer grid path. Set ``costFcnType = 0`` and ``useShortestPath = True`` to obtain minimum
+  accumulated MRP edge distance on the generated graph, at the cost of potentially more node
+  expansions (#1726). This option does not minimize fitted control effort or guarantee continuous
+  cone clearance.
+- In Basilisk 1.7.2 through 2.12.2, :ref:`spacecraftReconfig` rounded the per-thruster half-burn
+  duration down to whole seconds when checking for ignition (#1718). This could delay the command
+  and release the burn attitude before the commanded pulse ended. A plan created at simulation time
+  zero also ran one task interval late because its clock discarded the first interval. On affected
+  releases, remove the integer cast on ``thrustOnTime`` in all three burn-start checks and change
+  their comparisons from ``<`` to ``<=`` so a tick exactly at ignition fires on time. Backport the
+  clock fix to measure from the integer planning epoch. This also prevents accumulated roundoff
+  from delaying ignition after repeated fractional-second updates. In Basilisk 2.8.0 through
+  2.12.2, a gap of more than about 104 days between updates could also stall an active plan. On
+  those releases, reset the module when reactivating it after such a gap to build a fresh plan from
+  the current navigation inputs. On affected releases, also reset before resuming if a scheduled
+  burn window has passed. Otherwise the module can command the missed impulse at the wrong orbital
+  position.
+- In Basilisk 2.7.0 through 2.12.2, :ref:`scenarioFormationReconfig` could repeatedly warn about an
+  unwritten thruster command before the first burn. Its attitude-error plot also began with an
+  unwritten sample and then showed the previous flight software update. Remove the unused
+  thruster-command and attitude-reference recorders and schedule the attitude-error recorder on the
+  flight software task after :ref:`attTrackingError`.
+- :ref:`thrForceMapping` compared torques in different frames. Rotating or reordering the control
+  axes could therefore change ``outTorqAngErr``, the ``angErrThresh`` scaling decision, and the
+  commanded forces (#1658). Both torques now use body components. Use orthogonal control axes.
+- :ref:`thrForceMapping` could reverse a thruster's sign during a second solve and produce positive
+  commands while off-pulsing. The fallback now minimizes controlled torque error and then force
+  norm over all configured thrusters, without cycling at zero-force boundaries. It clamps
+  roundoff-sized positive commands to zero and preserves valid allocations and the existing
+  ``angErrThresh`` policy.
+- In Basilisk 2.12.2, :ref:`thrMomentumDumping` could delay a dump by one control period after an
+  initial update at time zero. The first update now starts the control clock at any epoch (#1751).
+  On affected releases, allow an extra startup period before requesting a dump.
+
+Lambert transfers
+^^^^^^^^^^^^^^^^^
+
+- :ref:`lambertSolver` silently returned invalid solutions for unknown ``solverMethod`` values. The
+  message now carries the selection as a raw integer, and values other than ``IZZO`` (0) or
+  ``GOODING`` (1) raise ``BasiliskError`` before conversion to the internal enum or publication of
+  a new output. Corrected requests recover without resetting the module, and zero-initialized
+  messages retain the Izzo default.
+- :ref:`lambertSolver` could accept invalid times, gravity, or endpoint vectors. Supply finite
+  positive flight time and gravity, finite nonzero endpoints, and a finite
+  ``setAlignmentThreshold`` value strictly between 0 and 90 degrees. Invalid inputs raise
+  ``BasiliskError``. A rejected threshold leaves the previous setting intact. Parallel and
+  antiparallel endpoints clear both solution and performance slots for that update. Later valid
+  requests can recover without reset. The alignment check avoids spurious ``FE_INVALID`` on
+  Windows.
+- The Izzo method in :ref:`lambertSolver` used an incorrect exponent for its intermediate
+  zero-revolution starter, producing a negative guess for a positive root. The corrected
+  logarithmic interpolation is continuous at both ends of the interval and reduces unnecessary
+  safeguarded iterations. Some transfers near the parabolic boundary previously exceeded the
+  default :ref:`lambertValidator` iteration limit despite converging to a valid root. The Python
+  test reference uses the corrected exponent as well and safely refines starters at the parabolic
+  boundary without producing NaN results.
+- The Gooding method in :ref:`lambertSolver` could return the same multi-revolution transfer in
+  both valid solution slots, losing the other orbit (#1651). The initial guesses now use consistent
+  minimum-time data and corrected branch formulas. A safeguarded minimum-time search also prevents
+  divergence for transfers close to a full revolution, which could produce nonfinite velocities
+  marked valid. Both methods return the coalesced orbit in both slots at the minimum time, within
+  floating-point roundoff. Users of older releases can select ``IZZO`` to avoid the reported
+  Gooding duplicate-solution issue.
+- :ref:`lambertSolver` could mark unconverged roots as valid on short transfers or near the
+  multi-revolution minimum time. Both searches now require finite results, a small final step, and
+  a small flight-time residual. Failed branches publish zero velocities and clear their validity
+  flags. Check each flag before using a result. Requests beyond numerical resolution can still be
+  rejected.
+
+Sensors and navigation filters
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+- :ref:`imuSensor` rotated all prior accumulated delta-v using the current and previous attitudes.
+  Attitude changes could therefore introduce spurious ``DVFramePlatform`` measurements (#1619). The
+  module now differences the inertial ``TotalAccumDV_CN_N`` from :ref:`spacecraft` and accounts for
+  sensor velocity relative to the center of mass. Reset clears the previous sample so the next
+  output is zero.
+- In Basilisk 2.12.1 and 2.12.2, the ``sensorThermal`` module overestimates emitted radiative power
+  by about 1.59% at a given temperature, surface area, and emissivity. The correction uses the
+  CODATA Stefan-Boltzmann constant. See
+  `issue #1741 <https://github.com/AVSLab/basilisk/issues/1741>`__.
+- The :ref:`tamComm` summary in the Basilisk 2.12.2 documentation incorrectly names
+  :ref:`TAMSensorBodyMsgPayload` as its input type. The corrected summary identifies
+  :ref:`TAMSensorMsgPayload` as the input through ``tamInMsg`` and :ref:`TAMSensorBodyMsgPayload`
+  as the output through ``tamOutMsg``. The module interface and behavior are unchanged (#1743).
+- A buffer overflow in :ref:`headingSuKF` covariance updates and invalid zero-noise sampling in
+  :ref:`hingedRigidBodyMotorSensor` are fixed. Both defects affected Debug and Release builds.
+- ``scenarioSmallBodyNav`` supplied an 18-element state to the 12-state :ref:`smallBodyNavEKF`,
+  causing Debug builds to abort. The example now supplies 12 elements. Invalid state and matrix
+  dimensions raise ``BasiliskError`` in Python during reset or update.
+- In Basilisk 2.12.2, :ref:`smallBodyNavEKF` could start with unwritten inputs, accept early and
+  late timestamps whose errors canceled, or correct twice at one epoch (#1751). Initialize all
+  inputs, run the three measurement producers together before the filter, and schedule it once per
+  epoch. The filter now waits for all required writes, checks each timestamp, and skips repeated
+  updates.
+- In Basilisk 2.12.2, :ref:`smallBodyNavEKF` reused earlier state transitions and discarded
+  predicted covariance when a correction was skipped. This could distort the uncertainty and the
+  weight of subsequent measurements. The filter now retains each prediction and computes a new
+  transition for each interval (#1751). Use the corrected filter for simulations with intermittent
+  measurements.
+- In Basilisk 2.12.2, a propagation interval greater than :math:`2^{53}` nanoseconds could cause
+  :ref:`smallBodyNavEKF` to publish nonfinite estimates. The filter now rejects such intervals
+  before propagation (#1751). On affected releases, use shorter updates from the start of the
+  simulation.
+- In Basilisk 2.12.2, future writes could affect :ref:`smallBodyNavEKF` predictions and navigation
+  outputs. The filter now defers those writes and preserves the last usable inputs (#1751). It also
+  copies asteroid position and velocity and spacecraft accumulated delta-v to the outputs
+  correctly. On affected releases, publish inputs only when due and read these three quantities
+  from the original input messages.
+- In Basilisk 2.12.2, :ref:`thrMomentumDumping` and :ref:`inertialUKF` could miss the first write
+  at time zero. The filter could ignore a zero-time tracker sample written later, discard a future
+  sample at reset, or use it early (#1751). On that release, start requests and measurements after
+  zero and publish each sample when both its measurement and write times have arrived. The filter
+  now waits for both times and accepts the first sample at time zero.
+- In Basilisk 2.12.2, :ref:`inertialUKF` could fuse an older tracker sample at initialization or
+  lose a short propagation interval when large timestamps rounded to the same value in seconds. The
+  filter now compares and subtracts integer timestamps (#1751). On affected releases, use a
+  simulation epoch near the start of the observation period.
+- In Basilisk 2.12.2, directly invoking :ref:`inertialUKF` without a logger could crash when the
+  tracker interval exceeded ``maxTimeJump``. The filter now checks for a logger before issuing that
+  warning (#1751). On affected releases, supply a logger before calling the filter directly.
+
+Optical navigation
+^^^^^^^^^^^^^^^^^^
+
+- :ref:`headingSuKF` applied the inverse camera mounting rotation when writing ``r_BN_C``,
+  producing incorrect camera-frame headings for rotated cameras. It now uses the body-to-camera
+  rotation defined by ``sigma_CB``.
+- :ref:`opNavPoint` used camera components in the body-relative attitude error ``sigma_BR``. With a
+  rotated camera this could command rotation about the wrong axis (#1657). The module now uses
+  ``sigma_CB`` to transform the axis into body components, including the 180-degree fallback.
+- :ref:`opNavPoint` repeatedly interpreted a retained observation using the current attitude and
+  could track expired images. It also discarded a heading measured at time zero and missed new
+  images at the timeout boundary (#1657, #1751). On affected releases, schedule guidance to read
+  each image before timeout. The module now consumes each increasing write timestamp once. A
+  positive timeout runs from the write time even on the first read. With ``timeOut=0``, each valid
+  observation is used for one update.
+- :ref:`pixelLineConverter`, :ref:`horizonOpNav`, and :ref:`faultDetection` republished retained
+  valid measurements with new output timestamps, which could prevent downstream :ref:`opNavPoint`
+  timeout. They now consume each input write once, preserve the output and its timestamp between
+  writes, and publish invalid output when new inputs provide no usable measurement. This allows
+  slower consumers to read valid observations without continually refreshing their age. Fault
+  detection checks freshness independently for its primary and secondary inputs. Mode 2 requires
+  both to be fresh in the same update.
+- In Basilisk 2.12.2, :ref:`camera`, :ref:`houghCircles`, :ref:`limbFinding`, and
+  :ref:`centerRadiusCNN` could process future images early. :ref:`pixelLineConverter`,
+  :ref:`horizonOpNav`, and :ref:`faultDetection` could then publish premature measurements with the
+  current time (#1751). Publish images at capture and measurements when due on that release.
+  Decoding now waits for both the write and capture times, and each measurement becomes eligible at
+  its own write time.
+- In Basilisk 0.7.2 through 2.12.2, :ref:`pixelLineConverter` adds a half-pixel offset on each
+  image axis with an odd pixel count (#1717). On affected releases, subtract 0.5 pixels from the
+  measured circle coordinate sent to the converter on each odd axis. Remove this correction after
+  upgrading to the fixed version.
+- ``pixelLineBiasUKF`` in Basilisk 2.12.2 and earlier releases stores six post-fit residuals in a
+  three-element array, overwriting the navigation output timestamp, ``maxTimeJump``, and the cached
+  circle timestamp after a measurement update (#1707). The navigation timestamp also remains at the
+  reset epoch when no measurement is processed. The fix sizes and clears the entire residual array
+  and tags the navigation output with the filter state's time of validity. Upgrading is required to
+  prevent the overwrite. Using the filter output's ``timeTag`` only works around the incorrect
+  navigation timestamp.
+- :ref:`horizonOpNav` could use incorrect or uninitialized planet radii. A zero limb-message planet
+  ID now preserves ``planetTarget``. A supported nonzero ID updates it before the calculation.
+  Unsupported IDs raise ``BasiliskError``.
+
+Communications and storage
+^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+- :ref:`linkBudget` underestimated slant attenuation by repeatedly applying a ground-to-layer
+  refraction ratio. The atmospheric grid also overflowed near 72.4 km for a sea-level station
+  (#1632). The correction uses the ground ray invariant at each layer and integrates to 100 km
+  using midpoint samples and cells split at temperature and pressure boundaries. The sea-level grid
+  uses 931 cells in place of 70,979. The per-layer sine clamp remains 0.0872.
+- In Basilisk 2.12.2, updating ``SimpleTransmitter`` or ``SpaceToGroundTransmitter`` without an
+  attached storage unit can terminate the simulation process (#1705). On affected versions, attach
+  a storage status message with ``addStorageUnitToTransmitter()`` before the first update. Both
+  transmitters now publish zero baud while storage input is unavailable.
+
+MuJoCo and stochastic integration
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+- In Basilisk 2.12.2 and earlier affected releases, :ref:`NBodyGravity` could treat a linked but
+  unwritten ephemeris as a source at the origin, reversing the force and changing the simulated
+  trajectory (#1754). The module now raises ``BasiliskError`` before publishing forces or returning
+  an acceleration from an unwritten input. On affected releases, write an initial sample to each
+  selected input before the first gravity evaluation or direct query. Schedule the ephemeris
+  publisher before the scene if it supplies the first sample. A linked ``stateInMsg`` takes
+  precedence over the factory body's ``planetBodyInMsg``.
+- In Basilisk 2.12.2 and earlier affected releases, calling
+  ``NBodyGravity.computeAccelerationFromSource()`` without a gravity model could crash the
+  simulation. An uninitialized, stale, or shared gravity model could also return an incorrect
+  acceleration if its gravitational parameter differed from the body's. Both cases now raise
+  ``BasiliskError``. Give each body its own gravity model. After configuring or changing a body,
+  call ``body.initBody(gravity.moduleID)`` for a standalone source or
+  ``gravity.Reset(currentSimNanos)`` for registered sources.
+- In Basilisk 2.12.2 and earlier affected releases, a point mass with zero gravitational parameter
+  could produce NaN acceleration and potential at its own position. In :ref:`NBodyGravity`, a
+  disabled source coincident with the central body could therefore invalidate forces on distant
+  targets. Omit the disabled source on affected releases. It now contributes zero acceleration and
+  potential at every position.
+- In Basilisk 2.12.2, :ref:`MJScene` ignored XML writer errors, so a save could appear successful
+  without creating a file. On affected releases, check the output file after each export. The
+  module now compiles pending edits before export and reports write failures, including invalid
+  output paths.
+- :ref:`MJSite` previously left unused ``stateOutMsg`` fields uninitialized. It now zeroes all
+  fields other than site position, velocity, attitude, and angular rate.
+
+Visualization and data handling
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Vizard sessions, images, and recordings
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+- With Basilisk 2.12.2 and Vizard 2.4.0, reusing a live viewer after changing the number or order
+  of spacecraft can silently display incorrect states or cause playback errors (#1759). Restart
+  Vizard before switching scenes. Vizard 2.4.1 rejects incompatible updates, and the updated
+  :ref:`vizInterface` reports the reason for two-way connections. See
+  :ref:`vizardLiveSceneCompatibility`.
+- In Basilisk 2.12.2, :ref:`vizInterface` could accept malformed DirectComm replies and publish
+  invalid user input or image data (#1745). Reconnecting in ``noDisplay`` mode could also skip
+  initial scene updates. On that release, verify the Vizard port and create a fresh interface for
+  each session. The corrected module validates reply framing and user-input protobufs before
+  publication and restarts scene initialization on ``Reset``.
+- Camera and Vizard image buffers are valid only until the producer replaces them. Message
+  recorders do not archive image bytes. Save images or copy their bytes while current. In Basilisk
+  2.12.2, a failed Vizard image reply could leave the last published image pointing to freed
+  memory. Copy each successful frame before advancing on that release. The corrected
+  :ref:`vizInterface` retains the published pixels if the next request fails.
+- :ref:`vizInterface` could divide by zero for an unwritten camera configuration or a zero
+  ``renderRate`` in ``noDisplay`` or ``liveStream`` mode
+  (`#1737 <https://github.com/AVSLab/basilisk/issues/1737>`__). In releases 2.1.5 through 2.12.2,
+  write a positive interval for every camera before initialization, including disabled cameras. Use
+  ``isOn = 0`` to disable image requests. After upgrading, zero cadence safely pauses requests.
+  Headless startup still requires Vizard and a registered camera. The first eleven updates after
+  time zero exchange scene data even when all cameras are paused. See :ref:`vizardCameraCadence`.
+- The Basilisk 2.12.2 Vizard settings guide incorrectly gives nanoseconds for the ``renderRate``
+  argument to ``vizSupport.createCameraConfigMsg``. Pass seconds to the helper, for example
+  ``renderRate=10.0`` for ten seconds. The helper converts the interval to nanoseconds for the
+  message payload.
+- In 2.12.0 through 2.12.2, the live OpNav test can stall if Vizard 2.4 times out while other
+  Python tests are running (#1759). From ``src``, run
+  ``pytest -n auto --ignore=tests/test_bskTestOpNav.py`` followed by
+  ``pytest -n 0 tests/test_bskTestOpNav.py`` to reduce startup contention. The updated
+  ``run_all_test.py`` isolates the live test and limits its pytest process to 300 seconds. The
+  updated examples schedule :ref:`vizInterface` once, launch Vizard after initialization, and close
+  their own viewer on success or failure. The module now bounds startup and headless exchanges even
+  outside the test runner.
+
+  In 2.12.2, closing Vizard during a ``liveStream`` exchange can leave Basilisk waiting
+  indefinitely for a reply. Keep the viewer open until the simulation finishes on that release. The
+  updated module detects disconnects after startup and raises ``BasiliskError`` without limiting
+  pauses while the viewer stays connected.
+
+  In 2.12.2, a failed Vizard startup can overwrite an existing recording, and headless recordings
+  can omit frame data. Use a new filename and record a separate offline run on that release. The
+  corrected module waits for a successful first exchange and writes complete frames.
+
+  In 2.12.2, the OpNav examples also display and record the default Vizard epoch instead of the
+  SPICE start time. In the ``SetVizInterface`` method of ``BSK_OpNavDynamics.py``, add
+  ``self.vizInterface.epochInMsg.subscribeTo(self.gravFactory.epochMsg)`` after creating the
+  interface. The updated examples include this subscription.
+- In Basilisk 2.12.2, :ref:`dataFileToViz` can crash when a spacecraft with an empty thruster
+  cluster map precedes one with thrusters (#1696). Empty count vectors now retain their spacecraft
+  index. Cluster and count vectors must have equal lengths, and counts must be nonnegative. For
+  spacecraft without thrusters, pass both an empty cluster vector and an empty count vector.
+- In Basilisk 2.12.2, :ref:`dataFileToViz` assigns later spacecraft thruster and reaction-wheel
+  configuration entries from the beginning of the shared lists (#1700). Positions, directions, and
+  limits can therefore be incorrect even though the recorded thrust, wheel speed, and motor torque
+  are read correctly. Each spacecraft now uses its own configuration entries. Regenerate affected
+  Vizard files with the corrected module.
+- In Basilisk 2.12.2, simulation message graphs omitted subscriptions stored in the per-spacecraft
+  data of :ref:`vizInterface`. The graph now follows those readers and shows the connections used
+  to send spacecraft states to Vizard.
+- The Basilisk 2.12.2 API reference incorrectly lists Solar System View for
+  ``spacecraftSizeMultiplier``. This setting controls spacecraft in Planet View only. Use
+  ``spacecraftHelioViewSizeMultiplier`` for spacecraft in Solar System View. The corrected
+  :ref:`model size multipliers <vizardSizeMultipliers>` documentation gives the factory scales for
+  both views.
+
+Monte Carlo archives
+^^^^^^^^^^^^^^^^^^^^
+
+- In Basilisk 2.12.1, a failed Monte Carlo data writer can leave incomplete combined data frames
+  without reporting an error to the caller. Initial-condition runs can also wait indefinitely for
+  queued data (#1663). The controller now detects writer exit, raises ``RuntimeError``, and cleans
+  up its workers and queue manager. Treat partial archives from failed or interrupted campaigns as
+  incomplete and rerun after resolving the writer error.
+
+Documentation, examples, and validation
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+- The ``vscmg`` case in ``benchmarks/dynamics/benchmark_state_effectors.py`` failed during
+  initialization with two or more components because of left-handed gimbal frames (#1587). The
+  corrected axes form right-handed frames.

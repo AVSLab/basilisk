@@ -1,0 +1,277 @@
+
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Version 2.14 Release Notes &mdash; Basilisk 2.14.0b0
+ documentation</title>
+      <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../../_static/graphviz.css?v=4ae1632d" />
+      <link rel="stylesheet" type="text/css" href="../../_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" type="text/css" href="../../_static/css/custom.css?v=35aa3d8f" />
+
+  
+      <script src="../../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../../_static/documentation_options.js?v=28616e24"></script>
+      <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
+      <script src="../../_static/copybutton.js?v=3cd7d658"></script>
+      <script>window.MathJax = {"svg": {"fontCache": "global"}}</script>
+      <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
+      <script src="../../_static/js/sidebar.js?v=d885a88b"></script>
+      <script src="../../_static/js/message-flow.js?v=a258c728"></script>
+      <script src="../../_static/js/image-viewer.js?v=95337d4d"></script>
+      <script src="../../_static/js/sticky-tables.js?v=230b6c4d"></script>
+    <script src="../../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../../genindex.html" />
+    <link rel="search" title="Search" href="../../search.html" />
+    <link rel="next" title="Version 2.13 Release Notes" href="2.13.html" />
+    <link rel="prev" title="Basilisk Release Notes" href="../bskReleaseNotes.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search"  style="background: #CFB87C" >
+  
+
+          
+          
+          <a href="../../index.html">
+            
+              <img src="../../_static/Basilisk-Logo.png" class="logo" alt="Logo"/>
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+  
+  <span class="beta-label bsk-logo-beta" role="img"
+        aria-label="Beta documentation for the upcoming Basilisk release"
+        title="Documentation for the upcoming Basilisk release">BETA</span>
+  
+  <nav class="bsk-version-switcher" aria-label="Documentation version">
+    <a href="https://avslab.github.io/basilisk/"
+       >Latest stable</a>
+    <a href="https://avslab.github.io/basilisk/develop/"
+       aria-current="true">Beta</a>
+  </nav>
+
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Basilisk:</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../../Install.html">Install</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../Build.html">Building from Source</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../Learn.html">Learning Basilisk</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="../../Support.html">Support</a><ul class="current">
+<li class="toctree-l2 current"><a class="reference internal" href="../bskReleaseNotes.html">Basilisk Release Notes</a><ul class="current">
+<li class="toctree-l3 current"><a class="current reference internal" href="#">2.14</a></li>
+<li class="toctree-l3"><a class="reference internal" href="2.13.html">2.13</a></li>
+<li class="toctree-l3"><a class="reference internal" href="2.12.html">2.12</a></li>
+<li class="toctree-l3"><a class="reference internal" href="2.11.html">2.11</a></li>
+<li class="toctree-l3"><a class="reference internal" href="2.10.html">2.10</a></li>
+<li class="toctree-l3"><a class="reference internal" href="2.9.html">2.9</a></li>
+<li class="toctree-l3"><a class="reference internal" href="2.8.html">2.8</a></li>
+<li class="toctree-l3"><a class="reference internal" href="2.7.html">2.7</a></li>
+<li class="toctree-l3"><a class="reference internal" href="2.6.html">2.6</a></li>
+<li class="toctree-l3"><a class="reference internal" href="2.5.html">2.5</a></li>
+<li class="toctree-l3"><a class="reference internal" href="2.4.html">2.4</a></li>
+<li class="toctree-l3"><a class="reference internal" href="2.3.html">2.3</a></li>
+<li class="toctree-l3"><a class="reference internal" href="2.2.html">2.2</a></li>
+<li class="toctree-l3"><a class="reference internal" href="2.1.html">2.1</a></li>
+<li class="toctree-l3"><a class="reference internal" href="2.0.html">2.0</a></li>
+<li class="toctree-l3"><a class="reference internal" href="1.x-and-earlier.html">Version 1.x and earlier</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../bskKnownIssues.html">Basilisk Known Issues</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../User.html">User Information</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../Developer.html">Developer Information</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../Documentation/index.html">Documentation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../supportData.html">Support Data Files</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../ExternalSites.html">External Sites</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">BSK_SDK:</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../Extensions/overview.html">About Extensions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../Extensions/installing.html">Installing Basilisk Extensions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../Extensions/writing.html">Quick Start: Writing a Basilisk Extension</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">BSK_RL:</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference external" href="https://avslab.github.io/bsk_rl/">Documentation</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Vizard:</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../Vizard/Vizard.html">About Vizard</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../Vizard/VizardDownload.html">Download</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../Vizard/buildFromSource/index.html">Building from Source</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../Vizard/VizardReleaseNotes.html">Release Notes</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../Vizard/VizardGUI.html">User Guide</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../Vizard/vizardAdvanced/index.html">Advanced Features</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../Vizard/vizardGallery.html">Video Gallery</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu"  style="background: #CFB87C" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../index.html">Basilisk</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content style-external-links">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../../Support.html">Support</a></li>
+          <li class="breadcrumb-item"><a href="../bskReleaseNotes.html">Basilisk Release Notes</a></li>
+      <li class="breadcrumb-item active">Version 2.14 Release Notes</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../../_sources/Support/bskReleaseNotes/2.14.rst.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="version-2-14-release-notes">
+<h1>Version 2.14 Release Notes<a class="headerlink" href="#version-2-14-release-notes" title="Link to this heading"></a></h1>
+<section id="version-release">
+<span id="bsk-release-current"></span><h2>Version 2.14.0b0
+<a class="headerlink" href="#version-release" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p>Fixed <a class="reference internal" href="../../Documentation/fswAlgorithms/smallBodyNavigation/smallBodyNavEKF/smallBodyNavEKF.html#smallbodynavekf"><span class="std std-ref">C++ Module: smallBodyNavEKF</span></a> to scale solar radiation pressure by <span class="math notranslate nohighlight">\((1\,\mathrm{AU}/d)^2\)</span>, where <span class="math notranslate nohighlight">\(d\)</span> is the distance between the Sun and the small body (issue #1763).</p></li>
+<li><p>Fixed the radial force commanded by <a class="reference internal" href="../../Documentation/fswAlgorithms/formationFlying/meanOEFeedback/meanOEFeedback.html#meanoefeedback"><span class="std std-ref">C Module: meanOEFeedback</span></a> for a mean longitude error in equinoctial mode (<code class="docutils literal notranslate"><span class="pre">oeType</span> <span class="pre">=</span> <span class="pre">1</span></code>, issue #1772).</p></li>
+<li><p>Corrected Earth’s centered dipole strength and orientation in <a class="reference internal" href="../../Documentation/utilities/simSetPlanetEnvironment.html#simsetplanetenvironment"><span class="std std-ref">simSetPlanetEnvironment</span></a> by replacing the 1925.0 coefficients with the IGRF-14 values for epoch 2025.0 (issue #1782).</p></li>
+<li><p>Unlinked message recorders now skip samples without interrupting the simulation. They warn once on the first eligible update and again after each reset. The warning identifies the recorder and explains how to connect it (issue #1784).</p></li>
+<li><p>Fixed <a class="reference internal" href="../../Documentation/fswAlgorithms/effectorInterfaces/forceTorqueThrForceMapping/forceTorqueThrForceMapping.html#forcetorquethrforcemapping"><span class="std std-ref">C Module: forceTorqueThrForceMapping</span></a> so that an unavailable torque or force axis no longer shifts or drops commands on other axes.</p></li>
+<li><p>Added <a class="reference internal" href="../../examples/scenarioPlanarThrusterMapping.html#scenarioplanarthrustermapping"><span class="std std-ref">scenarioPlanarThrusterMapping</span></a> to show how <a class="reference internal" href="../../Documentation/fswAlgorithms/effectorInterfaces/forceTorqueThrForceMapping/forceTorqueThrForceMapping.html#forcetorquethrforcemapping"><span class="std std-ref">C Module: forceTorqueThrForceMapping</span></a> commands four thrusters to translate and rotate a spacecraft with balanced and unbalanced thruster layouts.</p></li>
+<li><p>Fixed on-pulsing in <a class="reference internal" href="../../Documentation/fswAlgorithms/effectorInterfaces/forceTorqueThrForceMapping/forceTorqueThrForceMapping.html#forcetorquethrforcemapping"><span class="std std-ref">C Module: forceTorqueThrForceMapping</span></a> and <a class="reference internal" href="../../Documentation/fswAlgorithms/effectorInterfaces/thrForceMapping/thrForceMapping.html#thrforcemapping"><span class="std std-ref">C Module: thrForceMapping</span></a> so that making thruster commands nonnegative preserves the controlled force and torque on unbalanced layouts (issue #1787).</p></li>
+<li><p>The default SPICE planetary ephemeris is now <code class="docutils literal notranslate"><span class="pre">de442.bsp</span></code>. Positions and velocities can change. <code class="docutils literal notranslate"><span class="pre">planetPositionVelocity()</span></code> and <code class="docutils literal notranslate"><span class="pre">createSpiceInterface()</span></code> reject lists combining DE430 and DE442. To use DE430, replace DE442 in the kernel list for both calls. See <a class="reference internal" href="../../Documentation/utilities/simIncludeGravBody.html#planetcenterorbarycenter"><span class="std std-ref">Choosing a planet center or a system barycenter</span></a>.</p></li>
+<li><p>SPICE downloads now reject invalid SPK headers and incomplete records before caching. Basilisk also verifies local copies of the default GM and compact planet-center kernels.</p></li>
+<li><p>Simulation interfaces now reject conflicting SPK coverage, including files in meta-kernels. Use separate processes to compare overlapping solutions.</p></li>
+<li><p>Factory epoch messages use the interface’s loaded leap seconds. Invalid epoch conversions raise a Basilisk error.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">gravBodyFactory</span></code> now loads small planet-center kernels on demand for Mars, Jupiter, Saturn, Uranus and Neptune. <code class="docutils literal notranslate"><span class="pre">createJupiter()</span></code> uses the key <code class="docutils literal notranslate"><span class="pre">&quot;jupiter&quot;</span></code>. Use <code class="docutils literal notranslate"><span class="pre">createBody(&quot;jupiter</span> <span class="pre">barycenter&quot;)</span></code> for the system state and mass. <code class="docutils literal notranslate"><span class="pre">createMarsBarycenter()</span></code> is deprecated. See <a class="reference internal" href="../../Documentation/utilities/simIncludeGravBody.html#planetcenterorbarycenter"><span class="std std-ref">Choosing a planet center or a system barycenter</span></a> and <a class="reference external" href="https://github.com/AVSLab/basilisk/issues/1793">issue #1793</a>.</p></li>
+<li><p>Gravitational parameters now use <code class="docutils literal notranslate"><span class="pre">gm_de440.tpc</span></code>, including updated Sun, Earth and Moon values. Trajectories can change. Planet constants such as <code class="docutils literal notranslate"><span class="pre">MU_JUPITER</span></code> exclude moons. Use <code class="docutils literal notranslate"><span class="pre">MU_JUPITER_SYSTEM</span></code> for the combined mass. SPICE overrides leave <code class="docutils literal notranslate"><span class="pre">body.mu</span></code> unchanged.</p></li>
+<li><p>Corrected the phase offset between adjacent planes in <a class="reference internal" href="../../examples/scenarioSatelliteConstellation.html#scenariosatelliteconstellation"><span class="std std-ref">scenarioSatelliteConstellation</span></a> to use the Walker formula <code class="docutils literal notranslate"><span class="pre">F</span> <span class="pre">*</span> <span class="pre">360</span> <span class="pre">/</span> <span class="pre">T</span></code> degrees.</p></li>
+<li><p>Fixed <a class="reference internal" href="../../Documentation/simulation/environment/eclipse/eclipse.html#eclipse"><span class="std std-ref">C++ Module: eclipse</span></a> missing shadows from more distant bodies, such as Earth’s shadow in lunar orbit. Each spacecraft now reports the lowest illumination factor across all eligible bodies.</p></li>
+<li><p>Fixed <a class="reference internal" href="../../Documentation/simulation/environment/eclipse/eclipse.html#eclipse"><span class="std std-ref">C++ Module: eclipse</span></a> missing partial eclipses near the horizon.</p></li>
+<li><p><a class="reference internal" href="../../Documentation/simulation/environment/eclipse/eclipse.html#eclipse"><span class="std std-ref">C++ Module: eclipse</span></a> now reports unwritten Sun, spacecraft and planet inputs and rejects non-finite custom radii even during a total eclipse.</p></li>
+<li><p>The BskSim and OpNav examples now evaluate eclipses after the spacecraft and SPICE updates. The multithreaded constellation examples initialize in process priority order before parallel propagation.</p></li>
+<li><p>Each solar panel in <a class="reference internal" href="../../examples/MultiSatBskSim/modelsMultiSat/BSK_MultiSatDynamics.html#bsk-multisatdynamics"><span class="std std-ref">BSK_MultiSatDynamics</span></a> now uses its own spacecraft’s eclipse factor.</p></li>
+<li><p>Removed the deprecated <code class="docutils literal notranslate"><span class="pre">EclipseMsgPayload.shadowFactor</span></code> field. Use <code class="docutils literal notranslate"><span class="pre">illuminationFactor</span></code> in C, C++, Python, recorders and NumPy field lookups. The value remains the illuminated fraction, from 0 (fully shadowed) to 1 (fully illuminated).</p></li>
+<li><p>Removed the deprecated <code class="docutils literal notranslate"><span class="pre">SpacecraftLocation.min_shadow_factor</span></code> setting. Use <code class="docutils literal notranslate"><span class="pre">min_illumination_factor</span></code> with the same threshold. Rebuild external C++ code that uses <code class="docutils literal notranslate"><span class="pre">SpacecraftLocation</span></code> because its class layout has changed.</p></li>
+<li><p>Fixed Python eclipse message reads that could lose <code class="docutils literal notranslate"><span class="pre">illuminationFactor</span></code> after importing modules such as <a class="reference internal" href="../../Documentation/simulation/environment/eclipse/eclipse.html#eclipse"><span class="std std-ref">C++ Module: eclipse</span></a> or <a class="reference internal" href="../../Documentation/simulation/dynamics/RadiationPressure/radiationPressure.html#radiationpressure"><span class="std std-ref">C++ Module: radiationPressure</span></a> (issue #1799).</p></li>
+<li><p>Fixed duplicate include guards in location, attitude guidance and sunline filter headers. Added missing guards to <code class="docutils literal notranslate"><span class="pre">BSpline.h</span></code>, <code class="docutils literal notranslate"><span class="pre">nrlmsise-00.h</span></code> and <code class="docutils literal notranslate"><span class="pre">simDefinitions.h</span></code>.</p></li>
+<li><p>Renamed conflicting internal helpers in <code class="docutils literal notranslate"><span class="pre">okeefeEKF</span></code>, <code class="docutils literal notranslate"><span class="pre">sunlineSEKF</span></code> and <code class="docutils literal notranslate"><span class="pre">sunlineSuKF</span></code> to use the module name as their prefix in both C and Python. For example, <code class="docutils literal notranslate"><span class="pre">okeefeEKF.sunlineTimeUpdate</span></code> is now <code class="docutils literal notranslate"><span class="pre">okeefeEKF.okeefeEKFTimeUpdate</span></code>.</p></li>
+<li><p>Fixed local documentation builds that displayed outdated examples and API descriptions when archived Python files were present in benchmark output directories.</p></li>
+<li><p>Fixed <a class="reference internal" href="../../Documentation/simulation/environment/eclipse/eclipse.html#eclipse"><span class="std std-ref">C++ Module: eclipse</span></a> rounding a thin visible solar crescent to zero near total eclipse.</p></li>
+<li><p>Corrected the dipole polarity of Jupiter, Saturn and Neptune and the dipole orientations of Uranus and Neptune in the default SPICE IAU frames in <a class="reference internal" href="../../Documentation/utilities/simSetPlanetEnvironment.html#simsetplanetenvironment"><span class="std std-ref">simSetPlanetEnvironment</span></a> (issue #1791).</p></li>
+<li><p>Updated the centered dipoles of Mercury, Jupiter and Saturn to use published degree-one coefficients and their magnetic reference radii. See <a class="reference internal" href="../../Documentation/simulation/environment/magneticFieldCenteredDipole/magneticFieldCenteredDipole.html#magneticfieldcentereddipole"><span class="std std-ref">C++ Module: magneticFieldCenteredDipole</span></a> for the values.</p></li>
+<li><p>Updated <a class="reference internal" href="../../examples/scenarioMagneticFieldWMM.html#scenariomagneticfieldwmm"><span class="std std-ref">scenarioMagneticFieldWMM</span></a>, <a class="reference internal" href="../../examples/scenarioTAM.html#scenariotam"><span class="std std-ref">scenarioTAM</span></a> and <a class="reference internal" href="../../examples/scenarioTAMcomparison.html#scenariotamcomparison"><span class="std std-ref">scenarioTAMcomparison</span></a> to use a WMM2025 epoch of 27 June 2025 and documented the altitude limitations of the elliptical Earth cases.</p></li>
+<li><p>Synchronized the Vizard epoch with the World Magnetic Model in the Earth cases of <a class="reference internal" href="../../examples/scenarioTAM.html#scenariotam"><span class="std std-ref">scenarioTAM</span></a> and <a class="reference internal" href="../../examples/scenarioTAMcomparison.html#scenariotamcomparison"><span class="std std-ref">scenarioTAMcomparison</span></a>.</p></li>
+<li><p>Corrected the reference-radius factor in the <a class="reference internal" href="../../Documentation/simulation/environment/magneticFieldCenteredDipole/magneticFieldCenteredDipole.html#magneticfieldcentereddipole"><span class="std std-ref">C++ Module: magneticFieldCenteredDipole</span></a> technical memorandum and documented how to use a common origin for spacecraft and SPICE planet states.</p></li>
+<li><p>Updated the <a class="reference internal" href="../../Documentation/simulation/environment/magneticFieldCenteredDipole/magneticFieldCenteredDipole.html#magneticfieldcentereddipole"><span class="std std-ref">C++ Module: magneticFieldCenteredDipole</span></a> validation report and tests to check the initial message writes, complete recordings and both radial limits in meters. The <a class="reference internal" href="../../examples/scenarioTAM.html#scenariotam"><span class="std std-ref">scenarioTAM</span></a> tests now check recording lengths and require enough unsaturated samples to evaluate sensor noise.</p></li>
+<li><p><a class="reference internal" href="../../Documentation/fswAlgorithms/formationFlying/meanOEFeedback/meanOEFeedback.html#meanoefeedback"><span class="std std-ref">C Module: meanOEFeedback</span></a> now rejects <code class="docutils literal notranslate"><span class="pre">oeType</span></code> values other than 0 or 1 at reset and at every update.</p></li>
+<li><p>Updated module I/O diagrams in the HTML documentation with individual message ports, optional message labels, and light and dark color schemes.</p></li>
+<li><p>Module I/O diagrams now show documented base classes above the module. Select a class to open its documentation in a new tab, or expand a scaled diagram to read the labels at full size.</p></li>
+<li><p>Incremental HTML builds now remove obsolete module I/O diagrams while preserving images shared by multiple pages.</p></li>
+<li><p>Updated local documentation setup and testing instructions and added the missing dynamics-comparison figure generation step to the release guide.</p></li>
+<li><p>Fixed <a class="reference internal" href="../../examples/scenarioMomentumDumping.html#scenariomomentumdumping"><span class="std std-ref">scenarioMomentumDumping</span></a> to start desaturation at 10 s, apply commands before the next dynamics step and allocate impulses about the spacecraft center of mass. The example now uses Earth-only point-mass gravity, plots the net wheel momentum without integer truncation and shows the two firings 100 s apart.</p></li>
+<li><p>Fixed <a class="reference internal" href="../../examples/mujoco/scenarioMomentumDumpingMuJoCo.html#scenariomomentumdumpingmujoco"><span class="std std-ref">scenarioMomentumDumpingMuJoCo</span></a> to fire at 10 s and 110 s, allocate impulses about the modeled center of mass and hold thrust constant throughout each 10 ms dynamics step.</p></li>
+<li><p>Fixed the command order in <a class="reference internal" href="../../examples/scenarioAttitudeFeedback2T_TH.html#scenarioattitudefeedback2t-th"><span class="std std-ref">scenarioAttitudeFeedback2T_TH</span></a> and <a class="reference internal" href="../../examples/scenarioAttitudeFeedback2T_stateEffTH.html#scenarioattitudefeedback2t-stateeffth"><span class="std std-ref">scenarioAttitudeFeedback2T_stateEffTH</span></a> so short thruster pulses take effect at their requested times.</p></li>
+<li><p><a class="reference internal" href="../../examples/scenarioBasicOrbitStream.html#scenariobasicorbitstream"><span class="std std-ref">scenarioBasicOrbitStream</span></a> now requests one step of thrust at a time and accepts <code class="docutils literal notranslate"><span class="pre">x</span></code> immediately, even while paused. Vizard shows thrust and motion from the same step. The semimajor axis plot now uses elapsed time.</p></li>
+<li><p>Fixed burn timing in <a class="reference internal" href="../../examples/scenarioOrbitManeuverTH.html#scenarioorbitmaneuverth"><span class="std std-ref">scenarioOrbitManeuverTH</span></a> and accounted for the thruster response when centering the circularization impulse on apogee.</p></li>
+<li><p>MultiSat scenarios using <a class="reference internal" href="../../examples/MultiSatBskSim/modelsMultiSat/BSK_MultiSatDynamics.html#bsk-multisatdynamics"><span class="std std-ref">BSK_MultiSatDynamics</span></a> must schedule thruster sets explicitly to read commands or publish nozzle telemetry.</p></li>
+<li><p><a class="reference internal" href="../../examples/MultiSatBskSim/scenariosMultiSat/scenario_StationKeepingMultiSat.html#scenario-stationkeepingmultisat"><span class="std std-ref">scenario_StationKeepingMultiSat</span></a> runs all thruster sets and Vizard in one shared 1 Hz task after flight software. Standby suspends new maneuvers while accepted burns finish and nozzle telemetry continues.</p></li>
+<li><p>The <a class="reference internal" href="../../examples/MultiSatBskSim/scenariosMultiSat/scenario_StationKeepingMultiSat.html#scenario-stationkeepingmultisat"><span class="std std-ref">scenario_StationKeepingMultiSat</span></a> plots show applied thrust and fuel mass at 5 Hz, current guidance and the correct deputy numbers in the Hill frame.</p></li>
+<li><p>Reduced the dynamics step in <a class="reference internal" href="../../examples/MultiSatBskSim/scenariosMultiSat/scenario_StationKeepingMultiSat.html#scenario-stationkeepingmultisat"><span class="std std-ref">scenario_StationKeepingMultiSat</span></a> and <a class="reference internal" href="../../examples/scenarioFormationReconfig.html#scenarioformationreconfig"><span class="std std-ref">scenarioFormationReconfig</span></a> to improve burn impulse accuracy.</p></li>
+<li><p>The <code class="docutils literal notranslate"><span class="pre">run()</span></code> function in <a class="reference internal" href="../../examples/scenarioFormationReconfig.html#scenarioformationreconfig"><span class="std std-ref">scenarioFormationReconfig</span></a> now returns the figure dictionary directly. Callers that unpacked the seven-item tuple should assign the result to a single variable.</p></li>
+<li><p>Basilisk now allocates thread-safe, unique <code class="docutils literal notranslate"><span class="pre">moduleID</span></code> values across core models and native extension wheels. Rebuild native extensions and message wheels with the matching BSK-SDK for extension ABI version 4. Simulation scripts need no changes.</p></li>
+<li><p>Added an interactive SVG renderer to <code class="docutils literal notranslate"><span class="pre">ShowMessageConnectionFigure</span></code>. Select a port in the HTML documentation to trace its connections, or expand a scaled diagram to zoom and scroll. Updated <a class="reference internal" href="../../Learn/bskPrinciples/bskPrinciples-5a.html#bskprinciples-5a"><span class="std std-ref">Visualizing Message Connections</span></a> to compare all three renderers and switched the scenario message diagrams to SVG.</p></li>
+<li><p>Simulation flow diagrams in the HTML documentation now link to module guides and payload definitions. Subclasses that inherit <code class="docutils literal notranslate"><span class="pre">UpdateState</span></code> link to the guide for the implementing class. Hover over a module to highlight its connections or select a port to inspect the message and jump to a connected port.</p></li>
+<li><p>Scaled diagrams have an expansion control above the figure. Keyboard users can skip directly past the diagram.</p></li>
+<li><p>Printed SVG flow diagrams show all connections at full contrast, even when the viewer is expanded or a message is selected.</p></li>
+<li><p>Fixed <code class="docutils literal notranslate"><span class="pre">GetMessageConnectionGraph</span></code> so recorders of hidden, unsubscribed inputs appear in <code class="docutils literal notranslate"><span class="pre">unresolvedInputs</span></code> without a connection to a missing port.</p></li>
+<li><p>Downloaded copies of <a class="reference internal" href="../../Learn/bskPrinciples/bskPrinciples-5a.html#bskprinciples-5a"><span class="std std-ref">Visualizing Message Connections</span></a> now save the SVG and optional Graphviz files beside the script.</p></li>
+<li><p>Fixed the attitude block of the dynamics matrix in <a class="reference internal" href="../../Documentation/fswAlgorithms/smallBodyNavigation/smallBodyNavEKF/smallBodyNavEKF.html#smallbodynavekf"><span class="std std-ref">C++ Module: smallBodyNavEKF</span></a>, which did not match the MRP kinematics used to propagate the state. The predicted small body attitude covariance is now consistent with the filter dynamics.</p></li>
+<li><p><a class="reference internal" href="../../Documentation/fswAlgorithms/attGuidance/sunSafePoint/sunSafePoint.html#sunsafepoint"><span class="std std-ref">sunSafePoint</span></a> now tracks when the Sun vector magnitude equals a positive <code class="docutils literal notranslate"><span class="pre">minUnitMag</span></code>. It also reports a 180-degree pointing error for opposite directions even when <code class="docutils literal notranslate"><span class="pre">smallAngle</span></code> is zero.</p></li>
+<li><p>Fixed an import-order-dependent Python crash when iterating directly over vector properties such as <code class="docutils literal notranslate"><span class="pre">viz.scData</span></code> and <code class="docutils literal notranslate"><span class="pre">planetElements</span></code>.</p></li>
+<li><p><a class="reference internal" href="../../Vizard/VizardReleaseNotes.html#vizardreleasenotes"><span class="std std-ref">Vizard 2.4.1</span></a> improves rendering performance for large spacecraft fleets, fixes orbit and ground track displays, and lets command-line DirectComm and OpNav sessions wait for Basilisk without timing out.</p></li>
+<li><p>Set <a class="reference internal" href="../../Vizard/vizardAdvanced/vizardSettings.html#vizardalwaysshowassprite"><span class="std std-ref">alwaysShowAsSprite</span></a> on individual spacecraft to keep them as markers at any desktop zoom level in Vizard 2.5. See <a class="reference internal" href="../../examples/scenarioOrbitLineVisibility.html#scenarioorbitlinevisibility"><span class="std std-ref">scenarioOrbitLineVisibility</span></a> for a mixed fleet of markers and 3D models.</p></li>
+<li><p>Added <a class="reference internal" href="../../Vizard/vizardAdvanced/vizardSettings.html#vizardcenterofmass"><span class="std std-ref">center of mass tracking</span></a> and an optional marker for Vizard 2.5. Try the offset option in <a class="reference internal" href="../../examples/scenarioBasicOrbit.html#scenariobasicorbit"><span class="std std-ref">scenarioBasicOrbit</span></a> or deploy the two 150 kg links in <a class="reference internal" href="../../examples/scenarioRoboticArm.html#scenarioroboticarm"><span class="std std-ref">scenarioRoboticArm</span></a>.</p></li>
+<li><p>Added a <a class="reference internal" href="../../Vizard/vizardAdvanced/vizardCustomModels.html#vizardcustommodels"><span class="std std-ref">guide to using custom 3D models in Vizard</span></a> with downloadable GLB models, ambient occlusion and OBJ material examples, and instructions for moving parts.</p></li>
+<li><p>The <a class="reference internal" href="../../Vizard/VizardDownload.html#vizarddownload"><span class="std std-ref">Vizard download page</span></a> lists the official release and public beta side by side for macOS, Linux, and Windows. See the <a class="reference internal" href="../../Vizard/VizardReleaseNotes.html#vizard250b8"><span class="std std-ref">Vizard 2.5 beta notes</span></a> for compatibility guidance and examples.</p></li>
+<li><p>Added <a class="reference internal" href="../../Vizard/vizardAdvanced/vizardSettings.html#vizarddynamiclabels"><span class="std std-ref">dynamic labels</span></a> for spacecraft, locations and generic sensors in Vizard 2.5. See <a class="reference internal" href="../../examples/scenarioDynamicLabels.html#scenariodynamiclabels"><span class="std std-ref">scenarioDynamicLabels</span></a> for a fault and battery example.</p></li>
+<li><p>Fixed <code class="docutils literal notranslate"><span class="pre">vizSupport.changeLocation</span></code> ignoring changes to <code class="docutils literal notranslate"><span class="pre">label</span></code>.</p></li>
+<li><p>Added <a class="reference internal" href="../../Vizard/vizardAdvanced/vizardSettings.html#vizardheliocentricshadowlimit"><span class="std std-ref">Heliocentric Shadow Limit</span></a> to <code class="docutils literal notranslate"><span class="pre">viz.settings</span></code> so a Basilisk recording can set the initial number of spacecraft with detailed self-shadows in Vizard’s heliocentric view.</p></li>
+<li><p>Added <code class="docutils literal notranslate"><span class="pre">viz.settings.spacecraftReflectionQuality</span></code> to set the initial <a class="reference internal" href="../../Vizard/vizardAdvanced/vizardSettings.html#vizardspacecraftreflections"><span class="std std-ref">Spacecraft Reflections</span></a> quality to Off, Low, Medium or High.</p></li>
+<li><p>Added <code class="docutils literal notranslate"><span class="pre">viz.settings.planetshineMultiplier</span></code> to adjust <a class="reference internal" href="../../Vizard/vizardAdvanced/vizardSettings.html#vizardplanetshine"><span class="std std-ref">Planet Glow</span></a> from off to twice the normal intensity in Vizard. Recordings without a Sun message use Vizard’s fallback directional light.</p></li>
+<li><p>The three lighting settings in <code class="docutils literal notranslate"><span class="pre">VizSettingsPb</span></code> use proto3 <code class="docutils literal notranslate"><span class="pre">optional</span></code> fields. Python readers can use <code class="docutils literal notranslate"><span class="pre">settings.HasField(&quot;planetshineMultiplier&quot;)</span></code>, for example, to distinguish an omitted setting from an explicit zero. Existing binary recordings remain compatible.</p></li>
+<li><p>Vizard 2.5 keeps <a class="reference internal" href="../../Vizard/VizardGUI.html#vizardinterfacesize"><span class="std std-ref">desktop menu text</span></a> at a consistent size as you resize the window. Set a preferred percentage in <strong>File &gt; Settings &gt; General &gt; Interface</strong>.</p></li>
+<li><p><a class="reference internal" href="../../examples/scenarioAsteroidArrival.html#scenarioasteroidarrival"><span class="std std-ref">scenarioAsteroidArrival</span></a> now illustrates how Vizard 2.5 draws <a class="reference internal" href="../../Vizard/VizardGUI.html#vizardgroundtracks"><span class="std std-ref">ground tracks</span></a> on Bennu’s irregular surface.</p></li>
+<li><p>Added <a class="reference internal" href="../../Vizard/vizardAdvanced/vizardSettings.html#vizardlocationlinks"><span class="std std-ref">per-spacecraft station line settings</span></a> and <code class="docutils literal notranslate"><span class="pre">vizSupport.addLocationLink</span></code> for Vizard 2.5, with a <a class="reference internal" href="../../examples/scenarioLocationLinks.html#scenariolocationlinks"><span class="std std-ref">two-station example</span></a>.</p></li>
+<li><p>Added <a class="reference internal" href="../../Vizard/vizardAdvanced/vizardSettings.html#vizardmodeloutlines"><span class="std std-ref">3D spacecraft outlines</span></a> for Vizard 2.5 with live updates, optional sprite edge matching and a <a class="reference internal" href="../../examples/scenarioSpriteObservation.html#scenariospriteobservation"><span class="std std-ref">demonstration</span></a>.</p></li>
+<li><p>Set <a class="reference internal" href="../../Vizard/vizardAdvanced/vizardSettings.html#vizardsizemultipliers"><span class="std std-ref">Vizard model sizes</span></a> with <code class="docutils literal notranslate"><span class="pre">spacecraftPlanetViewSizeFactor</span></code>, <code class="docutils literal notranslate"><span class="pre">spacecraftHelioViewSizeFactor</span></code> and <code class="docutils literal notranslate"><span class="pre">celestialBodyHelioViewSizeFactor</span></code> on <code class="docutils literal notranslate"><span class="pre">viz.settings</span></code>. Use <code class="docutils literal notranslate"><span class="pre">2.0</span></code> to double the factory size or <code class="docutils literal notranslate"><span class="pre">None</span></code> to keep the viewer’s preference. Existing absolute scale fields remain supported.</p></li>
+<li><p>Vizard 2.5 supports <a class="reference internal" href="../../Vizard/vizardAdvanced/vizardSettings.html#vizardlinevisibility"><span class="std std-ref">per-spacecraft orbit lines and ground tracks</span></a>. See <a class="reference internal" href="../../examples/scenarioOrbitLineVisibility.html#scenarioorbitlinevisibility"><span class="std std-ref">scenarioOrbitLineVisibility</span></a> for two imaging satellites sharing a scene with 100 resident space objects.</p></li>
+<li><p>Reserved six retired Vizard protobuf field numbers to prevent reuse. Marked <code class="docutils literal notranslate"><span class="pre">MultiShape.radius</span></code> as deprecated in the schema. Use <code class="docutils literal notranslate"><span class="pre">MultiShape.dimensions</span></code> for new shapes. Existing recordings with a radius remain readable.</p></li>
+<li><p><a class="reference internal" href="../../Documentation/simulation/vizard/vizInterface/vizInterface.html#vizinterface"><span class="std std-ref">C++ Module: vizInterface</span></a> writes smaller recordings and two-way updates by sending model and device setup once per run. Periodic <a class="reference internal" href="../../Documentation/simulation/vizard/vizInterface/vizInterface.html#vizardsetupframes"><span class="std std-ref">setup frames</span></a> let viewers join an active broadcast without adding redundant setup to a simultaneous recording. We recommend Vizard 2.5 or later for these files and streams.</p></li>
+<li><p><a class="reference internal" href="../../Documentation/simulation/vizard/vizInterface/vizInterface.html#vizinterface"><span class="std std-ref">C++ Module: vizInterface</span></a> preserves an existing recording if the simulation fails before the first frame is ready to write, including when recording and broadcasting together.</p></li>
+<li><p>Publish spacecraft states and configured reaction wheel, thruster and coarse sun sensor inputs before the first outgoing <a class="reference internal" href="../../Documentation/simulation/vizard/vizInterface/vizInterface.html#vizinterface"><span class="std std-ref">C++ Module: vizInterface</span></a> frame. Basilisk now reports missing inputs before they can shift device readings to the wrong mount.</p></li>
+<li><p>Added <a class="reference internal" href="../../Vizard/vizardAdvanced/vizardSettings.html#vizardspritestyles"><span class="std std-ref">dynamic spacecraft sprite styles</span></a> with adjustable sizes, outlines and blinking for Vizard 2.5 and a <a class="reference internal" href="../../examples/scenarioSpriteObservation.html#scenariospriteobservation"><span class="std std-ref">target observation example</span></a>.</p></li>
+<li><p>Assigning a <a class="reference internal" href="../../Vizard/vizardAdvanced/vizardSettings.html#vizardplainsprite"><span class="std std-ref">plain spacecraft sprite</span></a> of the same shape now clears the previous outline, blinking and custom size in recordings and live streams. This Basilisk fix works with the Vizard 2.5.0-b8 player.</p></li>
+<li><p>Vizard 2.5 opens with separate <strong>Playback</strong> and <strong>Live</strong> tabs on the <a class="reference internal" href="../../Vizard/VizardGUI.html#vizardstartuppanel"><span class="std std-ref">startup panel</span></a>. The panel stays at <strong>100%</strong> when you change the size of the simulation controls.</p></li>
+<li><p>Updated the <a class="reference internal" href="../../Vizard/buildFromSource/1_CompileVizardUnityProject.html#vizardunityeditor"><span class="std std-ref">Vizard source build instructions</span></a> for Unity 6.3 LTS. Vizard 2.5 requires macOS 12 (Monterey) or later on Mac.</p></li>
+<li><p>Added <code class="docutils literal notranslate"><span class="pre">Ellipsoid.unlit</span></code> to show <a class="reference internal" href="../../Vizard/vizardAdvanced/vizardSettings.html#vizardellipsoids"><span class="std std-ref">flat-color ellipsoids</span></a> in Vizard 2.5 and a <a class="reference internal" href="../../examples/scenarioEllipsoidLighting.html#scenarioellipsoidlighting"><span class="std std-ref">lighting comparison example</span></a>.</p></li>
+</ul>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="../bskReleaseNotes.html" class="btn btn-neutral float-left" title="Basilisk Release Notes" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="2.13.html" class="btn btn-neutral float-right" title="Version 2.13 Release Notes" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2027, Autonomous Vehicle Systems (AVS) Laboratory.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(false);
+      });
+  </script> 
+
+</body>
+</html>

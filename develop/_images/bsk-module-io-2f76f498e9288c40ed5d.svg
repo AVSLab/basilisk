@@ -1,0 +1,97 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1014" height="422" viewBox="0 0 1014 422" role="group" id="dark">
+<title>prescribedRotation1DOF module input and output messages</title>
+<style>
+text { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Helvetica Neue", Arial, "Liberation Sans", sans-serif; }
+.module { fill: #325e80; }
+.message { fill: #fff; stroke: #c5ced5; }
+.name { fill: #1e252b; font-size: 15px; font-weight: 600; }
+.payload { fill: #525f69; font-size: 13px; }
+.optional { fill: #775a21; font-size: 11px; font-weight: 500; text-anchor: end; }
+.language { fill: #f2db9d; font-size: 11px; font-weight: 600; letter-spacing: 1.2px; }
+.module-name { fill: #fff; font-size: 17px; font-weight: 600; letter-spacing: -0.3px; }
+path { fill: none; stroke: #556675; stroke-width: 1.6; stroke-linejoin: round; stroke-linecap: round; }
+
+.base rect { fill: #f1f5f8; stroke: #acbdca; }
+.base text { fill: #355772; font-size: 13px; font-weight: 600; text-anchor: middle; }
+.base:is(:hover, :focus) rect { stroke: #246b9d; stroke-width: 2; }
+.base:is(:hover, :focus) text { text-decoration: underline; }
+.inheritance { stroke-width: 1.3; }
+@media screen and (prefers-color-scheme: dark) {
+    svg .module { stroke: #bcdcf4; stroke-opacity: 0.55; }
+    svg .message { fill: #20262c; stroke: #52616d; }
+    svg .name { fill: #e3e9ee; }
+    svg .payload { fill: #b2c1cd; }
+    svg .optional { fill: #e8c685; }
+    svg path { stroke: #9aafbf; }
+
+    svg .base rect { fill: #253340; stroke: #697f91; }
+    svg .base text { fill: #c4def2; }
+    svg .base:is(:hover, :focus) rect { stroke: #91cdfb; }
+}
+@media screen {
+    svg:target .module { stroke: #bcdcf4; stroke-opacity: 0.55; }
+    svg:target .message { fill: #20262c; stroke: #52616d; }
+    svg:target .name { fill: #e3e9ee; }
+    svg:target .payload { fill: #b2c1cd; }
+    svg:target .optional { fill: #e8c685; }
+    svg:target path { stroke: #9aafbf; }
+
+    svg:target .base rect { fill: #253340; stroke: #697f91; }
+    svg:target .base text { fill: #c4def2; }
+    svg:target .base:is(:hover, :focus) rect { stroke: #91cdfb; }
+}
+</style>
+<a class="base" href="../Documentation/architecture/_GeneralModuleFiles/sys_model.html" target="_blank" rel="noopener noreferrer" aria-label="prescribedRotation1DOF inherits from SysModel. Open SysModel documentation in a new tab"><title>prescribedRotation1DOF inherits from SysModel. Open SysModel documentation in a new tab</title>
+<rect x="379" y="89" width="96" height="28" rx="5"/>
+<text x="427" y="108">SysModel</text></a>
+<path class="inheritance" d="M427 139 V132 H427 V127 m-5 0 l5 -8 5 8 Z"/>
+<g class="input">
+<rect class="message" x="12" y="182" width="231" height="58" rx="7"/>
+<text class="name" x="24" y="208">spinningBodyInMsg</text>
+<text class="payload" x="24" y="227">HingedRigidBodyMsgPayload</text>
+<path d="M248 211 C275 211 264 211 285 211 H293 m-6 -4 l6 4 -6 4"/>
+</g>
+<g text-anchor="middle">
+<rect class="module" x="299" y="139" width="256" height="144" rx="9"/>
+<text class="language" x="427" y="201">C++ MODULE</text>
+<text class="module-name" x="427" y="226">prescribedRotation1DOF</text>
+</g>
+<g class="output">
+<rect class="message" x="641" y="12" width="361" height="58" rx="7"/>
+<text class="name" x="653" y="38">spinningBodyOutMsg</text>
+<text class="payload" x="653" y="57">HingedRigidBodyMsgPayload</text>
+<path d="M560 156 C602 156 591 41 627 41 H635 m-6 -4 l6 4 -6 4"/>
+</g>
+<g class="output">
+<rect class="message" x="641" y="80" width="361" height="58" rx="7"/>
+<text class="name" x="653" y="106">spinningBodyOutMsgC</text>
+<text class="payload" x="653" y="125">HingedRigidBodyMsgPayload</text>
+<path d="M560 178 C602 178 591 109 627 109 H635 m-6 -4 l6 4 -6 4"/>
+</g>
+<g class="output">
+<rect class="message" x="641" y="148" width="361" height="58" rx="7"/>
+<text class="name" x="653" y="174">prescribedRotationOutMsg</text>
+<text class="payload" x="653" y="193">PrescribedRotationMsgPayload</text>
+<path d="M560 200 C602 200 591 177 627 177 H635 m-6 -4 l6 4 -6 4"/>
+</g>
+<g class="output">
+<rect class="message" x="641" y="216" width="361" height="58" rx="7"/>
+<text class="name" x="653" y="242">prescribedRotationOutMsgC</text>
+<text class="payload" x="653" y="261">PrescribedRotationMsgPayload</text>
+<path d="M560 222 C602 222 591 245 627 245 H635 m-6 -4 l6 4 -6 4"/>
+</g>
+<g class="output">
+<rect class="message" x="641" y="284" width="361" height="58" rx="7"/>
+<text class="name" x="653" y="310">prescribedTranslationOutMsg</text>
+<text class="optional" x="990" y="310">Optional</text>
+<text class="payload" x="653" y="329">PrescribedTranslationMsgPayload</text>
+<path d="M560 244 C602 244 591 313 627 313 H635 m-6 -4 l6 4 -6 4"/>
+</g>
+<g class="output">
+<rect class="message" x="641" y="352" width="361" height="58" rx="7"/>
+<text class="name" x="653" y="378">prescribedTranslationOutMsgC</text>
+<text class="optional" x="990" y="378">Optional</text>
+<text class="payload" x="653" y="397">PrescribedTranslationMsgPayload</text>
+<path d="M560 266 C602 266 591 381 627 381 H635 m-6 -4 l6 4 -6 4"/>
+</g>
+</svg>

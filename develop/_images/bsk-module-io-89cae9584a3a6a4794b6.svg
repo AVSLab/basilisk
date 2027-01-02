@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="522" height="354" viewBox="0 0 522 354" role="img" id="dark">
+<title>VizSpacecraftData module input and output messages</title>
+<style>
+text { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Helvetica Neue", Arial, "Liberation Sans", sans-serif; }
+.module { fill: #325e80; }
+.message { fill: #fff; stroke: #c5ced5; }
+.name { fill: #1e252b; font-size: 15px; font-weight: 600; }
+.payload { fill: #525f69; font-size: 13px; }
+.optional { fill: #775a21; font-size: 11px; font-weight: 500; text-anchor: end; }
+.language { fill: #f2db9d; font-size: 11px; font-weight: 600; letter-spacing: 1.2px; }
+.module-name { fill: #fff; font-size: 17px; font-weight: 600; letter-spacing: -0.3px; }
+path { fill: none; stroke: #556675; stroke-width: 1.6; stroke-linejoin: round; stroke-linecap: round; }
+@media screen and (prefers-color-scheme: dark) {
+    svg .module { stroke: #bcdcf4; stroke-opacity: 0.55; }
+    svg .message { fill: #20262c; stroke: #52616d; }
+    svg .name { fill: #e3e9ee; }
+    svg .payload { fill: #b2c1cd; }
+    svg .optional { fill: #e8c685; }
+    svg path { stroke: #9aafbf; }
+}
+@media screen {
+    svg:target .module { stroke: #bcdcf4; stroke-opacity: 0.55; }
+    svg:target .message { fill: #20262c; stroke: #52616d; }
+    svg:target .name { fill: #e3e9ee; }
+    svg:target .payload { fill: #b2c1cd; }
+    svg:target .optional { fill: #e8c685; }
+    svg:target path { stroke: #9aafbf; }
+}
+</style>
+<g class="input">
+<rect class="message" x="12" y="12" width="214" height="58" rx="7"/>
+<text class="name" x="24" y="38">scStateInMsg</text>
+<text class="payload" x="24" y="57">SCStatesMsgPayload</text>
+<path d="M231 41 C270 41 259 133 292 133 H300 m-6 -4 l6 4 -6 4"/>
+</g>
+<g class="input">
+<rect class="message" x="12" y="80" width="214" height="58" rx="7"/>
+<text class="name" x="24" y="106">scMassInMsg</text>
+<text class="optional" x="214" y="106">Optional</text>
+<text class="payload" x="24" y="125">SCMassPropsMsgPayload</text>
+<path d="M231 109 C270 109 259 155 292 155 H300 m-6 -4 l6 4 -6 4"/>
+</g>
+<g class="input">
+<rect class="message" x="12" y="148" width="214" height="58" rx="7"/>
+<text class="name" x="24" y="174">rwInMsgs</text>
+<text class="optional" x="214" y="174">Optional</text>
+<text class="payload" x="24" y="193">RWConfigLogMsgPayload</text>
+<path d="M231 177 C270 177 259 177 292 177 H300 m-6 -4 l6 4 -6 4"/>
+</g>
+<g class="input">
+<rect class="message" x="12" y="216" width="214" height="58" rx="7"/>
+<text class="name" x="24" y="242">thrInMsgs</text>
+<text class="optional" x="214" y="242">Optional</text>
+<text class="payload" x="24" y="261">THROutputMsgPayload</text>
+<path d="M231 245 C270 245 259 199 292 199 H300 m-6 -4 l6 4 -6 4"/>
+</g>
+<g class="input">
+<rect class="message" x="12" y="284" width="214" height="58" rx="7"/>
+<text class="name" x="24" y="310">cssInMsgs</text>
+<text class="optional" x="214" y="310">Optional</text>
+<text class="payload" x="24" y="329">CSSConfigLogMsgPayload</text>
+<path d="M231 313 C270 313 259 221 292 221 H300 m-6 -4 l6 4 -6 4"/>
+</g>
+<g text-anchor="middle">
+<rect class="module" x="306" y="116" width="204" height="122" rx="9"/>
+<text class="language" x="408" y="167">C++ MODULE</text>
+<text class="module-name" x="408" y="192">VizSpacecraftData</text>
+</g>
+</svg>

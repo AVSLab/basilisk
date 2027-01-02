@@ -1,0 +1,469 @@
+
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Using Custom 3D Models &mdash; Basilisk 2.14.0b0
+ documentation</title>
+      <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../../_static/graphviz.css?v=4ae1632d" />
+      <link rel="stylesheet" type="text/css" href="../../_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" type="text/css" href="../../_static/css/custom.css?v=35aa3d8f" />
+
+  
+      <script src="../../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../../_static/documentation_options.js?v=28616e24"></script>
+      <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
+      <script src="../../_static/copybutton.js?v=3cd7d658"></script>
+      <script src="../../_static/js/sidebar.js?v=d885a88b"></script>
+      <script src="../../_static/js/message-flow.js?v=a258c728"></script>
+      <script src="../../_static/js/image-viewer.js?v=95337d4d"></script>
+      <script src="../../_static/js/sticky-tables.js?v=230b6c4d"></script>
+    <script src="../../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../../genindex.html" />
+    <link rel="search" title="Search" href="../../search.html" />
+    <link rel="next" title="Live Communication with Vizard" href="vizardLiveComm.html" />
+    <link rel="prev" title="Command Line Launching" href="vizardCommandLine.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search"  style="background: #CFB87C" >
+  
+
+          
+          
+          <a href="../../index.html">
+            
+              <img src="../../_static/Basilisk-Logo.png" class="logo" alt="Logo"/>
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+  
+  <span class="beta-label bsk-logo-beta" role="img"
+        aria-label="Beta documentation for the upcoming Basilisk release"
+        title="Documentation for the upcoming Basilisk release">BETA</span>
+  
+  <nav class="bsk-version-switcher" aria-label="Documentation version">
+    <a href="https://avslab.github.io/basilisk/"
+       >Latest stable</a>
+    <a href="https://avslab.github.io/basilisk/develop/"
+       aria-current="true">Beta</a>
+  </nav>
+
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Basilisk:</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../Install.html">Install</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../Build.html">Building from Source</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../Learn.html">Learning Basilisk</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../Support.html">Support</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../Documentation/index.html">Documentation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../supportData.html">Support Data Files</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../ExternalSites.html">External Sites</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">BSK_SDK:</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../Extensions/overview.html">About Extensions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../Extensions/installing.html">Installing Basilisk Extensions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../Extensions/writing.html">Quick Start: Writing a Basilisk Extension</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">BSK_RL:</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference external" href="https://avslab.github.io/bsk_rl/">Documentation</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Vizard:</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../Vizard.html">About Vizard</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../VizardDownload.html">Download</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../buildFromSource/index.html">Building from Source</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../VizardReleaseNotes.html">Release Notes</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../VizardGUI.html">User Guide</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="index.html">Advanced Features</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="vizardSettings.html">BSK Scripting Settings</a></li>
+<li class="toctree-l2"><a class="reference internal" href="vizardCommandLine.html">Command Line Launching</a></li>
+<li class="toctree-l2 current"><a class="current reference internal" href="#">Using Custom 3D Models</a></li>
+<li class="toctree-l2"><a class="reference internal" href="vizardLiveComm.html">Live Communication with Vizard</a></li>
+<li class="toctree-l2"><a class="reference internal" href="vizardLiveComm.html#reusing-a-live-scene">Reusing a Live Scene</a></li>
+<li class="toctree-l2"><a class="reference internal" href="vizardLiveComm.html#livestream-mode"><code class="docutils literal notranslate"><span class="pre">liveStream</span></code> Mode</a></li>
+<li class="toctree-l2"><a class="reference internal" href="vizardLiveComm.html#broadcaststream-mode"><code class="docutils literal notranslate"><span class="pre">broadcastStream</span></code> Mode</a></li>
+<li class="toctree-l2"><a class="reference internal" href="vizardLiveComm.html#nodisplay-mode"><code class="docutils literal notranslate"><span class="pre">noDisplay</span></code> Mode</a></li>
+<li class="toctree-l2"><a class="reference internal" href="vizardLiveComm.html#pausing-exiting-a-scenario">Pausing/Exiting a Scenario</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../vizardGallery.html">Video Gallery</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu"  style="background: #CFB87C" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../index.html">Basilisk</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content style-external-links">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="index.html">Advanced Features</a></li>
+      <li class="breadcrumb-item active">Using Custom 3D Models</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../../_sources/Vizard/vizardAdvanced/vizardCustomModels.rst.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="using-custom-3d-models">
+<span id="vizardcustommodels"></span><h1>Using Custom 3D Models<a class="headerlink" href="#using-custom-3d-models" title="Link to this heading"></a></h1>
+<details class="bsk-page-navigation">
+  <summary>On this page</summary>
+  <nav aria-label="On this page">
+    <ul>
+      
+      <li>
+        <a href="#choose-a-file-format">Choose a file format</a>
+      </li>
+      
+      <li>
+        <a href="#load-your-first-model">Load your first model</a>
+      </li>
+      
+      <li>
+        <a href="#materials-and-reflections">Materials and reflections</a>
+      </li>
+      
+      <li class="bsk-page-navigation-subsection">
+        <a href="#ambient-occlusion">Ambient occlusion</a>
+      </li>
+      
+      <li class="bsk-page-navigation-subsection">
+        <a href="#obj-material-files">OBJ material files</a>
+      </li>
+      
+      <li>
+        <a href="#moving-the-solar-wing">Moving the solar wing</a>
+      </li>
+      
+      <li>
+        <a href="#advanced-option-for-unity-users">Advanced option for Unity users</a>
+      </li>
+      
+    </ul>
+  </nav>
+</details>
+<p>Choose <strong>File &gt; Import Model</strong> to try a model in Vizard. To load it every time
+you run a scenario, use <code class="docutils literal notranslate"><span class="pre">vizSupport.createCustomModel()</span></code>. Both methods
+accept <strong>GLB</strong> and <strong>OBJ</strong> files without installing the Unity Editor.</p>
+<p>To highlight a model while preserving its materials, set
+<code class="docutils literal notranslate"><span class="pre">outlineColor=&quot;springgreen&quot;</span></code> in <code class="docutils literal notranslate"><span class="pre">createCustomModel()</span></code>. See
+<a class="reference internal" href="vizardSettings.html#vizardmodeloutlines"><span class="std std-ref">Highlighting a 3D spacecraft</span></a> for widths, blinking and live updates.</p>
+<figure class="align-default" id="id1">
+<a class="reference internal image-reference" href="../../_images/vizard-meshsat-assembly.png"><img alt="MeshSat with a white spacecraft bus connected to a four-panel solar wing." src="../../_images/vizard-meshsat-assembly.png" style="width: 100%;" />
+</a>
+<figcaption>
+<p><span class="caption-text">MeshSat is a concept model inspired by
+<a class="reference external" href="https://www.sierraspace.com/wp-content/uploads/2024/04/SDA-T2TRK-SierraSpace-V4_015.png">Sierra Space’s spacecraft illustration</a>.
+The dimensions and materials are illustrative.</span><a class="headerlink" href="#id1" title="Link to this image"></a></p>
+</figcaption>
+</figure>
+<section id="choose-a-file-format">
+<h2>Choose a file format<a class="headerlink" href="#choose-a-file-format" title="Link to this heading"></a></h2>
+<table class="docutils align-default">
+<colgroup>
+<col style="width: 16.0%" />
+<col style="width: 42.0%" />
+<col style="width: 42.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Format</p></th>
+<th class="head"><p>When to use it</p></th>
+<th class="head"><p>Files to share</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><strong>GLB</strong></p></td>
+<td><p>Recommended for new models. Supports base color, textures, metallic
+surfaces, roughness, normal maps, ambient occlusion, emission and transparency.</p></td>
+<td><p>Export as binary glTF (<code class="docutils literal notranslate"><span class="pre">.glb</span></code>) with embedded textures to share one file.</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>OBJ</strong></p></td>
+<td><p>Useful for existing meshes. Vizard 2.5 reads classic OBJ materials
+and common metallic, roughness and emission extensions.</p></td>
+<td><p>Keep the <code class="docutils literal notranslate"><span class="pre">.obj</span></code>, its referenced <code class="docutils literal notranslate"><span class="pre">.mtl</span></code> material file and any texture
+images together. Preserve the paths in those files.</p></td>
+</tr>
+</tbody>
+</table>
+<p>For other formats, including <code class="docutils literal notranslate"><span class="pre">.gltf</span></code>, <code class="docutils literal notranslate"><span class="pre">.fbx</span></code>, <code class="docutils literal notranslate"><span class="pre">.stl</span></code> and <code class="docutils literal notranslate"><span class="pre">.blend</span></code>, export
+a GLB or OBJ file first. To use a built-in spacecraft such as a CubeSat,
+see <a class="reference internal" href="vizardSettings.html#specifyspacecraftcad-label"><span class="std std-ref">Specifying the Spacecraft CAD Model to use</span></a>.</p>
+</section>
+<section id="load-your-first-model">
+<h2>Load your first model<a class="headerlink" href="#load-your-first-model" title="Link to this heading"></a></h2>
+<p><a class="reference download internal" download="" href="../../_downloads/8ff29d35ea23fe8f5327d4842502f4c0/MeshSat.zip"><code class="xref download docutils literal notranslate"><span class="pre">Download</span> <span class="pre">the</span> <span class="pre">MeshSat</span> <span class="pre">models</span></code></a>
+and unzip the archive. Start with <code class="docutils literal notranslate"><span class="pre">Assembly.glb</span></code>, which keeps the bus and
+solar wing fixed together.</p>
+<ul class="simple">
+<li><p><strong>In Vizard</strong>, open a scenario, choose <strong>File &gt; Import Model</strong>, select GLB
+and open <code class="docutils literal notranslate"><span class="pre">Assembly.glb</span></code>. Check the size and orientation, select the
+spacecraft and apply the model. See the <a class="reference internal" href="../VizardGUI.html#vizardimportmodelgui"><span class="std std-ref">illustrated steps</span></a>.</p></li>
+<li><p><strong>In Basilisk</strong>, add these lines to a scenario after creating the spacecraft
+and before initializing the simulation. Place <code class="docutils literal notranslate"><span class="pre">Assembly.glb</span></code> beside the
+resulting <code class="docutils literal notranslate"><span class="pre">orbit.bin</span></code> recording.</p></li>
+</ul>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">Basilisk.utilities</span><span class="w"> </span><span class="kn">import</span> <span class="n">vizSupport</span>
+
+<span class="n">viz</span> <span class="o">=</span> <span class="n">vizSupport</span><span class="o">.</span><span class="n">enableUnityVisualization</span><span class="p">(</span>
+    <span class="n">scSim</span><span class="p">,</span> <span class="n">simTaskName</span><span class="p">,</span> <span class="n">scObject</span><span class="p">,</span> <span class="n">saveFile</span><span class="o">=</span><span class="s2">"orbit.bin"</span>
+<span class="p">)</span>
+<span class="n">vizSupport</span><span class="o">.</span><span class="n">createCustomModel</span><span class="p">(</span><span class="n">viz</span><span class="p">,</span> <span class="n">modelPath</span><span class="o">=</span><span class="s2">"./Assembly.glb"</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>Open <code class="docutils literal notranslate"><span class="pre">orbit.bin</span></code> in Vizard. The <code class="docutils literal notranslate"><span class="pre">./</span></code> path starts in the recording’s directory.
+Share both files. For live streaming, use an absolute path on the computer
+running Vizard.</p>
+<p>Vizard expects <strong>meters for spacecraft</strong> and <strong>kilometers for celestial bodies</strong>.
+Use <a class="reference internal" href="vizardSettings.html#vizardcreatecustommodel"><span class="std std-ref">offset, rotation and scale</span></a> to align a model
+with the simulated body.</p>
+</section>
+<section id="materials-and-reflections">
+<h2>Materials and reflections<a class="headerlink" href="#materials-and-reflections" title="Link to this heading"></a></h2>
+<p>Both GLB and OBJ surfaces can reflect planets in Vizard 2.5. For a GLB solar
+panel, choose a neutral gray <strong>base color</strong> to preserve the planet’s colors.
+Increase <strong>metallic</strong> for a more mirror-like surface and lower <strong>roughness</strong>
+for a sharper reflection. A <strong>normal map</strong> adds surface detail without extra
+geometry. <strong>Emission</strong> makes a surface appear self-lit.</p>
+<figure class="align-default" id="id2">
+<a class="reference internal image-reference" href="../../_images/vizard-meshsat-materials.png"><img alt="The same solar cells in blue, neutral gray and polished gray, with different reflections of Earth." src="../../_images/vizard-meshsat-materials.png" style="width: 100%;" />
+</a>
+<figcaption>
+<p><span class="caption-text">From left to right, the same wing rendered in Unity with blue, neutral
+and polished cells. Only the base color changes between the first two
+views. The download uses the middle finish.
+Earth texture by <a class="reference external" href="https://www.solarsystemscope.com/textures/">Solar System Scope</a>
+(<a class="reference external" href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>).</span><a class="headerlink" href="#id2" title="Link to this image"></a></p>
+</figcaption>
+</figure>
+<p>Try these starting values in a GLB material editor. Both factors range from
+<code class="docutils literal notranslate"><span class="pre">0</span></code> to <code class="docutils literal notranslate"><span class="pre">1</span></code>.</p>
+<table class="docutils align-default">
+<colgroup>
+<col style="width: 34.0%" />
+<col style="width: 26.0%" />
+<col style="width: 20.0%" />
+<col style="width: 20.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Surface</p></th>
+<th class="head"><p>Base color</p></th>
+<th class="head"><p>Metallic</p></th>
+<th class="head"><p>Roughness</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Painted bus</p></td>
+<td><p>White</p></td>
+<td><p>0.0</p></td>
+<td><p>0.60</p></td>
+</tr>
+<tr class="row-odd"><td><p>Aluminum</p></td>
+<td><p>Light gray</p></td>
+<td><p>1.0</p></td>
+<td><p>0.25</p></td>
+</tr>
+<tr class="row-even"><td><p>MeshSat cells</p></td>
+<td><p>Dark gray</p></td>
+<td><p>0.39</p></td>
+<td><p>0.26</p></td>
+</tr>
+<tr class="row-odd"><td><p>Polished cells</p></td>
+<td><p>Neutral gray</p></td>
+<td><p>0.93</p></td>
+<td><p>0.008</p></td>
+</tr>
+<tr class="row-even"><td><p>Thermal blanket</p></td>
+<td><p>Gold</p></td>
+<td><p>1.0</p></td>
+<td><p>0.35</p></td>
+</tr>
+</tbody>
+</table>
+<p>Set <a class="reference internal" href="vizardSettings.html#vizardspacecraftreflections"><span class="std std-ref">Spacecraft Reflections</span></a> to <strong>Medium</strong> and zoom
+in on a spacecraft near a sunlit planet. Orbit the camera until the horizon
+appears in the panel. Reflection quality controls the image resolution.
+The model’s material controls the tint and sharpness.</p>
+<section id="ambient-occlusion">
+<h3>Ambient occlusion<a class="headerlink" href="#ambient-occlusion" title="Link to this heading"></a></h3>
+<p><strong>Ambient occlusion</strong> reduces indirect light in creases and recesses.
+Look under the antenna hardware and around the panel hinges on the default
+<strong>bskSat</strong>. The effect is subtle in direct sunlight. It depends on the
+available reflected or ambient light and leaves the Sun’s shadows sharp.</p>
+<p>Bake the occlusion map in your modeling tool. Use white for exposed areas
+and darker gray for recesses. Leave sunlight and cast shadows out of the
+map so they can follow the simulation. Vizard 2.5 applies the map
+automatically, including in heliocentric view for opaque and cutout
+spacecraft materials.</p>
+<ul class="simple">
+<li><p><strong>GLB</strong> — Export the map as the material’s occlusion texture. Vizard
+reads the red channel. Set the material’s occlusion strength to <code class="docutils literal notranslate"><span class="pre">0</span></code>
+to ignore the map or <code class="docutils literal notranslate"><span class="pre">1</span></code> for the full effect.</p></li>
+<li><p><strong>OBJ</strong> — Add a line such as <code class="docutils literal notranslate"><span class="pre">map_AO</span> <span class="pre">panel-occlusion.png</span></code> to the
+material in the MTL file.</p></li>
+</ul>
+</section>
+<section id="obj-material-files">
+<h3>OBJ material files<a class="headerlink" href="#obj-material-files" title="Link to this heading"></a></h3>
+<p>Keep <code class="docutils literal notranslate"><span class="pre">panel.mtl</span></code> beside <code class="docutils literal notranslate"><span class="pre">panel.obj</span></code>. In the OBJ, put <code class="docutils literal notranslate"><span class="pre">mtllib</span> <span class="pre">panel.mtl</span></code>
+near the top and <code class="docutils literal notranslate"><span class="pre">usemtl</span> <span class="pre">Aluminum</span></code> before the faces that use this finish.
+For a slightly rough aluminum surface, save the following in <code class="docutils literal notranslate"><span class="pre">panel.mtl</span></code>.</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>newmtl Aluminum
+Kd 0.75 0.78 0.80
+Pm 0.85
+Pr 0.32
+</pre></div>
+</div>
+<table class="docutils align-default">
+<colgroup>
+<col style="width: 26.0%" />
+<col style="width: 30.0%" />
+<col style="width: 44.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Property</p></th>
+<th class="head"><p>Value or texture</p></th>
+<th class="head"><p>How to use it</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Base color</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">Kd</span></code>, <code class="docutils literal notranslate"><span class="pre">map_Kd</span></code></p></td>
+<td><p>The color tints the texture. Use <code class="docutils literal notranslate"><span class="pre">Kd</span> <span class="pre">1</span> <span class="pre">1</span> <span class="pre">1</span></code> to keep its colors.</p></td>
+</tr>
+<tr class="row-odd"><td><p>Metallic and roughness</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">Pm</span></code>, <code class="docutils literal notranslate"><span class="pre">map_Pm</span></code>, <code class="docutils literal notranslate"><span class="pre">Pr</span></code>, <code class="docutils literal notranslate"><span class="pre">map_Pr</span></code></p></td>
+<td><p>Use values from 0 to 1. Each value scales its corresponding map.
+<code class="docutils literal notranslate"><span class="pre">Pm</span></code> or <code class="docutils literal notranslate"><span class="pre">map_Pm</span></code> selects the metallic shader. Roughness takes
+precedence over shininess.</p></td>
+</tr>
+<tr class="row-even"><td><p>Specular and shininess</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">Ks</span></code>, <code class="docutils literal notranslate"><span class="pre">map_Ks</span></code>, <code class="docutils literal notranslate"><span class="pre">Ns</span></code>, <code class="docutils literal notranslate"><span class="pre">map_Ns</span></code></p></td>
+<td><p>Use the default specular shader for <code class="docutils literal notranslate"><span class="pre">Ks</span></code>. Higher <code class="docutils literal notranslate"><span class="pre">Ns</span></code> values
+give sharper highlights, up to <code class="docutils literal notranslate"><span class="pre">1000</span></code>.</p></td>
+</tr>
+<tr class="row-odd"><td><p>Surface detail</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">map_Bump</span></code>, <code class="docutils literal notranslate"><span class="pre">bump</span></code></p></td>
+<td><p>Supply a tangent-space normal texture. Use <code class="docutils literal notranslate"><span class="pre">-bm</span></code> to scale its strength.</p></td>
+</tr>
+<tr class="row-even"><td><p>Ambient occlusion</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">map_AO</span></code></p></td>
+<td><p>This optional Vizard extension takes a grayscale image. Existing
+files that use <code class="docutils literal notranslate"><span class="pre">map_Ka</span></code> retain their original behavior.</p></td>
+</tr>
+<tr class="row-odd"><td><p>Opacity</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">d</span></code>, <code class="docutils literal notranslate"><span class="pre">Tr</span></code>, <code class="docutils literal notranslate"><span class="pre">map_d</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">d</span> <span class="pre">1</span></code> is opaque. <code class="docutils literal notranslate"><span class="pre">Tr</span></code> uses the opposite scale. In <code class="docutils literal notranslate"><span class="pre">map_d</span></code>,
+white preserves the base texture’s opacity and black hides it.</p></td>
+</tr>
+<tr class="row-even"><td><p>Emission</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">Ke</span></code>, <code class="docutils literal notranslate"><span class="pre">map_Ke</span></code></p></td>
+<td><p>Use for self-lit surfaces such as indicator lamps. These take
+precedence over the legacy <code class="docutils literal notranslate"><span class="pre">Ka</span></code> and <code class="docutils literal notranslate"><span class="pre">map_Ka</span></code> settings.</p></td>
+</tr>
+</tbody>
+</table>
+<p>Texture paths are relative to the MTL file. For example,
+<code class="docutils literal notranslate"><span class="pre">map_Kd</span> <span class="pre">-s</span> <span class="pre">2</span> <span class="pre">2</span> <span class="pre">-o</span> <span class="pre">0.25</span> <span class="pre">0</span> <span class="pre">cells.png</span></code> repeats a texture twice in each
+direction and shifts it horizontally by a quarter tile. For consistent
+tiling outside the 0 to 1 UV range, use the same scale and offset on all
+maps. Vizard resamples different transforms over a single tile at import.</p>
+</section>
+</section>
+<section id="moving-the-solar-wing">
+<h2>Moving the solar wing<a class="headerlink" href="#moving-the-solar-wing" title="Link to this heading"></a></h2>
+<figure class="align-default" id="id3">
+<a class="reference internal image-reference" href="../../_images/vizard-meshsat-parts.png"><img alt="The spacecraft bus on the left and the rotated solar wing on the right, separated at their bearing." src="../../_images/vizard-meshsat-parts.png" style="width: 100%;" />
+</a>
+<figcaption>
+<p><span class="caption-text"><code class="docutils literal notranslate"><span class="pre">Bus.glb</span></code> and <code class="docutils literal notranslate"><span class="pre">Wing.glb</span></code> are separate models. The four panels rotate
+together as one wing.</span><a class="headerlink" href="#id3" title="Link to this image"></a></p>
+</figcaption>
+</figure>
+<p>For a Sun-tracking wing, send the bus and wing states to Vizard as
+<a class="reference internal" href="vizardSettings.html#vizardmovingcomponents"><span class="std std-ref">separate moving components</span></a>. Call
+<code class="docutils literal notranslate"><span class="pre">createCustomModel()</span></code> once for each file, using <code class="docutils literal notranslate"><span class="pre">simBodiesToModify</span></code> to
+match each part to its Basilisk name. Basilisk supplies the motion.
+See <a class="reference internal" href="../../examples/scenarioDeployingPanel.html#scenariodeployingpanel"><span class="std std-ref">scenarioDeployingPanel</span></a> for an example with hinged panels.</p>
+</section>
+<section id="advanced-option-for-unity-users">
+<span id="vizardcustomunitymodels"></span><h2>Advanced option for Unity users<a class="headerlink" href="#advanced-option-for-unity-users" title="Link to this heading"></a></h2>
+<p>For complex models that you reuse often, Unity Addressables can reduce
+loading time. This optional workflow requires Vizard 2.1.1 or later.</p>
+<ol class="arabic simple">
+<li><p>In Vizard, open <strong>File &gt; About Vizard</strong>. Install the
+<a class="reference external" href="https://unity.com/releases/editor/archive">matching Unity Editor version</a>
+with build support for each target platform.</p></li>
+<li><p>Open the <a class="reference external" href="https://hanspeterschaub.info/bskFiles/VizardPublicContentUnityProject.zip">Vizard public content project</a>
+with that editor. Follow the <a class="reference external" href="https://hanspeterschaub.info/bskFiles/ImportAndPrepareCustomModelForVizard.pdf">model preparation guide</a>
+to import the model and assign a unique key.</p></li>
+<li><p>Follow the <a class="reference external" href="https://hanspeterschaub.info/bskFiles/CreateAndExportCustomVizardContentBundles.pdf">bundle export guide</a>
+to build separate bundles for macOS, Linux or Windows. Follow the
+<a class="reference internal" href="../VizardDownload.html#vizarddownload"><span class="std std-ref">installation instructions</span></a> for each platform.</p></li>
+<li><p>Select the model by its key for a <a class="reference internal" href="vizardSettings.html#specifyspacecraftcad-label"><span class="std std-ref">spacecraft</span></a>
+or a <a class="reference internal" href="vizardSettings.html#specifycelestialcad-label"><span class="std std-ref">celestial body</span></a>.</p></li>
+</ol>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="vizardCommandLine.html" class="btn btn-neutral float-left" title="Command Line Launching" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="vizardLiveComm.html" class="btn btn-neutral float-right" title="Live Communication with Vizard" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2027, Autonomous Vehicle Systems (AVS) Laboratory.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(false);
+      });
+  </script> 
+
+</body>
+</html>

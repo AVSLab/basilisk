@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="921" height="354" viewBox="0 0 921 354" role="img" id="dark">
+<title>mtbMomentumManagement module input and output messages</title>
+<style>
+text { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Helvetica Neue", Arial, "Liberation Sans", sans-serif; }
+.module { fill: #61574e; }
+.message { fill: #fff; stroke: #c5ced5; }
+.name { fill: #1e252b; font-size: 15px; font-weight: 600; }
+.payload { fill: #525f69; font-size: 13px; }
+.optional { fill: #775a21; font-size: 11px; font-weight: 500; text-anchor: end; }
+.language { fill: #f2db9d; font-size: 11px; font-weight: 600; letter-spacing: 1.2px; }
+.module-name { fill: #fff; font-size: 17px; font-weight: 600; letter-spacing: -0.3px; }
+path { fill: none; stroke: #556675; stroke-width: 1.6; stroke-linejoin: round; stroke-linecap: round; }
+@media screen and (prefers-color-scheme: dark) {
+    svg .module { stroke: #e4dace; stroke-opacity: 0.55; }
+    svg .message { fill: #20262c; stroke: #52616d; }
+    svg .name { fill: #e3e9ee; }
+    svg .payload { fill: #b2c1cd; }
+    svg .optional { fill: #e8c685; }
+    svg path { stroke: #9aafbf; }
+}
+@media screen {
+    svg:target .module { stroke: #e4dace; stroke-opacity: 0.55; }
+    svg:target .message { fill: #20262c; stroke: #52616d; }
+    svg:target .name { fill: #e3e9ee; }
+    svg:target .payload { fill: #b2c1cd; }
+    svg:target .optional { fill: #e8c685; }
+    svg:target path { stroke: #9aafbf; }
+}
+</style>
+<g class="input">
+<rect class="message" x="12" y="12" width="236" height="58" rx="7"/>
+<text class="name" x="24" y="38">rwParamsInMsg</text>
+<text class="payload" x="24" y="57">RWArrayConfigMsgPayload</text>
+<path d="M253 41 C292 41 281 133 314 133 H322 m-6 -4 l6 4 -6 4"/>
+</g>
+<g class="input">
+<rect class="message" x="12" y="80" width="236" height="58" rx="7"/>
+<text class="name" x="24" y="106">mtbParamsInMsg</text>
+<text class="payload" x="24" y="125">MTBArrayConfigMsgPayload</text>
+<path d="M253 109 C292 109 281 155 314 155 H322 m-6 -4 l6 4 -6 4"/>
+</g>
+<g class="input">
+<rect class="message" x="12" y="148" width="236" height="58" rx="7"/>
+<text class="name" x="24" y="174">tamSensorBodyInMsg</text>
+<text class="payload" x="24" y="193">TAMSensorBodyMsgPayload</text>
+<path d="M253 177 C292 177 281 177 314 177 H322 m-6 -4 l6 4 -6 4"/>
+</g>
+<g class="input">
+<rect class="message" x="12" y="216" width="236" height="58" rx="7"/>
+<text class="name" x="24" y="242">rwSpeedsInMsg</text>
+<text class="payload" x="24" y="261">RWSpeedMsgPayload</text>
+<path d="M253 245 C292 245 281 199 314 199 H322 m-6 -4 l6 4 -6 4"/>
+</g>
+<g class="input">
+<rect class="message" x="12" y="284" width="236" height="58" rx="7"/>
+<text class="name" x="24" y="310">rwMotorTorqueInMsg</text>
+<text class="payload" x="24" y="329">ArrayMotorTorqueMsgPayload</text>
+<path d="M253 313 C292 313 281 221 314 221 H322 m-6 -4 l6 4 -6 4"/>
+</g>
+<g text-anchor="middle">
+<rect class="module" x="328" y="116" width="283" height="122" rx="9"/>
+<text class="language" x="469" y="167">C MODULE</text>
+<text class="module-name" x="469" y="192">mtbMomentumManagement</text>
+</g>
+<g class="output">
+<rect class="message" x="673" y="114" width="236" height="58" rx="7"/>
+<text class="name" x="685" y="140">mtbCmdOutMsg</text>
+<text class="payload" x="685" y="159">MTBCmdMsgPayload</text>
+<path d="M616 166 C646 166 635 143 659 143 H667 m-6 -4 l6 4 -6 4"/>
+</g>
+<g class="output">
+<rect class="message" x="673" y="182" width="236" height="58" rx="7"/>
+<text class="name" x="685" y="208">rwMotorTorqueOutMsg</text>
+<text class="payload" x="685" y="227">ArrayMotorTorqueMsgPayload</text>
+<path d="M616 188 C646 188 635 211 659 211 H667 m-6 -4 l6 4 -6 4"/>
+</g>
+</svg>

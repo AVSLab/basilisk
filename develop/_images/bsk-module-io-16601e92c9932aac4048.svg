@@ -1,0 +1,79 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="840" height="277" viewBox="0 -127 840 277" role="group" id="dark">
+<title>orbitalElementControl module input and output messages</title>
+<style>
+text { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Helvetica Neue", Arial, "Liberation Sans", sans-serif; }
+.module { fill: #325e80; }
+.message { fill: #fff; stroke: #c5ced5; }
+.name { fill: #1e252b; font-size: 15px; font-weight: 600; }
+.payload { fill: #525f69; font-size: 13px; }
+.optional { fill: #775a21; font-size: 11px; font-weight: 500; text-anchor: end; }
+.language { fill: #f2db9d; font-size: 11px; font-weight: 600; letter-spacing: 1.2px; }
+.module-name { fill: #fff; font-size: 17px; font-weight: 600; letter-spacing: -0.3px; }
+path { fill: none; stroke: #556675; stroke-width: 1.6; stroke-linejoin: round; stroke-linecap: round; }
+
+.base rect { fill: #f1f5f8; stroke: #acbdca; }
+.base text { fill: #355772; font-size: 13px; font-weight: 600; text-anchor: middle; }
+.base:is(:hover, :focus) rect { stroke: #246b9d; stroke-width: 2; }
+.base:is(:hover, :focus) text { text-decoration: underline; }
+.inheritance { stroke-width: 1.3; }
+@media screen and (prefers-color-scheme: dark) {
+    svg .module { stroke: #bcdcf4; stroke-opacity: 0.55; }
+    svg .message { fill: #20262c; stroke: #52616d; }
+    svg .name { fill: #e3e9ee; }
+    svg .payload { fill: #b2c1cd; }
+    svg .optional { fill: #e8c685; }
+    svg path { stroke: #9aafbf; }
+
+    svg .base rect { fill: #253340; stroke: #697f91; }
+    svg .base text { fill: #c4def2; }
+    svg .base:is(:hover, :focus) rect { stroke: #91cdfb; }
+}
+@media screen {
+    svg:target .module { stroke: #bcdcf4; stroke-opacity: 0.55; }
+    svg:target .message { fill: #20262c; stroke: #52616d; }
+    svg:target .name { fill: #e3e9ee; }
+    svg:target .payload { fill: #b2c1cd; }
+    svg:target .optional { fill: #e8c685; }
+    svg:target path { stroke: #9aafbf; }
+
+    svg:target .base rect { fill: #253340; stroke: #697f91; }
+    svg:target .base text { fill: #c4def2; }
+    svg:target .base:is(:hover, :focus) rect { stroke: #91cdfb; }
+}
+</style>
+<a class="base" href="../Documentation/architecture/_GeneralModuleFiles/sys_model.html" target="_blank" rel="noopener noreferrer" aria-label="StatefulSysModel inherits from SysModel. Open SysModel documentation in a new tab"><title>StatefulSysModel inherits from SysModel. Open SysModel documentation in a new tab</title>
+<rect x="374" y="-115" width="96" height="28" rx="5"/>
+<text x="422" y="-96">SysModel</text></a>
+<path class="inheritance" d="M422 -65 V-72 H422 V-77 m-5 0 l5 -8 5 8 Z"/>
+<a class="base" href="../Documentation/simulation/mujocoDynamics/_GeneralModuleFiles/StatefulSysModel.html" target="_blank" rel="noopener noreferrer" aria-label="LinearTimeInvariantSystem inherits from StatefulSysModel. Open StatefulSysModel documentation in a new tab"><title>LinearTimeInvariantSystem inherits from StatefulSysModel. Open StatefulSysModel documentation in a new tab</title>
+<rect x="347" y="-65" width="150" height="28" rx="5"/>
+<text x="422" y="-46">StatefulSysModel</text></a>
+<path class="inheritance" d="M422 -15 V-22 H422 V-27 m-5 0 l5 -8 5 8 Z"/>
+<a class="base" href="../Documentation/simulation/mujocoDynamics/linearTimeInvariantSystem/linearTimeInvariantSystem.html" target="_blank" rel="noopener noreferrer" aria-label="orbitalElementControl inherits from LinearTimeInvariantSystem. Open LinearTimeInvariantSystem documentation in a new tab"><title>orbitalElementControl inherits from LinearTimeInvariantSystem. Open LinearTimeInvariantSystem documentation in a new tab</title>
+<rect x="311" y="-15" width="222" height="28" rx="5"/>
+<text x="422" y="4">LinearTimeInvariantSystem</text></a>
+<path class="inheritance" d="M422 35 V28 H422 V23 m-5 0 l5 -8 5 8 Z"/>
+<g class="input">
+<rect class="message" x="12" y="12" width="231" height="58" rx="7"/>
+<text class="name" x="24" y="38">targetOEInMsg</text>
+<text class="payload" x="24" y="57">ClassicElementsMsgPayload</text>
+<path d="M248 41 C278 41 267 64 291 64 H299 m-6 -4 l6 4 -6 4"/>
+</g>
+<g class="input">
+<rect class="message" x="12" y="80" width="231" height="58" rx="7"/>
+<text class="name" x="24" y="106">currentOEInMsg</text>
+<text class="payload" x="24" y="125">ClassicElementsMsgPayload</text>
+<path d="M248 109 C278 109 267 86 291 86 H299 m-6 -4 l6 4 -6 4"/>
+</g>
+<g text-anchor="middle">
+<rect class="module" x="305" y="35" width="234" height="80" rx="9"/>
+<text class="language" x="422" y="65">C++ MODULE</text>
+<text class="module-name" x="422" y="90">orbitalElementControl</text>
+</g>
+<g class="output">
+<rect class="message" x="595" y="46" width="233" height="58" rx="7"/>
+<text class="name" x="607" y="72">forceOutMsg</text>
+<text class="payload" x="607" y="91">CmdForceInertialMsgPayload</text>
+<path d="M544 75 C571 75 560 75 581 75 H589 m-6 -4 l6 4 -6 4"/>
+</g>
+</svg>

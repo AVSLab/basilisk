@@ -1,0 +1,10 @@
+.. _moduleIdApi:
+
+moduleIdApi
+===========
+
+.. bsk-module-guide-end::
+
+.. doxygenfile:: moduleIdApi.h
+   :project: architecture/utilities/moduleIdGenerator
+

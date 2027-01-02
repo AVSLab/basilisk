@@ -1,0 +1,684 @@
+
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../../../../../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>test_vizInterface &mdash; Basilisk 2.14.0b0
+ documentation</title>
+      <link rel="stylesheet" type="text/css" href="../../../../../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../../../../../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../../../../../_static/graphviz.css?v=4ae1632d" />
+      <link rel="stylesheet" type="text/css" href="../../../../../_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" type="text/css" href="../../../../../_static/css/custom.css?v=35aa3d8f" />
+
+  
+      <script src="../../../../../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../../../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../../../../../_static/documentation_options.js?v=28616e24"></script>
+      <script src="../../../../../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../../../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script src="../../../../../_static/clipboard.min.js?v=a7894cd8"></script>
+      <script src="../../../../../_static/copybutton.js?v=3cd7d658"></script>
+      <script src="../../../../../_static/js/sidebar.js?v=d885a88b"></script>
+      <script src="../../../../../_static/js/message-flow.js?v=a258c728"></script>
+      <script src="../../../../../_static/js/image-viewer.js?v=95337d4d"></script>
+      <script src="../../../../../_static/js/sticky-tables.js?v=230b6c4d"></script>
+    <script src="../../../../../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../../../../../genindex.html" />
+    <link rel="search" title="Search" href="../../../../../search.html" />
+    <link rel="next" title="test_vizInterfaceCadence" href="test_vizInterfaceCadence.html" />
+    <link rel="prev" title="_UnitTest" href="index.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search"  style="background: #CFB87C" >
+  
+
+          
+          
+          <a href="../../../../../index.html">
+            
+              <img src="../../../../../_static/Basilisk-Logo.png" class="logo" alt="Logo"/>
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../../../../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+  
+  <span class="beta-label bsk-logo-beta" role="img"
+        aria-label="Beta documentation for the upcoming Basilisk release"
+        title="Documentation for the upcoming Basilisk release">BETA</span>
+  
+  <nav class="bsk-version-switcher" aria-label="Documentation version">
+    <a href="https://avslab.github.io/basilisk/"
+       >Latest stable</a>
+    <a href="https://avslab.github.io/basilisk/develop/"
+       aria-current="true">Beta</a>
+  </nav>
+
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Basilisk:</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../../../../../Install.html">Install</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../../Build.html">Building from Source</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../../Learn.html">Learning Basilisk</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../../Support.html">Support</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="../../../../index.html">Documentation</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="../../../../architecture/index.html">architecture</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../fswAlgorithms/index.html">fswAlgorithms</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../moduleTemplates/index.html">moduleTemplates</a></li>
+<li class="toctree-l2 current"><a class="reference internal" href="../../../index.html">simulation</a><ul class="current">
+<li class="toctree-l3"><a class="reference internal" href="../../../communication/index.html">communication</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../deviceInterface/index.html">deviceInterface</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../dynamics/index.html">dynamics</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../environment/index.html">environment</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../forceTorque/index.html">forceTorque</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../mujocoDynamics/index.html">mujocoDynamics</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../navigation/index.html">navigation</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../onboardDataHandling/index.html">onboardDataHandling</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../power/index.html">power</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../sensors/index.html">sensors</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../simSynch/simSynch.html">simSynch</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../thermal/index.html">thermal</a></li>
+<li class="toctree-l3 current"><a class="reference internal" href="../../index.html">vizard</a><ul class="current">
+<li class="toctree-l4"><a class="reference internal" href="../../_GeneralModuleFiles/index.html">_GeneralModuleFiles</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../dataFileToViz/dataFileToViz.html">dataFileToViz</a></li>
+<li class="toctree-l4 current"><a class="reference internal" href="../vizInterface.html">vizInterface</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../utilities/index.html">utilities</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../../supportData.html">Support Data Files</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../../ExternalSites.html">External Sites</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">BSK_SDK:</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../../../../Extensions/overview.html">About Extensions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../../Extensions/installing.html">Installing Basilisk Extensions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../../Extensions/writing.html">Quick Start: Writing a Basilisk Extension</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">BSK_RL:</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference external" href="https://avslab.github.io/bsk_rl/">Documentation</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Vizard:</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../../../../Vizard/Vizard.html">About Vizard</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../../Vizard/VizardDownload.html">Download</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../../Vizard/buildFromSource/index.html">Building from Source</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../../Vizard/VizardReleaseNotes.html">Release Notes</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../../Vizard/VizardGUI.html">User Guide</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../../Vizard/vizardAdvanced/index.html">Advanced Features</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../../Vizard/vizardGallery.html">Video Gallery</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu"  style="background: #CFB87C" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../../../../index.html">Basilisk</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content style-external-links">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../../../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../../../../index.html">Documentation</a></li>
+          <li class="breadcrumb-item"><a href="../../../index.html">simulation</a></li>
+          <li class="breadcrumb-item"><a href="../../index.html">vizard</a></li>
+          <li class="breadcrumb-item"><a href="../vizInterface.html"><span class="module-type-label module-type-cpp">C++</span> Module: vizInterface</a></li>
+          <li class="breadcrumb-item"><a href="index.html">_UnitTest</a></li>
+      <li class="breadcrumb-item active">test_vizInterface</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../../../../../_sources/Documentation/simulation/vizard/vizInterface/_UnitTest/test_vizInterface.rst.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="test-vizinterface">
+<span id="id1"></span><h1>test_vizInterface<a class="headerlink" href="#test-vizinterface" title="Link to this heading"></a></h1>
+<div class="toctree-wrapper compound">
+</div>
+<dl class="py function" id="module-test_vizInterface">
+<dt class="sig sig-object py" id="test_vizInterface.read_varint">
+<span class="sig-prename descclassname"><span class="pre">test_vizInterface.</span></span><span class="sig-name descname"><span class="pre">read_varint</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">file</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../../../../_modules/test_vizInterface.html#read_varint"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#test_vizInterface.read_varint" title="Link to this definition"></a></dt>
+<dd><p>Reads a varint from the file.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="test_vizInterface.test_always_show_as_sprite">
+<span class="sig-prename descclassname"><span class="pre">test_vizInterface.</span></span><span class="sig-name descname"><span class="pre">test_always_show_as_sprite</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">tmp_path</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../../../../_modules/test_vizInterface.html#test_always_show_as_sprite"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#test_vizInterface.test_always_show_as_sprite" title="Link to this definition"></a></dt>
+<dd><p>Check per-sample sprite selection without losing the spacecraft state.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>tmp_path</strong> – Directory for the test recording.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="test_vizInterface.test_camera_settings">
+<span class="sig-prename descclassname"><span class="pre">test_vizInterface.</span></span><span class="sig-name descname"><span class="pre">test_camera_settings</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">limit</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">quality</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">glow</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">tmp_path</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../../../../_modules/test_vizInterface.html#test_camera_settings"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#test_vizInterface.test_camera_settings" title="Link to this definition"></a></dt>
+<dd><p>Check independent launch overrides in a binary recording, including explicit zeros.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>limit</strong> – Shadow limit to request, or <code class="docutils literal notranslate"><span class="pre">None</span></code> to use the Basilisk default.</p></li>
+<li><p><strong>quality</strong> – Reflection quality to request, or <code class="docutils literal notranslate"><span class="pre">None</span></code> to use the Basilisk default.</p></li>
+<li><p><strong>glow</strong> – Dimensionless planetshine multiplier, or <code class="docutils literal notranslate"><span class="pre">None</span></code> to use the Basilisk default.</p></li>
+<li><p><strong>tmp_path</strong> – Temporary directory for the recording.</p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="test_vizInterface.test_center_of_mass_tracking">
+<span class="sig-prename descclassname"><span class="pre">test_vizInterface.</span></span><span class="sig-name descname"><span class="pre">test_center_of_mass_tracking</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">point</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">visible</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">tmp_path</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../../../../_modules/test_vizInterface.html#test_center_of_mass_tracking"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#test_vizInterface.test_center_of_mass_tracking" title="Link to this definition"></a></dt>
+<dd><p>Record synchronized offsets, including a true zero and a missing sample.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>point</strong> – Initial tracking point.</p></li>
+<li><p><strong>visible</strong> – Initial center of mass marker setting.</p></li>
+<li><p><strong>tmp_path</strong> – Temporary recording directory.</p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="test_vizInterface.test_device_setup_and_readings">
+<span class="sig-prename descclassname"><span class="pre">test_vizInterface.</span></span><span class="sig-name descname"><span class="pre">test_device_setup_and_readings</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">tmp_path</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../../../../_modules/test_vizInterface.html#test_device_setup_and_readings"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#test_vizInterface.test_device_setup_and_readings" title="Link to this definition"></a></dt>
+<dd><p>Keep every device slot and its current reading between complete setup frames.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>tmp_path</strong> – Directory for the test recording.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="test_vizInterface.test_dynamic_labels">
+<span class="sig-prename descclassname"><span class="pre">test_vizInterface.</span></span><span class="sig-name descname"><span class="pre">test_dynamic_labels</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">tmp_path</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../../../../_modules/test_vizInterface.html#test_dynamic_labels"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#test_vizInterface.test_dynamic_labels" title="Link to this definition"></a></dt>
+<dd><p>Record overrides, labels and explicit clearing without changing object identities.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>tmp_path</strong> – Directory for the test recording.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="test_vizInterface.test_ellipsoid_lighting">
+<span class="sig-prename descclassname"><span class="pre">test_vizInterface.</span></span><span class="sig-name descname"><span class="pre">test_ellipsoid_lighting</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">tmp_path</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../../../../_modules/test_vizInterface.html#test_ellipsoid_lighting"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#test_vizInterface.test_ellipsoid_lighting" title="Link to this definition"></a></dt>
+<dd><p>Verify independent lighting flags, omission of false and switching back to lit.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>tmp_path</strong> – Private directory for the Vizard recording.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="test_vizInterface.test_fleet_model_outline">
+<span class="sig-prename descclassname"><span class="pre">test_vizInterface.</span></span><span class="sig-name descname"><span class="pre">test_fleet_model_outline</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">monkeypatch</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../../../../_modules/test_vizInterface.html#test_fleet_model_outline"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#test_vizInterface.test_fleet_model_outline" title="Link to this definition"></a></dt>
+<dd><p>Keep base colors and per-spacecraft outlines independent when sharing models.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>monkeypatch</strong> – Isolate the custom model list from other scenarios.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="test_vizInterface.test_invalid_camera_setting">
+<span class="sig-prename descclassname"><span class="pre">test_vizInterface.</span></span><span class="sig-name descname"><span class="pre">test_invalid_camera_setting</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">name</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">value</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">tmp_path</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../../../../_modules/test_vizInterface.html#test_invalid_camera_setting"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#test_vizInterface.test_invalid_camera_setting" title="Link to this definition"></a></dt>
+<dd><p>Reject invalid camera options both at reset and when writing updated settings.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>name</strong> – Camera setting to validate.</p></li>
+<li><p><strong>value</strong> – Unsupported value.</p></li>
+<li><p><strong>tmp_path</strong> – Temporary directory for the recording.</p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="test_vizInterface.test_invalid_center_of_mass">
+<span class="sig-prename descclassname"><span class="pre">test_vizInterface.</span></span><span class="sig-name descname"><span class="pre">test_invalid_center_of_mass</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">tmp_path</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">invalid_velocity</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../../../../_modules/test_vizInterface.html#test_invalid_center_of_mass"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#test_vizInterface.test_invalid_center_of_mass" title="Link to this definition"></a></dt>
+<dd><p>Stop before a nonfinite mass offset can reach the camera.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>tmp_path</strong> – Temporary recording directory.</p></li>
+<li><p><strong>invalid_velocity</strong> – Test the velocity instead of the offset.</p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="test_vizInterface.test_invalid_dynamic_labels">
+<span class="sig-prename descclassname"><span class="pre">test_vizInterface.</span></span><span class="sig-name descname"><span class="pre">test_invalid_dynamic_labels</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">tmp_path</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">field</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../../../../_modules/test_vizInterface.html#test_invalid_dynamic_labels"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#test_vizInterface.test_invalid_dynamic_labels" title="Link to this definition"></a></dt>
+<dd><p>Stop on invalid native visibility flags and color channels.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>tmp_path</strong> – Directory for the test recording.</p></li>
+<li><p><strong>field</strong> – Label setting to invalidate.</p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="test_vizInterface.test_invalid_model_outline">
+<span class="sig-prename descclassname"><span class="pre">test_vizInterface.</span></span><span class="sig-name descname"><span class="pre">test_invalid_model_outline</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">options</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../../../../_modules/test_vizInterface.html#test_invalid_model_outline"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#test_vizInterface.test_invalid_model_outline" title="Link to this definition"></a></dt>
+<dd><p>Reject malformed widths, blink rates, colors and ambiguous inherited styles.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>options</strong> – Invalid outline arguments.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="test_vizInterface.test_invalid_native_location_link">
+<span class="sig-prename descclassname"><span class="pre">test_vizInterface.</span></span><span class="sig-name descname"><span class="pre">test_invalid_native_location_link</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">tmp_path</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">mode</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">activity</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../../../../_modules/test_vizInterface.html#test_invalid_native_location_link"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#test_vizInterface.test_invalid_native_location_link" title="Link to this definition"></a></dt>
+<dd><p>Reject out-of-range values changed after link registration.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>tmp_path</strong> – Private output directory.</p></li>
+<li><p><strong>mode</strong> – Per-spacecraft visibility choice.</p></li>
+<li><p><strong>activity</strong> – Manual activity value.</p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="test_vizInterface.test_invalid_native_model_outline">
+<span class="sig-prename descclassname"><span class="pre">test_vizInterface.</span></span><span class="sig-name descname"><span class="pre">test_invalid_native_model_outline</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">field</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">value</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">tmp_path</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../../../../_modules/test_vizInterface.html#test_invalid_native_model_outline"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#test_vizInterface.test_invalid_native_model_outline" title="Link to this definition"></a></dt>
+<dd><p>Reject invalid outline payloads written directly from a source module.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>field</strong> – Payload field to exercise.</p></li>
+<li><p><strong>value</strong> – Invalid field value.</p></li>
+<li><p><strong>tmp_path</strong> – Private recording directory.</p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="test_vizInterface.test_invalid_native_sprite_style">
+<span class="sig-prename descclassname"><span class="pre">test_vizInterface.</span></span><span class="sig-name descname"><span class="pre">test_invalid_native_sprite_style</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">field</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">value</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">error</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">tmp_path</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../../../../_modules/test_vizInterface.html#test_invalid_native_sprite_style"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#test_vizInterface.test_invalid_native_sprite_style" title="Link to this definition"></a></dt>
+<dd><p>Catch out-of-range values supplied directly through the native payload.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>field</strong> – Payload field to exercise.</p></li>
+<li><p><strong>value</strong> – Invalid value supplied by the publisher.</p></li>
+<li><p><strong>error</strong> – Expected error text.</p></li>
+<li><p><strong>tmp_path</strong> – Private recording directory.</p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="test_vizInterface.test_invalid_plain_sprite_color">
+<span class="sig-prename descclassname"><span class="pre">test_vizInterface.</span></span><span class="sig-name descname"><span class="pre">test_invalid_plain_sprite_color</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">tmp_path</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">channels</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../../../../_modules/test_vizInterface.html#test_invalid_plain_sprite_color"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#test_vizInterface.test_invalid_plain_sprite_color" title="Link to this definition"></a></dt>
+<dd><p>Reject malformed color channels when replacing a style from a raw string.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>tmp_path</strong> – Private recording directory.</p></li>
+<li><p><strong>channels</strong> – Invalid RGB or RGBA values following the sprite shape.</p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="test_vizInterface.test_invalid_spacecraft_line_visibility">
+<span class="sig-prename descclassname"><span class="pre">test_vizInterface.</span></span><span class="sig-name descname"><span class="pre">test_invalid_spacecraft_line_visibility</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">tmp_path</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">field</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">value</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../../../../_modules/test_vizInterface.html#test_invalid_spacecraft_line_visibility"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#test_vizInterface.test_invalid_spacecraft_line_visibility" title="Link to this definition"></a></dt>
+<dd><p>Reject invalid settings even after a valid first frame.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>tmp_path</strong> – Directory for the recording.</p></li>
+<li><p><strong>field</strong> – Spacecraft line property under test.</p></li>
+<li><p><strong>value</strong> – Invalid visibility code.</p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="test_vizInterface.test_invalid_sprite_settings">
+<span class="sig-prename descclassname"><span class="pre">test_vizInterface.</span></span><span class="sig-name descname"><span class="pre">test_invalid_sprite_settings</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">options</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../../../../_modules/test_vizInterface.html#test_invalid_sprite_settings"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#test_vizInterface.test_invalid_sprite_settings" title="Link to this definition"></a></dt>
+<dd><p>Reject invalid sizes, colors, widths and frequencies.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>options</strong> – Keyword arguments with one invalid value.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="test_vizInterface.test_invalid_tracking_setting">
+<span class="sig-prename descclassname"><span class="pre">test_vizInterface.</span></span><span class="sig-name descname"><span class="pre">test_invalid_tracking_setting</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">name</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">value</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../../../../_modules/test_vizInterface.html#test_invalid_tracking_setting"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#test_vizInterface.test_invalid_tracking_setting" title="Link to this definition"></a></dt>
+<dd><p>Reject unsupported tracking points and invalid visibility flags.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>name</strong> – Setting to check.</p></li>
+<li><p><strong>value</strong> – Invalid setting value.</p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="test_vizInterface.test_legacy_multishape_radius">
+<span class="sig-prename descclassname"><span class="pre">test_vizInterface.</span></span><span class="sig-name descname"><span class="pre">test_legacy_multishape_radius</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../../../../../_modules/test_vizInterface.html#test_legacy_multishape_radius"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#test_vizInterface.test_legacy_multishape_radius" title="Link to this definition"></a></dt>
+<dd><p>Verify that the deprecated radius remains readable at its original number.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="test_vizInterface.test_location_label_visibility_overrides">
+<span class="sig-prename descclassname"><span class="pre">test_vizInterface.</span></span><span class="sig-name descname"><span class="pre">test_location_label_visibility_overrides</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../../../../../_modules/test_vizInterface.html#test_location_label_visibility_overrides"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#test_vizInterface.test_location_label_visibility_overrides" title="Link to this definition"></a></dt>
+<dd><p>Reject invalid flags and preserve the previous label when only visibility changes.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="test_vizInterface.test_location_link_activity">
+<span class="sig-prename descclassname"><span class="pre">test_vizInterface.</span></span><span class="sig-name descname"><span class="pre">test_location_link_activity</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">tmp_path</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../../../../_modules/test_vizInterface.html#test_location_link_activity"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#test_vizInterface.test_location_link_activity" title="Link to this definition"></a></dt>
+<dd><p>Check direction, overlap, message ownership and the transition back to idle.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>tmp_path</strong> – Directory for the test recording.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="test_vizInterface.test_location_link_after_station_updates">
+<span class="sig-prename descclassname"><span class="pre">test_vizInterface.</span></span><span class="sig-name descname"><span class="pre">test_location_link_after_station_updates</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">tmp_path</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../../../../_modules/test_vizInterface.html#test_location_link_after_station_updates"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#test_vizInterface.test_location_link_after_station_updates" title="Link to this definition"></a></dt>
+<dd><p>Resolve station identity independently of pending updates and other simulations.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>tmp_path</strong> – Directory for the test recording.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="test_vizInterface.test_location_link_validation">
+<span class="sig-prename descclassname"><span class="pre">test_vizInterface.</span></span><span class="sig-name descname"><span class="pre">test_location_link_validation</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../../../../../_modules/test_vizInterface.html#test_location_link_validation"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#test_vizInterface.test_location_link_validation" title="Link to this definition"></a></dt>
+<dd><p>Reject ambiguous links, invalid indices, colors and states.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="test_vizInterface.test_missing_scene_input">
+<span class="sig-prename descclassname"><span class="pre">test_vizInterface.</span></span><span class="sig-name descname"><span class="pre">test_missing_scene_input</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">tmp_path</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">device</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">broadcast</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../../../../_modules/test_vizInterface.html#test_missing_scene_input"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#test_vizInterface.test_missing_scene_input" title="Link to this definition"></a></dt>
+<dd><p>Reject an incomplete layout before publishing any part of the first frame.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>tmp_path</strong> – Directory for the test recording.</p></li>
+<li><p><strong>device</strong> – Input that has not published a sample yet.</p></li>
+<li><p><strong>broadcast</strong> – Also publish the recorded scene over a local socket.</p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="test_vizInterface.test_model_outline_updates">
+<span class="sig-prename descclassname"><span class="pre">test_vizInterface.</span></span><span class="sig-name descname"><span class="pre">test_model_outline_updates</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">tmp_path</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">monkeypatch</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../../../../_modules/test_vizInterface.html#test_model_outline_updates"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#test_vizInterface.test_model_outline_updates" title="Link to this definition"></a></dt>
+<dd><p>Check legacy omission, sparse updates, full setup snapshots and explicit clear.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>tmp_path</strong> – Private recording directory.</p></li>
+<li><p><strong>monkeypatch</strong> – Isolate the custom model list from other scenarios.</p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="test_vizInterface.test_model_size_factor">
+<span class="sig-prename descclassname"><span class="pre">test_vizInterface.</span></span><span class="sig-name descname"><span class="pre">test_model_size_factor</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">factor</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">absolute</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">factory</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../../../../_modules/test_vizInterface.html#test_model_size_factor"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#test_vizInterface.test_model_size_factor" title="Link to this definition"></a></dt>
+<dd><p>Check both names share one scale and invalid input leaves it unchanged.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>factor</strong> – Python property for the relative size.</p></li>
+<li><p><strong>absolute</strong> – Corresponding legacy scale field.</p></li>
+<li><p><strong>factory</strong> – Absolute scale at factory size [-].</p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="test_vizInterface.test_model_size_recording">
+<span class="sig-prename descclassname"><span class="pre">test_vizInterface.</span></span><span class="sig-name descname"><span class="pre">test_model_size_recording</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">tmp_path</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../../../../_modules/test_vizInterface.html#test_model_size_recording"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#test_vizInterface.test_model_size_recording" title="Link to this definition"></a></dt>
+<dd><p>Repeat setup snapshots and compare legacy scales with equivalent factors.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>tmp_path</strong> – Private recording directory.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="test_vizInterface.test_plain_sprite_replaces_style">
+<span class="sig-prename descclassname"><span class="pre">test_vizInterface.</span></span><span class="sig-name descname"><span class="pre">test_plain_sprite_replaces_style</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">tmp_path</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">plain</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">fill</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../../../../_modules/test_vizInterface.html#test_plain_sprite_replaces_style"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#test_vizInterface.test_plain_sprite_replaces_style" title="Link to this definition"></a></dt>
+<dd><p>Replace a style once, repeat the replacement on setup and clear it on reset.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>tmp_path</strong> – Private recording directory.</p></li>
+<li><p><strong>plain</strong> – Legacy sprite string assigned after the first sample.</p></li>
+<li><p><strong>fill</strong> – Expected RGBA channels using Vizard’s legacy alpha convention.</p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="test_vizInterface.test_retired_vizard_fields">
+<span class="sig-prename descclassname"><span class="pre">test_vizInterface.</span></span><span class="sig-name descname"><span class="pre">test_retired_vizard_fields</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">message</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">number</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">name</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">payload</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../../../../_modules/test_vizInterface.html#test_retired_vizard_fields"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#test_vizInterface.test_retired_vizard_fields" title="Link to this definition"></a></dt>
+<dd><p>Check that retired fields stay reserved and survive a binary round trip.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>message</strong> – Message that previously defined the field.</p></li>
+<li><p><strong>number</strong> – Retired field number.</p></li>
+<li><p><strong>name</strong> – Retired name, or <code class="docutils literal notranslate"><span class="pre">None</span></code> if still in use.</p></li>
+<li><p><strong>payload</strong> – Hexadecimal bytes of the historical field.</p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="test_vizInterface.test_spacecraft_line_visibility">
+<span class="sig-prename descclassname"><span class="pre">test_vizInterface.</span></span><span class="sig-name descname"><span class="pre">test_spacecraft_line_visibility</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">tmp_path</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../../../../_modules/test_vizInterface.html#test_spacecraft_line_visibility"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#test_vizInterface.test_spacecraft_line_visibility" title="Link to this definition"></a></dt>
+<dd><p>Check independent frame values and the zero-cost default on a second spacecraft.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>tmp_path</strong> – Directory for the recording.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="test_vizInterface.test_sprite_icon_rejects_styling">
+<span class="sig-prename descclassname"><span class="pre">test_vizInterface.</span></span><span class="sig-name descname"><span class="pre">test_sprite_icon_rejects_styling</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../../../../../_modules/test_vizInterface.html#test_sprite_icon_rejects_styling"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#test_vizInterface.test_sprite_icon_rejects_styling" title="Link to this definition"></a></dt>
+<dd><p>Keep the bskSat artwork independent of the geometric sprite colors.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="test_vizInterface.test_sprite_settings">
+<span class="sig-prename descclassname"><span class="pre">test_vizInterface.</span></span><span class="sig-name descname"><span class="pre">test_sprite_settings</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">shape</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">tmp_path</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../../../../_modules/test_vizInterface.html#test_sprite_settings"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#test_vizInterface.test_sprite_settings" title="Link to this definition"></a></dt>
+<dd><p>Check legacy compatibility, explicit zero alpha and style presence.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>shape</strong> – Geometric sprite primitive.</p></li>
+<li><p><strong>tmp_path</strong> – Private recording directory.</p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="test_vizInterface.test_sprite_size">
+<span class="sig-prename descclassname"><span class="pre">test_vizInterface.</span></span><span class="sig-name descname"><span class="pre">test_sprite_size</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">size</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">tmp_path</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../../../../_modules/test_vizInterface.html#test_sprite_size"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#test_vizInterface.test_sprite_size" title="Link to this definition"></a></dt>
+<dd><p>Check global and individual sprite sizes independently of the legacy string.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>size</strong> – Requested size or <code class="docutils literal notranslate"><span class="pre">None</span></code> for the player preference.</p></li>
+<li><p><strong>tmp_path</strong> – Private recording directory.</p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="test_vizInterface.test_sprite_style_updates_and_setup">
+<span class="sig-prename descclassname"><span class="pre">test_vizInterface.</span></span><span class="sig-name descname"><span class="pre">test_sprite_style_updates_and_setup</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">tmp_path</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../../../../_modules/test_vizInterface.html#test_sprite_style_updates_and_setup"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#test_vizInterface.test_sprite_style_updates_and_setup" title="Link to this definition"></a></dt>
+<dd><p>Send a complete snapshot at setup and only changed styles between setups.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>tmp_path</strong> – Private recording directory.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="test_vizInterface.test_vizInterface">
+<span class="sig-prename descclassname"><span class="pre">test_vizInterface.</span></span><span class="sig-name descname"><span class="pre">test_vizInterface</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">show_plots</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">accuracy</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">tmp_path</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../../../../_modules/test_vizInterface.html#test_vizInterface"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#test_vizInterface.test_vizInterface" title="Link to this definition"></a></dt>
+<dd><p><strong>Validation Test Description</strong></p>
+<p>This unit test script tests the <code class="docutils literal notranslate"><span class="pre">vizInterface</span></code> module. Though this module is largely hand-tested due to its
+interactive nature, this script tests the packed protocol buffers in the saved binary file to ensure all elements
+are captured as expected.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>show_plots</strong> – Flag controlling whether validation plots are displayed.</p></li>
+<li><p><strong>accuracy</strong> – Absolute accuracy used in the validation checks.</p></li>
+<li><p><strong>tmp_path</strong> – Temporary directory for the generated protobuf file.</p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="test_vizInterface.test_vizInterface_broadcast_without_subscriber">
+<span class="sig-prename descclassname"><span class="pre">test_vizInterface.</span></span><span class="sig-name descname"><span class="pre">test_vizInterface_broadcast_without_subscriber</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../../../../../_modules/test_vizInterface.html#test_vizInterface_broadcast_without_subscriber"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#test_vizInterface.test_vizInterface_broadcast_without_subscriber" title="Link to this definition"></a></dt>
+<dd><p>Verify that broadcast-only execution remains memory-bounded without a Vizard subscriber.</p>
+<p>This exercises the publisher serialization path and the no-save-file return
+path over multiple frames. RSS is sampled after an initial warm-up so one-time
+Python, protobuf, and ZeroMQ allocations are excluded from the measured growth.
+A subscriber is intentionally absent because a ZeroMQ publisher must be able
+to operate without one.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="test_vizInterface.test_vizInterface_closes_output_files">
+<span class="sig-prename descclassname"><span class="pre">test_vizInterface.</span></span><span class="sig-name descname"><span class="pre">test_vizInterface_closes_output_files</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">tmp_path</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../../../../_modules/test_vizInterface.html#test_vizInterface_closes_output_files"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#test_vizInterface.test_vizInterface_closes_output_files" title="Link to this definition"></a></dt>
+<dd><p>Verify that output files are released on reset and module destruction.</p>
+<p>Windows does not permit removing a file while the writing process still
+holds it open, so these removals also exercise the stream lifetime.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>tmp_path</strong> – Temporary directory for the generated protobuf files.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="test_vizInterface.test_vizInterface_long_gravity_body_name_reset">
+<span class="sig-prename descclassname"><span class="pre">test_vizInterface.</span></span><span class="sig-name descname"><span class="pre">test_vizInterface_long_gravity_body_name_reset</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../../../../../_modules/test_vizInterface.html#test_vizInterface_long_gravity_body_name_reset"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#test_vizInterface.test_vizInterface_long_gravity_body_name_reset" title="Link to this definition"></a></dt>
+<dd><p><strong>Validation Test Description</strong></p>
+<p>This test verifies that <code class="docutils literal notranslate"><span class="pre">vizInterface</span></code> can reset with a celestial body name longer than the fixed
+<code class="docutils literal notranslate"><span class="pre">SpicePlanetStateMsgPayload.PlanetName</span></code> storage.  The full body name remains available to the Vizard
+protocol buffer path, while the default SPICE payload name must be copied without overflowing its backing array.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="test_vizInterface.test_wheel_ready_at_first_frame">
+<span class="sig-prename descclassname"><span class="pre">test_vizInterface.</span></span><span class="sig-name descname"><span class="pre">test_wheel_ready_at_first_frame</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">tmp_path</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../../../../_modules/test_vizInterface.html#test_wheel_ready_at_first_frame"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#test_vizInterface.test_wheel_ready_at_first_frame" title="Link to this definition"></a></dt>
+<dd><p>Allow publication after initialization and retain device order until reset.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>tmp_path</strong> – Directory for the test recording.</p>
+</dd>
+</dl>
+</dd></dl>
+
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="index.html" class="btn btn-neutral float-left" title="_UnitTest" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="test_vizInterfaceCadence.html" class="btn btn-neutral float-right" title="test_vizInterfaceCadence" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2027, Autonomous Vehicle Systems (AVS) Laboratory.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(false);
+      });
+  </script> 
+
+</body>
+</html>

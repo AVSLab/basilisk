@@ -1,0 +1,10 @@
+.. _allocationProbe:
+
+allocationProbe
+===============
+
+.. bsk-module-guide-end::
+
+.. doxygenfile:: allocationProbe.h
+   :project: simulation/dynamics/Integrators/_UnitTest
+

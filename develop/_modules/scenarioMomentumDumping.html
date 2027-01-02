@@ -1,0 +1,718 @@
+
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>scenarioMomentumDumping &mdash; Basilisk 2.14.0b0
+ documentation</title>
+      <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../_static/graphviz.css?v=4ae1632d" />
+      <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" type="text/css" href="../_static/css/custom.css?v=35aa3d8f" />
+
+  
+      <script src="../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../_static/documentation_options.js?v=28616e24"></script>
+      <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
+      <script src="../_static/copybutton.js?v=3cd7d658"></script>
+      <script src="../_static/js/sidebar.js?v=d885a88b"></script>
+      <script src="../_static/js/message-flow.js?v=a258c728"></script>
+      <script src="../_static/js/image-viewer.js?v=95337d4d"></script>
+      <script src="../_static/js/sticky-tables.js?v=230b6c4d"></script>
+    <script src="../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search"  style="background: #CFB87C" >
+  
+
+          
+          
+          <a href="../index.html">
+            
+              <img src="../_static/Basilisk-Logo.png" class="logo" alt="Logo"/>
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+  
+  <span class="beta-label bsk-logo-beta" role="img"
+        aria-label="Beta documentation for the upcoming Basilisk release"
+        title="Documentation for the upcoming Basilisk release">BETA</span>
+  
+  <nav class="bsk-version-switcher" aria-label="Documentation version">
+    <a href="https://avslab.github.io/basilisk/"
+       >Latest stable</a>
+    <a href="https://avslab.github.io/basilisk/develop/"
+       aria-current="true">Beta</a>
+  </nav>
+
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Basilisk:</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../Install.html">Install</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../Build.html">Building from Source</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../Learn.html">Learning Basilisk</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../Support.html">Support</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../Documentation/index.html">Documentation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../supportData.html">Support Data Files</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../ExternalSites.html">External Sites</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">BSK_SDK:</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../Extensions/overview.html">About Extensions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../Extensions/installing.html">Installing Basilisk Extensions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../Extensions/writing.html">Quick Start: Writing a Basilisk Extension</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">BSK_RL:</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference external" href="https://avslab.github.io/bsk_rl/">Documentation</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Vizard:</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../Vizard/Vizard.html">About Vizard</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../Vizard/VizardDownload.html">Download</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../Vizard/buildFromSource/index.html">Building from Source</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../Vizard/VizardReleaseNotes.html">Release Notes</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../Vizard/VizardGUI.html">User Guide</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../Vizard/vizardAdvanced/index.html">Advanced Features</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../Vizard/vizardGallery.html">Video Gallery</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu"  style="background: #CFB87C" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../index.html">Basilisk</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content style-external-links">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="index.html">Module code</a></li>
+      <li class="breadcrumb-item active">scenarioMomentumDumping</li>
+      <li class="wy-breadcrumbs-aside">
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <h1>Source code for scenarioMomentumDumping</h1><div class="highlight"><pre>
+<span></span><span class="c1">#</span>
+<span class="c1">#  ISC License</span>
+<span class="c1">#</span>
+<span class="c1">#  Copyright (c) 2022, Autonomous Vehicle Systems Lab, University of Colorado at Boulder</span>
+<span class="c1">#</span>
+<span class="c1">#  Permission to use, copy, modify, and/or distribute this software for any</span>
+<span class="c1">#  purpose with or without fee is hereby granted, provided that the above</span>
+<span class="c1">#  copyright notice and this permission notice appear in all copies.</span>
+<span class="c1">#</span>
+<span class="c1">#  THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES</span>
+<span class="c1">#  WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF</span>
+<span class="c1">#  MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR</span>
+<span class="c1">#  ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES</span>
+<span class="c1">#  WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN</span>
+<span class="c1">#  ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF</span>
+<span class="c1">#  OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.</span>
+<span class="c1">#</span>
+
+<span class="sa">r</span><span class="sd">"""</span>
+<span class="sd">Overview</span>
+<span class="sd">--------</span>
+
+<span class="sd">This script shows how to unload four reaction wheels using a set of eight</span>
+<span class="sd">thrusters. The spacecraft orbits Earth under point-mass gravity, as in</span>
+<span class="sd">:ref:`scenarioMomentumDumpingMuJoCo`. The net wheel momentum initially</span>
+<span class="sd">exceeds the 80 N m s target.</span>
+
+<span class="sd">- :ref:`thrMomentumManagement` checks the wheel momentum once after each reset.</span>
+<span class="sd">  The initial threshold is infinite so the first check requests no impulse.</span>
+<span class="sd">  The script sets the target and resets the module before the 10 s update.</span>
+<span class="sd">- :ref:`thrForceMapping` maps the requested angular momentum change to nozzle</span>
+<span class="sd">  impulses about the spacecraft center of mass. Setting ``angErrThresh`` above</span>
+<span class="sd">  :math:`\pi` disables force scaling for this impulse calculation.</span>
+<span class="sd">- :ref:`thrMomentumDumping` starts its control clock at zero and commands at</span>
+<span class="sd">  most one second of firing per control period. A nonzero request at zero</span>
+<span class="sd">  would already be eligible at 1 s.</span>
+
+<span class="sd">At a shared tick, the 1 Hz flight software task runs first. Navigation uses</span>
+<span class="sd">the initial state at zero and the most recently completed spacecraft state</span>
+<span class="sd">thereafter, one 10 ms dynamics step behind the command time.</span>
+
+<span class="sd">The 100 Hz dynamics task advances the spacecraft to the current tick before</span>
+<span class="sd">the wheel and thruster effectors read the commands for the next interval.</span>
+<span class="sd">:ref:`thrusterDynamicEffector` also publishes the completed step's nozzle</span>
+<span class="sd">loads. A command at 10 s first appears in the force history at 10.01 s.</span>
+
+<span class="sd">The script is found in the folder ``basilisk/examples`` and executed by using::</span>
+
+<span class="sd">      python3 scenarioMomentumDumping.py</span>
+
+<span class="sd">Illustration of Simulation Results</span>
+<span class="sd">----------------------------------</span>
+
+<span class="sd">The spacecraft starts at the desired attitude. As the wheels restore pointing</span>
+<span class="sd">after the firings, the norm of their vector sum settles from 114.56 N m s to</span>
+<span class="sd">about 80.01 N m s. Each wheel stores its spin inertia times its speed</span>
+<span class="sd">along its spin axis. The dashed curve is the magnitude of the vector</span>
+<span class="sd">sum in the body frame. It can rise between firings as the wheels</span>
+<span class="sd">correct the attitude. Attitude motion and fractional pulse cutoffs</span>
+<span class="sd">leave a small residual after the single momentum request.</span>
+
+<span class="sd">.. image:: /_images/Scenarios/scenarioMomentumDumping3.svg</span>
+<span class="sd">   :align: center</span>
+
+<span class="sd">.. image:: /_images/Scenarios/scenarioMomentumDumping1.svg</span>
+<span class="sd">   :align: center</span>
+
+<span class="sd">Thrusters 2, 4, 6 and 8 fire for a full second at 10 s and deliver the</span>
+<span class="sd">remaining impulse at 110 s. With ``maxCounterValue`` set to 99, one firing</span>
+<span class="sd">period and 99 idle periods give 100 s between starts. The plots show the</span>
+<span class="sd">requested impulse and the force for each active nozzle.</span>
+
+<span class="sd">The impulse request is held after the initial check. The on-time commands</span>
+<span class="sd">split it into two firings. For example, nozzle 2 needs 7.06 N s at 5 N,</span>
+<span class="sd">so it fires for 1 s and then about 0.41 s.</span>
+
+<span class="sd">.. image:: /_images/Scenarios/scenarioMomentumDumping5.svg</span>
+<span class="sd">   :align: center</span>
+
+<span class="sd">.. image:: /_images/Scenarios/scenarioMomentumDumping6.svg</span>
+<span class="sd">   :align: center</span>
+
+<span class="sd">Each column below starts a new firing. The dashed line marks the requested</span>
+<span class="sd">cutoff. The force samples show the load at the end of each 10 ms step.</span>
+<span class="sd">A pulse that ends inside a step still contributes to the integrated motion</span>
+<span class="sd">even if the force is zero by the end of that step.</span>
+
+<span class="sd">.. image:: /_images/Scenarios/scenarioMomentumDumping7.svg</span>
+<span class="sd">   :align: center</span>
+
+<span class="sd">"""</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">os</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">matplotlib.pyplot</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">plt</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">Basilisk.architecture</span><span class="w"> </span><span class="kn">import</span> <span class="n">messaging</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">Basilisk.fswAlgorithms</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span><span class="n">mrpFeedback</span><span class="p">,</span> <span class="n">attTrackingError</span><span class="p">,</span> <span class="n">inertial3D</span><span class="p">,</span> <span class="n">rwMotorTorque</span><span class="p">,</span>
+                                    <span class="n">thrMomentumManagement</span><span class="p">,</span> <span class="n">thrForceMapping</span><span class="p">,</span> <span class="n">thrMomentumDumping</span><span class="p">)</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">Basilisk.simulation</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span><span class="n">reactionWheelStateEffector</span><span class="p">,</span> <span class="n">thrusterDynamicEffector</span><span class="p">,</span> <span class="n">simpleNav</span><span class="p">,</span> <span class="n">spacecraft</span><span class="p">)</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">Basilisk.utilities</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
+    <span class="n">SimulationBaseClass</span><span class="p">,</span>
+    <span class="n">macros</span><span class="p">,</span>
+    <span class="n">orbitalMotion</span><span class="p">,</span>
+    <span class="n">simIncludeGravBody</span><span class="p">,</span>
+    <span class="n">simIncludeRW</span><span class="p">,</span>
+    <span class="n">simIncludeThruster</span><span class="p">,</span>
+    <span class="n">vizSupport</span><span class="p">,</span>
+<span class="p">)</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">Basilisk.utilities</span><span class="w"> </span><span class="kn">import</span> <span class="n">simHelpers</span>
+
+<span class="n">fileName</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">basename</span><span class="p">(</span><span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">splitext</span><span class="p">(</span><span class="vm">__file__</span><span class="p">)[</span><span class="mi">0</span><span class="p">])</span>
+
+
+<div class="viewcode-block" id="run">
+<a class="viewcode-back" href="../examples/scenarioMomentumDumping.html#scenarioMomentumDumping.run">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">run</span><span class="p">(</span><span class="n">show_plots</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Run the scenario and return its figures.</span>
+
+<span class="sd">    :param show_plots: Display the figures.</span>
+<span class="sd">    :return: The figure dictionary.</span>
+<span class="sd">    """</span>
+
+    <span class="c1"># Create simulation variable names</span>
+    <span class="n">fswTask</span> <span class="o">=</span> <span class="s2">"fswTask"</span>
+    <span class="n">dynTask</span> <span class="o">=</span> <span class="s2">"dynTask"</span>
+    <span class="n">simProcessName</span> <span class="o">=</span> <span class="s2">"simProcess"</span>
+
+    <span class="c1">#  Create a sim module as an empty container</span>
+    <span class="n">scSim</span> <span class="o">=</span> <span class="n">SimulationBaseClass</span><span class="o">.</span><span class="n">SimBaseClass</span><span class="p">()</span>
+
+    <span class="c1">#  create the simulation process</span>
+    <span class="n">dynProcess</span> <span class="o">=</span> <span class="n">scSim</span><span class="o">.</span><span class="n">CreateNewProcess</span><span class="p">(</span><span class="n">simProcessName</span><span class="p">)</span>
+
+    <span class="c1"># create the dynamics task and specify the simulation time and integration update time</span>
+    <span class="n">simulationTime</span> <span class="o">=</span> <span class="n">macros</span><span class="o">.</span><span class="n">min2nano</span><span class="p">(</span><span class="mi">5</span><span class="p">)</span>  <span class="c1"># [ns]</span>
+    <span class="n">simulationTimeStepFsw</span> <span class="o">=</span> <span class="n">macros</span><span class="o">.</span><span class="n">sec2nano</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span>  <span class="c1"># [ns]</span>
+    <span class="n">simulationTimeStepDyn</span> <span class="o">=</span> <span class="n">macros</span><span class="o">.</span><span class="n">sec2nano</span><span class="p">(</span><span class="mf">0.01</span><span class="p">)</span>  <span class="c1"># [ns]</span>
+    <span class="c1"># Publish commands before the dynamics task samples them at the same tick.</span>
+    <span class="n">dynProcess</span><span class="o">.</span><span class="n">addTask</span><span class="p">(</span><span class="n">scSim</span><span class="o">.</span><span class="n">CreateNewTask</span><span class="p">(</span><span class="n">fswTask</span><span class="p">,</span> <span class="n">simulationTimeStepFsw</span><span class="p">),</span> <span class="mi">2</span><span class="p">)</span>
+    <span class="n">dynProcess</span><span class="o">.</span><span class="n">addTask</span><span class="p">(</span><span class="n">scSim</span><span class="o">.</span><span class="n">CreateNewTask</span><span class="p">(</span><span class="n">dynTask</span><span class="p">,</span> <span class="n">simulationTimeStepDyn</span><span class="p">),</span> <span class="mi">1</span><span class="p">)</span>
+
+    <span class="c1">#</span>
+    <span class="c1"># setup the simulation tasks/objects</span>
+    <span class="c1">#</span>
+
+    <span class="c1"># initialize spacecraft object and set properties</span>
+    <span class="n">scObject</span> <span class="o">=</span> <span class="n">spacecraft</span><span class="o">.</span><span class="n">Spacecraft</span><span class="p">()</span>
+    <span class="n">scObject</span><span class="o">.</span><span class="n">ModelTag</span> <span class="o">=</span> <span class="s2">"Max-SC"</span>
+
+    <span class="c1"># add spacecraft object to the simulation process</span>
+    <span class="n">scSim</span><span class="o">.</span><span class="n">AddModelToTask</span><span class="p">(</span><span class="n">dynTask</span><span class="p">,</span> <span class="n">scObject</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span>
+
+    <span class="c1"># Model Earth as a point mass.</span>
+    <span class="n">gravFactory</span> <span class="o">=</span> <span class="n">simIncludeGravBody</span><span class="o">.</span><span class="n">gravBodyFactory</span><span class="p">()</span>
+    <span class="n">earth</span> <span class="o">=</span> <span class="n">gravFactory</span><span class="o">.</span><span class="n">createEarth</span><span class="p">()</span>
+    <span class="n">earth</span><span class="o">.</span><span class="n">isCentralBody</span> <span class="o">=</span> <span class="kc">True</span>
+    <span class="n">gravFactory</span><span class="o">.</span><span class="n">addBodiesTo</span><span class="p">(</span><span class="n">scObject</span><span class="p">)</span>
+
+    <span class="c1"># setup the orbit using classical orbit elements</span>
+    <span class="n">oe</span> <span class="o">=</span> <span class="n">orbitalMotion</span><span class="o">.</span><span class="n">ClassicElements</span><span class="p">()</span>
+    <span class="n">oe</span><span class="o">.</span><span class="n">a</span> <span class="o">=</span> <span class="mf">7000.</span> <span class="o">*</span> <span class="mi">1000</span>      <span class="c1"># meters</span>
+    <span class="n">oe</span><span class="o">.</span><span class="n">e</span> <span class="o">=</span> <span class="mf">0.0001</span>
+    <span class="n">oe</span><span class="o">.</span><span class="n">i</span> <span class="o">=</span> <span class="mf">33.3</span> <span class="o">*</span> <span class="n">macros</span><span class="o">.</span><span class="n">D2R</span>
+    <span class="n">oe</span><span class="o">.</span><span class="n">Omega</span> <span class="o">=</span> <span class="mf">148.2</span> <span class="o">*</span> <span class="n">macros</span><span class="o">.</span><span class="n">D2R</span>
+    <span class="n">oe</span><span class="o">.</span><span class="n">omega</span> <span class="o">=</span> <span class="mf">347.8</span> <span class="o">*</span> <span class="n">macros</span><span class="o">.</span><span class="n">D2R</span>
+    <span class="n">oe</span><span class="o">.</span><span class="n">f</span> <span class="o">=</span> <span class="mi">335</span> <span class="o">*</span> <span class="n">macros</span><span class="o">.</span><span class="n">D2R</span>
+    <span class="n">rN</span><span class="p">,</span> <span class="n">vN</span> <span class="o">=</span> <span class="n">orbitalMotion</span><span class="o">.</span><span class="n">elem2rv</span><span class="p">(</span><span class="n">earth</span><span class="o">.</span><span class="n">mu</span><span class="p">,</span> <span class="n">oe</span><span class="p">)</span>
+
+    <span class="c1"># To set the spacecraft initial conditions, the following initial position and velocity variables are set:</span>
+    <span class="n">scObject</span><span class="o">.</span><span class="n">hub</span><span class="o">.</span><span class="n">r_CN_NInit</span> <span class="o">=</span> <span class="n">rN</span>                          <span class="c1"># m   - r_BN_N</span>
+    <span class="n">scObject</span><span class="o">.</span><span class="n">hub</span><span class="o">.</span><span class="n">v_CN_NInit</span> <span class="o">=</span> <span class="n">vN</span>                          <span class="c1"># m/s - v_BN_N</span>
+    <span class="n">scObject</span><span class="o">.</span><span class="n">hub</span><span class="o">.</span><span class="n">sigma_BNInit</span> <span class="o">=</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mf">0.</span><span class="p">,</span> <span class="mf">0.</span><span class="p">]</span>              <span class="c1"># MRP set to customize initial inertial attitude</span>
+    <span class="n">scObject</span><span class="o">.</span><span class="n">hub</span><span class="o">.</span><span class="n">omega_BN_BInit</span> <span class="o">=</span> <span class="p">[[</span><span class="mf">0.</span><span class="p">],</span> <span class="p">[</span><span class="mf">0.</span><span class="p">],</span> <span class="p">[</span><span class="mf">0.</span><span class="p">]]</span>      <span class="c1"># rad/s - omega_CN_B</span>
+
+    <span class="c1"># define the simulation inertia</span>
+    <span class="n">I</span> <span class="o">=</span> <span class="p">[</span><span class="mi">1700</span><span class="p">,</span>  <span class="mf">0.</span><span class="p">,</span>    <span class="mf">0.</span><span class="p">,</span>
+         <span class="mf">0.</span><span class="p">,</span>    <span class="mi">1700</span><span class="p">,</span>  <span class="mf">0.</span><span class="p">,</span>
+         <span class="mf">0.</span><span class="p">,</span>    <span class="mf">0.</span><span class="p">,</span>    <span class="mi">1800</span><span class="p">]</span>
+    <span class="n">scObject</span><span class="o">.</span><span class="n">hub</span><span class="o">.</span><span class="n">mHub</span> <span class="o">=</span> <span class="mi">2500</span>  <span class="c1"># kg - spacecraft mass</span>
+    <span class="n">r_CB_B</span> <span class="o">=</span> <span class="p">[</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="mf">1.28</span><span class="p">]</span>  <span class="c1"># [m] Center of mass relative to point B</span>
+    <span class="n">scObject</span><span class="o">.</span><span class="n">hub</span><span class="o">.</span><span class="n">r_BcB_B</span> <span class="o">=</span> <span class="n">r_CB_B</span>
+    <span class="n">scObject</span><span class="o">.</span><span class="n">hub</span><span class="o">.</span><span class="n">IHubPntBc_B</span> <span class="o">=</span> <span class="n">simHelpers</span><span class="o">.</span><span class="n">np2EigenMatrix3d</span><span class="p">(</span><span class="n">I</span><span class="p">)</span>
+
+    <span class="c1">#</span>
+    <span class="c1"># add RW devices</span>
+    <span class="c1">#</span>
+    <span class="c1"># Make RW factory instance</span>
+    <span class="n">rwFactory</span> <span class="o">=</span> <span class="n">simIncludeRW</span><span class="o">.</span><span class="n">rwFactory</span><span class="p">()</span>
+
+    <span class="c1"># store the RW dynamical model type</span>
+    <span class="n">varRWModel</span> <span class="o">=</span> <span class="n">messaging</span><span class="o">.</span><span class="n">BalancedWheels</span>
+
+    <span class="c1"># create each RW by specifying the RW type, the spin axis gsHat, plus optional arguments</span>
+    <span class="n">c</span> <span class="o">=</span> <span class="mi">2</span><span class="o">**</span><span class="p">(</span><span class="o">-</span><span class="mf">0.5</span><span class="p">)</span>
+    <span class="n">RW1</span> <span class="o">=</span> <span class="n">rwFactory</span><span class="o">.</span><span class="n">create</span><span class="p">(</span><span class="s1">'Honeywell_HR16'</span><span class="p">,</span> <span class="p">[</span><span class="n">c</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="n">c</span><span class="p">],</span> <span class="n">maxMomentum</span><span class="o">=</span><span class="mf">100.</span><span class="p">,</span> <span class="n">Omega</span><span class="o">=</span><span class="mf">4000.</span>  <span class="c1"># RPM</span>
+                           <span class="p">,</span> <span class="n">RWModel</span><span class="o">=</span><span class="n">varRWModel</span><span class="p">)</span>
+    <span class="n">RW2</span> <span class="o">=</span> <span class="n">rwFactory</span><span class="o">.</span><span class="n">create</span><span class="p">(</span><span class="s1">'Honeywell_HR16'</span><span class="p">,</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="n">c</span><span class="p">,</span> <span class="n">c</span><span class="p">],</span> <span class="n">maxMomentum</span><span class="o">=</span><span class="mf">100.</span><span class="p">,</span> <span class="n">Omega</span><span class="o">=</span><span class="mf">2000.</span>  <span class="c1"># RPM</span>
+                           <span class="p">,</span> <span class="n">RWModel</span><span class="o">=</span><span class="n">varRWModel</span><span class="p">)</span>
+    <span class="n">RW3</span> <span class="o">=</span> <span class="n">rwFactory</span><span class="o">.</span><span class="n">create</span><span class="p">(</span><span class="s1">'Honeywell_HR16'</span><span class="p">,</span> <span class="p">[</span><span class="o">-</span><span class="n">c</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="n">c</span><span class="p">],</span> <span class="n">maxMomentum</span><span class="o">=</span><span class="mf">100.</span><span class="p">,</span> <span class="n">Omega</span><span class="o">=</span><span class="mf">3500.</span>  <span class="c1"># RPM</span>
+                           <span class="p">,</span> <span class="n">RWModel</span><span class="o">=</span><span class="n">varRWModel</span><span class="p">)</span>
+    <span class="n">RW4</span> <span class="o">=</span> <span class="n">rwFactory</span><span class="o">.</span><span class="n">create</span><span class="p">(</span><span class="s1">'Honeywell_HR16'</span><span class="p">,</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="o">-</span><span class="n">c</span><span class="p">,</span> <span class="n">c</span><span class="p">],</span> <span class="n">maxMomentum</span><span class="o">=</span><span class="mf">100.</span><span class="p">,</span> <span class="n">Omega</span><span class="o">=</span><span class="mf">0.</span>  <span class="c1"># RPM</span>
+                           <span class="p">,</span> <span class="n">RWModel</span><span class="o">=</span><span class="n">varRWModel</span><span class="p">)</span>
+
+    <span class="n">numRW</span> <span class="o">=</span> <span class="n">rwFactory</span><span class="o">.</span><span class="n">getNumOfDevices</span><span class="p">()</span>
+    <span class="n">RW</span> <span class="o">=</span> <span class="p">[</span><span class="n">RW1</span><span class="p">,</span> <span class="n">RW2</span><span class="p">,</span> <span class="n">RW3</span><span class="p">,</span> <span class="n">RW4</span><span class="p">]</span>
+
+    <span class="c1"># create RW object container and tie to spacecraft object</span>
+    <span class="n">rwStateEffector</span> <span class="o">=</span> <span class="n">reactionWheelStateEffector</span><span class="o">.</span><span class="n">ReactionWheelStateEffector</span><span class="p">()</span>
+    <span class="n">rwStateEffector</span><span class="o">.</span><span class="n">ModelTag</span> <span class="o">=</span> <span class="s2">"RW_cluster"</span>
+    <span class="n">rwFactory</span><span class="o">.</span><span class="n">addToSpacecraft</span><span class="p">(</span><span class="n">rwStateEffector</span><span class="o">.</span><span class="n">ModelTag</span><span class="p">,</span> <span class="n">rwStateEffector</span><span class="p">,</span> <span class="n">scObject</span><span class="p">)</span>
+
+    <span class="c1"># Complete the previous interval before accepting new motor commands.</span>
+    <span class="n">scSim</span><span class="o">.</span><span class="n">AddModelToTask</span><span class="p">(</span><span class="n">dynTask</span><span class="p">,</span> <span class="n">rwStateEffector</span><span class="p">)</span>
+
+    <span class="c1"># Setup the FSW RW configuration message.</span>
+    <span class="n">fswRwParamMsg</span> <span class="o">=</span> <span class="n">rwFactory</span><span class="o">.</span><span class="n">getConfigMessage</span><span class="p">()</span>
+
+    <span class="c1"># create arrays for thrusters' locations and directions</span>
+    <span class="n">a</span> <span class="o">=</span> <span class="mf">1.0</span>  <span class="c1"># [m]</span>
+    <span class="n">b</span> <span class="o">=</span> <span class="mf">1.28</span>  <span class="c1"># [m]</span>
+    <span class="n">location</span> <span class="o">=</span> <span class="p">[</span>
+        <span class="p">[</span><span class="o">-</span><span class="n">a</span><span class="p">,</span> <span class="o">-</span><span class="n">a</span><span class="p">,</span>  <span class="n">b</span><span class="p">],</span>
+        <span class="p">[</span> <span class="n">a</span><span class="p">,</span> <span class="o">-</span><span class="n">a</span><span class="p">,</span> <span class="o">-</span><span class="n">b</span><span class="p">],</span>
+        <span class="p">[</span> <span class="n">a</span><span class="p">,</span> <span class="o">-</span><span class="n">a</span><span class="p">,</span>  <span class="n">b</span><span class="p">],</span>
+        <span class="p">[</span> <span class="n">a</span><span class="p">,</span>  <span class="n">a</span><span class="p">,</span> <span class="o">-</span><span class="n">b</span><span class="p">],</span>
+        <span class="p">[</span> <span class="n">a</span><span class="p">,</span>  <span class="n">a</span><span class="p">,</span>  <span class="n">b</span><span class="p">],</span>
+        <span class="p">[</span><span class="o">-</span><span class="n">a</span><span class="p">,</span>  <span class="n">a</span><span class="p">,</span> <span class="o">-</span><span class="n">b</span><span class="p">],</span>
+        <span class="p">[</span><span class="o">-</span><span class="n">a</span><span class="p">,</span>  <span class="n">a</span><span class="p">,</span>  <span class="n">b</span><span class="p">],</span>
+        <span class="p">[</span><span class="o">-</span><span class="n">a</span><span class="p">,</span> <span class="o">-</span><span class="n">a</span><span class="p">,</span> <span class="o">-</span><span class="n">b</span><span class="p">]</span>
+    <span class="p">]</span>
+    <span class="n">direction</span> <span class="o">=</span> <span class="p">[</span>
+        <span class="p">[</span> <span class="mi">1</span><span class="p">,</span>  <span class="mi">0</span><span class="p">,</span>  <span class="mi">0</span><span class="p">],</span>
+        <span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span>  <span class="mi">0</span><span class="p">,</span>  <span class="mi">0</span><span class="p">],</span>
+        <span class="p">[</span> <span class="mi">0</span><span class="p">,</span>  <span class="mi">1</span><span class="p">,</span>  <span class="mi">0</span><span class="p">],</span>
+        <span class="p">[</span> <span class="mi">0</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">,</span>  <span class="mi">0</span><span class="p">],</span>
+        <span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span>  <span class="mi">0</span><span class="p">,</span>  <span class="mi">0</span><span class="p">],</span>
+        <span class="p">[</span> <span class="mi">1</span><span class="p">,</span>  <span class="mi">0</span><span class="p">,</span>  <span class="mi">0</span><span class="p">],</span>
+        <span class="p">[</span> <span class="mi">0</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">,</span>  <span class="mi">0</span><span class="p">],</span>
+        <span class="p">[</span> <span class="mi">0</span><span class="p">,</span>  <span class="mi">1</span><span class="p">,</span>  <span class="mi">0</span><span class="p">]</span>
+    <span class="p">]</span>
+
+    <span class="c1"># Publish the completed step's nozzle loads for the recorders and Vizard.</span>
+    <span class="n">thrusterSet</span> <span class="o">=</span> <span class="n">thrusterDynamicEffector</span><span class="o">.</span><span class="n">ThrusterDynamicEffector</span><span class="p">()</span>
+    <span class="n">scSim</span><span class="o">.</span><span class="n">AddModelToTask</span><span class="p">(</span><span class="n">dynTask</span><span class="p">,</span> <span class="n">thrusterSet</span><span class="p">)</span>
+
+    <span class="c1"># Make a fresh thruster factory instance, this is critical to run multiple times</span>
+    <span class="n">thFactory</span> <span class="o">=</span> <span class="n">simIncludeThruster</span><span class="o">.</span><span class="n">thrusterFactory</span><span class="p">()</span>
+
+    <span class="c1"># create the thruster devices by specifying the thruster type and its location and direction</span>
+    <span class="k">for</span> <span class="n">pos_B</span><span class="p">,</span> <span class="n">dir_B</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">location</span><span class="p">,</span> <span class="n">direction</span><span class="p">):</span>
+        <span class="n">thFactory</span><span class="o">.</span><span class="n">create</span><span class="p">(</span><span class="s1">'MOOG_Monarc_5'</span><span class="p">,</span> <span class="n">pos_B</span><span class="p">,</span> <span class="n">dir_B</span><span class="p">,</span> <span class="n">MaxThrust</span><span class="o">=</span><span class="mf">5.0</span><span class="p">)</span>  <span class="c1"># [N]</span>
+
+    <span class="c1"># get number of thruster devices</span>
+    <span class="n">numTh</span> <span class="o">=</span> <span class="n">thFactory</span><span class="o">.</span><span class="n">getNumOfDevices</span><span class="p">()</span>
+
+    <span class="c1"># create thruster object container and tie to spacecraft object</span>
+    <span class="n">thrModelTag</span> <span class="o">=</span> <span class="s2">"ACSThrusterDynamics"</span>
+    <span class="n">thFactory</span><span class="o">.</span><span class="n">addToSpacecraft</span><span class="p">(</span><span class="n">thrModelTag</span><span class="p">,</span> <span class="n">thrusterSet</span><span class="p">,</span> <span class="n">scObject</span><span class="p">)</span>
+
+    <span class="c1"># Sample the latest spacecraft state before guidance, including the reset state at zero.</span>
+    <span class="n">sNavObject</span> <span class="o">=</span> <span class="n">simpleNav</span><span class="o">.</span><span class="n">SimpleNav</span><span class="p">()</span>
+    <span class="n">sNavObject</span><span class="o">.</span><span class="n">ModelTag</span> <span class="o">=</span> <span class="s2">"SimpleNavigation"</span>
+    <span class="n">scSim</span><span class="o">.</span><span class="n">AddModelToTask</span><span class="p">(</span><span class="n">fswTask</span><span class="p">,</span> <span class="n">sNavObject</span><span class="p">)</span>
+
+    <span class="c1"># Setup the FSW thruster configuration message.</span>
+    <span class="n">fswThrConfigMsg</span> <span class="o">=</span> <span class="n">thFactory</span><span class="o">.</span><span class="n">getConfigMessage</span><span class="p">()</span>
+
+    <span class="c1">#</span>
+    <span class="c1">#   setup the FSW algorithm tasks</span>
+    <span class="c1">#</span>
+
+    <span class="c1"># setup inertial3D guidance module</span>
+    <span class="n">inertial3DObj</span> <span class="o">=</span> <span class="n">inertial3D</span><span class="o">.</span><span class="n">inertial3D</span><span class="p">()</span>
+    <span class="n">inertial3DObj</span><span class="o">.</span><span class="n">ModelTag</span> <span class="o">=</span> <span class="s2">"inertial3D"</span>
+    <span class="n">scSim</span><span class="o">.</span><span class="n">AddModelToTask</span><span class="p">(</span><span class="n">fswTask</span><span class="p">,</span> <span class="n">inertial3DObj</span><span class="p">)</span>
+    <span class="n">inertial3DObj</span><span class="o">.</span><span class="n">sigma_R0N</span> <span class="o">=</span> <span class="p">[</span><span class="mf">0.</span><span class="p">,</span> <span class="mf">0.</span><span class="p">,</span> <span class="mf">0.</span><span class="p">]</span>  <span class="c1"># set the desired inertial orientation</span>
+
+    <span class="c1"># setup the attitude tracking error evaluation module</span>
+    <span class="n">attError</span> <span class="o">=</span> <span class="n">attTrackingError</span><span class="o">.</span><span class="n">attTrackingError</span><span class="p">()</span>
+    <span class="n">attError</span><span class="o">.</span><span class="n">ModelTag</span> <span class="o">=</span> <span class="s2">"attErrorInertial3D"</span>
+    <span class="n">scSim</span><span class="o">.</span><span class="n">AddModelToTask</span><span class="p">(</span><span class="n">fswTask</span><span class="p">,</span> <span class="n">attError</span><span class="p">)</span>
+
+    <span class="c1"># setup the MRP Feedback control module</span>
+    <span class="n">mrpControl</span> <span class="o">=</span> <span class="n">mrpFeedback</span><span class="o">.</span><span class="n">mrpFeedback</span><span class="p">()</span>
+    <span class="n">mrpControl</span><span class="o">.</span><span class="n">ModelTag</span> <span class="o">=</span> <span class="s2">"mrpFeedback"</span>
+    <span class="n">scSim</span><span class="o">.</span><span class="n">AddModelToTask</span><span class="p">(</span><span class="n">fswTask</span><span class="p">,</span> <span class="n">mrpControl</span><span class="p">)</span>
+    <span class="n">decayTime</span> <span class="o">=</span> <span class="mf">10.0</span>  <span class="c1"># [s]</span>
+    <span class="n">xi</span> <span class="o">=</span> <span class="mf">1.0</span>  <span class="c1"># [-] Damping ratio.</span>
+    <span class="n">mrpControl</span><span class="o">.</span><span class="n">Ki</span> <span class="o">=</span> <span class="o">-</span><span class="mi">1</span>  <span class="c1"># make value negative to turn off integral feedback</span>
+    <span class="n">mrpControl</span><span class="o">.</span><span class="n">P</span> <span class="o">=</span> <span class="mi">3</span><span class="o">*</span><span class="n">np</span><span class="o">.</span><span class="n">max</span><span class="p">(</span><span class="n">I</span><span class="p">)</span><span class="o">/</span><span class="n">decayTime</span>
+    <span class="n">mrpControl</span><span class="o">.</span><span class="n">K</span> <span class="o">=</span> <span class="p">(</span><span class="n">mrpControl</span><span class="o">.</span><span class="n">P</span><span class="o">/</span><span class="n">xi</span><span class="p">)</span><span class="o">*</span><span class="p">(</span><span class="n">mrpControl</span><span class="o">.</span><span class="n">P</span><span class="o">/</span><span class="n">xi</span><span class="p">)</span><span class="o">/</span><span class="n">np</span><span class="o">.</span><span class="n">max</span><span class="p">(</span><span class="n">I</span><span class="p">)</span>
+    <span class="n">mrpControl</span><span class="o">.</span><span class="n">integralLimit</span> <span class="o">=</span> <span class="mf">2.</span> <span class="o">/</span> <span class="n">mrpControl</span><span class="o">.</span><span class="n">Ki</span> <span class="o">*</span> <span class="mf">0.1</span>
+
+    <span class="n">controlAxes_B</span> <span class="o">=</span> <span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">]</span>
+
+    <span class="c1"># add module that maps the Lr control torque into the RW motor torques</span>
+    <span class="n">rwMotorTorqueObj</span> <span class="o">=</span> <span class="n">rwMotorTorque</span><span class="o">.</span><span class="n">rwMotorTorque</span><span class="p">()</span>
+    <span class="n">rwMotorTorqueObj</span><span class="o">.</span><span class="n">ModelTag</span> <span class="o">=</span> <span class="s2">"rwMotorTorque"</span>
+    <span class="n">scSim</span><span class="o">.</span><span class="n">AddModelToTask</span><span class="p">(</span><span class="n">fswTask</span><span class="p">,</span> <span class="n">rwMotorTorqueObj</span><span class="p">)</span>
+    <span class="c1"># Make the RW control all three body axes</span>
+    <span class="n">rwMotorTorqueObj</span><span class="o">.</span><span class="n">controlAxes_B</span> <span class="o">=</span> <span class="n">controlAxes_B</span>
+
+    <span class="c1"># Momentum dumping configuration</span>
+    <span class="n">thrDesatControl</span> <span class="o">=</span> <span class="n">thrMomentumManagement</span><span class="o">.</span><span class="n">thrMomentumManagement</span><span class="p">()</span>
+    <span class="n">thrDesatControl</span><span class="o">.</span><span class="n">ModelTag</span> <span class="o">=</span> <span class="s2">"thrMomentumManagement"</span>
+    <span class="n">scSim</span><span class="o">.</span><span class="n">AddModelToTask</span><span class="p">(</span><span class="n">fswTask</span><span class="p">,</span> <span class="n">thrDesatControl</span><span class="p">)</span>
+    <span class="n">thrDesatControl</span><span class="o">.</span><span class="n">hs_min</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">inf</span>  <span class="c1"># [N m s] Inhibit dumping during the initial coast.</span>
+
+    <span class="c1"># setup the thruster force mapping module</span>
+    <span class="n">thrForceMappingObj</span> <span class="o">=</span> <span class="n">thrForceMapping</span><span class="o">.</span><span class="n">thrForceMapping</span><span class="p">()</span>
+    <span class="n">thrForceMappingObj</span><span class="o">.</span><span class="n">ModelTag</span> <span class="o">=</span> <span class="s2">"thrForceMapping"</span>
+    <span class="n">scSim</span><span class="o">.</span><span class="n">AddModelToTask</span><span class="p">(</span><span class="n">fswTask</span><span class="p">,</span> <span class="n">thrForceMappingObj</span><span class="p">)</span>
+    <span class="n">thrForceMappingObj</span><span class="o">.</span><span class="n">controlAxes_B</span> <span class="o">=</span> <span class="n">controlAxes_B</span>
+    <span class="n">thrForceMappingObj</span><span class="o">.</span><span class="n">thrForceSign</span> <span class="o">=</span> <span class="mi">1</span>
+    <span class="n">thrForceMappingObj</span><span class="o">.</span><span class="n">angErrThresh</span> <span class="o">=</span> <span class="mf">3.15</span>  <span class="c1"># [rad] Above pi to disable force scaling.</span>
+
+    <span class="c1"># setup the thruster momentum dumping module</span>
+    <span class="n">thrDump</span> <span class="o">=</span> <span class="n">thrMomentumDumping</span><span class="o">.</span><span class="n">thrMomentumDumping</span><span class="p">()</span>
+    <span class="n">thrDump</span><span class="o">.</span><span class="n">ModelTag</span> <span class="o">=</span> <span class="s2">"thrDump"</span>
+    <span class="n">scSim</span><span class="o">.</span><span class="n">AddModelToTask</span><span class="p">(</span><span class="n">fswTask</span><span class="p">,</span> <span class="n">thrDump</span><span class="p">)</span>
+    <span class="n">thrDump</span><span class="o">.</span><span class="n">maxCounterValue</span> <span class="o">=</span> <span class="mi">99</span>  <span class="c1"># One firing period plus 99 idle periods between starts.</span>
+    <span class="n">thrDump</span><span class="o">.</span><span class="n">thrMinFireTime</span> <span class="o">=</span> <span class="mf">0.02</span>  <span class="c1"># [s]</span>
+
+    <span class="c1">#</span>
+    <span class="c1"># create simulation messages</span>
+    <span class="c1">#</span>
+
+    <span class="c1"># create the FSW vehicle configuration message</span>
+    <span class="c1"># use the same inertia in the FSW algorithm as in the simulation</span>
+    <span class="n">vehicleConfigOut</span> <span class="o">=</span> <span class="n">messaging</span><span class="o">.</span><span class="n">VehicleConfigMsgPayload</span><span class="p">(</span><span class="n">ISCPntB_B</span><span class="o">=</span><span class="n">I</span><span class="p">,</span> <span class="n">CoM_B</span><span class="o">=</span><span class="n">r_CB_B</span><span class="p">)</span>
+    <span class="n">vcMsg</span> <span class="o">=</span> <span class="n">messaging</span><span class="o">.</span><span class="n">VehicleConfigMsg</span><span class="p">()</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="n">vehicleConfigOut</span><span class="p">)</span>
+
+    <span class="c1"># if this scenario is to interface with the BSK Viz, uncomment the following lines</span>
+    <span class="k">if</span> <span class="n">vizSupport</span><span class="o">.</span><span class="n">vizFound</span><span class="p">:</span>
+        <span class="n">viz</span> <span class="o">=</span> <span class="n">vizSupport</span><span class="o">.</span><span class="n">enableUnityVisualization</span><span class="p">(</span><span class="n">scSim</span><span class="p">,</span> <span class="n">dynTask</span><span class="p">,</span> <span class="n">scObject</span>
+                                                  <span class="c1"># , saveFile=fileName</span>
+                                                  <span class="p">,</span> <span class="n">rwEffectorList</span><span class="o">=</span><span class="n">rwStateEffector</span>
+                                                  <span class="p">,</span> <span class="n">thrEffectorList</span><span class="o">=</span><span class="n">thrusterSet</span>
+                                                  <span class="p">)</span>
+        <span class="n">vizSupport</span><span class="o">.</span><span class="n">setActuatorGuiSetting</span><span class="p">(</span><span class="n">viz</span><span class="p">,</span> <span class="n">viewRWPanel</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+                                         <span class="n">viewRWHUD</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+                                         <span class="n">viewThrusterPanel</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+                                         <span class="n">viewThrusterHUD</span><span class="o">=</span><span class="kc">True</span>
+                                         <span class="p">)</span>
+
+    <span class="c1"># link messages</span>
+    <span class="n">sNavObject</span><span class="o">.</span><span class="n">scStateInMsg</span><span class="o">.</span><span class="n">subscribeTo</span><span class="p">(</span><span class="n">scObject</span><span class="o">.</span><span class="n">scStateOutMsg</span><span class="p">)</span>
+    <span class="n">attError</span><span class="o">.</span><span class="n">attNavInMsg</span><span class="o">.</span><span class="n">subscribeTo</span><span class="p">(</span><span class="n">sNavObject</span><span class="o">.</span><span class="n">attOutMsg</span><span class="p">)</span>
+    <span class="n">attError</span><span class="o">.</span><span class="n">attRefInMsg</span><span class="o">.</span><span class="n">subscribeTo</span><span class="p">(</span><span class="n">inertial3DObj</span><span class="o">.</span><span class="n">attRefOutMsg</span><span class="p">)</span>
+    <span class="n">mrpControl</span><span class="o">.</span><span class="n">guidInMsg</span><span class="o">.</span><span class="n">subscribeTo</span><span class="p">(</span><span class="n">attError</span><span class="o">.</span><span class="n">attGuidOutMsg</span><span class="p">)</span>
+    <span class="n">mrpControl</span><span class="o">.</span><span class="n">vehConfigInMsg</span><span class="o">.</span><span class="n">subscribeTo</span><span class="p">(</span><span class="n">vcMsg</span><span class="p">)</span>
+    <span class="n">mrpControl</span><span class="o">.</span><span class="n">rwParamsInMsg</span><span class="o">.</span><span class="n">subscribeTo</span><span class="p">(</span><span class="n">fswRwParamMsg</span><span class="p">)</span>
+    <span class="n">mrpControl</span><span class="o">.</span><span class="n">rwSpeedsInMsg</span><span class="o">.</span><span class="n">subscribeTo</span><span class="p">(</span><span class="n">rwStateEffector</span><span class="o">.</span><span class="n">rwSpeedOutMsg</span><span class="p">)</span>
+    <span class="n">rwMotorTorqueObj</span><span class="o">.</span><span class="n">rwParamsInMsg</span><span class="o">.</span><span class="n">subscribeTo</span><span class="p">(</span><span class="n">fswRwParamMsg</span><span class="p">)</span>
+    <span class="n">rwMotorTorqueObj</span><span class="o">.</span><span class="n">vehControlInMsg</span><span class="o">.</span><span class="n">subscribeTo</span><span class="p">(</span><span class="n">mrpControl</span><span class="o">.</span><span class="n">cmdTorqueOutMsg</span><span class="p">)</span>
+    <span class="n">rwStateEffector</span><span class="o">.</span><span class="n">rwMotorCmdInMsg</span><span class="o">.</span><span class="n">subscribeTo</span><span class="p">(</span><span class="n">rwMotorTorqueObj</span><span class="o">.</span><span class="n">rwMotorTorqueOutMsg</span><span class="p">)</span>
+    <span class="n">thrDesatControl</span><span class="o">.</span><span class="n">rwSpeedsInMsg</span><span class="o">.</span><span class="n">subscribeTo</span><span class="p">(</span><span class="n">rwStateEffector</span><span class="o">.</span><span class="n">rwSpeedOutMsg</span><span class="p">)</span>
+    <span class="n">thrDesatControl</span><span class="o">.</span><span class="n">rwConfigDataInMsg</span><span class="o">.</span><span class="n">subscribeTo</span><span class="p">(</span><span class="n">fswRwParamMsg</span><span class="p">)</span>
+    <span class="n">thrForceMappingObj</span><span class="o">.</span><span class="n">cmdTorqueInMsg</span><span class="o">.</span><span class="n">subscribeTo</span><span class="p">(</span><span class="n">thrDesatControl</span><span class="o">.</span><span class="n">deltaHOutMsg</span><span class="p">)</span>
+    <span class="n">thrForceMappingObj</span><span class="o">.</span><span class="n">thrConfigInMsg</span><span class="o">.</span><span class="n">subscribeTo</span><span class="p">(</span><span class="n">fswThrConfigMsg</span><span class="p">)</span>
+    <span class="n">thrForceMappingObj</span><span class="o">.</span><span class="n">vehConfigInMsg</span><span class="o">.</span><span class="n">subscribeTo</span><span class="p">(</span><span class="n">vcMsg</span><span class="p">)</span>
+    <span class="n">thrDump</span><span class="o">.</span><span class="n">thrusterConfInMsg</span><span class="o">.</span><span class="n">subscribeTo</span><span class="p">(</span><span class="n">fswThrConfigMsg</span><span class="p">)</span>
+    <span class="n">thrDump</span><span class="o">.</span><span class="n">deltaHInMsg</span><span class="o">.</span><span class="n">subscribeTo</span><span class="p">(</span><span class="n">thrDesatControl</span><span class="o">.</span><span class="n">deltaHOutMsg</span><span class="p">)</span>
+    <span class="n">thrDump</span><span class="o">.</span><span class="n">thrusterImpulseInMsg</span><span class="o">.</span><span class="n">subscribeTo</span><span class="p">(</span><span class="n">thrForceMappingObj</span><span class="o">.</span><span class="n">thrForceCmdOutMsg</span><span class="p">)</span>
+    <span class="n">thrusterSet</span><span class="o">.</span><span class="n">cmdsInMsg</span><span class="o">.</span><span class="n">subscribeTo</span><span class="p">(</span><span class="n">thrDump</span><span class="o">.</span><span class="n">thrusterOnTimeOutMsg</span><span class="p">)</span>
+
+
+    <span class="c1">#</span>
+    <span class="c1">#   Setup data logging before the simulation is initialized</span>
+    <span class="c1">#</span>
+    <span class="c1"># Record the tracking error and commands at the FSW rate.</span>
+    <span class="n">attErrorLog</span> <span class="o">=</span> <span class="n">attError</span><span class="o">.</span><span class="n">attGuidOutMsg</span><span class="o">.</span><span class="n">recorder</span><span class="p">()</span>
+    <span class="n">deltaHLog</span> <span class="o">=</span> <span class="n">thrDesatControl</span><span class="o">.</span><span class="n">deltaHOutMsg</span><span class="o">.</span><span class="n">recorder</span><span class="p">()</span>
+    <span class="n">thrMapLog</span> <span class="o">=</span> <span class="n">thrForceMappingObj</span><span class="o">.</span><span class="n">thrForceCmdOutMsg</span><span class="o">.</span><span class="n">recorder</span><span class="p">()</span>
+    <span class="n">onTimeLog</span> <span class="o">=</span> <span class="n">thrDump</span><span class="o">.</span><span class="n">thrusterOnTimeOutMsg</span><span class="o">.</span><span class="n">recorder</span><span class="p">()</span>
+    <span class="k">for</span> <span class="n">log</span> <span class="ow">in</span> <span class="p">(</span><span class="n">attErrorLog</span><span class="p">,</span> <span class="n">deltaHLog</span><span class="p">,</span> <span class="n">thrMapLog</span><span class="p">,</span> <span class="n">onTimeLog</span><span class="p">):</span>
+        <span class="n">scSim</span><span class="o">.</span><span class="n">AddModelToTask</span><span class="p">(</span><span class="n">fswTask</span><span class="p">,</span> <span class="n">log</span><span class="p">)</span>
+
+    <span class="c1"># Sample each completed dynamics step to resolve the short firings.</span>
+    <span class="n">rwSpeedLog</span> <span class="o">=</span> <span class="n">rwStateEffector</span><span class="o">.</span><span class="n">rwSpeedOutMsg</span><span class="o">.</span><span class="n">recorder</span><span class="p">()</span>
+    <span class="n">scSim</span><span class="o">.</span><span class="n">AddModelToTask</span><span class="p">(</span><span class="n">dynTask</span><span class="p">,</span> <span class="n">rwSpeedLog</span><span class="p">)</span>
+    <span class="n">thrLog</span> <span class="o">=</span> <span class="p">[</span><span class="n">msg</span><span class="o">.</span><span class="n">recorder</span><span class="p">()</span> <span class="k">for</span> <span class="n">msg</span> <span class="ow">in</span> <span class="n">thrusterSet</span><span class="o">.</span><span class="n">thrusterOutMsgs</span><span class="p">]</span>
+    <span class="k">for</span> <span class="n">log</span> <span class="ow">in</span> <span class="n">thrLog</span><span class="p">:</span>
+        <span class="n">scSim</span><span class="o">.</span><span class="n">AddModelToTask</span><span class="p">(</span><span class="n">dynTask</span><span class="p">,</span> <span class="n">log</span><span class="p">)</span>
+
+    <span class="c1"># initialize Simulation:  This function runs the self_init()</span>
+    <span class="c1"># cross_init() and reset() routines on each module.</span>
+    <span class="n">scSim</span><span class="o">.</span><span class="n">InitializeSimulation</span><span class="p">()</span>
+
+    <span class="c1"># Stop one control period early so the next momentum check runs at 10 s.</span>
+    <span class="n">dumpStart</span> <span class="o">=</span> <span class="n">macros</span><span class="o">.</span><span class="n">sec2nano</span><span class="p">(</span><span class="mf">10.0</span><span class="p">)</span>  <span class="c1"># [ns]</span>
+    <span class="n">scSim</span><span class="o">.</span><span class="n">ConfigureStopTime</span><span class="p">(</span><span class="n">dumpStart</span> <span class="o">-</span> <span class="n">simulationTimeStepFsw</span><span class="p">)</span>
+    <span class="n">scSim</span><span class="o">.</span><span class="n">ExecuteSimulation</span><span class="p">()</span>
+    <span class="n">thrDesatControl</span><span class="o">.</span><span class="n">hs_min</span> <span class="o">=</span> <span class="mf">80.0</span>  <span class="c1"># [N m s]</span>
+    <span class="n">thrDesatControl</span><span class="o">.</span><span class="n">Reset</span><span class="p">(</span><span class="n">scSim</span><span class="o">.</span><span class="n">TotalSim</span><span class="o">.</span><span class="n">CurrentNanos</span><span class="p">)</span>
+
+    <span class="n">scSim</span><span class="o">.</span><span class="n">ConfigureStopTime</span><span class="p">(</span><span class="n">simulationTime</span><span class="p">)</span>
+    <span class="n">scSim</span><span class="o">.</span><span class="n">ExecuteSimulation</span><span class="p">()</span>
+
+    <span class="n">dataSigmaBR</span> <span class="o">=</span> <span class="n">attErrorLog</span><span class="o">.</span><span class="n">sigma_BR</span>
+    <span class="n">dataOmegaBR</span> <span class="o">=</span> <span class="n">attErrorLog</span><span class="o">.</span><span class="n">omega_BR_B</span>
+    <span class="n">dataDH</span> <span class="o">=</span> <span class="n">deltaHLog</span><span class="o">.</span><span class="n">torqueRequestBody</span>
+    <span class="n">impulse</span> <span class="o">=</span> <span class="n">thrMapLog</span><span class="o">.</span><span class="n">thrForce</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="p">:</span><span class="n">numTh</span><span class="p">]</span>
+    <span class="n">dataOnTime</span> <span class="o">=</span> <span class="n">onTimeLog</span><span class="o">.</span><span class="n">OnTimeRequest</span><span class="p">[:,</span> <span class="p">:</span><span class="n">numTh</span><span class="p">]</span>
+    <span class="n">dataThr</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">column_stack</span><span class="p">([</span><span class="n">log</span><span class="o">.</span><span class="n">thrustForce</span> <span class="k">for</span> <span class="n">log</span> <span class="ow">in</span> <span class="n">thrLog</span><span class="p">])</span>
+
+    <span class="c1"># Sum the wheel momenta as vectors in the body frame before taking the norm.</span>
+    <span class="n">spinAxes_B</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="n">rw</span><span class="o">.</span><span class="n">gsHat_B</span> <span class="k">for</span> <span class="n">rw</span> <span class="ow">in</span> <span class="n">RW</span><span class="p">])</span><span class="o">.</span><span class="n">reshape</span><span class="p">(</span><span class="n">numRW</span><span class="p">,</span> <span class="mi">3</span><span class="p">)</span>
+    <span class="n">wheelMomentum</span> <span class="o">=</span> <span class="n">rwSpeedLog</span><span class="o">.</span><span class="n">wheelSpeeds</span><span class="p">[:,</span> <span class="p">:</span><span class="n">numRW</span><span class="p">]</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="n">rw</span><span class="o">.</span><span class="n">Js</span> <span class="k">for</span> <span class="n">rw</span> <span class="ow">in</span> <span class="n">RW</span><span class="p">])</span>
+    <span class="n">netMomentum_B</span> <span class="o">=</span> <span class="n">wheelMomentum</span> <span class="o">@</span> <span class="n">spinAxes_B</span>
+
+    <span class="n">fswSeconds</span> <span class="o">=</span> <span class="n">onTimeLog</span><span class="o">.</span><span class="n">times</span><span class="p">()</span> <span class="o">*</span> <span class="n">macros</span><span class="o">.</span><span class="n">NANO2SEC</span>
+    <span class="n">dynSeconds</span> <span class="o">=</span> <span class="n">thrLog</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">times</span><span class="p">()</span> <span class="o">*</span> <span class="n">macros</span><span class="o">.</span><span class="n">NANO2SEC</span>
+    <span class="n">timeData</span> <span class="o">=</span> <span class="n">fswSeconds</span> <span class="o">/</span> <span class="mi">60</span>  <span class="c1"># [min]</span>
+    <span class="n">timeDataDyn</span> <span class="o">=</span> <span class="n">dynSeconds</span> <span class="o">/</span> <span class="mi">60</span>  <span class="c1"># [min]</span>
+
+    <span class="n">figureList</span> <span class="o">=</span> <span class="p">{}</span>
+    <span class="n">figureList</span><span class="p">[</span><span class="n">fileName</span> <span class="o">+</span> <span class="s2">"1"</span><span class="p">]</span> <span class="o">=</span> <span class="n">plot_attitude_error</span><span class="p">(</span><span class="n">timeData</span><span class="p">,</span> <span class="n">dataSigmaBR</span><span class="p">)</span>
+    <span class="n">figureList</span><span class="p">[</span><span class="n">fileName</span> <span class="o">+</span> <span class="s2">"2"</span><span class="p">]</span> <span class="o">=</span> <span class="n">plot_rate_error</span><span class="p">(</span><span class="n">timeData</span><span class="p">,</span> <span class="n">dataOmegaBR</span><span class="p">)</span>
+    <span class="n">figureList</span><span class="p">[</span><span class="n">fileName</span> <span class="o">+</span> <span class="s2">"3"</span><span class="p">]</span> <span class="o">=</span> <span class="n">plot_rw_momenta</span><span class="p">(</span><span class="n">timeDataDyn</span><span class="p">,</span> <span class="n">wheelMomentum</span><span class="p">,</span> <span class="n">netMomentum_B</span><span class="p">,</span> <span class="n">thrDesatControl</span><span class="o">.</span><span class="n">hs_min</span><span class="p">)</span>
+    <span class="n">figureList</span><span class="p">[</span><span class="n">fileName</span> <span class="o">+</span> <span class="s2">"4"</span><span class="p">]</span> <span class="o">=</span> <span class="n">plot_DH</span><span class="p">(</span><span class="n">timeData</span><span class="p">,</span> <span class="n">dataDH</span><span class="p">)</span>
+    <span class="n">figureList</span><span class="p">[</span><span class="n">fileName</span> <span class="o">+</span> <span class="s2">"5"</span><span class="p">]</span> <span class="o">=</span> <span class="n">plot_thrImpulse</span><span class="p">(</span><span class="n">impulse</span><span class="p">)</span>
+    <span class="n">figureList</span><span class="p">[</span><span class="n">fileName</span> <span class="o">+</span> <span class="s2">"6"</span><span class="p">]</span> <span class="o">=</span> <span class="n">plot_OnTimeRequest</span><span class="p">(</span><span class="n">fswSeconds</span><span class="p">,</span> <span class="n">dataOnTime</span><span class="p">)</span>
+    <span class="n">figureList</span><span class="p">[</span><span class="n">fileName</span> <span class="o">+</span> <span class="s2">"7"</span><span class="p">]</span> <span class="o">=</span> <span class="n">plot_thrForce</span><span class="p">(</span><span class="n">dynSeconds</span><span class="p">,</span> <span class="n">dataThr</span><span class="p">,</span> <span class="n">fswSeconds</span><span class="p">,</span> <span class="n">dataOnTime</span><span class="p">)</span>
+
+    <span class="k">if</span> <span class="n">show_plots</span><span class="p">:</span>
+        <span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
+
+    <span class="c1"># close the plots being saved off to avoid over-writing old and new figures</span>
+    <span class="n">plt</span><span class="o">.</span><span class="n">close</span><span class="p">(</span><span class="s2">"all"</span><span class="p">)</span>
+
+    <span class="k">return</span> <span class="n">figureList</span></div>
+
+
+
+<span class="c1"># Plotting RW functions</span>
+<div class="viewcode-block" id="plot_attitude_error">
+<a class="viewcode-back" href="../examples/scenarioMomentumDumping.html#scenarioMomentumDumping.plot_attitude_error">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">plot_attitude_error</span><span class="p">(</span><span class="n">timeData</span><span class="p">,</span> <span class="n">dataSigmaBR</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Plot the attitude errors."""</span>
+    <span class="n">fig</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">figure</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="n">clear</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+    <span class="k">for</span> <span class="n">idx</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">3</span><span class="p">):</span>
+        <span class="n">plt</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">timeData</span><span class="p">,</span> <span class="n">dataSigmaBR</span><span class="p">[:,</span> <span class="n">idx</span><span class="p">],</span>
+                 <span class="n">color</span><span class="o">=</span><span class="n">simHelpers</span><span class="o">.</span><span class="n">getLineColor</span><span class="p">(</span><span class="n">idx</span><span class="p">,</span> <span class="mi">3</span><span class="p">),</span>
+                 <span class="n">label</span><span class="o">=</span><span class="sa">r</span><span class="s1">'$\sigma_'</span> <span class="o">+</span> <span class="nb">str</span><span class="p">(</span><span class="n">idx</span><span class="p">)</span> <span class="o">+</span> <span class="sa">r</span><span class="s1">'$'</span><span class="p">)</span>
+    <span class="n">plt</span><span class="o">.</span><span class="n">legend</span><span class="p">(</span><span class="n">loc</span><span class="o">=</span><span class="s1">'lower right'</span><span class="p">)</span>
+    <span class="n">plt</span><span class="o">.</span><span class="n">xlabel</span><span class="p">(</span><span class="s1">'Time [min]'</span><span class="p">)</span>
+    <span class="n">plt</span><span class="o">.</span><span class="n">ylabel</span><span class="p">(</span><span class="sa">r</span><span class="s1">'Attitude Error $\sigma_{B/R}$'</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">fig</span></div>
+
+
+
+<div class="viewcode-block" id="plot_rate_error">
+<a class="viewcode-back" href="../examples/scenarioMomentumDumping.html#scenarioMomentumDumping.plot_rate_error">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">plot_rate_error</span><span class="p">(</span><span class="n">timeData</span><span class="p">,</span> <span class="n">dataOmegaBR</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Plot the body angular velocity rate tracking errors."""</span>
+    <span class="n">fig</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">figure</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="n">clear</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+    <span class="k">for</span> <span class="n">idx</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">3</span><span class="p">):</span>
+        <span class="n">plt</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">timeData</span><span class="p">,</span> <span class="n">dataOmegaBR</span><span class="p">[:,</span> <span class="n">idx</span><span class="p">],</span>
+                 <span class="n">color</span><span class="o">=</span><span class="n">simHelpers</span><span class="o">.</span><span class="n">getLineColor</span><span class="p">(</span><span class="n">idx</span><span class="p">,</span> <span class="mi">3</span><span class="p">),</span>
+                 <span class="n">label</span><span class="o">=</span><span class="sa">r</span><span class="s1">'$\omega_{BR,'</span> <span class="o">+</span> <span class="nb">str</span><span class="p">(</span><span class="n">idx</span><span class="o">+</span><span class="mi">1</span><span class="p">)</span> <span class="o">+</span> <span class="sa">r</span><span class="s1">'}$'</span><span class="p">)</span>
+    <span class="n">plt</span><span class="o">.</span><span class="n">legend</span><span class="p">(</span><span class="n">loc</span><span class="o">=</span><span class="s1">'lower right'</span><span class="p">)</span>
+    <span class="n">plt</span><span class="o">.</span><span class="n">xlabel</span><span class="p">(</span><span class="s1">'Time [min]'</span><span class="p">)</span>
+    <span class="n">plt</span><span class="o">.</span><span class="n">ylabel</span><span class="p">(</span><span class="s1">'Rate Tracking Error (rad/s) '</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">fig</span></div>
+
+
+
+<div class="viewcode-block" id="plot_rw_momenta">
+<a class="viewcode-back" href="../examples/scenarioMomentumDumping.html#scenarioMomentumDumping.plot_rw_momenta">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">plot_rw_momenta</span><span class="p">(</span><span class="n">timeData</span><span class="p">,</span> <span class="n">wheelMomentum</span><span class="p">,</span> <span class="n">netMomentum_B</span><span class="p">,</span> <span class="n">target</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Plot the RW momenta."""</span>
+    <span class="n">numRW</span> <span class="o">=</span> <span class="n">wheelMomentum</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span>
+    <span class="n">totMomentumNorm</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">norm</span><span class="p">(</span><span class="n">netMomentum_B</span><span class="p">,</span> <span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+    <span class="n">fig</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">figure</span><span class="p">(</span><span class="mi">3</span><span class="p">,</span> <span class="n">clear</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+    <span class="k">for</span> <span class="n">idx</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">numRW</span><span class="p">):</span>
+        <span class="n">plt</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">timeData</span><span class="p">,</span> <span class="n">wheelMomentum</span><span class="p">[:,</span> <span class="n">idx</span><span class="p">],</span>
+                 <span class="n">color</span><span class="o">=</span><span class="n">simHelpers</span><span class="o">.</span><span class="n">getLineColor</span><span class="p">(</span><span class="n">idx</span><span class="p">,</span> <span class="n">numRW</span><span class="p">),</span>
+                 <span class="n">label</span><span class="o">=</span><span class="sa">r</span><span class="s1">'$H_{'</span> <span class="o">+</span> <span class="nb">str</span><span class="p">(</span><span class="n">idx</span><span class="o">+</span><span class="mi">1</span><span class="p">)</span> <span class="o">+</span> <span class="sa">r</span><span class="s1">'}$'</span><span class="p">)</span>
+    <span class="n">plt</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">timeData</span><span class="p">,</span> <span class="n">totMomentumNorm</span><span class="p">,</span> <span class="s1">'--'</span><span class="p">,</span>
+             <span class="n">label</span><span class="o">=</span><span class="sa">r</span><span class="s1">'$\|H\|$'</span><span class="p">)</span>
+    <span class="n">plt</span><span class="o">.</span><span class="n">axhline</span><span class="p">(</span><span class="n">target</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="s2">"0.4"</span><span class="p">,</span> <span class="n">linestyle</span><span class="o">=</span><span class="s2">":"</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="s2">"Target"</span><span class="p">)</span>
+    <span class="n">plt</span><span class="o">.</span><span class="n">legend</span><span class="p">(</span><span class="n">ncol</span><span class="o">=</span><span class="mi">3</span><span class="p">,</span> <span class="n">loc</span><span class="o">=</span><span class="s2">"upper right"</span><span class="p">)</span>
+    <span class="n">plt</span><span class="o">.</span><span class="n">xlabel</span><span class="p">(</span><span class="s1">'Time [min]'</span><span class="p">)</span>
+    <span class="n">plt</span><span class="o">.</span><span class="n">ylabel</span><span class="p">(</span><span class="s1">'Wheel momentum [N m s]'</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">fig</span></div>
+
+
+
+<div class="viewcode-block" id="plot_DH">
+<a class="viewcode-back" href="../examples/scenarioMomentumDumping.html#scenarioMomentumDumping.plot_DH">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">plot_DH</span><span class="p">(</span><span class="n">timeData</span><span class="p">,</span> <span class="n">dataDH</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Plot the requested momentum change."""</span>
+    <span class="n">fig</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">figure</span><span class="p">(</span><span class="mi">4</span><span class="p">,</span> <span class="n">clear</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+    <span class="k">for</span> <span class="n">idx</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">3</span><span class="p">):</span>
+        <span class="n">plt</span><span class="o">.</span><span class="n">step</span><span class="p">(</span><span class="n">timeData</span><span class="p">,</span> <span class="n">dataDH</span><span class="p">[:,</span> <span class="n">idx</span><span class="p">],</span> <span class="n">where</span><span class="o">=</span><span class="s2">"post"</span><span class="p">,</span>
+                 <span class="n">color</span><span class="o">=</span><span class="n">simHelpers</span><span class="o">.</span><span class="n">getLineColor</span><span class="p">(</span><span class="n">idx</span><span class="p">,</span> <span class="mi">3</span><span class="p">),</span>
+                 <span class="n">label</span><span class="o">=</span><span class="sa">r</span><span class="s1">'$\Delta H_{'</span> <span class="o">+</span> <span class="nb">str</span><span class="p">(</span><span class="n">idx</span><span class="o">+</span><span class="mi">1</span><span class="p">)</span> <span class="o">+</span> <span class="sa">r</span><span class="s1">'}$'</span><span class="p">)</span>
+    <span class="n">plt</span><span class="o">.</span><span class="n">legend</span><span class="p">(</span><span class="n">loc</span><span class="o">=</span><span class="s1">'lower right'</span><span class="p">)</span>
+    <span class="n">plt</span><span class="o">.</span><span class="n">xlabel</span><span class="p">(</span><span class="s1">'Time [min]'</span><span class="p">)</span>
+    <span class="n">plt</span><span class="o">.</span><span class="n">ylabel</span><span class="p">(</span><span class="sa">r</span><span class="s1">'Requested $\Delta H$ [N m s]'</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">fig</span></div>
+
+
+
+<div class="viewcode-block" id="plot_thrImpulse">
+<a class="viewcode-back" href="../examples/scenarioMomentumDumping.html#scenarioMomentumDumping.plot_thrImpulse">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">plot_thrImpulse</span><span class="p">(</span><span class="n">impulse</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Show how the requested impulse is distributed among the nozzles."""</span>
+    <span class="n">fig</span><span class="p">,</span> <span class="n">ax</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">subplots</span><span class="p">()</span>
+    <span class="n">ax</span><span class="o">.</span><span class="n">bar</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">impulse</span><span class="p">)</span> <span class="o">+</span> <span class="mi">1</span><span class="p">),</span> <span class="n">impulse</span><span class="p">)</span>
+    <span class="n">ax</span><span class="o">.</span><span class="n">set_xlabel</span><span class="p">(</span><span class="s2">"Nozzle number"</span><span class="p">)</span>
+    <span class="n">ax</span><span class="o">.</span><span class="n">set_ylabel</span><span class="p">(</span><span class="s2">"Requested impulse [N s]"</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">fig</span></div>
+
+
+
+<div class="viewcode-block" id="plot_OnTimeRequest">
+<a class="viewcode-back" href="../examples/scenarioMomentumDumping.html#scenarioMomentumDumping.plot_OnTimeRequest">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">plot_OnTimeRequest</span><span class="p">(</span><span class="n">fswTime</span><span class="p">,</span> <span class="n">onTime</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Show how successive commands add up to the total on-time per nozzle."""</span>
+    <span class="n">fig</span><span class="p">,</span> <span class="n">ax</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">subplots</span><span class="p">()</span>
+    <span class="n">nozzles</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="n">onTime</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">+</span> <span class="mi">1</span><span class="p">)</span>
+    <span class="n">total</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">nozzles</span><span class="p">))</span>
+    <span class="k">for</span> <span class="n">pulse</span> <span class="ow">in</span> <span class="n">np</span><span class="o">.</span><span class="n">flatnonzero</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">any</span><span class="p">(</span><span class="n">onTime</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">,</span> <span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">)):</span>
+        <span class="n">ax</span><span class="o">.</span><span class="n">bar</span><span class="p">(</span><span class="n">nozzles</span><span class="p">,</span> <span class="n">onTime</span><span class="p">[</span><span class="n">pulse</span><span class="p">],</span> <span class="n">bottom</span><span class="o">=</span><span class="n">total</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="sa">f</span><span class="s2">"Start at </span><span class="si">{</span><span class="n">fswTime</span><span class="p">[</span><span class="n">pulse</span><span class="p">]</span><span class="si">:</span><span class="s2">g</span><span class="si">}</span><span class="s2"> s"</span><span class="p">)</span>
+        <span class="n">total</span> <span class="o">+=</span> <span class="n">onTime</span><span class="p">[</span><span class="n">pulse</span><span class="p">]</span>
+    <span class="k">if</span> <span class="n">np</span><span class="o">.</span><span class="n">any</span><span class="p">(</span><span class="n">total</span><span class="p">):</span>
+        <span class="n">ax</span><span class="o">.</span><span class="n">legend</span><span class="p">(</span><span class="n">loc</span><span class="o">=</span><span class="s2">"upper left"</span><span class="p">)</span>
+    <span class="n">ax</span><span class="o">.</span><span class="n">set_xlabel</span><span class="p">(</span><span class="s2">"Nozzle number"</span><span class="p">)</span>
+    <span class="n">ax</span><span class="o">.</span><span class="n">set_ylabel</span><span class="p">(</span><span class="s2">"Requested on-time [s]"</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">fig</span></div>
+
+
+
+<div class="viewcode-block" id="plot_thrForce">
+<a class="viewcode-back" href="../examples/scenarioMomentumDumping.html#scenarioMomentumDumping.plot_thrForce">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">plot_thrForce</span><span class="p">(</span><span class="n">dynTime</span><span class="p">,</span> <span class="n">force</span><span class="p">,</span> <span class="n">fswTime</span><span class="p">,</span> <span class="n">onTime</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Compare the sampled thrust with the commanded cutoff for each pulse."""</span>
+    <span class="n">pulses</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">flatnonzero</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">any</span><span class="p">(</span><span class="n">onTime</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">,</span> <span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">))</span>
+    <span class="k">if</span> <span class="n">pulses</span><span class="o">.</span><span class="n">size</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
+        <span class="n">fig</span><span class="p">,</span> <span class="n">ax</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">subplots</span><span class="p">()</span>
+        <span class="n">ax</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">dynTime</span><span class="p">,</span> <span class="n">force</span><span class="p">)</span>
+        <span class="n">ax</span><span class="o">.</span><span class="n">set</span><span class="p">(</span><span class="n">xlabel</span><span class="o">=</span><span class="s2">"Time [s]"</span><span class="p">,</span> <span class="n">ylabel</span><span class="o">=</span><span class="s2">"Nozzle thrust [N]"</span><span class="p">,</span> <span class="n">title</span><span class="o">=</span><span class="s2">"No firing requested"</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">fig</span>
+
+    <span class="n">nozzles</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">flatnonzero</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">any</span><span class="p">(</span><span class="n">onTime</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">,</span> <span class="n">axis</span><span class="o">=</span><span class="mi">0</span><span class="p">))</span>
+    <span class="n">fig</span><span class="p">,</span> <span class="n">axes</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">subplots</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">nozzles</span><span class="p">),</span> <span class="nb">len</span><span class="p">(</span><span class="n">pulses</span><span class="p">),</span> <span class="n">sharex</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">sharey</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">squeeze</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
+                             <span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mi">8</span><span class="p">,</span> <span class="mi">5</span><span class="p">),</span> <span class="n">constrained_layout</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+    <span class="k">for</span> <span class="n">col</span><span class="p">,</span> <span class="n">pulse</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">pulses</span><span class="p">):</span>
+        <span class="n">elapsed</span> <span class="o">=</span> <span class="n">dynTime</span> <span class="o">-</span> <span class="n">fswTime</span><span class="p">[</span><span class="n">pulse</span><span class="p">]</span>
+        <span class="n">window</span> <span class="o">=</span> <span class="p">(</span><span class="n">elapsed</span> <span class="o">&gt;=</span> <span class="o">-</span><span class="mf">0.05</span><span class="p">)</span> <span class="o">&amp;</span> <span class="p">(</span><span class="n">elapsed</span> <span class="o">&lt;=</span> <span class="n">onTime</span><span class="o">.</span><span class="n">max</span><span class="p">()</span> <span class="o">+</span> <span class="mf">0.05</span><span class="p">)</span>  <span class="c1"># [s]</span>
+        <span class="n">axes</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="n">col</span><span class="p">]</span><span class="o">.</span><span class="n">set_title</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Start at </span><span class="si">{</span><span class="n">fswTime</span><span class="p">[</span><span class="n">pulse</span><span class="p">]</span><span class="si">:</span><span class="s2">g</span><span class="si">}</span><span class="s2"> s"</span><span class="p">)</span>
+        <span class="k">for</span> <span class="n">row</span><span class="p">,</span> <span class="n">nozzle</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">nozzles</span><span class="p">):</span>
+            <span class="n">ax</span> <span class="o">=</span> <span class="n">axes</span><span class="p">[</span><span class="n">row</span><span class="p">,</span> <span class="n">col</span><span class="p">]</span>
+            <span class="n">ax</span><span class="o">.</span><span class="n">step</span><span class="p">(</span><span class="n">elapsed</span><span class="p">[</span><span class="n">window</span><span class="p">],</span> <span class="n">force</span><span class="p">[</span><span class="n">window</span><span class="p">,</span> <span class="n">nozzle</span><span class="p">],</span> <span class="n">where</span><span class="o">=</span><span class="s2">"pre"</span><span class="p">)</span>
+            <span class="n">ax</span><span class="o">.</span><span class="n">axvline</span><span class="p">(</span><span class="n">onTime</span><span class="p">[</span><span class="n">pulse</span><span class="p">,</span> <span class="n">nozzle</span><span class="p">],</span> <span class="n">color</span><span class="o">=</span><span class="s2">"0.4"</span><span class="p">,</span> <span class="n">linestyle</span><span class="o">=</span><span class="s2">"--"</span><span class="p">)</span>
+            <span class="n">axes</span><span class="p">[</span><span class="n">row</span><span class="p">,</span> <span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">set_ylabel</span><span class="p">(</span><span class="sa">f</span><span class="s2">"TH</span><span class="si">{</span><span class="n">nozzle</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="si">}</span><span class="s2"> [N]"</span><span class="p">)</span>
+    <span class="n">fig</span><span class="o">.</span><span class="n">supxlabel</span><span class="p">(</span><span class="s2">"Time since command [s]"</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">fig</span></div>
+
+
+
+<span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">"__main__"</span><span class="p">:</span>
+    <span class="n">run</span><span class="p">(</span><span class="kc">True</span><span class="p">)</span>
+</pre></div>
+
+           </div>
+          </div>
+          <footer>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2027, Autonomous Vehicle Systems (AVS) Laboratory.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(false);
+      });
+  </script> 
+
+</body>
+</html>

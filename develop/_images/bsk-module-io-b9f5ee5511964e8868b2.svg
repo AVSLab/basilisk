@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="746" height="150" viewBox="0 0 746 150" role="img" id="dark">
+<title>sunlineUKF module input and output messages</title>
+<style>
+text { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Helvetica Neue", Arial, "Liberation Sans", sans-serif; }
+.module { fill: #61574e; }
+.message { fill: #fff; stroke: #c5ced5; }
+.name { fill: #1e252b; font-size: 15px; font-weight: 600; }
+.payload { fill: #525f69; font-size: 13px; }
+.optional { fill: #775a21; font-size: 11px; font-weight: 500; text-anchor: end; }
+.language { fill: #f2db9d; font-size: 11px; font-weight: 600; letter-spacing: 1.2px; }
+.module-name { fill: #fff; font-size: 17px; font-weight: 600; letter-spacing: -0.3px; }
+path { fill: none; stroke: #556675; stroke-width: 1.6; stroke-linejoin: round; stroke-linecap: round; }
+@media screen and (prefers-color-scheme: dark) {
+    svg .module { stroke: #e4dace; stroke-opacity: 0.55; }
+    svg .message { fill: #20262c; stroke: #52616d; }
+    svg .name { fill: #e3e9ee; }
+    svg .payload { fill: #b2c1cd; }
+    svg .optional { fill: #e8c685; }
+    svg path { stroke: #9aafbf; }
+}
+@media screen {
+    svg:target .module { stroke: #e4dace; stroke-opacity: 0.55; }
+    svg:target .message { fill: #20262c; stroke: #52616d; }
+    svg:target .name { fill: #e3e9ee; }
+    svg:target .payload { fill: #b2c1cd; }
+    svg:target .optional { fill: #e8c685; }
+    svg:target path { stroke: #9aafbf; }
+}
+</style>
+<g class="input">
+<rect class="message" x="12" y="12" width="227" height="58" rx="7"/>
+<text class="name" x="24" y="38">cssDataInMsg</text>
+<text class="payload" x="24" y="57">CSSArraySensorMsgPayload</text>
+<path d="M244 41 C274 41 263 64 287 64 H295 m-6 -4 l6 4 -6 4"/>
+</g>
+<g class="input">
+<rect class="message" x="12" y="80" width="227" height="58" rx="7"/>
+<text class="name" x="24" y="106">cssConfigInMsg</text>
+<text class="payload" x="24" y="125">CSSConfigMsgPayload</text>
+<path d="M244 109 C274 109 263 86 287 86 H295 m-6 -4 l6 4 -6 4"/>
+</g>
+<g text-anchor="middle">
+<rect class="module" x="301" y="35" width="168" height="80" rx="9"/>
+<text class="language" x="385" y="65">C MODULE</text>
+<text class="module-name" x="385" y="90">sunlineUKF</text>
+</g>
+<g class="output">
+<rect class="message" x="531" y="12" width="203" height="58" rx="7"/>
+<text class="name" x="543" y="38">navStateOutMsg</text>
+<text class="payload" x="543" y="57">NavAttMsgPayload</text>
+<path d="M474 64 C504 64 493 41 517 41 H525 m-6 -4 l6 4 -6 4"/>
+</g>
+<g class="output">
+<rect class="message" x="531" y="80" width="203" height="58" rx="7"/>
+<text class="name" x="543" y="106">filtDataOutMsg</text>
+<text class="payload" x="543" y="125">SunlineFilterMsgPayload</text>
+<path d="M474 86 C504 86 493 109 517 109 H525 m-6 -4 l6 4 -6 4"/>
+</g>
+</svg>

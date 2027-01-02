@@ -1,0 +1,909 @@
+
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>scenarioAttitudeFeedbackRW &mdash; Basilisk 2.14.0b0
+ documentation</title>
+      <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../_static/graphviz.css?v=4ae1632d" />
+      <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" type="text/css" href="../_static/css/custom.css?v=35aa3d8f" />
+
+  
+      <script src="../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../_static/documentation_options.js?v=28616e24"></script>
+      <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
+      <script src="../_static/copybutton.js?v=3cd7d658"></script>
+      <script>window.MathJax = {"svg": {"fontCache": "global"}}</script>
+      <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
+      <script src="../_static/js/sidebar.js?v=d885a88b"></script>
+      <script src="../_static/js/message-flow.js?v=a258c728"></script>
+      <script src="../_static/js/image-viewer.js?v=95337d4d"></script>
+      <script src="../_static/js/sticky-tables.js?v=230b6c4d"></script>
+    <script src="../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="scenarioAttitudeFeedback2T_stateEffTH" href="scenarioAttitudeFeedback2T_stateEffTH.html" />
+    <link rel="prev" title="scenarioStripImaging" href="scenarioStripImaging.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search"  style="background: #CFB87C" >
+  
+
+          
+          
+          <a href="../index.html">
+            
+              <img src="../_static/Basilisk-Logo.png" class="logo" alt="Logo"/>
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+  
+  <span class="beta-label bsk-logo-beta" role="img"
+        aria-label="Beta documentation for the upcoming Basilisk release"
+        title="Documentation for the upcoming Basilisk release">BETA</span>
+  
+  <nav class="bsk-version-switcher" aria-label="Documentation version">
+    <a href="https://avslab.github.io/basilisk/"
+       >Latest stable</a>
+    <a href="https://avslab.github.io/basilisk/develop/"
+       aria-current="true">Beta</a>
+  </nav>
+
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Basilisk:</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../Install.html">Install</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../Build.html">Building from Source</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="../Learn.html">Learning Basilisk</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="../Learn/bskPrinciples.html">Fundamentals of Basilisk Simulations</a></li>
+<li class="toctree-l2 current"><a class="reference internal" href="index.html">Integrated Example Scripts</a><ul class="bsk-scenario-tree">
+<li class="bsk-scenario-group toctree-l3"><a class="reference internal" href="index.html#orbital-simulations">Orbital Simulations</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="scenarioBasicOrbit.html">Basic Orbit Simulations</a></li>
+<li class="toctree-l4"><a class="reference internal" href="scenarioOrbitManeuver.html">Delta_v Orbit Maneuvers</a></li>
+<li class="toctree-l4"><a class="reference internal" href="scenarioJupiterArrival.html">Hyperbolic Jupiter Arrival Orbit</a></li>
+<li class="toctree-l4"><a class="reference internal" href="scenarioOrbitMultiBody.html">Multiple Gravitational Bodies</a></li>
+<li class="toctree-l4"><a class="reference internal" href="scenarioOrbitConsistencyVerification.html">Verifying Spherical Harmonic Propagation Consistency</a></li>
+<li class="toctree-l4"><a class="reference internal" href="scenarioLagrangePointOrbit.html">Lagrange Point Orbits</a></li>
+<li class="toctree-l4"><a class="reference internal" href="scenarioCentralBody.html">Defining Motion Relative to Planet</a></li>
+<li class="toctree-l4"><a class="reference internal" href="scenarioPatchedConics.html">Simulating Trajectory about Multiple Celestial Bodies</a></li>
+<li class="toctree-l4"><a class="reference internal" href="scenarioCustomGravBody.html">Including Custom Gravitational Bodies</a></li>
+<li class="toctree-l4"><a class="reference internal" href="scenarioHaloOrbit.html">Near-Halo Orbit Simulation</a></li>
+<li class="toctree-l4"><a class="reference internal" href="scenarioGroundTracks.html">Showing Ground Tracks on a Planet</a></li>
+<li class="toctree-l4"><a class="reference internal" href="scenarioOrbitFromOmm.html">Initializing Orbits from OMM Data</a></li>
+</ul>
+</li>
+<li class="bsk-scenario-group current toctree-l3"><a class="reference internal" href="index.html#attitude-simulations">Attitude Simulations</a><ul>
+<li class="bsk-scenario-group toctree-l4"><a class="reference internal" href="index.html#attitude-regulation-control">Attitude Regulation Control</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="scenarioAttitudeFeedback.html">Inertial Attitude Pointing</a></li>
+<li class="toctree-l5"><a class="reference internal" href="scenarioAttitudeFeedbackNumba.html">Inertial Attitude Pointing with Numba FSW</a></li>
+<li class="toctree-l5"><a class="reference internal" href="scenarioAttitudeFeedback2T.html">Using Separate Task Group for Control</a></li>
+<li class="toctree-l5"><a class="reference internal" href="scenarioAttitudePointing.html">Basic Attitude Pointing in Deep Space</a></li>
+<li class="toctree-l5"><a class="reference internal" href="scenarioAttitudePointingNumba.html">Basic Attitude Pointing in Deep Space with Numba Control</a></li>
+<li class="toctree-l5"><a class="reference internal" href="scenarioAttitudeFeedbackNoEarth.html">Complex Attitude Pointing in Deep Space</a></li>
+<li class="toctree-l5"><a class="reference internal" href="scenarioAttitudeConstraintViolation.html">Sun-Pointing Constraint Violation in Space</a></li>
+<li class="toctree-l5"><a class="reference internal" href="scenarioSpiceSpacecraft.html">Inertial Pointing with Spice prescribed translational motion</a></li>
+<li class="toctree-l5"><a class="reference internal" href="scenarioHohmann.html">Basic attitude pointing flight mode with Hohmann transfer</a></li>
+<li class="toctree-l5"><a class="reference internal" href="scenarioOrbitManeuverTH.html">Thrusted Hohmann Transfer Maneuver</a></li>
+</ul>
+</li>
+<li class="bsk-scenario-group toctree-l4"><a class="reference internal" href="index.html#attitude-guidance">Attitude Guidance</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="scenarioAttitudeGuidance.html">Hill Frame Pointing on Elliptic Orbit</a></li>
+<li class="toctree-l5"><a class="reference internal" href="scenarioAttGuideHyperbolic.html">Velocity Frame Pointing on Hyperbolic Orbit</a></li>
+<li class="toctree-l5"><a class="reference internal" href="scenarioAttLocPoint.html">Pointing at Earth Location</a></li>
+<li class="toctree-l5"><a class="reference internal" href="scenarioAttitudePrescribed.html">Prescribing the spacecraft orientation</a></li>
+<li class="toctree-l5"><a class="reference internal" href="scenarioInertialSpiral.html">Layered spiral attitude guidance</a></li>
+<li class="toctree-l5"><a class="reference internal" href="scenarioAttitudeConstrainedManeuver.html">Constrained Attitude Maneuver Guidance</a></li>
+<li class="toctree-l5"><a class="reference internal" href="scenarioSweepingSpacecraft.html">Performing Sweeping Maneuvers</a></li>
+<li class="toctree-l5"><a class="reference internal" href="scenarioStripImaging.html">Earth Strip Imaging Tasks</a></li>
+</ul>
+</li>
+<li class="bsk-scenario-group current toctree-l4"><a class="reference internal" href="index.html#attitude-control-with-actuators">Attitude Control with Actuators</a><ul>
+<li class="current toctree-l5"><a class="current reference internal" href="#">Pointing with Reaction Wheels</a><ul class="simple">
+</ul>
+</li>
+<li class="toctree-l5"><a class="reference internal" href="scenarioAttitudeFeedback2T_stateEffTH.html">Pointing with Attitude State Effector Thrusters</a></li>
+<li class="toctree-l5"><a class="reference internal" href="scenarioAttitudeFeedback2T_TH.html">Pointing with Attitude Dynamic Effector Thrusters</a></li>
+<li class="toctree-l5"><a class="reference internal" href="scenarioPlanarThrusterMapping.html">Sliding and Turning with Four Thrusters</a></li>
+<li class="toctree-l5"><a class="reference internal" href="scenarioMomentumDumping.html">Reaction Wheel Momentum Dumping using Thrusters</a></li>
+<li class="toctree-l5"><a class="reference internal" href="scenarioSepMomentumManagement.html">Continuous Momentum Management using Dual-Gimbaled Electric Thruster</a></li>
+</ul>
+</li>
+<li class="bsk-scenario-group toctree-l4"><a class="reference internal" href="index.html#attitude-steering-control">Attitude Steering Control</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="scenarioAttitudeSteering.html">MRP Steering Law</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="bsk-scenario-group toctree-l3"><a class="reference internal" href="index.html#orbit-control">Orbit Control</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="scenarioSmallBodyFeedbackControl.html">Small Body Waypoint-to-Waypoint Control</a></li>
+<li class="toctree-l4"><a class="reference internal" href="scenarioLambertSolver.html">Lambert Solver Delta-V Maneuver</a></li>
+</ul>
+</li>
+<li class="bsk-scenario-group toctree-l3"><a class="reference internal" href="index.html#planetary-environments">Planetary Environments</a><ul>
+<li class="bsk-scenario-group toctree-l4"><a class="reference internal" href="index.html#magnetic-field-models">Magnetic Field Models</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="scenarioMagneticFieldCenteredDipole.html">Centered Dipole Model</a></li>
+<li class="toctree-l5"><a class="reference internal" href="scenarioMagneticFieldWMM.html">World Magnetic Model WMM</a></li>
+</ul>
+</li>
+<li class="bsk-scenario-group toctree-l4"><a class="reference internal" href="index.html#gravity-gradient-torque">Gravity Gradient Torque</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="scenarioAttitudeGG.html">Gravity Gradient Perturbed Hill Pointing</a></li>
+</ul>
+</li>
+<li class="bsk-scenario-group toctree-l4"><a class="reference internal" href="index.html#atmospheric-drag">Atmospheric Drag</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="scenarioDragDeorbit.html">Satellite Drag Deorbit about Earth</a></li>
+<li class="toctree-l5"><a class="reference internal" href="scenarioStochasticDragSpacecraft.html">Satellite Drag with Stochastic (Random) Density using Spacecraft</a></li>
+</ul>
+</li>
+<li class="bsk-scenario-group toctree-l4"><a class="reference internal" href="index.html#access-to-communication-locations">Access to Communication Locations</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="scenarioGroundDownlink.html">Satellite communicating to Earth ground station</a></li>
+<li class="toctree-l5"><a class="reference internal" href="scenarioSpacecraftLocation.html">Satellite checking communication access to another satellite</a></li>
+<li class="toctree-l5"><a class="reference internal" href="scenarioLocationLinks.html">Showing access and activity at overlapping ground stations</a></li>
+</ul>
+</li>
+<li class="bsk-scenario-group toctree-l4"><a class="reference internal" href="index.html#planet-albedo">Planet Albedo</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="scenarioAlbedo.html">Albedo CSS simulation about Multiple Celestial Objects</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="bsk-scenario-group toctree-l3"><a class="reference internal" href="index.html#spacecraft-sensors">Spacecraft Sensors</a><ul>
+<li class="bsk-scenario-group toctree-l4"><a class="reference internal" href="index.html#instrument-cameras">Instrument Cameras</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="scenarioMovingCamera.html">Independent Moving Camera Platforms</a></li>
+<li class="toctree-l5"><a class="reference internal" href="scenarioCameraDemo.html">Nearby Satellite Camera Demo</a></li>
+</ul>
+</li>
+<li class="bsk-scenario-group toctree-l4"><a class="reference internal" href="index.html#coarse-sun-sensors">Coarse Sun Sensors</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="scenarioCSS.html">Adding CSS Sensors</a></li>
+<li class="toctree-l5"><a class="reference internal" href="scenarioCSSFilters.html">Estimating Sun Heading with CSS</a></li>
+</ul>
+</li>
+<li class="bsk-scenario-group toctree-l4"><a class="reference internal" href="index.html#three-axis-magnetometers">Three-Axis Magnetometers</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="scenarioTAM.html">Adding a Three-Axis Magnetometer (TAM)</a></li>
+<li class="toctree-l5"><a class="reference internal" href="scenarioMtbMomentumManagementSimple.html">RW Momentum Management using TAMs and MTBs</a></li>
+<li class="toctree-l5"><a class="reference internal" href="scenarioMtbMomentumManagement.html">RW Momentum Management using TAMs and MTBs Using desired Nominal RW Speed</a></li>
+<li class="toctree-l5"><a class="reference internal" href="scenarioTAMcomparison.html">TAM Comparison</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="bsk-scenario-group toctree-l3"><a class="reference internal" href="index.html#spacecraft-sub-systems">Spacecraft Sub-Systems</a><ul>
+<li class="bsk-scenario-group toctree-l4"><a class="reference internal" href="index.html#power-sub-system">Power Sub-System</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="scenarioPowerDemo.html">Basic Power Usage and Tracking</a></li>
+<li class="toctree-l5"><a class="reference internal" href="scenarioAttitudeFeedbackRWPower.html">Power Usage with RW-Based ADCS</a></li>
+</ul>
+</li>
+<li class="bsk-scenario-group toctree-l4"><a class="reference internal" href="index.html#data-sub-system">Data Sub-System</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="scenarioDataDemo.html">Basic Data Generation and Transmission</a></li>
+<li class="toctree-l5"><a class="reference internal" href="scenarioGroundLocationImaging.html">Ground Target Imaging and Downlink</a></li>
+<li class="toctree-l5"><a class="reference internal" href="scenarioGroundMapping.html">Mapping A Body</a></li>
+</ul>
+</li>
+<li class="bsk-scenario-group toctree-l4"><a class="reference internal" href="index.html#thermal-sub-system">Thermal Sub-System</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="scenarioSensorThermal.html">Thermal Modeling of a Sensor</a></li>
+<li class="toctree-l5"><a class="reference internal" href="scenarioTempMeasurementAttitude.html">Temperature Measurement with Random Seed Noise</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="bsk-scenario-group toctree-l3"><a class="reference internal" href="index.html#multi-body-dynamics-simulations-with-mujoco">Multi-Body Dynamics Simulations with MuJoCo</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="mujoco/scenarioReactionWheel.html">CubeSat with Reaction Wheel</a></li>
+<li class="toctree-l4"><a class="reference internal" href="mujoco/scenarioUnbalancedThrusters.html">CubeSat with 4 Unbalanced Thrusters and Fuel Tanks</a></li>
+<li class="toctree-l4"><a class="reference internal" href="mujoco/scenarioArmWithThrusters.html">Branching Deployable Arm with Thrusters</a></li>
+<li class="toctree-l4"><a class="reference internal" href="mujoco/scenarioDeployPanels.html">Chained Hinged Panel Deployment</a></li>
+<li class="toctree-l4"><a class="reference internal" href="mujoco/scenarioSRPInPanels.html">Solar Radiation Pressure Model on Arbitrary Surfaces</a></li>
+<li class="toctree-l4"><a class="reference internal" href="mujoco/scenarioAsteroidLanding.html">Landing on Asteroid with Contact Physics</a></li>
+<li class="toctree-l4"><a class="reference internal" href="mujoco/scenarioMJEarthMoonGravity.html">Earth-Moon Gravity with SPICE or PlanetEphemeris</a></li>
+<li class="toctree-l4"><a class="reference internal" href="scenarioSpiceReconstruction.html">Optimizing SPICE Cost with Ephemeris Reconstruction (Position)</a></li>
+<li class="toctree-l4"><a class="reference internal" href="scenarioVestaOrientation.html">Optimizing SPICE Cost with Ephemeris Reconstruction (Orientation)</a></li>
+<li class="toctree-l4"><a class="reference internal" href="mujoco/scenarioSimpleDocking.html">Docking between Two CubeSats</a></li>
+<li class="toctree-l4"><a class="reference internal" href="mujoco/scenarioBranchingPanels.html">Branching Panel Deployment with Locking Mechanisms</a></li>
+<li class="toctree-l4"><a class="reference internal" href="mujoco/scenarioAttitudeFeedbackRWMuJoCo.html">Pointing with Reaction Wheels in MuJoCo</a></li>
+<li class="toctree-l4"><a class="reference internal" href="mujoco/scenarioFormationFlyingWithDrag.html">Translation-only formation flying under differential drag</a></li>
+<li class="toctree-l4"><a class="reference internal" href="mujoco/scenarioStochasticDrag.html">Satellite Drag with Stochastic (Random) Density using MuJoCo</a></li>
+<li class="toctree-l4"><a class="reference internal" href="mujoco/scenarioThrArmControl.html">Spacecraft Regulation Control with Thruster Arms using MuJoCo</a></li>
+<li class="toctree-l4"><a class="reference internal" href="mujoco/scenarioThrArmTracking.html">Spacecraft Tracking Control with Thruster Arms using MuJoCo</a></li>
+<li class="toctree-l4"><a class="reference internal" href="mujoco/scenarioMJSceneVizard.html">Combining MuJoCo Scenes and a Spacecraft in Vizard</a></li>
+<li class="toctree-l4"><a class="reference internal" href="mujoco/scenarioHingedRigidBodyMuJoCo.html">Hinged Rigid Body Dynamics using MuJoCo</a></li>
+<li class="toctree-l4"><a class="reference internal" href="mujoco/scenarioFlexiblePanelMuJoCo.html">Flexible Multi-Segment Solar Panel using MuJoCo</a></li>
+<li class="toctree-l4"><a class="reference internal" href="mujoco/scenarioMomentumDumpingMuJoCo.html">Reaction Wheel Momentum Dumping using MuJoCo</a></li>
+<li class="bsk-scenario-group toctree-l4"><a class="reference internal" href="index.html#support-files">Support Files</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="mujoco/BSK_mujocoMasters.html">Master File</a></li>
+<li class="toctree-l5"><a class="reference internal" href="mujoco/mujocoModels/index.html">Models Folder</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="bsk-scenario-group toctree-l3"><a class="reference internal" href="index.html#comparing-the-backsubstitution-method-and-mujoco-dynamics-engines">Comparing the Backsubstitution Method and MuJoCo Dynamics Engines</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="dynamicsComparison/runAllComparisons.html">Comparison Overview and Execution Guide</a></li>
+<li class="toctree-l4"><a class="reference internal" href="dynamicsComparison/scenarioCompareOrbit.html">Keplerian Orbit Baseline</a></li>
+<li class="toctree-l4"><a class="reference internal" href="dynamicsComparison/scenarioCompareTorque.html">Rigid Body with Constant Torque</a></li>
+<li class="toctree-l4"><a class="reference internal" href="dynamicsComparison/scenarioCompareRwPanels.html">Hub with Reaction Wheels and Hinged Panels</a></li>
+<li class="toctree-l4"><a class="reference internal" href="dynamicsComparison/scenarioCompareFlexPanels.html">Lumped-Mass Flexible Panels and Runtime Scaling</a></li>
+<li class="toctree-l4"><a class="reference internal" href="dynamicsComparison/scenarioCompareOrbitMultibody.html">Multi-Body in Orbit with Gravity-Gradient Torque</a></li>
+<li class="toctree-l4"><a class="reference internal" href="dynamicsComparison/scenarioCompareVariableMass.html">Variable-Mass Fuel Slosh and Depletion</a></li>
+<li class="toctree-l4"><a class="reference internal" href="dynamicsComparison/scenarioCompareParetoRwPanels.html">Accuracy vs Runtime Pareto Front (Reaction Wheels and Panels)</a></li>
+<li class="toctree-l4"><a class="reference internal" href="dynamicsComparison/scenarioCompareParetoFlexPanels.html">Accuracy vs Runtime Pareto Front (Stiff Flexible Panels)</a></li>
+<li class="bsk-scenario-group toctree-l4"><a class="reference internal" href="index.html#research-sweeps-and-publication-tools">Research Sweeps and Publication Tools</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="dynamicsComparison/sweepOrbitDt.html">Integrator-Step Sweep (Keplerian Orbit)</a></li>
+<li class="toctree-l5"><a class="reference internal" href="dynamicsComparison/sweepTorqueArtifact.html">Velocity-Regime Round-Off Sweep (Constant Torque)</a></li>
+<li class="toctree-l5"><a class="reference internal" href="dynamicsComparison/sweepTorqueMechanismChecks.html">Torque-Artifact Mechanism Checks</a></li>
+<li class="toctree-l5"><a class="reference internal" href="dynamicsComparison/sweepRwBookkeepingMass.html">Bookkeeping-Mass Sweep (Reaction Wheels)</a></li>
+<li class="toctree-l5"><a class="reference internal" href="dynamicsComparison/sweepSloshDisplacement.html">Slosh-Displacement Metric (Variable Mass)</a></li>
+<li class="toctree-l5"><a class="reference internal" href="dynamicsComparison/sweepVariableMassPendulumInertia.html">Pendulum-Inertia and Step Sweep (Variable Mass)</a></li>
+<li class="toctree-l5"><a class="reference internal" href="dynamicsComparison/paperFigures.html">Paper Figure Rendering</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="bsk-scenario-group toctree-l3"><a class="reference internal" href="index.html#constrained-spacecraft-dynamics-simulations">Constrained Spacecraft Dynamics Simulations</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="scenarioConstrainedDynamics.html">Two Spacecraft Connected Using Holonomic Constraints</a></li>
+<li class="toctree-l4"><a class="reference internal" href="scenarioConstrainedDynamicsManeuverAnalysis.html">Constraint Gain Tuning Analysis With Maneuvers</a></li>
+<li class="toctree-l4"><a class="reference internal" href="scenarioConstrainedDynamicsComponentAnalysis.html">Constrained Motion Component Analysis Using a Truth Model</a></li>
+<li class="toctree-l4"><a class="reference internal" href="scenarioConstrainedDynamicsFrequencyAnalysis.html">Frequency Analysis of Solar Panel Resonance Using the Constraint Effector</a></li>
+</ul>
+</li>
+<li class="bsk-scenario-group toctree-l3"><a class="reference internal" href="index.html#complex-spacecraft-dynamics-simulations">Complex Spacecraft Dynamics Simulations</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="scenarioGaussMarkovRandomWalk.html">IMU Gyro Random Walk</a></li>
+<li class="toctree-l4"><a class="reference internal" href="scenarioFuelSlosh.html">Fuel Slosh</a></li>
+<li class="toctree-l4"><a class="reference internal" href="scenarioHingedRigidBody.html">Flexible (Hinged) Panels</a></li>
+<li class="toctree-l4"><a class="reference internal" href="scenarioFlexiblePanel.html">Bending and Torsional Flexible Panels</a></li>
+<li class="toctree-l4"><a class="reference internal" href="scenarioRotatingPanel.html">Sensors Attached to a Rotating Panel</a></li>
+<li class="toctree-l4"><a class="reference internal" href="scenarioDeployingPanel.html">Hinged Panel Deployment</a></li>
+<li class="toctree-l4"><a class="reference internal" href="scenarioTwoChargedSC.html">MSM Simulation of Charged Spacecraft</a></li>
+<li class="toctree-l4"><a class="reference internal" href="scenarioSpinningBodiesTwoDOF.html">Spacecraft with 1- or 2-DOF Panel using single effector</a></li>
+<li class="toctree-l4"><a class="reference internal" href="scenarioRoboticArm.html">Robotic Arm Effector with Profiler</a></li>
+<li class="toctree-l4"><a class="reference internal" href="scenarioExtendingBoom.html">Spacecraft with an multi-link extending component</a></li>
+<li class="toctree-l4"><a class="reference internal" href="scenarioImpact.html">Solar Array Debris Impact</a></li>
+</ul>
+</li>
+<li class="bsk-scenario-group toctree-l3"><a class="reference internal" href="index.html#effector-branching-simulations">Effector Branching Simulations</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="scenarioThrusterArm.html">Thruster on a Two-Axis Articulated Arm</a></li>
+<li class="toctree-l4"><a class="reference internal" href="scenarioRoboticGrappling.html">Robotic Grappling and Berthing of a Target</a></li>
+<li class="toctree-l4"><a class="reference internal" href="scenarioAerobrake.html">Aerobraking with Deflecting Panels</a></li>
+<li class="toctree-l4"><a class="reference internal" href="scenarioBranchingVerification.html">Verification of the Branched Equations of Motion</a></li>
+</ul>
+</li>
+<li class="bsk-scenario-group toctree-l3"><a class="reference internal" href="index.html#prescribed-motion-spacecraft-dynamics-simulations">Prescribed Motion Spacecraft Dynamics Simulations</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="scenarioPrescribedScrewMotion.html">Prescribed Helical Screw Motion</a></li>
+<li class="toctree-l4"><a class="reference internal" href="scenarioDeployingSolarArrays.html">Prescribed Motion Rotational Solar Array Deployment</a></li>
+<li class="toctree-l4"><a class="reference internal" href="scenarioRotTransArrayDeployment.html">Prescribed Motion with Rotating and Translating Solar Array Deployment</a></li>
+<li class="toctree-l4"><a class="reference internal" href="scenarioPrescribedMotionWithTranslationBranching.html">Prescribed Motion with Translating Effector Branching</a></li>
+<li class="toctree-l4"><a class="reference internal" href="scenarioPrescribedMotionWithRotationBranching.html">Prescribed Motion with Rotating Effector Branching</a></li>
+</ul>
+</li>
+<li class="bsk-scenario-group toctree-l3"><a class="reference internal" href="index.html#mission-simulations">Mission Simulations</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="scenarioHelioTransSpice.html">Heliocentric Translation Using Custom Spice Files</a></li>
+<li class="toctree-l4"><a class="reference internal" href="scenarioFlybySpice.html">Planetary Flybys Using Custom Spice File</a></li>
+<li class="toctree-l4"><a class="reference internal" href="scenarioAsteroidArrival.html">Asteroid Arrival</a></li>
+<li class="toctree-l4"><a class="reference internal" href="scenarioAerocapture.html">Aerocapture Scenario</a></li>
+</ul>
+</li>
+<li class="bsk-scenario-group toctree-l3"><a class="reference internal" href="index.html#spacecraft-formation-flying">Spacecraft Formation Flying</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="scenarioFormationBasic.html">Basic Servicer/Debris Simulation</a></li>
+<li class="toctree-l4"><a class="reference internal" href="scenarioDynamicLabels.html">Showing Live Status Labels on Selected Objects</a></li>
+<li class="toctree-l4"><a class="reference internal" href="scenarioOrbitLineVisibility.html">Selecting Orbit Lines and Ground Tracks in a Constellation</a></li>
+<li class="toctree-l4"><a class="reference internal" href="scenarioSpriteObservation.html">Observing Targets with Spacecraft Sprites and Outlines</a></li>
+<li class="toctree-l4"><a class="reference internal" href="scenarioEllipsoidLighting.html">Comparing Lit and Unlit Ellipsoids</a></li>
+<li class="toctree-l4"><a class="reference internal" href="scenarioFormationMeanOEFeedback.html">Mean orbit element based relative motion control</a></li>
+<li class="toctree-l4"><a class="reference internal" href="scenarioFormationReconfig.html">Impulsive feedback control of relative motion</a></li>
+<li class="toctree-l4"><a class="reference internal" href="scenarioDebrisReorbitET.html">Electrostatic Tractor Debris Reorbiting</a></li>
+<li class="toctree-l4"><a class="reference internal" href="scenarioDragRendezvous.html">Attitude-Driven differential drag control</a></li>
+<li class="toctree-l4"><a class="reference internal" href="scenarioRendezVous.html">Servicer approaching a debris object with 3 flight modes</a></li>
+<li class="toctree-l4"><a class="reference internal" href="scenarioSatelliteConstellation.html">Walker-Delta Satellite Constellation</a></li>
+</ul>
+</li>
+<li class="bsk-scenario-group toctree-l3"><a class="reference internal" href="index.html#small-body-navigation-simulations">Small Body Navigation Simulations</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="scenarioSmallBodyNav.html"> Proximity Operations Hybrid EKF</a></li>
+<li class="toctree-l4"><a class="reference internal" href="scenarioSmallBodyNavUKF.html"> Non-Keplerian Acceleration Estimation using UKF</a></li>
+<li class="toctree-l4"><a class="reference internal" href="scenarioSmallBodyLandmarks.html"> Landmarks-based Navigation</a></li>
+</ul>
+</li>
+<li class="bsk-scenario-group toctree-l3"><a class="reference internal" href="index.html#ground-telescope-simulation">Ground Telescope Simulation</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="scenarioGroundTelescope.html">Tracking a LEO Target During an Optical Visibility Window</a></li>
+</ul>
+</li>
+<li class="bsk-scenario-group toctree-l3"><a class="reference internal" href="index.html#bsksim-architecture"><code class="docutils literal notranslate"><span class="pre">bskSim()</span></code> Architecture</a><ul>
+<li class="bsk-scenario-group toctree-l4"><a class="reference internal" href="index.html#single-satellite">Single Satellite</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="BskSim/scenarios/scenario_BasicOrbit.html">1. Basic Orbital Simulation</a></li>
+<li class="toctree-l5"><a class="reference internal" href="BskSim/scenarios/scenario_FeedbackRW.html">2. Attitude Detumble Control with RW</a></li>
+<li class="toctree-l5"><a class="reference internal" href="BskSim/scenarios/scenario_AttGuidance.html">3. Hill Pointing Attitude Control</a></li>
+<li class="toctree-l5"><a class="reference internal" href="BskSim/scenarios/scenario_AttGuidHyperbolic.html">4. Velocity Frame Pointing Control</a></li>
+<li class="toctree-l5"><a class="reference internal" href="BskSim/scenarios/scenario_AttSteering.html">5. MRP Steering Attitude Control</a></li>
+<li class="toctree-l5"><a class="reference internal" href="BskSim/scenarios/scenario_AttEclipse.html">6. Sun Pointing Mode Include Eclipse Evaluation</a></li>
+<li class="toctree-l5"><a class="reference internal" href="BskSim/scenarios/scenario_AttModes.html">7. Alternating FSW Attitude Pointing Modes</a></li>
+<li class="toctree-l5"><a class="reference internal" href="BskSim/scenarios/scenario_AddRWFault.html">8. Reaction Wheel Fault Scenario Simulation</a></li>
+<li class="toctree-l5"><a class="reference internal" href="BskSim/scenarios/scenario_LambertGuidance.html">9. Lambert Guidance Scenario</a></li>
+<li class="toctree-l5"><a class="reference internal" href="BskSim/scenarios/scenario_AttFeedback.html">10. Attitude Control</a></li>
+<li class="toctree-l5"><a class="reference internal" href="BskSim/scenarios/scenario_FaultList.html">11. Fault Simulation</a></li>
+</ul>
+</li>
+<li class="bsk-scenario-group toctree-l4"><a class="reference internal" href="index.html#satellite-formation">Satellite Formation</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="BskSim/scenarios/scenario_BasicOrbitFormation.html">1. Two-Spacecraft Formation using BskSim</a></li>
+<li class="toctree-l5"><a class="reference internal" href="BskSim/scenarios/scenario_RelativePointingFormation.html">2. Relative Pointing Control</a></li>
+<li class="bsk-scenario-group toctree-l5"><a class="reference internal" href="index.html#id1">Support Files</a><ul>
+<li class="toctree-l6"><a class="reference internal" href="BskSim/BSK_masters.html">Master File</a></li>
+<li class="toctree-l6"><a class="reference internal" href="BskSim/models/index.html">Models Folder</a></li>
+<li class="toctree-l6"><a class="reference internal" href="BskSim/plotting/index.html">Plotting Functions</a></li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="bsk-scenario-group toctree-l3"><a class="reference internal" href="index.html#multisatbsksim-architecture"><code class="docutils literal notranslate"><span class="pre">MultiSatBskSim()</span></code> Architecture</a><ul>
+<li class="bsk-scenario-group toctree-l4"><a class="reference internal" href="index.html#scenarios">Scenarios</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="MultiSatBskSim/scenariosMultiSat/scenario_BasicOrbitMultiSat.html">1. Three-Spacecraft Formation using MultiSat architecture</a></li>
+<li class="toctree-l5"><a class="reference internal" href="MultiSatBskSim/scenariosMultiSat/scenario_AttGuidMultiSat.html">2. Attitude Guidance Modes Scheduling</a></li>
+<li class="toctree-l5"><a class="reference internal" href="MultiSatBskSim/scenariosMultiSat/scenario_StationKeepingMultiSat.html">3. Formation Flying Control</a></li>
+<li class="toctree-l5"><a class="reference internal" href="MultiSatBskSim/scenariosMultiSat/scenario_constellationFromTle.html">4. Constellation from TLE</a></li>
+<li class="bsk-scenario-group toctree-l5"><a class="reference internal" href="index.html#id2">Support Files</a><ul>
+<li class="toctree-l6"><a class="reference internal" href="MultiSatBskSim/BSK_MultiSatMasters.html">Master file</a></li>
+<li class="toctree-l6"><a class="reference internal" href="MultiSatBskSim/modelsMultiSat/index.html">Models Folder</a></li>
+<li class="toctree-l6"><a class="reference internal" href="MultiSatBskSim/plottingMultiSat/index.html">Plotting Functions</a></li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="bsk-scenario-group toctree-l3"><a class="reference internal" href="index.html#optical-navigation-simulations">Optical Navigation Simulations</a><ul>
+<li class="bsk-scenario-group toctree-l4"><a class="reference internal" href="index.html#id3">Scenarios</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="OpNavScenarios/BSK_OpNav.html">1. BSK OpNav Sim Master File</a></li>
+<li class="toctree-l5"><a class="reference internal" href="OpNavScenarios/scenariosOpNav/scenario_OpNavAttOD.html">2. Hough Circles for Pointing and Orbit Determination</a></li>
+<li class="toctree-l5"><a class="reference internal" href="OpNavScenarios/scenariosOpNav/scenario_OpNavAttODLimb.html">3. Limb-based method for Pointing and Orbit Determination</a></li>
+<li class="toctree-l5"><a class="reference internal" href="OpNavScenarios/scenariosOpNav/scenario_CNNAttOD.html">4. CNN for Pointing and Orbit Determination</a></li>
+<li class="toctree-l5"><a class="reference internal" href="OpNavScenarios/scenariosOpNav/scenario_faultDetOpNav.html">5. Perform fault detection with two OpNav methods</a></li>
+<li class="toctree-l5"><a class="reference internal" href="OpNavScenarios/scenariosOpNav/scenario_OpNavOD.html">6. Orbit Determination with Hough Circles</a></li>
+<li class="toctree-l5"><a class="reference internal" href="OpNavScenarios/scenariosOpNav/scenario_OpNavODLimb.html">7. Orbit Determination with Limb-based method</a></li>
+<li class="toctree-l5"><a class="reference internal" href="OpNavScenarios/scenariosOpNav/scenario_OpNavPoint.html">8. Pointing with Hough Circles</a></li>
+<li class="toctree-l5"><a class="reference internal" href="OpNavScenarios/scenariosOpNav/scenario_OpNavPointLimb.html">9. Pointing with Limb-based method</a></li>
+<li class="toctree-l5"><a class="reference internal" href="OpNavScenarios/scenariosOpNav/scenario_OpNavHeading.html">10. Filter Heading measurements</a></li>
+<li class="bsk-scenario-group toctree-l5"><a class="reference internal" href="index.html#id4">Support Files</a><ul>
+<li class="toctree-l6"><a class="reference internal" href="OpNavScenarios/modelsOpNav/index.html">Models Folder</a></li>
+<li class="toctree-l6"><a class="reference internal" href="OpNavScenarios/plottingOpNav/index.html">Plotting Functions</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="bsk-scenario-group toctree-l4"><a class="reference internal" href="index.html#cnn-image-generation">CNN Image Generation</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="OpNavScenarios/scenariosOpNav/CNN_ImageGen/OpNavMonteCarlo.html">Monte-Carlo Script to Create Image Set</a></li>
+<li class="toctree-l5"><a class="reference internal" href="OpNavScenarios/scenariosOpNav/CNN_ImageGen/scenario_CNNImages.html">Scenario called by MC Image Generation Script</a></li>
+</ul>
+</li>
+<li class="bsk-scenario-group toctree-l4"><a class="reference internal" href="index.html#id5">CNN Image Generation</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="OpNavScenarios/scenariosOpNav/OpNavMC/MonteCarlo.html">Monte-Carlo Simulations using a OpNav Scenario</a></li>
+<li class="toctree-l5"><a class="reference internal" href="OpNavScenarios/scenariosOpNav/OpNavMC/scenario_LimbAttOD.html">Optical Limb Tracking Scenario</a></li>
+<li class="toctree-l5"><a class="reference internal" href="OpNavScenarios/scenariosOpNav/OpNavMC/scenario_OpNavAttODMC.html">Optical Navitation Scenario</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="bsk-scenario-group toctree-l3"><a class="reference internal" href="index.html#monte-carlo-simulations">Monte Carlo Simulations</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="scenarioMonteCarloAttRW.html">MC run with RW control</a></li>
+<li class="toctree-l4"><a class="reference internal" href="scenarioMonteCarloSpice.html">MC run using Python Spice setup</a></li>
+<li class="toctree-l4"><a class="reference internal" href="MonteCarloExamples/index.html">MC bskSim example folder with bokeh visualization</a></li>
+<li class="toctree-l4"><a class="reference internal" href="scenarioDragSensitivity.html">Sensitivity Analysis of a differential drag spacecraft control</a></li>
+</ul>
+</li>
+<li class="bsk-scenario-group toctree-l3"><a class="reference internal" href="index.html#advanced-simulation-options">Advanced Simulation Options</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="scenarioIntegrators.html">Setting Type of Integrator</a></li>
+<li class="toctree-l4"><a class="reference internal" href="scenarioVariableTimeStepIntegrators.html">Using a Variable Time Step Integrator</a></li>
+<li class="toctree-l4"><a class="reference internal" href="scenarioIntegratorsComparison.html">Comparison of different integrators</a></li>
+<li class="toctree-l4"><a class="reference internal" href="scenarioBenchmarkNumba.html">Benchmark Numba Models</a></li>
+<li class="toctree-l4"><a class="reference internal" href="scenarioAttitudePointingPy.html">Using a Python BSK Module Inherited from SysModel Class</a></li>
+<li class="toctree-l4"><a class="reference internal" href="scenarioBskLog.html">Changing the bskLog Verbosity from Python</a></li>
+</ul>
+</li>
+<li class="bsk-scenario-group toctree-l3"><a class="reference internal" href="index.html#multi-threading-basilisk-simulations">Multi-Threading Basilisk Simulations</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="MultiSatBskSim/scenariosMultiSat/scenario_BasicOrbitMultiSat_MT.html">Simulation of Multiple independent spacecraft</a></li>
+</ul>
+</li>
+<li class="bsk-scenario-group toctree-l3"><a class="reference internal" href="index.html#advanced-visualizations">Advanced Visualizations</a><ul>
+<li class="bsk-scenario-group toctree-l4"><a class="reference internal" href="index.html#interfacing-with-vizard">Interfacing with Vizard</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="scenarioBasicOrbitStream.html">Live Streaming to Vizard</a></li>
+<li class="toctree-l5"><a class="reference internal" href="scenarioVizPoint.html">Pointing a Vizard Camera</a></li>
+<li class="toctree-l5"><a class="reference internal" href="scenarioDataToViz.html">Convert Simulation Data File to Vizard File</a></li>
+<li class="toctree-l5"><a class="reference internal" href="scenarioQuadMaps.html">Creating QuadMap Surface Visualizations</a></li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../Learn/makingModules.html">Basics of Writing Basilisk Modules</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../Support.html">Support</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../Documentation/index.html">Documentation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../supportData.html">Support Data Files</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../ExternalSites.html">External Sites</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">BSK_SDK:</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../Extensions/overview.html">About Extensions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../Extensions/installing.html">Installing Basilisk Extensions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../Extensions/writing.html">Quick Start: Writing a Basilisk Extension</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">BSK_RL:</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference external" href="https://avslab.github.io/bsk_rl/">Documentation</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Vizard:</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../Vizard/Vizard.html">About Vizard</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../Vizard/VizardDownload.html">Download</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../Vizard/buildFromSource/index.html">Building from Source</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../Vizard/VizardReleaseNotes.html">Release Notes</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../Vizard/VizardGUI.html">User Guide</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../Vizard/vizardAdvanced/index.html">Advanced Features</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../Vizard/vizardGallery.html">Video Gallery</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu"  style="background: #CFB87C" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../index.html">Basilisk</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content style-external-links">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../Learn.html">Learning Basilisk</a></li>
+          <li class="breadcrumb-item"><a href="index.html">Integrated Example Scripts</a></li>
+      <li class="breadcrumb-item active">scenarioAttitudeFeedbackRW</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../_sources/examples/scenarioAttitudeFeedbackRW.rst.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="scenarioattitudefeedbackrw">
+<span id="id1"></span><h1>scenarioAttitudeFeedbackRW<a class="headerlink" href="#scenarioattitudefeedbackrw" title="Link to this heading"></a></h1>
+<div class="toctree-wrapper compound">
+</div>
+<div class="video_wrapper" id="module-scenarioAttitudeFeedbackRW" style="">
+<iframe allowfullscreen="true" id="module-scenarioAttitudeFeedbackRW" referrerpolicy="strict-origin-when-cross-origin" src="https://www.youtube.com/embed/wyDw7NEanqk" style="border: 0; height: 345px; width: 560px">
+</iframe></div><section id="overview">
+<h2>Overview<a class="headerlink" href="#overview" title="Link to this heading"></a></h2>
+<p>Demonstrates how to use RWs to stabilize the tumble of a spacecraft orbiting the Earth.
+This script sets up a 6-DOF spacecraft which is orbiting the Earth.  The goal is to
+illustrate how the Reaction Wheel (RW) state effector can be added to the rigid <a class="reference internal" href="../Documentation/simulation/dynamics/spacecraft/spacecraft.html#spacecraft"><span class="std std-ref">C++ Module: spacecraft</span></a> hub,
+and what flight algorithm module is used to control these RWs.</p>
+<p>The first setup runs the RW control to produce a desired set of RW motor torques
+which are then connected directly to the RW device input states.  The second setup illustrates
+how to setup voltage based I/O modules to the RW devices, both on the FSW and SIM side.</p>
+<p>The script is found in the folder <code class="docutils literal notranslate"><span class="pre">basilisk/examples</span></code> and executed by using:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">python3</span> <span class="n">scenarioAttitudeFeedbackRW</span><span class="o">.</span><span class="n">py</span>
+</pre></div>
+</div>
+<p>The simulation layout is shown in the following illustration.  A single simulation process is created
+which contains both the spacecraft simulation modules, as well as the Flight Software (FSW) algorithm
+modules.</p>
+<img alt="../_images/test_scenarioAttitudeFeedbackRW.svg" class="align-center" src="../_images/test_scenarioAttitudeFeedbackRW.svg" />
+<p>In the interactive diagram below, click <code class="docutils literal notranslate"><span class="pre">rwMotorTorqueOutMsg</span></code> to trace the motor torque
+commands to <code class="docutils literal notranslate"><span class="pre">RW_cluster</span></code>. Dashed arrows show the stand-alone vehicle and RW configuration
+messages supplied through <code class="docutils literal notranslate"><span class="pre">extraMessages</span></code>.</p>
+<template class="bsk-flow-template"><svg role="group" data-bsk-flow="1" width="1094" height="1128" viewBox="0 0 1094 1128"><title>Basilisk message connections</title><desc>Numbers show execution order. Focus a connected port to trace its message. Hover for payload and connection details.</desc><style>
+text{font-family:-apple-system,BlinkMacSystemFont,'Helvetica Neue',Arial,sans-serif;
+ font-size:13px;font-weight:500;fill:#202f3a}
+.name,.large{font-size:15px;font-weight:600}
+.name{fill:white}
+.order,.kicker{font-size:11px;font-weight:700;letter-spacing:.6px}
+.order{fill:#f6dfa3}
+.minor,.kicker,.task,.legend{fill:#506272}
+.task{font-size:14px;font-weight:600}
+.minor,.legend{font-size:11px;font-weight:400}
+.cpp{fill:#325e80}.c{fill:#61574e}.python{fill:#36644c}.rust{fill:#963c2b}.unknown{fill:#4b5965}
+.body,.paper,.unused .pin{fill:white}
+.body,.recorder{stroke:#c5cfd6}
+.source{fill:#fdf7ea;stroke:#c19b5d}.recorder{fill:#f2f6f9}
+.pin{fill:#49657b;stroke:white;stroke-width:1.5}
+.unused .pin{stroke:#8796a0}.missing .pin,.stand .pin,.amber{fill:#8c631e}
+.question{font-size:10px;font-weight:700;fill:white}
+.red{fill:#ad4e43}.ring{fill:none;stroke:#ad4e43;stroke-width:1.3}
+.wire,.halo,.arrow{fill:none;stroke-width:1.85;stroke-linecap:round;stroke-linejoin:round}
+.halo{stroke:white;stroke-width:5}
+.normal{stroke:#49657b}.return{stroke:#147769}.external{stroke:#8c631e}
+.wire.external{stroke-dasharray:4 4}
+.port[tabindex]{cursor:pointer}
+@media screen{
+ .header:hover path,.header:focus-visible path{filter:brightness(1.13)}
+}
+@media print{
+ .port:focus,.header:focus{outline:none}
+}
+@media screen and (prefers-color-scheme:dark){
+ text{fill:#f6f6f5}.minor,.task,.kicker,.legend{fill:#c4d2db}
+ .body,.paper,.unused .pin{fill:#1b1d20}.body,.recorder{stroke:#56616b}
+ .recorder{fill:#283038}.source{fill:#332b1d;stroke:#c19b5d}
+ .cpp{fill:#bcdcf4}.c{fill:#e4dace}.python{fill:#b4e6c9}.rust{fill:#fac7bb}.unknown{fill:#d5dde3}
+ .name,.order,.question{fill:#28231f}.red{fill:#ff9e99}.ring{stroke:#ff9e99}
+ .pin{fill:#b6cddd;stroke:#1b1d20}.unused .pin{stroke:#8796a0}
+ .halo{stroke:#1b1d20}.normal{stroke:#b6cddd}.return{stroke:#69d5c1}.external{stroke:#f6cf80}
+ .missing .pin,.stand .pin,.amber{fill:#f6cf80}
+}
+
+svg{display:block;width:100%;height:auto}
+a.header{cursor:pointer}
+.open-guide{opacity:0}
+.port{cursor:pointer}
+@media screen{
+ a.header:is(:hover,:focus-visible) .open-guide{opacity:1}
+ a.header:is(:hover,:focus-visible) .name{text-decoration:underline}
+ svg.tracing :is(.port,.edge):not(.active){opacity:.18}
+ .edge.active :is(.wire,.arrow){stroke-width:2.6}
+ .port.current .pin{stroke:#cf9a31;stroke-width:3}
+ .port.current .label{font-weight:700}
+ .port:focus-visible,.header:focus-visible{outline:2px solid #ce9c38;outline-offset:3px}
+}
+@media screen and (prefers-reduced-motion:no-preference){
+ .arrived .pin{animation:locate .45s ease-out 2}
+ @keyframes locate{from{stroke:#cf9a31;stroke-width:9}}
+}
+</style><rect class="paper" width="1094" height="1128" /><g transform="translate(54 0)"><text x="0" y="23" class="task" text-anchor="start">simProcess  ›  simTask    0.1 s</text><g class="edge m01 m07 s0" data-signal="s0"><path class="halo" d="M153.5,1068L153.5,1082Q153.5,1087 158.5,1087L981,1087Q986,1087 986,1082L986,51Q986,46 981,46L488,46Q483,46 483,51L483,78" /><path class="wire return" d="M153.5,1068L153.5,1082Q153.5,1087 158.5,1087L981,1087Q986,1087 986,1082L986,51Q986,46 981,46L488,46Q483,46 483,51L483,78" /><path class="arrow return" d="M479 72l4 6 4-6" /></g><g class="edge m02 m03 s2" data-signal="s2"><path class="halo" d="M638.5,356C638.5,386 366,386 366,416" /><path class="wire normal" d="M638.5,356C638.5,386 366,386 366,416" /><path class="arrow normal" d="M362 410l4 6 4-6" /></g><g class="edge m03 m05 s5" data-signal="s5"><path class="halo" d="M298.5,526C298.5,547 203.75,547 203.75,568" /><path class="wire normal" d="M298.5,526C298.5,547 203.75,547 203.75,568" /><path class="arrow normal" d="M199.75 562l4 6 4-6" /></g><g class="edge m04 m05 s7" data-signal="s7"><path class="halo" d="M620.5,526C620.5,547 325.25,547 325.25,568" /><path class="wire normal" d="M620.5,526C620.5,547 325.25,547 325.25,568" /><path class="arrow normal" d="M321.25 562l4 6 4-6" /></g><g class="edge m05 m06 s9" data-signal="s9"><path class="halo" d="M264.5,678C264.5,708 257,708 257,738" /><path class="wire normal" d="M264.5,678C264.5,708 257,708 257,738" /><path class="arrow normal" d="M253 732l4 6 4-6" /></g><g class="edge m06 s11" data-signal="s11"><path class="halo" d="M725,678C725,708 387.5,708 387.5,738" /><path class="wire external" d="M725,678C725,708 387.5,708 387.5,738" /><path class="arrow external" d="M383.5 732l4 6 4-6" /></g><g class="edge m01 m06 s14" data-signal="s14"><path class="halo" d="M684,188L684,202Q684,207 689,207L991,207Q996,207 996,212L996,701Q996,706 991,706L544.5,706Q539.5,706 539.5,711L539.5,738" /><path class="wire normal" d="M684,188L684,202Q684,207 689,207L991,207Q996,207 996,212L996,701Q996,706 991,706L544.5,706Q539.5,706 539.5,711L539.5,738" /><path class="arrow normal" d="M535.5 732l4 6 4-6" /></g><g class="edge m06 s16" data-signal="s16"><path class="halo" d="M506.5,678C506.5,708 688,708 688,738" /><path class="wire external" d="M506.5,678C506.5,708 688,708 688,738" /><path class="arrow external" d="M684 732l4 6 4-6" /></g><g class="edge m07 s11" data-signal="s11"><path class="halo" d="M725,678L725,692Q725,697 720,697L-15,697Q-20,697 -20,702L-20,862Q-20,867 -15,867L72.5,867Q77.5,867 77.5,872L77.5,958" /><path class="wire external" d="M725,678L725,692Q725,697 720,697L-15,697Q-20,697 -20,702L-20,862Q-20,867 -15,867L72.5,867Q77.5,867 77.5,872L77.5,958" /><path class="arrow external" d="M73.5 952l4 6 4-6" /></g><g class="edge m06 m07 s18" data-signal="s18"><path class="halo" d="M330.5,848C330.5,903 231,903 231,958" /><path class="wire normal" d="M330.5,848C330.5,903 231,903 231,958" /><path class="arrow normal" d="M227 952l4 6 4-6" /></g><g class="edge m01 m08 s20" data-signal="s20"><path class="halo" d="M273.5,188L273.5,211Q273.5,216 268.5,216L-25,216Q-30,216 -30,221L-30,871Q-30,876 -25,876L388.5,876Q393.5,876 393.5,881L393.5,944" /><path class="wire normal" d="M273.5,188L273.5,211Q273.5,216 268.5,216L-25,216Q-30,216 -30,221L-30,871Q-30,876 -25,876L388.5,876Q393.5,876 393.5,881L393.5,944" /><path class="arrow normal" d="M389.5 938l4 6 4-6" /></g><g class="edge m01 m08 s22" data-signal="s22"><path class="halo" d="M407.5,188L407.5,220Q407.5,225 402.5,225L-35,225Q-40,225 -40,230L-40,880Q-40,885 -35,885L513.5,885Q518.5,885 518.5,890L518.5,944" /><path class="wire normal" d="M407.5,188L407.5,220Q407.5,225 402.5,225L-35,225Q-40,225 -40,230L-40,880Q-40,885 -35,885L513.5,885Q518.5,885 518.5,890L518.5,944" /><path class="arrow normal" d="M514.5 938l4 6 4-6" /></g><g class="edge m01 m08 s24" data-signal="s24"><path class="halo" d="M541.5,188L541.5,229Q541.5,234 546.5,234L1001,234Q1006,234 1006,239L1006,889Q1006,894 1001,894L648.5,894Q643.5,894 643.5,899L643.5,944" /><path class="wire normal" d="M541.5,188L541.5,229Q541.5,234 546.5,234L1001,234Q1006,234 1006,239L1006,889Q1006,894 1001,894L648.5,894Q643.5,894 643.5,899L643.5,944" /><path class="arrow normal" d="M639.5 938l4 6 4-6" /></g><g class="edge m02 m08 s26" data-signal="s26"><path class="halo" d="M499,356L499,370Q499,375 504,375L1011,375Q1016,375 1016,380L1016,898Q1016,903 1011,903L776.5,903Q771.5,903 771.5,908L771.5,944" /><path class="wire normal" d="M499,356L499,370Q499,375 504,375L1011,375Q1016,375 1016,380L1016,898Q1016,903 1011,903L776.5,903Q771.5,903 771.5,908L771.5,944" /><path class="arrow normal" d="M767.5 938l4 6 4-6" /></g><g class="edge m02 m08 s2" data-signal="s2"><path class="halo" d="M638.5,356L638.5,379Q638.5,384 643.5,384L1021,384Q1026,384 1026,389L1026,907Q1026,912 1021,912L906.5,912Q901.5,912 901.5,917L901.5,944" /><path class="wire normal" d="M638.5,356L638.5,379Q638.5,384 643.5,384L1021,384Q1026,384 1026,389L1026,907Q1026,912 1021,912L906.5,912Q901.5,912 901.5,917L901.5,944" /><path class="arrow normal" d="M897.5 938l4 6 4-6" /></g><g class="card" transform="translate(206.5 86)" data-name="RW_cluster" data-task="simProcess  ›  simTask    0.1 s" data-order="01" data-module="Basilisk.simulation.reactionWheelStateEffector" data-class="ReactionWheelStateEffector"><rect width="553" height="102" rx="8" class="body" /><a class="header" href="../Documentation/simulation/dynamics/reactionWheels/reactionWheelStateEffector.html" target="_blank" rel="noopener noreferrer" tabindex="0" aria-label="01 RW_cluster, Open reactionWheelStateEffector documentation in a new tab"><title>Open reactionWheelStateEffector documentation in a new tab</title><path d="M0 42Q0 34 8 34H545Q553 34 553 42V60Q553 68 545 68H8Q0 68 0 60ZM0 34h553v10H0ZM0 58h553v10H0Z" class="cpp" /><text x="12" y="56" class="order" text-anchor="start">01</text><text x="270.5" y="56" class="name" text-anchor="middle">RW_cluster</text><text x="541" y="56" class="order" text-anchor="end">C++</text><text class="order open-guide" x="33" y="56">↗</text></a><g class="port linked m01 m07 s0" data-name="rwMotorCmdInMsg" data-payload="ArrayMotorTorqueMsgPayload" data-direction="input" tabindex="0" data-signal="s0" data-guide="../Documentation/architecture/msgPayloadDefC/ArrayMotorTorqueMsgPayload.html"><title>01 RW_cluster · rwMotorCmdInMsg · ArrayMotorTorqueMsgPayload
+← 07 rwMotorTorque.rwMotorTorqueOutMsg</title><text x="276.5" y="21.0" class="label" text-anchor="middle">rwMotorCmdInMsg</text><circle class="pin" cx="276.5" cy="0" r="5" /></g><g class="port linked m01 m08 s20" data-name="rwOutMsgs[0]" data-payload="RWConfigLogMsgPayload" data-direction="output" tabindex="0" data-signal="s20" data-guide="../Documentation/architecture/msgPayloadDefC/RWConfigLogMsgPayload.html"><title>01 RW_cluster · rwOutMsgs[0] · RWConfigLogMsgPayload
+→ 08 vizMessenger.scData[0].rwInMsgs[0]</title><text x="67.0" y="89.0" class="label" text-anchor="middle">rwOutMsgs[0]</text><circle class="pin" cx="67.0" cy="102" r="5" /></g><g class="port linked m01 m08 s22" data-name="rwOutMsgs[1]" data-payload="RWConfigLogMsgPayload" data-direction="output" tabindex="0" data-signal="s22" data-guide="../Documentation/architecture/msgPayloadDefC/RWConfigLogMsgPayload.html"><title>01 RW_cluster · rwOutMsgs[1] · RWConfigLogMsgPayload
+→ 08 vizMessenger.scData[0].rwInMsgs[1]</title><text x="201.0" y="89.0" class="label" text-anchor="middle">rwOutMsgs[1]</text><circle class="pin" cx="201.0" cy="102" r="5" /></g><g class="port linked m01 m08 s24" data-name="rwOutMsgs[2]" data-payload="RWConfigLogMsgPayload" data-direction="output" tabindex="0" data-signal="s24" data-guide="../Documentation/architecture/msgPayloadDefC/RWConfigLogMsgPayload.html"><title>01 RW_cluster · rwOutMsgs[2] · RWConfigLogMsgPayload
+→ 08 vizMessenger.scData[0].rwInMsgs[2]</title><text x="335.0" y="89.0" class="label" text-anchor="middle">rwOutMsgs[2]</text><circle class="pin" cx="335.0" cy="102" r="5" /></g><g class="port linked m01 m06 s14" data-name="rwSpeedOutMsg" data-payload="RWSpeedMsgPayload" data-direction="output" tabindex="0" data-signal="s14" data-guide="../Documentation/architecture/msgPayloadDefC/RWSpeedMsgPayload.html"><title>01 RW_cluster · rwSpeedOutMsg · RWSpeedMsgPayload
+→ 06 mrpFeedback.rwSpeedsInMsg</title><text x="477.5" y="89.0" class="label" text-anchor="middle">rwSpeedOutMsg</text><circle class="pin" cx="477.5" cy="102" r="5" /></g></g><g class="card" transform="translate(258.5 274)" data-name="bsk-Sat" data-task="simProcess  ›  simTask    0.1 s" data-order="02" data-module="Basilisk.simulation.spacecraft" data-class="Spacecraft"><rect width="449" height="82" rx="8" class="body" /><a class="header" href="../Documentation/simulation/dynamics/spacecraft/spacecraft.html" target="_blank" rel="noopener noreferrer" tabindex="0" aria-label="02 bsk-Sat, Open spacecraft documentation in a new tab"><title>Open spacecraft documentation in a new tab</title><path d="M0 8Q0 0 8 0H441Q449 0 449 8V26Q449 34 441 34H8Q0 34 0 26ZM0 24h449v10H0Z" class="cpp" /><text x="12" y="22" class="order" text-anchor="start">02</text><text x="218.5" y="22" class="name" text-anchor="middle">bsk-Sat</text><text x="437" y="22" class="order" text-anchor="end">C++</text><text class="order open-guide" x="33" y="22">↗</text></a><g class="port unused" data-name="gravField.centralBodyOutMsg" data-payload="SpicePlanetStateMsgPayload" data-direction="output" data-status="No direct subscriber shown" data-guide="../Documentation/architecture/msgPayloadDefC/SpicePlanetStateMsgPayload.html"><title>02 bsk-Sat · gravField.centralBodyOutMsg · SpicePlanetStateMsgPayload
+No direct subscriber shown</title><text x="85.0" y="54.0" class="minor" text-anchor="middle">gravField.</text><text x="85.0" y="69.0" class="label" text-anchor="middle">centralBodyOutMsg</text><circle class="pin" cx="85.0" cy="82" r="5" /></g><g class="port linked m02 m08 s26" data-name="scMassOutMsg" data-payload="SCMassPropsMsgPayload" data-direction="output" tabindex="0" data-signal="s26" data-guide="../Documentation/architecture/msgPayloadDefC/SCMassPropsMsgPayload.html"><title>02 bsk-Sat · scMassOutMsg · SCMassPropsMsgPayload
+→ 08 vizMessenger.scData[0].scMassInMsg</title><text x="240.5" y="62.0" class="label" text-anchor="middle">scMassOutMsg</text><circle class="pin" cx="240.5" cy="82" r="5" /></g><g class="port linked m02 m03 m08 s2" data-name="scStateOutMsg" data-payload="SCStatesMsgPayload" data-direction="output" tabindex="0" data-signal="s2" data-guide="../Documentation/architecture/msgPayloadDefC/SCStatesMsgPayload.html"><title>02 bsk-Sat · scStateOutMsg · SCStatesMsgPayload
+→ 03 SimpleNavigation.scStateInMsg
+→ 08 vizMessenger.scData[0].scStateInMsg</title><text x="380.0" y="62.0" class="label" text-anchor="middle">scStateOutMsg</text><circle class="pin" cx="380.0" cy="82" r="5" /></g></g><g class="card" transform="translate(240.5 424)" data-name="SimpleNavigation" data-task="simProcess  ›  simTask    0.1 s" data-order="03" data-module="Basilisk.simulation.simpleNav" data-class="SimpleNav"><rect width="251" height="102" rx="8" class="body" /><a class="header" href="../Documentation/simulation/navigation/simpleNav/simpleNav.html" target="_blank" rel="noopener noreferrer" tabindex="0" aria-label="03 SimpleNavigation, Open simpleNav documentation in a new tab"><title>Open simpleNav documentation in a new tab</title><path d="M0 42Q0 34 8 34H243Q251 34 251 42V60Q251 68 243 68H8Q0 68 0 60ZM0 34h251v10H0ZM0 58h251v10H0Z" class="cpp" /><text x="12" y="56" class="order" text-anchor="start">03</text><text x="119.5" y="56" class="name" text-anchor="middle">SimpleNavigation</text><text x="239" y="56" class="order" text-anchor="end">C++</text><text class="order open-guide" x="33" y="56">↗</text></a><g class="port linked m02 m03 s2" data-name="scStateInMsg" data-payload="SCStatesMsgPayload" data-direction="input" tabindex="0" data-signal="s2" data-guide="../Documentation/architecture/msgPayloadDefC/SCStatesMsgPayload.html"><title>03 SimpleNavigation · scStateInMsg · SCStatesMsgPayload
+← 02 bsk-Sat.scStateOutMsg</title><text x="125.5" y="21.0" class="label" text-anchor="middle">scStateInMsg</text><circle class="pin" cx="125.5" cy="0" r="5" /></g><g class="port linked m03 m05 s5" data-name="attOutMsg" data-payload="NavAttMsgPayload" data-direction="output" tabindex="0" data-signal="s5" data-guide="../Documentation/architecture/msgPayloadDefC/NavAttMsgPayload.html"><title>03 SimpleNavigation · attOutMsg · NavAttMsgPayload
+→ 05 attErrorInertial3D.attNavInMsg</title><text x="58.0" y="89.0" class="label" text-anchor="middle">attOutMsg</text><circle class="pin" cx="58.0" cy="102" r="5" /></g><g class="port unused" data-name="transOutMsg" data-payload="NavTransMsgPayload" data-direction="output" data-status="No direct subscriber shown" data-guide="../Documentation/architecture/msgPayloadDefC/NavTransMsgPayload.html"><title>03 SimpleNavigation · transOutMsg · NavTransMsgPayload
+No direct subscriber shown</title><text x="183.5" y="89.0" class="label" text-anchor="middle">transOutMsg</text><circle class="pin" cx="183.5" cy="102" r="5" /></g></g><g class="card" transform="translate(515.5 458)" data-name="inertial3D" data-task="simProcess  ›  simTask    0.1 s" data-order="04" data-module="Basilisk.fswAlgorithms.inertial3D" data-class="inertial3D"><rect width="210" height="68" rx="8" class="body" /><a class="header" href="../Documentation/fswAlgorithms/attGuidance/inertial3D/inertial3D.html" target="_blank" rel="noopener noreferrer" tabindex="0" aria-label="04 inertial3D, Open inertial3D documentation in a new tab"><title>Open inertial3D documentation in a new tab</title><path d="M0 8Q0 0 8 0H202Q210 0 210 8V26Q210 34 202 34H8Q0 34 0 26ZM0 24h210v10H0Z" class="c" /><text x="12" y="22" class="order" text-anchor="start">04</text><text x="107.0" y="22" class="name" text-anchor="middle">inertial3D</text><text x="198" y="22" class="order" text-anchor="end">C</text><text class="order open-guide" x="33" y="22">↗</text></a><g class="port linked m04 m05 s7" data-name="attRefOutMsg" data-payload="AttRefMsgPayload" data-direction="output" tabindex="0" data-signal="s7" data-guide="../Documentation/architecture/msgPayloadDefC/AttRefMsgPayload.html"><title>04 inertial3D · attRefOutMsg · AttRefMsgPayload
+→ 05 attErrorInertial3D.attRefInMsg</title><text x="105.0" y="55.0" class="label" text-anchor="middle">attRefOutMsg</text><circle class="pin" cx="105.0" cy="68" r="5" /></g></g><g class="card" transform="translate(143 576)" data-name="attErrorInertial3D" data-task="simProcess  ›  simTask    0.1 s" data-order="05" data-module="Basilisk.fswAlgorithms.attTrackingError" data-class="attTrackingError"><rect width="243" height="102" rx="8" class="body" /><a class="header" href="../Documentation/fswAlgorithms/attGuidance/attTrackingError/attTrackingError.html" target="_blank" rel="noopener noreferrer" tabindex="0" aria-label="05 attErrorInertial3D, Open attTrackingError documentation in a new tab"><title>Open attTrackingError documentation in a new tab</title><path d="M0 42Q0 34 8 34H235Q243 34 243 42V60Q243 68 235 68H8Q0 68 0 60ZM0 34h243v10H0ZM0 58h243v10H0Z" class="c" /><text x="12" y="56" class="order" text-anchor="start">05</text><text x="123.5" y="56" class="name" text-anchor="middle">attErrorInertial3D</text><text x="231" y="56" class="order" text-anchor="end">C</text><text class="order open-guide" x="33" y="56">↗</text></a><g class="port linked m03 m05 s5" data-name="attNavInMsg" data-payload="NavAttMsgPayload" data-direction="input" tabindex="0" data-signal="s5" data-guide="../Documentation/architecture/msgPayloadDefC/NavAttMsgPayload.html"><title>05 attErrorInertial3D · attNavInMsg · NavAttMsgPayload
+← 03 SimpleNavigation.attOutMsg</title><text x="60.75" y="21.0" class="label" text-anchor="middle">attNavInMsg</text><circle class="pin" cx="60.75" cy="0" r="5" /></g><g class="port linked m04 m05 s7" data-name="attRefInMsg" data-payload="AttRefMsgPayload" data-direction="input" tabindex="0" data-signal="s7" data-guide="../Documentation/architecture/msgPayloadDefC/AttRefMsgPayload.html"><title>05 attErrorInertial3D · attRefInMsg · AttRefMsgPayload
+← 04 inertial3D.attRefOutMsg</title><text x="182.25" y="21.0" class="label" text-anchor="middle">attRefInMsg</text><circle class="pin" cx="182.25" cy="0" r="5" /></g><g class="port linked m05 m06 s9" data-name="attGuidOutMsg" data-payload="AttGuidMsgPayload" data-direction="output" tabindex="0" data-signal="s9" data-guide="../Documentation/architecture/msgPayloadDefC/AttGuidMsgPayload.html"><title>05 attErrorInertial3D · attGuidOutMsg · AttGuidMsgPayload
+→ 06 mrpFeedback.guidInMsg</title><text x="121.5" y="89.0" class="label" text-anchor="middle">attGuidOutMsg</text><circle class="pin" cx="121.5" cy="102" r="5" /></g></g><g class="card" transform="translate(204 746)" data-name="mrpFeedback" data-task="simProcess  ›  simTask    0.1 s" data-order="06" data-module="Basilisk.fswAlgorithms.mrpFeedback" data-class="mrpFeedback"><rect width="558" height="102" rx="8" class="body" /><a class="header" href="../Documentation/fswAlgorithms/attControl/mrpFeedback/mrpFeedback.html" target="_blank" rel="noopener noreferrer" tabindex="0" aria-label="06 mrpFeedback, Open mrpFeedback documentation in a new tab"><title>Open mrpFeedback documentation in a new tab</title><path d="M0 42Q0 34 8 34H550Q558 34 558 42V60Q558 68 550 68H8Q0 68 0 60ZM0 34h558v10H0ZM0 58h558v10H0Z" class="c" /><text x="12" y="56" class="order" text-anchor="start">06</text><text x="281.0" y="56" class="name" text-anchor="middle">mrpFeedback</text><text x="546" y="56" class="order" text-anchor="end">C</text><text class="order open-guide" x="33" y="56">↗</text></a><g class="port linked m05 m06 s9" data-name="guidInMsg" data-payload="AttGuidMsgPayload" data-direction="input" tabindex="0" data-signal="s9" data-guide="../Documentation/architecture/msgPayloadDefC/AttGuidMsgPayload.html"><title>06 mrpFeedback · guidInMsg · AttGuidMsgPayload
+← 05 attErrorInertial3D.attGuidOutMsg</title><text x="53.0" y="21.0" class="label" text-anchor="middle">guidInMsg</text><circle class="pin" cx="53.0" cy="0" r="5" /></g><g class="port linked m06 s11" data-name="rwParamsInMsg" data-payload="RWArrayConfigMsgPayload" data-direction="input" tabindex="0" data-signal="s11" data-guide="../Documentation/architecture/msgPayloadDefC/RWArrayConfigMsgPayload.html"><title>06 mrpFeedback · rwParamsInMsg · RWArrayConfigMsgPayload
+← rwConfigMsg.rwConfigMsg</title><text x="183.5" y="21.0" class="label" text-anchor="middle">rwParamsInMsg</text><circle class="pin" cx="183.5" cy="0" r="5" /></g><g class="port linked m01 m06 s14" data-name="rwSpeedsInMsg" data-payload="RWSpeedMsgPayload" data-direction="input" tabindex="0" data-signal="s14" data-guide="../Documentation/architecture/msgPayloadDefC/RWSpeedMsgPayload.html"><title>06 mrpFeedback · rwSpeedsInMsg · RWSpeedMsgPayload
+← 01 RW_cluster.rwSpeedOutMsg</title><text x="335.5" y="21.0" class="label" text-anchor="middle">rwSpeedsInMsg</text><circle class="pin" cx="335.5" cy="0" r="5" /></g><g class="port linked m06 s16" data-name="vehConfigInMsg" data-payload="VehicleConfigMsgPayload" data-direction="input" tabindex="0" data-signal="s16" data-guide="../Documentation/architecture/msgPayloadDefC/VehicleConfigMsgPayload.html"><title>06 mrpFeedback · vehConfigInMsg · VehicleConfigMsgPayload
+← vehicleConfigMsg.vehicleConfigMsg</title><text x="484.0" y="21.0" class="label" text-anchor="middle">vehConfigInMsg</text><circle class="pin" cx="484.0" cy="0" r="5" /></g><g class="port linked m06 m07 s18" data-name="cmdTorqueOutMsg" data-payload="CmdTorqueBodyMsgPayload" data-direction="output" tabindex="0" data-signal="s18" data-guide="../Documentation/architecture/msgPayloadDefC/CmdTorqueBodyMsgPayload.html"><title>06 mrpFeedback · cmdTorqueOutMsg · CmdTorqueBodyMsgPayload
+→ 07 rwMotorTorque.vehControlInMsg</title><text x="126.5" y="89.0" class="label" text-anchor="middle">cmdTorqueOutMsg</text><circle class="pin" cx="126.5" cy="102" r="5" /></g><g class="port unused" data-name="intFeedbackTorqueOutMsg" data-payload="CmdTorqueBodyMsgPayload" data-direction="output" data-status="No direct subscriber shown" data-guide="../Documentation/architecture/msgPayloadDefC/CmdTorqueBodyMsgPayload.html"><title>06 mrpFeedback · intFeedbackTorqueOutMsg · CmdTorqueBodyMsgPayload
+No direct subscriber shown</title><text x="405.5" y="89.0" class="label" text-anchor="middle">intFeedbackTorqueOutMsg</text><circle class="pin" cx="405.5" cy="102" r="5" /></g></g><g class="card" transform="translate(0 966)" data-name="rwMotorTorque" data-task="simProcess  ›  simTask    0.1 s" data-order="07" data-module="Basilisk.fswAlgorithms.rwMotorTorque" data-class="rwMotorTorque"><rect width="307" height="102" rx="8" class="body" /><a class="header" href="../Documentation/fswAlgorithms/effectorInterfaces/rwMotorTorque/rwMotorTorque.html" target="_blank" rel="noopener noreferrer" tabindex="0" aria-label="07 rwMotorTorque, Open rwMotorTorque documentation in a new tab"><title>Open rwMotorTorque documentation in a new tab</title><path d="M0 42Q0 34 8 34H299Q307 34 307 42V60Q307 68 299 68H8Q0 68 0 60ZM0 34h307v10H0ZM0 58h307v10H0Z" class="c" /><text x="12" y="56" class="order" text-anchor="start">07</text><text x="155.5" y="56" class="name" text-anchor="middle">rwMotorTorque</text><text x="295" y="56" class="order" text-anchor="end">C</text><text class="order open-guide" x="33" y="56">↗</text></a><g class="port linked m07 s11" data-name="rwParamsInMsg" data-payload="RWArrayConfigMsgPayload" data-direction="input" tabindex="0" data-signal="s11" data-guide="../Documentation/architecture/msgPayloadDefC/RWArrayConfigMsgPayload.html"><title>07 rwMotorTorque · rwParamsInMsg · RWArrayConfigMsgPayload
+← rwConfigMsg.rwConfigMsg</title><text x="77.5" y="21.0" class="label" text-anchor="middle">rwParamsInMsg</text><circle class="pin" cx="77.5" cy="0" r="5" /></g><g class="port linked m06 m07 s18" data-name="vehControlInMsg" data-payload="CmdTorqueBodyMsgPayload" data-direction="input" tabindex="0" data-signal="s18" data-guide="../Documentation/architecture/msgPayloadDefC/CmdTorqueBodyMsgPayload.html"><title>07 rwMotorTorque · vehControlInMsg · CmdTorqueBodyMsgPayload
+← 06 mrpFeedback.cmdTorqueOutMsg</title><text x="231.0" y="21.0" class="label" text-anchor="middle">vehControlInMsg</text><circle class="pin" cx="231.0" cy="0" r="5" /></g><g class="port linked m01 m07 s0" data-name="rwMotorTorqueOutMsg" data-payload="ArrayMotorTorqueMsgPayload" data-direction="output" tabindex="0" data-signal="s0" data-guide="../Documentation/architecture/msgPayloadDefC/ArrayMotorTorqueMsgPayload.html"><title>07 rwMotorTorque · rwMotorTorqueOutMsg · ArrayMotorTorqueMsgPayload
+→ 01 RW_cluster.rwMotorCmdInMsg</title><text x="153.5" y="89.0" class="label" text-anchor="middle">rwMotorTorqueOutMsg</text><circle class="pin" cx="153.5" cy="102" r="5" /></g></g><g class="card" transform="translate(331 952)" data-name="vizMessenger" data-task="simProcess  ›  simTask    0.1 s" data-order="08" data-module="Basilisk.simulation.vizInterface" data-class="VizInterface"><rect width="635" height="116" rx="8" class="body" /><a class="header" href="../Documentation/simulation/vizard/vizInterface/vizInterface.html" target="_blank" rel="noopener noreferrer" tabindex="0" aria-label="08 vizMessenger, Open vizInterface documentation in a new tab"><title>Open vizInterface documentation in a new tab</title><path d="M0 56Q0 48 8 48H627Q635 48 635 56V74Q635 82 627 82H8Q0 82 0 74ZM0 48h635v10H0ZM0 72h635v10H0Z" class="cpp" /><text x="12" y="70" class="order" text-anchor="start">08</text><text x="311.5" y="70" class="name" text-anchor="middle">vizMessenger</text><text x="623" y="70" class="order" text-anchor="end">C++</text><text class="order open-guide" x="33" y="70">↗</text></a><g class="port linked m01 m08 s20" data-name="scData[0].rwInMsgs[0]" data-payload="RWConfigLogMsgPayload" data-direction="input" tabindex="0" data-signal="s20" data-guide="../Documentation/architecture/msgPayloadDefC/RWConfigLogMsgPayload.html"><title>08 vizMessenger · scData[0].rwInMsgs[0] · RWConfigLogMsgPayload
+← 01 RW_cluster.rwOutMsgs[0]</title><text x="62.5" y="20.0" class="minor" text-anchor="middle">scData[0].</text><text x="62.5" y="35.0" class="label" text-anchor="middle">rwInMsgs[0]</text><circle class="pin" cx="62.5" cy="0" r="5" /></g><g class="port linked m01 m08 s22" data-name="scData[0].rwInMsgs[1]" data-payload="RWConfigLogMsgPayload" data-direction="input" tabindex="0" data-signal="s22" data-guide="../Documentation/architecture/msgPayloadDefC/RWConfigLogMsgPayload.html"><title>08 vizMessenger · scData[0].rwInMsgs[1] · RWConfigLogMsgPayload
+← 01 RW_cluster.rwOutMsgs[1]</title><text x="187.5" y="20.0" class="minor" text-anchor="middle">scData[0].</text><text x="187.5" y="35.0" class="label" text-anchor="middle">rwInMsgs[1]</text><circle class="pin" cx="187.5" cy="0" r="5" /></g><g class="port linked m01 m08 s24" data-name="scData[0].rwInMsgs[2]" data-payload="RWConfigLogMsgPayload" data-direction="input" tabindex="0" data-signal="s24" data-guide="../Documentation/architecture/msgPayloadDefC/RWConfigLogMsgPayload.html"><title>08 vizMessenger · scData[0].rwInMsgs[2] · RWConfigLogMsgPayload
+← 01 RW_cluster.rwOutMsgs[2]</title><text x="312.5" y="20.0" class="minor" text-anchor="middle">scData[0].</text><text x="312.5" y="35.0" class="label" text-anchor="middle">rwInMsgs[2]</text><circle class="pin" cx="312.5" cy="0" r="5" /></g><g class="port linked m02 m08 s26" data-name="scData[0].scMassInMsg" data-payload="SCMassPropsMsgPayload" data-direction="input" tabindex="0" data-signal="s26" data-guide="../Documentation/architecture/msgPayloadDefC/SCMassPropsMsgPayload.html"><title>08 vizMessenger · scData[0].scMassInMsg · SCMassPropsMsgPayload
+← 02 bsk-Sat.scMassOutMsg</title><text x="440.5" y="20.0" class="minor" text-anchor="middle">scData[0].</text><text x="440.5" y="35.0" class="label" text-anchor="middle">scMassInMsg</text><circle class="pin" cx="440.5" cy="0" r="5" /></g><g class="port linked m02 m08 s2" data-name="scData[0].scStateInMsg" data-payload="SCStatesMsgPayload" data-direction="input" tabindex="0" data-signal="s2" data-guide="../Documentation/architecture/msgPayloadDefC/SCStatesMsgPayload.html"><title>08 vizMessenger · scData[0].scStateInMsg · SCStatesMsgPayload
+← 02 bsk-Sat.scStateOutMsg</title><text x="570.5" y="20.0" class="minor" text-anchor="middle">scData[0].</text><text x="570.5" y="35.0" class="label" text-anchor="middle">scStateInMsg</text><circle class="pin" cx="570.5" cy="0" r="5" /></g><g class="port unused" data-name="userInputMsg" data-payload="VizUserInputMsgPayload" data-direction="output" data-status="No direct subscriber shown" data-guide="../Documentation/architecture/msgPayloadDefCpp/VizUserInputMsgPayload.html"><title>08 vizMessenger · userInputMsg · VizUserInputMsgPayload
+No direct subscriber shown</title><text x="317.5" y="103.0" class="label" text-anchor="middle">userInputMsg</text><circle class="pin" cx="317.5" cy="116" r="5" /></g></g><g class="card" transform="translate(410 608)" data-name="vehicleConfigMsg"><rect width="193" height="70" rx="8" class="source" /><g class="port stand m06 s16" data-name="vehicleConfigMsg" data-payload="VehicleConfigMsgPayload" data-direction="output" tabindex="0" data-signal="s16" data-guide="../Documentation/architecture/msgPayloadDefC/VehicleConfigMsgPayload.html"><title>vehicleConfigMsg · vehicleConfigMsg · VehicleConfigMsgPayload
+→ 06 mrpFeedback.vehConfigInMsg</title><text x="96.5" y="18" class="kicker amber" text-anchor="middle">STAND-ALONE</text><text x="96.5" y="39" class="label large" text-anchor="middle">vehicleConfigMsg</text><text x="96.5" y="56" class="minor" text-anchor="middle">VehicleConfigMsgPayload</text><circle class="pin" cx="96.5" cy="70" r="5" /></g></g><g class="card" transform="translate(627 608)" data-name="rwConfigMsg"><rect width="196" height="70" rx="8" class="source" /><g class="port stand m06 m07 s11" data-name="rwConfigMsg" data-payload="RWArrayConfigMsgPayload" data-direction="output" tabindex="0" data-signal="s11" data-guide="../Documentation/architecture/msgPayloadDefC/RWArrayConfigMsgPayload.html"><title>rwConfigMsg · rwConfigMsg · RWArrayConfigMsgPayload
+→ 06 mrpFeedback.rwParamsInMsg
+→ 07 rwMotorTorque.rwParamsInMsg</title><text x="98.0" y="18" class="kicker amber" text-anchor="middle">STAND-ALONE</text><text x="98.0" y="39" class="label large" text-anchor="middle">rwConfigMsg</text><text x="98.0" y="56" class="minor" text-anchor="middle">RWArrayConfigMsgPayload</text><circle class="pin" cx="98.0" cy="70" r="5" /></g></g></g><path class="wire normal" d="M16 1110h20" /><text x="43" y="1114" class="legend" text-anchor="start">Module link</text><path class="wire external" d="M131 1110h20" /><text x="158" y="1114" class="legend" text-anchor="start">Stand-alone</text><path class="wire return" d="M249 1110h20" /><text x="276" y="1114" class="legend" text-anchor="start">Return path</text></svg></template><object aria-label="Attitude feedback loop with reaction wheel speed and torque messages." class="bsk-message-flow" data="../_images/scenarioAttitudeFeedbackRWMessageConnections00.svg" data-natural-width="1094" type="image/svg+xml"><img alt="Attitude feedback loop with reaction wheel speed and torque messages." class="align-center bsk-message-flow no-scaled-link" src="../_images/scenarioAttitudeFeedbackRWMessageConnections00.svg" />
+</object>
+<p>When the simulation completes several plots are shown for the MRP attitude history, the rate
+tracking errors, as well as the RW motor torque components, as well as the RW wheel speeds.</p>
+<p>The fundamental simulation setup is the same as the one used in
+<a class="reference internal" href="scenarioAttitudeFeedback.html#scenarioattitudefeedback"><span class="std std-ref">scenarioAttitudeFeedback</span></a>.
+The dynamics simulation is setup using a <a class="reference internal" href="../Documentation/simulation/dynamics/spacecraft/spacecraft.html#spacecraft"><span class="std std-ref">C++ Module: spacecraft</span></a> module to which an Earth gravity
+effector is attached.  The simple navigation module is still used to output the inertial attitude,
+angular rate, as well as position and velocity message. The simulation is setup to run in a single
+process again.  If the flight algorithms and simulation tasks are to run at different rates, then see
+<a class="reference internal" href="scenarioAttitudeFeedback2T.html#scenarioattitudefeedback2t"><span class="std std-ref">scenarioAttitudeFeedback2T</span></a> on how to setup a 2 thread simulation.</p>
+</section>
+<section id="how-to-add-rw-devices-to-the-spacecraft-simulation">
+<h2>How to Add RW Devices to the Spacecraft Simulation<a class="headerlink" href="#how-to-add-rw-devices-to-the-spacecraft-simulation" title="Link to this heading"></a></h2>
+<p>For the spacecraft simulation side of this script, the new element is adding RW effectors to the
+the rigid spacecraft hub.  The support macro <code class="docutils literal notranslate"><span class="pre">simIncludeRW.py</span></code> provides several convenient tools to facilitate
+this simulated RW setup process.  This script allows the user to readily create RWs from a database of
+public RW specifications, customize them if needed, and add them to the <a class="reference internal" href="../Documentation/simulation/dynamics/spacecraft/spacecraft.html#spacecraft"><span class="std std-ref">C++ Module: spacecraft</span></a> module.</p>
+<p>The first task is to create a fresh instance of the RW factory class <code class="docutils literal notranslate"><span class="pre">rwFactory()</span></code>.  This factory is able
+to create a list of RW devices, and return copies that can easily be manipulated and customized if needed.
+The next step in this code is to store the correct <code class="docutils literal notranslate"><span class="pre">RWModel</span></code> state.  This can be either a balanced wheel,
+a wheel with a simple jitter model, or a wheel with a fully coupled model.</p>
+<p>The next step in this simulation setup is to use create() to include a particular RW devices.
+The <cite>rwFactory</cite> class in <a class="reference internal" href="../Documentation/utilities/simIncludeRW.html#simincluderw"><span class="std std-ref">simIncludeRW</span></a> contains several
+public specifications of RW devices which can be accessed by specifying the wheel name, <code class="docutils literal notranslate"><span class="pre">Honeywell_HR16</span></code>
+in this case.  The  2nd required argument is the spin axis <span class="math notranslate nohighlight">\(\hat{\mathbf g}_B\)</span>.  It is a unit
+vector expressed in the <span class="math notranslate nohighlight">\(\cal B\)</span>-frame.  The remaining arguments are all optional.  In this simulation
+each RW is given a different initial RW spin <span class="math notranslate nohighlight">\(\Omega\)</span>
+in units of RPMs.  The 3rd RW specifies the body-relative location of the RW center of mass.  The
+other two RWs use a default value which is a zero vector.
+This last position vector is only used if an off-balanced RW device is being modeled.</p>
+<p>Each RW device has several default options that can be customized if needed.  For example,
+the <code class="docutils literal notranslate"><span class="pre">Honeywell_HR16</span></code> comes in three different momentum storage configurations.  When calling the
+<cite>create()</cite> command, the desired storage capacity must be specified through the <code class="docutils literal notranslate"><span class="pre">maxMomentum</span></code> argument.</p>
+<p>The following table provides a comprehensive list of all the optional arguments of the <code class="docutils literal notranslate"><span class="pre">create()</span></code>
+command.  This table list the arguments, default values, as well as expected units.</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Argument</p></th>
+<th class="head"><p>Units</p></th>
+<th class="head"><p>Type</p></th>
+<th class="head"><p>Description</p></th>
+<th class="head"><p>Default</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>RWModel</p></td>
+<td></td>
+<td><p>String</p></td>
+<td><p>flag indicating the RW dynamical model.
+Options are <code class="docutils literal notranslate"><span class="pre">BalancedWheels</span></code>,
+<code class="docutils literal notranslate"><span class="pre">JitterSimple</span></code> and
+<code class="docutils literal notranslate"><span class="pre">JitterFullyCoupled</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">BalancedWheels</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p>Omega</p></td>
+<td><p>RPM</p></td>
+<td><p>Float</p></td>
+<td><p>initial Wheel speed</p></td>
+<td><p>0.0</p></td>
+</tr>
+<tr class="row-even"><td><p>maxMomentum</p></td>
+<td><p>Nms</p></td>
+<td><p>Float</p></td>
+<td><p>maximum RW angular momentum storage</p></td>
+<td><p>0.0</p></td>
+</tr>
+<tr class="row-odd"><td><p>useRWfriction</p></td>
+<td></td>
+<td><p>Bool</p></td>
+<td><p>flag to turn on RW wheel friction</p></td>
+<td><p>False</p></td>
+</tr>
+<tr class="row-even"><td><p>useMinTorque</p></td>
+<td></td>
+<td><p>Bool</p></td>
+<td><p>flag to turn on a min. RW torque</p></td>
+<td><p>False</p></td>
+</tr>
+<tr class="row-odd"><td><p>useMaxTorque</p></td>
+<td></td>
+<td><p>Bool</p></td>
+<td><p>flag to turn on RW torque saturation</p></td>
+<td><p>True</p></td>
+</tr>
+<tr class="row-even"><td><p>linearFrictionRatio</p></td>
+<td></td>
+<td><p>Float</p></td>
+<td><p>Coulomb static friction value to model
+stickage, negative values turn off this
+feature</p></td>
+<td><p>-1 (Off)</p></td>
+</tr>
+<tr class="row-odd"><td><p>rWB_B</p></td>
+<td><p>m</p></td>
+<td><p>Float(3)</p></td>
+<td><p>RW center of mass location relative to
+B, in :math`cal B`-frame components</p></td>
+<td><p>[0.0, 0.0, 0.0]</p></td>
+</tr>
+<tr class="row-even"><td><p>label</p></td>
+<td></td>
+<td><p>String</p></td>
+<td><p>unique device label, must be not exceed
+10 characters.  If not provided, the
+function will auto-generate names using
+RWi where i is the RW wheel index
+starting with 1.</p></td>
+<td><p>RWi</p></td>
+</tr>
+</tbody>
+</table>
+<p>The command <code class="docutils literal notranslate"><span class="pre">addToSpacecraft()</span></code> adds all the created RWs to the <a class="reference internal" href="../Documentation/simulation/dynamics/spacecraft/spacecraft.html#spacecraft"><span class="std std-ref">C++ Module: spacecraft</span></a> module.  The final step
+is as always to add the vector of RW effectors (called <code class="docutils literal notranslate"><span class="pre">rwStateEffector</span></code> above) to the list of simulation
+tasks.  However, note that the dynamic effector should be evaluated before the <a class="reference internal" href="../Documentation/simulation/dynamics/spacecraft/spacecraft.html#spacecraft"><span class="std std-ref">C++ Module: spacecraft</span></a> module,
+which is why it is being added with a higher priority than the <code class="docutils literal notranslate"><span class="pre">scObject</span></code> task.  Generally speaking
+we should have the execution order:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">effectors</span> <span class="o">-&gt;</span> <span class="n">dynamics</span> <span class="o">-&gt;</span> <span class="n">sensors</span>
+</pre></div>
+</div>
+<p>If you want to configure or customize the RWs, the <code class="docutils literal notranslate"><span class="pre">rwFactor()</span></code> class is very convenient. Assume you want
+to override the default value of the maximum RW speed from 6000RPM to 10,000RPM.  After declaring the RW
+and keeping a copy named RW1, <code class="docutils literal notranslate"><span class="pre">Omega_max</span></code> stage is changed using:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">RW1</span><span class="o">.</span><span class="n">Omega_max</span> <span class="o">=</span> <span class="mf">10000.0</span><span class="o">*</span><span class="n">macros</span><span class="o">.</span><span class="n">RPM</span>
+</pre></div>
+</div>
+<p>These changes must be made before adding the RWs to the spacecraft.  If the <cite>RW1</cite> handler is not
+stored when the RW is create, any setup RW devices can be recalled through the device label.
+For example, the above modification could also be done with:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">rwFactory</span><span class="o">.</span><span class="n">rwList</span><span class="p">[</span><span class="s1">'RW1'</span><span class="p">]</span><span class="o">.</span><span class="n">Omega_max</span> <span class="o">=</span> <span class="mf">10000.0</span><span class="o">*</span><span class="n">macros</span><span class="o">.</span><span class="n">RPM</span>
+</pre></div>
+</div>
+</section>
+<section id="flight-algorithm-changes-to-control-rws">
+<h2>Flight Algorithm Changes to Control RWs<a class="headerlink" href="#flight-algorithm-changes-to-control-rws" title="Link to this heading"></a></h2>
+<p>The general flight algorithm setup is the same as in the earlier simulation script. Here we
+use again the <a class="reference internal" href="../Documentation/fswAlgorithms/attGuidance/inertial3D/inertial3D.html#inertial3d"><span class="std std-ref">C Module: inertial3D</span></a> guidance module, the <a class="reference internal" href="../Documentation/fswAlgorithms/attGuidance/attTrackingError/attTrackingError.html#atttrackingerror"><span class="std std-ref">C Module: attTrackingError</span></a> module to evaluate the
+tracking error states, and the <a class="reference internal" href="../Documentation/fswAlgorithms/attControl/mrpFeedback/mrpFeedback.html#mrpfeedback"><span class="std std-ref">C Module: mrpFeedback</span></a> module to provide the desired <span class="math notranslate nohighlight">\({\mathbf L}_r\)</span>
+control torque vector.  In this simulation we want the MRP attitude control module to take
+advantage of the RW spin information.  This is achieved by adding the 2 extra lines:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">mrpControl</span><span class="o">.</span><span class="n">rwParamsInMsg</span><span class="o">.</span><span class="n">subscribeTo</span><span class="p">(</span><span class="n">rwParamMsg</span><span class="p">)</span>
+<span class="n">mrpControl</span><span class="o">.</span><span class="n">rwSpeedsInMsg</span><span class="o">.</span><span class="n">subscribeTo</span><span class="p">(</span><span class="n">rwSpeedsMsg</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>The first line specifies the RW configuration flight message name, and the second name
+connects the RW speed output message as an input message to this control module.  This simulates
+the RW speed information being sensed and returned to this algorithm.  This message names
+are not provided, then the BSK control modules automatically turn off any RW gyroscopic
+compensation.</p>
+<p>Instead of directly simulating this control torque vector, new
+algorithm modules are required to first map <span class="math notranslate nohighlight">\({\mathbf L}_r\)</span> on the set of RW motor torques
+<span class="math notranslate nohighlight">\(u_B\)</span>.  This is achieved by adding the <a class="reference internal" href="../Documentation/fswAlgorithms/effectorInterfaces/rwMotorTorque/rwMotorTorque.html#rwmotortorque"><span class="std std-ref">C Module: rwMotorTorque</span></a> module.
+Note that the output vector of RW motor torques <span class="math notranslate nohighlight">\(u_B\)</span> is set to connect with
+the RW state effector command input message.  Further, this module inputs the typical
+vehicle configuration message, as well as a message containing the flight algorithm
+information of the RW devices.  This torque mapping module can map the full 3D <span class="math notranslate nohighlight">\({\mathbf L}_r\)</span>
+vector onto RW motor torques, or only a subset.  This is specified through the <code class="docutils literal notranslate"><span class="pre">controlAxes_B</span></code> variable
+which specifies up to 3 orthogonal axes to be controlled.  In this simulation the full 3D vector is
+mapped onto motor torques.</p>
+<p>The flight algorithm needs to know how many RW devices are on the spacecraft and what their
+spin axis <span class="math notranslate nohighlight">\(\hat{\mathbf g}_B\)</span> are.  This is set through a flight software message that is read
+in by flight algorithm modules that need this info.  Two options are shown in the code how to achieve this.</p>
+<p>First, the required flight RW configuration message can be written using
+a separate support macros called <code class="docutils literal notranslate"><span class="pre">fswSetupRW.py</span></code>.
+The a <code class="docutils literal notranslate"><span class="pre">clearSetup()</span></code> should be called first to clear out any pre-existing RW devices from an
+earlier simulation run.  Next, the script above uses the same RW information as what the simulation
+uses.  In this configuration we are simulating perfect RW device knowledge.  If imperfect RW knowledge
+is to be simulated, then the user would input the desired flight states rather than the true
+simulation states.  The support macro <code class="docutils literal notranslate"><span class="pre">writeConfigMessage()</span></code> creates the required RW flight configuration
+message.</p>
+<p>Second, the <code class="docutils literal notranslate"><span class="pre">rwFactory</span></code> class method <code class="docutils literal notranslate"><span class="pre">getConfigMessage()</span></code> can be used to extract the desired
+<a class="reference internal" href="../Documentation/architecture/msgPayloadDefC/RWArrayConfigMsgPayload.html#rwarrayconfigmsgpayload"><span class="std std-ref">RWArrayConfigMsgPayload</span></a> message.  Using this approach an exact copy is ensured between the FSW and
+simulation RW configuration states, but it is less convenient in introduce differences.</p>
+</section>
+<section id="setting-up-an-analog-rw-interface-module">
+<h2>Setting up an Analog RW Interface Module<a class="headerlink" href="#setting-up-an-analog-rw-interface-module" title="Link to this heading"></a></h2>
+<p>The scenario illustrates how to setup a RW analog I/O module.  This is illustrated in the updated
+flow diagram illustration.</p>
+<img alt="../_images/test_scenarioAttitudeFeedbackRWc2.svg" class="align-center" src="../_images/test_scenarioAttitudeFeedbackRWc2.svg" />
+<p>The default interface voltage output name will connect with the default RW
+input message name.  Naturally, these can be customized if needed.  The one parameter
+that must be set is the voltage to torque conversion gain of the electric motor being modeled.</p>
+<p>On the FSW side, the commanded motor torques must be directed towards a new module that converts
+the required torque to a commanded voltage.  The first step is to re-direct the
+rWMotorTorque() output to not directly be the input to the RW SIM devices, but rather the
+input to the RW voltage command module:</p>
+</section>
+<section id="illustration-of-simulation-results">
+<h2>Illustration of Simulation Results<a class="headerlink" href="#illustration-of-simulation-results" title="Link to this heading"></a></h2>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">show_plots</span> <span class="o">=</span> <span class="kc">True</span><span class="p">,</span> <span class="n">useJitterSimple</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span> <span class="n">useRWVoltageIO</span> <span class="o">=</span> <span class="kc">False</span>
+</pre></div>
+</div>
+<p>Note that in the RW motor torque plot both the required control torque <span class="math notranslate nohighlight">\(\hat u_B\)</span> and the true
+motor torque <span class="math notranslate nohighlight">\(u_B\)</span> are shown.  This illustrates that with this maneuver the RW devices are being
+saturated, and the attitude still eventually stabilizes.</p>
+<img alt="../_images/scenarioAttitudeFeedbackRW100.svg" class="align-center" src="../_images/scenarioAttitudeFeedbackRW100.svg" />
+<img alt="../_images/scenarioAttitudeFeedbackRW200.svg" class="align-center" src="../_images/scenarioAttitudeFeedbackRW200.svg" />
+<img alt="../_images/scenarioAttitudeFeedbackRW300.svg" class="align-center" src="../_images/scenarioAttitudeFeedbackRW300.svg" />
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">show_plots</span> <span class="o">=</span> <span class="kc">True</span><span class="p">,</span> <span class="n">useJitterSimple</span> <span class="o">=</span> <span class="kc">True</span><span class="p">,</span> <span class="n">useRWVoltageIO</span> <span class="o">=</span> <span class="kc">False</span>
+</pre></div>
+</div>
+<p>Here the simple RW jitter model is engaged for each of the RWs. Change this option before the RW is created.
+As this is set before any of the RW created in this
+scenario, all the RWs have jitter engaged if this ‘<cite>useJitterSimple</cite>’ flag is set.
+The impact of the RW jitter is very small, naturally.  The plots for this case look very similar to
+the balanced RW case.  But there is a distinct numerical difference.</p>
+<img alt="../_images/scenarioAttitudeFeedbackRW110.svg" class="align-center" src="../_images/scenarioAttitudeFeedbackRW110.svg" />
+<img alt="../_images/scenarioAttitudeFeedbackRW210.svg" class="align-center" src="../_images/scenarioAttitudeFeedbackRW210.svg" />
+<img alt="../_images/scenarioAttitudeFeedbackRW310.svg" class="align-center" src="../_images/scenarioAttitudeFeedbackRW310.svg" />
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">show_plots</span> <span class="o">=</span> <span class="kc">True</span><span class="p">,</span> <span class="n">useJitterSimple</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span> <span class="n">useRWVoltageIO</span> <span class="o">=</span> <span class="kc">True</span>
+</pre></div>
+</div>
+<p>Here the simple RW jitter model is engaged for each of the RWs. Change this option before the RW is created.
+As this is set before any of the RW created in this
+scenario, all the RWs have jitter engaged if this ‘<cite>useJitterSimple</cite>’ flag is set.
+The impact of the RW jitter is very small, naturally.  The plots for this case look very similar to
+the balanced RW case.  But there is a distinct numerical difference.</p>
+<img alt="../_images/scenarioAttitudeFeedbackRW101.svg" class="align-center" src="../_images/scenarioAttitudeFeedbackRW101.svg" />
+<img alt="../_images/scenarioAttitudeFeedbackRW201.svg" class="align-center" src="../_images/scenarioAttitudeFeedbackRW201.svg" />
+<img alt="../_images/scenarioAttitudeFeedbackRW301.svg" class="align-center" src="../_images/scenarioAttitudeFeedbackRW301.svg" />
+</section>
+<dl class="py function">
+<dt class="sig sig-object py" id="scenarioAttitudeFeedbackRW.plot_attitude_error">
+<span class="sig-prename descclassname"><span class="pre">scenarioAttitudeFeedbackRW.</span></span><span class="sig-name descname"><span class="pre">plot_attitude_error</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">timeData</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">dataSigmaBR</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/scenarioAttitudeFeedbackRW.html#plot_attitude_error"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#scenarioAttitudeFeedbackRW.plot_attitude_error" title="Link to this definition"></a></dt>
+<dd><p>Plot the attitude errors.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="scenarioAttitudeFeedbackRW.plot_rate_error">
+<span class="sig-prename descclassname"><span class="pre">scenarioAttitudeFeedbackRW.</span></span><span class="sig-name descname"><span class="pre">plot_rate_error</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">timeData</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">dataOmegaBR</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/scenarioAttitudeFeedbackRW.html#plot_rate_error"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#scenarioAttitudeFeedbackRW.plot_rate_error" title="Link to this definition"></a></dt>
+<dd><p>Plot the body angular velocity rate tracking errors.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="scenarioAttitudeFeedbackRW.plot_rw_cmd_torque">
+<span class="sig-prename descclassname"><span class="pre">scenarioAttitudeFeedbackRW.</span></span><span class="sig-name descname"><span class="pre">plot_rw_cmd_torque</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">timeData</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">dataUsReq</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">numRW</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/scenarioAttitudeFeedbackRW.html#plot_rw_cmd_torque"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#scenarioAttitudeFeedbackRW.plot_rw_cmd_torque" title="Link to this definition"></a></dt>
+<dd><p>Plot the RW command torques.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="scenarioAttitudeFeedbackRW.plot_rw_motor_torque">
+<span class="sig-prename descclassname"><span class="pre">scenarioAttitudeFeedbackRW.</span></span><span class="sig-name descname"><span class="pre">plot_rw_motor_torque</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">timeData</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">dataUsReq</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">dataRW</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">numRW</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/scenarioAttitudeFeedbackRW.html#plot_rw_motor_torque"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#scenarioAttitudeFeedbackRW.plot_rw_motor_torque" title="Link to this definition"></a></dt>
+<dd><p>Plot the RW actual motor torques.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="scenarioAttitudeFeedbackRW.plot_rw_speeds">
+<span class="sig-prename descclassname"><span class="pre">scenarioAttitudeFeedbackRW.</span></span><span class="sig-name descname"><span class="pre">plot_rw_speeds</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">timeData</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">dataOmegaRW</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">numRW</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/scenarioAttitudeFeedbackRW.html#plot_rw_speeds"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#scenarioAttitudeFeedbackRW.plot_rw_speeds" title="Link to this definition"></a></dt>
+<dd><p>Plot the RW spin rates.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="scenarioAttitudeFeedbackRW.plot_rw_voltages">
+<span class="sig-prename descclassname"><span class="pre">scenarioAttitudeFeedbackRW.</span></span><span class="sig-name descname"><span class="pre">plot_rw_voltages</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">timeData</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">dataVolt</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">numRW</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/scenarioAttitudeFeedbackRW.html#plot_rw_voltages"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#scenarioAttitudeFeedbackRW.plot_rw_voltages" title="Link to this definition"></a></dt>
+<dd><p>Plot the RW voltage inputs.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="scenarioAttitudeFeedbackRW.run">
+<span class="sig-prename descclassname"><span class="pre">scenarioAttitudeFeedbackRW.</span></span><span class="sig-name descname"><span class="pre">run</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">show_plots</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">useJitterSimple</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">useRWVoltageIO</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/scenarioAttitudeFeedbackRW.html#run"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#scenarioAttitudeFeedbackRW.run" title="Link to this definition"></a></dt>
+<dd><p>The scenarios can be run with the followings setups parameters:</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>show_plots</strong> (<em>bool</em>) – Determines if the script should display plots</p></li>
+<li><p><strong>useJitterSimple</strong> (<em>bool</em>) – Specify if the RW simple jitter model should be included</p></li>
+<li><p><strong>useRWVoltageIO</strong> (<em>bool</em>) – Specify if the RW voltage interface should be simulated.</p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="scenarioStripImaging.html" class="btn btn-neutral float-left" title="scenarioStripImaging" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="scenarioAttitudeFeedback2T_stateEffTH.html" class="btn btn-neutral float-right" title="scenarioAttitudeFeedback2T_stateEffTH" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2027, Autonomous Vehicle Systems (AVS) Laboratory.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(false);
+      });
+  </script> 
+
+</body>
+</html>

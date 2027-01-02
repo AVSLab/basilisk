@@ -1,0 +1,10 @@
+.. _VizModelOutlineMsgPayload:
+
+VizModelOutlineMsgPayload
+=========================
+
+.. bsk-module-guide-end::
+
+.. doxygenfile:: VizModelOutlineMsgPayload.h
+   :project: architecture/msgPayloadDefC
+

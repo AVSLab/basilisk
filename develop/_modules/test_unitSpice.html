@@ -1,0 +1,632 @@
+
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>test_unitSpice &mdash; Basilisk 2.14.0b0
+ documentation</title>
+      <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../_static/graphviz.css?v=4ae1632d" />
+      <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" type="text/css" href="../_static/css/custom.css?v=35aa3d8f" />
+
+  
+      <script src="../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../_static/documentation_options.js?v=28616e24"></script>
+      <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
+      <script src="../_static/copybutton.js?v=3cd7d658"></script>
+      <script src="../_static/js/sidebar.js?v=d885a88b"></script>
+      <script src="../_static/js/message-flow.js?v=a258c728"></script>
+      <script src="../_static/js/image-viewer.js?v=95337d4d"></script>
+      <script src="../_static/js/sticky-tables.js?v=230b6c4d"></script>
+    <script src="../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search"  style="background: #CFB87C" >
+  
+
+          
+          
+          <a href="../index.html">
+            
+              <img src="../_static/Basilisk-Logo.png" class="logo" alt="Logo"/>
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+  
+  <span class="beta-label bsk-logo-beta" role="img"
+        aria-label="Beta documentation for the upcoming Basilisk release"
+        title="Documentation for the upcoming Basilisk release">BETA</span>
+  
+  <nav class="bsk-version-switcher" aria-label="Documentation version">
+    <a href="https://avslab.github.io/basilisk/"
+       >Latest stable</a>
+    <a href="https://avslab.github.io/basilisk/develop/"
+       aria-current="true">Beta</a>
+  </nav>
+
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Basilisk:</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../Install.html">Install</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../Build.html">Building from Source</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../Learn.html">Learning Basilisk</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../Support.html">Support</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../Documentation/index.html">Documentation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../supportData.html">Support Data Files</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../ExternalSites.html">External Sites</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">BSK_SDK:</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../Extensions/overview.html">About Extensions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../Extensions/installing.html">Installing Basilisk Extensions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../Extensions/writing.html">Quick Start: Writing a Basilisk Extension</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">BSK_RL:</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference external" href="https://avslab.github.io/bsk_rl/">Documentation</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Vizard:</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../Vizard/Vizard.html">About Vizard</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../Vizard/VizardDownload.html">Download</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../Vizard/buildFromSource/index.html">Building from Source</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../Vizard/VizardReleaseNotes.html">Release Notes</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../Vizard/VizardGUI.html">User Guide</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../Vizard/vizardAdvanced/index.html">Advanced Features</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../Vizard/vizardGallery.html">Video Gallery</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu"  style="background: #CFB87C" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../index.html">Basilisk</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content style-external-links">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="index.html">Module code</a></li>
+      <li class="breadcrumb-item active">test_unitSpice</li>
+      <li class="wy-breadcrumbs-aside">
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <h1>Source code for test_unitSpice</h1><div class="highlight"><pre>
+<span></span>
+<span class="c1"># ISC License</span>
+<span class="c1">#</span>
+<span class="c1"># Copyright (c) 2016, Autonomous Vehicle Systems Lab, University of Colorado at Boulder</span>
+<span class="c1">#</span>
+<span class="c1"># Permission to use, copy, modify, and/or distribute this software for any</span>
+<span class="c1"># purpose with or without fee is hereby granted, provided that the above</span>
+<span class="c1"># copyright notice and this permission notice appear in all copies.</span>
+<span class="c1">#</span>
+<span class="c1"># THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES</span>
+<span class="c1"># WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF</span>
+<span class="c1"># MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR</span>
+<span class="c1"># ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES</span>
+<span class="c1"># WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN</span>
+<span class="c1"># ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF</span>
+<span class="c1"># OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.</span>
+
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">inspect</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">os</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">pytest</span>
+
+<span class="c1">#</span>
+<span class="c1"># Spice Unit Test</span>
+<span class="c1">#</span>
+<span class="c1"># Purpose:  Test the proper function of the Spice Ephemeris module.</span>
+<span class="c1">#           Compare the simulated states with independently evaluated</span>
+<span class="c1">#           JPL DE442 positions at several times of year.</span>
+<span class="c1"># Author:   Thibaud Teil</span>
+<span class="c1"># Creation Date:  Dec. 20, 2016</span>
+<span class="c1">#</span>
+
+<span class="n">filename</span> <span class="o">=</span> <span class="n">inspect</span><span class="o">.</span><span class="n">getframeinfo</span><span class="p">(</span><span class="n">inspect</span><span class="o">.</span><span class="n">currentframe</span><span class="p">())</span><span class="o">.</span><span class="n">filename</span>
+<span class="n">path</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">dirname</span><span class="p">(</span><span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">abspath</span><span class="p">(</span><span class="n">filename</span><span class="p">))</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">Basilisk</span><span class="w"> </span><span class="kn">import</span> <span class="n">__path__</span>
+<span class="n">bskPath</span> <span class="o">=</span> <span class="n">__path__</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">datetime</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">Basilisk.utilities</span><span class="w"> </span><span class="kn">import</span> <span class="n">simHelpers</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">Basilisk.utilities</span><span class="w"> </span><span class="kn">import</span> <span class="n">SimulationBaseClass</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">Basilisk.simulation</span><span class="w"> </span><span class="kn">import</span> <span class="n">spiceInterface</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">Basilisk.utilities</span><span class="w"> </span><span class="kn">import</span> <span class="n">macros</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">matplotlib.pyplot</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">plt</span>
+
+
+<span class="c1"># Geometric J2000 positions relative to the solar system barycenter [km].</span>
+<span class="c1"># Evaluate the DE442 type 2 Chebyshev records at each TDB epoch plus 60 s.</span>
+<span class="c1"># The vectors are Mars barycenter (4), Earth (3 + 399 relative to 3) and Sun (10).</span>
+<span class="n">SPICE_CASES</span> <span class="o">=</span> <span class="p">[</span>
+    <span class="p">(</span>
+        <span class="s2">"2015 February 10, 00:00:00.0 TDB"</span><span class="p">,</span> <span class="s2">"02/10/15"</span><span class="p">,</span>
+        <span class="p">[</span><span class="mf">2.049282724180652e+08</span><span class="p">,</span> <span class="mf">4.654546250342435e+07</span><span class="p">,</span> <span class="mf">1.580778356664051e+07</span><span class="p">],</span>
+        <span class="p">[</span><span class="o">-</span><span class="mf">1.137791742547978e+08</span><span class="p">,</span> <span class="mf">8.569003719463076e+07</span><span class="p">,</span> <span class="mf">3.712507468111702e+07</span><span class="p">],</span>
+        <span class="p">[</span><span class="mf">4.479266587729966e+05</span><span class="p">,</span> <span class="o">-</span><span class="mf">7.952456177717613e+04</span><span class="p">,</span> <span class="o">-</span><span class="mf">5.745994421251283e+04</span><span class="p">],</span>
+        <span class="kc">False</span><span class="p">,</span>
+    <span class="p">),</span>
+    <span class="p">(</span>
+        <span class="s2">"2015 February 20, 00:00:00.0 TDB"</span><span class="p">,</span> <span class="s2">"02/20/15"</span><span class="p">,</span>
+        <span class="p">[</span><span class="mf">1.997779120140440e+08</span><span class="p">,</span> <span class="mf">6.636504433361116e+07</span><span class="p">,</span> <span class="mf">2.503734130878143e+07</span><span class="p">],</span>
+        <span class="p">[</span><span class="o">-</span><span class="mf">1.286637462078427e+08</span><span class="p">,</span> <span class="mf">6.611152266280071e+07</span><span class="p">,</span> <span class="mf">2.863735953737444e+07</span><span class="p">],</span>
+        <span class="p">[</span><span class="mf">4.534186635329917e+05</span><span class="p">,</span> <span class="o">-</span><span class="mf">7.184952680266280e+04</span><span class="p">,</span> <span class="o">-</span><span class="mf">5.428398582629168e+04</span><span class="p">],</span>
+        <span class="kc">False</span><span class="p">,</span>
+    <span class="p">),</span>
+    <span class="p">(</span>
+        <span class="s2">"2015 April 10, 00:00:00.0 TDB"</span><span class="p">,</span> <span class="s2">"04/10/15"</span><span class="p">,</span>
+        <span class="p">[</span><span class="mf">1.468462758554306e+08</span><span class="p">,</span> <span class="mf">1.502908545772119e+08</span><span class="p">,</span> <span class="mf">6.495986435482295e+07</span><span class="p">],</span>
+        <span class="p">[</span><span class="o">-</span><span class="mf">1.406809815994282e+08</span><span class="p">,</span> <span class="o">-</span><span class="mf">4.615000895542405e+07</span><span class="p">,</span> <span class="o">-</span><span class="mf">2.003047474126127e+07</span><span class="p">],</span>
+        <span class="p">[</span><span class="mf">4.785701370681770e+05</span><span class="p">,</span> <span class="o">-</span><span class="mf">3.288178699849729e+04</span><span class="p">,</span> <span class="o">-</span><span class="mf">3.809945004966104e+04</span><span class="p">],</span>
+        <span class="kc">False</span><span class="p">,</span>
+    <span class="p">),</span>
+    <span class="p">(</span>
+        <span class="s2">"2015 April 20, 00:00:00.0 TDB"</span><span class="p">,</span> <span class="s2">"04/20/15"</span><span class="p">,</span>
+        <span class="p">[</span><span class="mf">1.313858393833890e+08</span><span class="p">,</span> <span class="mf">1.637422393661911e+08</span><span class="p">,</span> <span class="mf">7.154683197404090e+07</span><span class="p">],</span>
+        <span class="p">[</span><span class="o">-</span><span class="mf">1.304373184424981e+08</span><span class="p">,</span> <span class="o">-</span><span class="mf">6.769920852032933e+07</span><span class="p">,</span> <span class="o">-</span><span class="mf">2.937179793278484e+07</span><span class="p">],</span>
+        <span class="p">[</span><span class="mf">4.833116768442972e+05</span><span class="p">,</span> <span class="o">-</span><span class="mf">2.466490858952963e+04</span><span class="p">,</span> <span class="o">-</span><span class="mf">3.467338967801203e+04</span><span class="p">],</span>
+        <span class="kc">False</span><span class="p">,</span>
+    <span class="p">),</span>
+    <span class="p">(</span>
+        <span class="s2">"2015 June 10, 00:00:00.0 TDB"</span><span class="p">,</span> <span class="s2">"06/10/15"</span><span class="p">,</span>
+        <span class="p">[</span><span class="mf">3.777067584152713e+07</span><span class="p">,</span> <span class="mf">2.080046232155218e+08</span><span class="p">,</span> <span class="mf">9.437503742391287e+07</span><span class="p">],</span>
+        <span class="p">[</span><span class="o">-</span><span class="mf">2.946795313270383e+07</span><span class="p">,</span> <span class="o">-</span><span class="mf">1.365779683707819e+08</span><span class="p">,</span> <span class="o">-</span><span class="mf">5.923299921140328e+07</span><span class="p">],</span>
+        <span class="p">[</span><span class="mf">5.050999766094686e+05</span><span class="p">,</span> <span class="mf">1.832347462804020e+04</span><span class="p">,</span> <span class="o">-</span><span class="mf">1.665838146301051e+04</span><span class="p">],</span>
+        <span class="kc">False</span><span class="p">,</span>
+    <span class="p">),</span>
+    <span class="p">(</span>
+        <span class="s2">"2015 June 20, 00:00:00.0 TDB"</span><span class="p">,</span> <span class="s2">"06/20/15"</span><span class="p">,</span>
+        <span class="p">[</span><span class="mf">1.778735159291763e+07</span><span class="p">,</span> <span class="mf">2.116712286673231e+08</span><span class="p">,</span> <span class="mf">9.659607872942734e+07</span><span class="p">],</span>
+        <span class="p">[</span><span class="o">-</span><span class="mf">4.338160855940773e+06</span><span class="p">,</span> <span class="o">-</span><span class="mf">1.393744183566977e+08</span><span class="p">,</span> <span class="o">-</span><span class="mf">6.044500344618121e+07</span><span class="p">],</span>
+        <span class="p">[</span><span class="mf">5.089066256998879e+05</span><span class="p">,</span> <span class="mf">2.689581470331559e+04</span><span class="p">,</span> <span class="o">-</span><span class="mf">1.305126736769075e+04</span><span class="p">],</span>
+        <span class="kc">False</span><span class="p">,</span>
+    <span class="p">),</span>
+    <span class="p">(</span>
+        <span class="s2">"2015 August 10, 00:00:00.0 TDB"</span><span class="p">,</span> <span class="s2">"08/10/15"</span><span class="p">,</span>
+        <span class="p">[</span><span class="o">-</span><span class="mf">8.302876991283290e+07</span><span class="p">,</span> <span class="mf">2.053383773877706e+08</span><span class="p">,</span> <span class="mf">9.641191922674994e+07</span><span class="p">],</span>
+        <span class="p">[</span><span class="mf">1.111972058537934e+08</span><span class="p">,</span> <span class="o">-</span><span class="mf">9.507065373861833e+07</span><span class="p">,</span> <span class="o">-</span><span class="mf">4.123958169678792e+07</span><span class="p">],</span>
+        <span class="p">[</span><span class="mf">5.262880302148018e+05</span><span class="p">,</span> <span class="mf">7.109097659694284e+04</span><span class="p">,</span> <span class="mf">5.598703856288008e+03</span><span class="p">],</span>
+        <span class="kc">False</span><span class="p">,</span>
+    <span class="p">),</span>
+    <span class="p">(</span>
+        <span class="s2">"2015 August 20, 00:00:00.0 TDB"</span><span class="p">,</span> <span class="s2">"08/20/15"</span><span class="p">,</span>
+        <span class="p">[</span><span class="o">-</span><span class="mf">1.015603190024835e+08</span><span class="p">,</span> <span class="mf">1.994876644389526e+08</span><span class="p">,</span> <span class="mf">9.422840738328925e+07</span><span class="p">],</span>
+        <span class="p">[</span><span class="mf">1.267318463937348e+08</span><span class="p">,</span> <span class="o">-</span><span class="mf">7.664284573971131e+07</span><span class="p">,</span> <span class="o">-</span><span class="mf">3.325170773096117e+07</span><span class="p">],</span>
+        <span class="p">[</span><span class="mf">5.293297484586363e+05</span><span class="p">,</span> <span class="mf">7.984945084475240e+04</span><span class="p">,</span> <span class="mf">9.304654354387232e+03</span><span class="p">],</span>
+        <span class="kc">False</span><span class="p">,</span>
+    <span class="p">),</span>
+    <span class="p">(</span>
+        <span class="s2">"2015 October 10, 00:00:00.0 TDB"</span><span class="p">,</span> <span class="s2">"10/10/15"</span><span class="p">,</span>
+        <span class="p">[</span><span class="o">-</span><span class="mf">1.828945533499450e+08</span><span class="p">,</span> <span class="mf">1.498117139805177e+08</span><span class="p">,</span> <span class="mf">7.363786140137543e+07</span><span class="p">],</span>
+        <span class="p">[</span><span class="mf">1.440635446973973e+08</span><span class="p">,</span> <span class="mf">3.827069756237555e+07</span><span class="p">,</span> <span class="mf">1.656440421652697e+07</span><span class="p">],</span>
+        <span class="p">[</span><span class="mf">5.432198239910933e+05</span><span class="p">,</span> <span class="mf">1.251248563849450e+05</span><span class="p">,</span> <span class="mf">2.849719657068951e+04</span><span class="p">],</span>
+        <span class="kc">False</span><span class="p">,</span>
+    <span class="p">),</span>
+    <span class="p">(</span>
+        <span class="s2">"2015 October 20, 00:00:00.0 TDB"</span><span class="p">,</span> <span class="s2">"10/20/15"</span><span class="p">,</span>
+        <span class="p">[</span><span class="o">-</span><span class="mf">1.955686905059818e+08</span><span class="p">,</span> <span class="mf">1.367529614060733e+08</span><span class="p">,</span> <span class="mf">6.799005855173041e+07</span><span class="p">],</span>
+        <span class="p">[</span><span class="mf">1.343848748328748e+08</span><span class="p">,</span> <span class="mf">6.019972698314051e+07</span><span class="p">,</span> <span class="mf">2.607024332786459e+07</span><span class="p">],</span>
+        <span class="p">[</span><span class="mf">5.456268610793045e+05</span><span class="p">,</span> <span class="mf">1.341679843061682e+05</span><span class="p">,</span> <span class="mf">3.233904178554243e+04</span><span class="p">],</span>
+        <span class="kc">False</span><span class="p">,</span>
+    <span class="p">),</span>
+    <span class="p">(</span>
+        <span class="s2">"2015 December 10, 00:00:00.0 TDB"</span><span class="p">,</span> <span class="s2">"12/10/15"</span><span class="p">,</span>
+        <span class="p">[</span><span class="o">-</span><span class="mf">2.392023562057033e+08</span><span class="p">,</span> <span class="mf">5.847868375461768e+07</span><span class="p">,</span> <span class="mf">3.326431010504606e+07</span><span class="p">],</span>
+        <span class="p">[</span><span class="mf">3.277134737944606e+07</span><span class="p">,</span> <span class="mf">1.320955583912788e+08</span><span class="p">,</span> <span class="mf">5.723804618149102e+07</span><span class="p">],</span>
+        <span class="p">[</span><span class="mf">5.558536826953045e+05</span><span class="p">,</span> <span class="mf">1.812794510931011e+05</span><span class="p">,</span> <span class="mf">5.242702964612569e+04</span><span class="p">],</span>
+        <span class="kc">False</span><span class="p">,</span>
+    <span class="p">),</span>
+    <span class="p">(</span>
+        <span class="s2">"2015 December 20, 00:00:00.0 TDB"</span><span class="p">,</span> <span class="s2">"12/20/15"</span><span class="p">,</span>
+        <span class="p">[</span><span class="o">-</span><span class="mf">2.432533705281376e+08</span><span class="p">,</span> <span class="mf">4.156070561466516e+07</span><span class="p">,</span> <span class="mf">2.561356722506509e+07</span><span class="p">],</span>
+        <span class="p">[</span><span class="mf">6.866027787436713e+06</span><span class="p">,</span> <span class="mf">1.351080124522588e+08</span><span class="p">,</span> <span class="mf">5.854460443155805e+07</span><span class="p">],</span>
+        <span class="p">[</span><span class="mf">5.574108751444576e+05</span><span class="p">,</span> <span class="mf">1.906868377205816e+05</span><span class="p">,</span> <span class="mf">5.645264169170197e+04</span><span class="p">],</span>
+        <span class="kc">False</span><span class="p">,</span>
+    <span class="p">),</span>
+    <span class="p">(</span>
+        <span class="s2">"2016 February 10, 00:00:00.0 TDB"</span><span class="p">,</span> <span class="s2">"02/10/16"</span><span class="p">,</span>
+        <span class="p">[</span><span class="o">-</span><span class="mf">2.385500387338497e+08</span><span class="p">,</span> <span class="o">-</span><span class="mf">4.818716002088217e+07</span><span class="p">,</span> <span class="o">-</span><span class="mf">1.567984222513811e+07</span><span class="p">],</span>
+        <span class="p">[</span><span class="o">-</span><span class="mf">1.132505672443284e+08</span><span class="p">,</span> <span class="mf">8.647178979281016e+07</span><span class="p">,</span> <span class="mf">3.746046690939432e+07</span><span class="p">],</span>
+        <span class="p">[</span><span class="mf">5.628957430396699e+05</span><span class="p">,</span> <span class="mf">2.402121419043397e+05</span><span class="p">,</span> <span class="mf">7.772507906734162e+04</span><span class="p">],</span>
+        <span class="kc">False</span><span class="p">,</span>
+    <span class="p">),</span>
+    <span class="p">(</span>
+        <span class="s2">"2016 February 20, 00:00:00.0 TDB"</span><span class="p">,</span> <span class="s2">"02/20/16"</span><span class="p">,</span>
+        <span class="p">[</span><span class="o">-</span><span class="mf">2.326190697503113e+08</span><span class="p">,</span> <span class="o">-</span><span class="mf">6.493604955026856e+07</span><span class="p">,</span> <span class="o">-</span><span class="mf">2.352251288657590e+07</span><span class="p">],</span>
+        <span class="p">[</span><span class="o">-</span><span class="mf">1.282198298458038e+08</span><span class="p">,</span> <span class="mf">6.695028766824678e+07</span><span class="p">,</span> <span class="mf">2.899822394223846e+07</span><span class="p">],</span>
+        <span class="p">[</span><span class="mf">5.634333453402922e+05</span><span class="p">,</span> <span class="mf">2.497976191608580e+05</span><span class="p">,</span> <span class="mf">8.185675062795580e+04</span><span class="p">],</span>
+        <span class="kc">False</span><span class="p">,</span>
+    <span class="p">),</span>
+    <span class="p">(</span>
+        <span class="s2">"2016 April 10, 00:00:00.0 TDB"</span><span class="p">,</span> <span class="s2">"04/10/16"</span><span class="p">,</span>
+        <span class="p">[</span><span class="o">-</span><span class="mf">1.795929161906374e+08</span><span class="p">,</span> <span class="o">-</span><span class="mf">1.395103285362053e+08</span><span class="p">,</span> <span class="o">-</span><span class="mf">5.916067545366535e+07</span><span class="p">],</span>
+        <span class="p">[</span><span class="o">-</span><span class="mf">1.399774677075105e+08</span><span class="p">,</span> <span class="o">-</span><span class="mf">4.749130897383086e+07</span><span class="p">,</span> <span class="o">-</span><span class="mf">2.061332086395423e+07</span><span class="p">],</span>
+        <span class="p">[</span><span class="mf">5.638629778875704e+05</span><span class="p">,</span> <span class="mf">2.977286359463681e+05</span><span class="p">,</span> <span class="mf">1.025578723938197e+05</span><span class="p">],</span>
+        <span class="kc">False</span><span class="p">,</span>
+    <span class="p">),</span>
+    <span class="p">(</span>
+        <span class="s2">"2016 April 20, 00:00:00.0 TDB"</span><span class="p">,</span> <span class="s2">"04/20/16"</span><span class="p">,</span>
+        <span class="p">[</span><span class="o">-</span><span class="mf">1.646489293496951e+08</span><span class="p">,</span> <span class="o">-</span><span class="mf">1.517361596126913e+08</span><span class="p">,</span> <span class="o">-</span><span class="mf">6.517204752776735e+07</span><span class="p">],</span>
+        <span class="p">[</span><span class="o">-</span><span class="mf">1.294311270247353e+08</span><span class="p">,</span> <span class="o">-</span><span class="mf">6.890090024304748e+07</span><span class="p">,</span> <span class="o">-</span><span class="mf">2.989515881622320e+07</span><span class="p">],</span>
+        <span class="p">[</span><span class="mf">5.635278325603837e+05</span><span class="p">,</span> <span class="mf">3.073213127450547e+05</span><span class="p">,</span> <span class="mf">1.067087076273317e+05</span><span class="p">],</span>
+        <span class="kc">False</span><span class="p">,</span>
+    <span class="p">),</span>
+    <span class="p">(</span>
+        <span class="s2">"2016 June 10, 00:00:00.0 TDB"</span><span class="p">,</span> <span class="s2">"06/10/16"</span><span class="p">,</span>
+        <span class="p">[</span><span class="o">-</span><span class="mf">7.085686018753505e+07</span><span class="p">,</span> <span class="o">-</span><span class="mf">1.933788757061817e+08</span><span class="p">,</span> <span class="o">-</span><span class="mf">8.680583427162309e+07</span><span class="p">],</span>
+        <span class="p">[</span><span class="o">-</span><span class="mf">2.756188746849614e+07</span><span class="p">,</span> <span class="o">-</span><span class="mf">1.365893282432135e+08</span><span class="p">,</span> <span class="o">-</span><span class="mf">5.923889280751069e+07</span><span class="p">],</span>
+        <span class="p">[</span><span class="mf">5.596423343845718e+05</span><span class="p">,</span> <span class="mf">3.562843300489618e+05</span><span class="p">,</span> <span class="mf">1.279417560450537e+05</span><span class="p">],</span>
+        <span class="kc">False</span><span class="p">,</span>
+    <span class="p">),</span>
+    <span class="p">(</span>
+        <span class="s2">"2016 June 20, 00:00:00.0 TDB"</span><span class="p">,</span> <span class="s2">"06/20/16"</span><span class="p">,</span>
+        <span class="p">[</span><span class="o">-</span><span class="mf">4.994087588822876e+07</span><span class="p">,</span> <span class="o">-</span><span class="mf">1.967337085707068e+08</span><span class="p">,</span> <span class="o">-</span><span class="mf">8.890950537881479e+07</span><span class="p">],</span>
+        <span class="p">[</span><span class="o">-</span><span class="mf">2.414102944260453e+06</span><span class="p">,</span> <span class="o">-</span><span class="mf">1.390829079708450e+08</span><span class="p">,</span> <span class="o">-</span><span class="mf">6.032063247565079e+07</span><span class="p">],</span>
+        <span class="p">[</span><span class="mf">5.584535201969941e+05</span><span class="p">,</span> <span class="mf">3.658934263326871e+05</span><span class="p">,</span> <span class="mf">1.321181738842735e+05</span><span class="p">],</span>
+        <span class="kc">False</span><span class="p">,</span>
+    <span class="p">),</span>
+    <span class="p">(</span>
+        <span class="s2">"2016 August 10, 00:00:00.0 TDB"</span><span class="p">,</span> <span class="s2">"08/10/16"</span><span class="p">,</span>
+        <span class="p">[</span><span class="mf">5.965885143755704e+07</span><span class="p">,</span> <span class="o">-</span><span class="mf">1.851251676431614e+08</span><span class="p">,</span> <span class="o">-</span><span class="mf">8.654489761315794e+07</span><span class="p">],</span>
+        <span class="p">[</span><span class="mf">1.124872570932965e+08</span><span class="p">,</span> <span class="o">-</span><span class="mf">9.344414931675139e+07</span><span class="p">,</span> <span class="o">-</span><span class="mf">4.053622127136103e+07</span><span class="p">],</span>
+        <span class="p">[</span><span class="mf">5.500407648227977e+05</span><span class="p">,</span> <span class="mf">4.149057055919942e+05</span><span class="p">,</span> <span class="mf">1.534951061829287e+05</span><span class="p">],</span>
+        <span class="kc">False</span><span class="p">,</span>
+    <span class="p">),</span>
+    <span class="p">(</span>
+        <span class="s2">"2016 August 20, 00:00:00.0 TDB"</span><span class="p">,</span> <span class="s2">"08/20/16"</span><span class="p">,</span>
+        <span class="p">[</span><span class="mf">8.021889245801774e+07</span><span class="p">,</span> <span class="o">-</span><span class="mf">1.770524019793989e+08</span><span class="p">,</span> <span class="o">-</span><span class="mf">8.339738301046643e+07</span><span class="p">],</span>
+        <span class="p">[</span><span class="mf">1.277515642558148e+08</span><span class="p">,</span> <span class="o">-</span><span class="mf">7.484366429557329e+07</span><span class="p">,</span> <span class="o">-</span><span class="mf">3.247233228030105e+07</span><span class="p">],</span>
+        <span class="p">[</span><span class="mf">5.479079023447686e+05</span><span class="p">,</span> <span class="mf">4.244730959848064e+05</span><span class="p">,</span> <span class="mf">1.576842273217209e+05</span><span class="p">],</span>
+        <span class="kc">False</span><span class="p">,</span>
+    <span class="p">),</span>
+    <span class="p">(</span>
+        <span class="s2">"2016 October 10, 00:00:00.0 TDB"</span><span class="p">,</span> <span class="s2">"10/10/16"</span><span class="p">,</span>
+        <span class="p">[</span><span class="mf">1.674990161936288e+08</span><span class="p">,</span> <span class="o">-</span><span class="mf">1.090427652711769e+08</span><span class="p">,</span> <span class="o">-</span><span class="mf">5.456038845229813e+07</span><span class="p">],</span>
+        <span class="p">[</span><span class="mf">1.434718722875730e+08</span><span class="p">,</span> <span class="mf">4.029382735285959e+07</span><span class="p">,</span> <span class="mf">1.744056795678623e+07</span><span class="p">],</span>
+        <span class="p">[</span><span class="mf">5.347724447291332e+05</span><span class="p">,</span> <span class="mf">4.727517521189243e+05</span><span class="p">,</span> <span class="mf">1.788914964874814e+05</span><span class="p">],</span>
+        <span class="kc">False</span><span class="p">,</span>
+    <span class="p">),</span>
+    <span class="p">(</span>
+        <span class="s2">"2016 October 20, 00:00:00.0 TDB"</span><span class="p">,</span> <span class="s2">"10/20/16"</span><span class="p">,</span>
+        <span class="p">[</span><span class="mf">1.797013883896729e+08</span><span class="p">,</span> <span class="o">-</span><span class="mf">9.133808199464658e+07</span><span class="p">,</span> <span class="o">-</span><span class="mf">4.676932526404214e+07</span><span class="p">],</span>
+        <span class="p">[</span><span class="mf">1.334882549026861e+08</span><span class="p">,</span> <span class="mf">6.209913195047317e+07</span><span class="p">,</span> <span class="mf">2.689423328576541e+07</span><span class="p">],</span>
+        <span class="p">[</span><span class="mf">5.317861673669771e+05</span><span class="p">,</span> <span class="mf">4.821137182855705e+05</span><span class="p">,</span> <span class="mf">1.830168802832388e+05</span><span class="p">],</span>
+        <span class="kc">False</span><span class="p">,</span>
+    <span class="p">),</span>
+    <span class="p">(</span>
+        <span class="s2">"2016 December 10, 00:00:00.0 TDB"</span><span class="p">,</span> <span class="s2">"12/10/16"</span><span class="p">,</span>
+        <span class="p">[</span><span class="mf">2.087369765934283e+08</span><span class="p">,</span> <span class="mf">1.035898434801296e+07</span><span class="p">,</span> <span class="o">-</span><span class="mf">9.084037253773622e+05</span><span class="p">],</span>
+        <span class="p">[</span><span class="mf">3.082298224782683e+07</span><span class="p">,</span> <span class="mf">1.328026509394434e+08</span><span class="p">,</span> <span class="mf">5.754559043649320e+07</span><span class="p">],</span>
+        <span class="p">[</span><span class="mf">5.146723292764084e+05</span><span class="p">,</span> <span class="mf">5.293482898454866e+05</span><span class="p">,</span> <span class="mf">2.038782976104461e+05</span><span class="p">],</span>
+        <span class="kc">False</span><span class="p">,</span>
+    <span class="p">),</span>
+    <span class="p">(</span>
+        <span class="s2">"2016 December 20, 00:00:00.0 TDB"</span><span class="p">,</span> <span class="s2">"12/20/16"</span><span class="p">,</span>
+        <span class="p">[</span><span class="mf">2.075410116729555e+08</span><span class="p">,</span> <span class="mf">3.092168501550764e+07</span><span class="p">,</span> <span class="mf">8.555247629226660e+06</span><span class="p">],</span>
+        <span class="p">[</span><span class="mf">4.885314485932542e+06</span><span class="p">,</span> <span class="mf">1.355124748552549e+08</span><span class="p">,</span> <span class="mf">5.872015644933839e+07</span><span class="p">],</span>
+        <span class="p">[</span><span class="mf">5.109667361391471e+05</span><span class="p">,</span> <span class="mf">5.385391582198882e+05</span><span class="p">,</span> <span class="mf">2.079447183246848e+05</span><span class="p">],</span>
+        <span class="kc">True</span><span class="p">,</span>
+    <span class="p">),</span>
+<span class="p">]</span>
+
+
+<div class="viewcode-block" id="position_errors">
+<a class="viewcode-back" href="../Documentation/simulation/environment/spiceInterface/_UnitTest/test_unitSpice.html#test_unitSpice.position_errors">[docs]</a>
+<span class="nd">@pytest</span><span class="o">.</span><span class="n">fixture</span><span class="p">(</span><span class="n">scope</span><span class="o">=</span><span class="s2">"module"</span><span class="p">)</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">position_errors</span><span class="p">(</span><span class="n">show_plots</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Render the report only when all epochs were run in this process."""</span>
+    <span class="n">errors</span> <span class="o">=</span> <span class="p">{}</span>
+    <span class="k">yield</span> <span class="n">errors</span>
+    <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">errors</span><span class="p">)</span> <span class="o">!=</span> <span class="nb">len</span><span class="p">(</span><span class="n">SPICE_CASES</span><span class="p">):</span>
+        <span class="k">return</span>
+
+    <span class="n">dates</span> <span class="o">=</span> <span class="p">[</span><span class="n">case</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="k">for</span> <span class="n">case</span> <span class="ow">in</span> <span class="n">SPICE_CASES</span><span class="p">]</span>
+    <span class="n">values</span> <span class="o">=</span> <span class="n">numpy</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="n">errors</span><span class="p">[</span><span class="n">date</span><span class="p">]</span> <span class="k">for</span> <span class="n">date</span> <span class="ow">in</span> <span class="n">dates</span><span class="p">])</span> <span class="o">*</span> <span class="mf">1e3</span>  <span class="c1"># [mm]</span>
+    <span class="n">fig</span><span class="p">,</span> <span class="n">ax</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">subplots</span><span class="p">(</span><span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mi">9</span><span class="p">,</span> <span class="mi">4</span><span class="p">),</span> <span class="n">constrained_layout</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+    <span class="k">for</span> <span class="n">column</span><span class="p">,</span> <span class="p">(</span><span class="n">name</span><span class="p">,</span> <span class="n">marker</span><span class="p">)</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="nb">zip</span><span class="p">((</span><span class="s2">"Earth"</span><span class="p">,</span> <span class="s2">"Mars barycenter"</span><span class="p">,</span> <span class="s2">"Sun"</span><span class="p">),</span> <span class="p">(</span><span class="s2">"o"</span><span class="p">,</span> <span class="s2">"^"</span><span class="p">,</span> <span class="s2">"s"</span><span class="p">))):</span>
+        <span class="n">ax</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">values</span><span class="p">[:,</span> <span class="n">column</span><span class="p">],</span> <span class="n">marker</span><span class="o">=</span><span class="n">marker</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="n">name</span><span class="p">,</span> <span class="n">linewidth</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">markersize</span><span class="o">=</span><span class="mi">4</span><span class="p">)</span>
+    <span class="n">ax</span><span class="o">.</span><span class="n">set_xticks</span><span class="p">(</span><span class="nb">range</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">dates</span><span class="p">)),</span> <span class="n">dates</span><span class="p">,</span> <span class="n">rotation</span><span class="o">=</span><span class="mi">55</span><span class="p">,</span> <span class="n">ha</span><span class="o">=</span><span class="s2">"right"</span><span class="p">)</span>
+    <span class="n">ax</span><span class="o">.</span><span class="n">set_yscale</span><span class="p">(</span><span class="s2">"symlog"</span><span class="p">,</span> <span class="n">linthresh</span><span class="o">=</span><span class="mf">1e-4</span><span class="p">)</span>  <span class="c1"># [mm]</span>
+    <span class="n">ax</span><span class="o">.</span><span class="n">set_ylim</span><span class="p">(</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">100.0</span><span class="p">)</span>  <span class="c1"># [mm]</span>
+    <span class="n">ax</span><span class="o">.</span><span class="n">set_ylabel</span><span class="p">(</span><span class="s2">"Position error [mm]"</span><span class="p">)</span>
+    <span class="n">ax</span><span class="o">.</span><span class="n">grid</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="s2">"y"</span><span class="p">,</span> <span class="n">alpha</span><span class="o">=</span><span class="mf">0.3</span><span class="p">)</span>
+    <span class="n">ax</span><span class="o">.</span><span class="n">legend</span><span class="p">(</span><span class="n">loc</span><span class="o">=</span><span class="s2">"upper left"</span><span class="p">,</span> <span class="n">ncols</span><span class="o">=</span><span class="mi">3</span><span class="p">)</span>
+    <span class="n">simHelpers</span><span class="o">.</span><span class="n">writeFigureLaTeX</span><span class="p">(</span>
+        <span class="s2">"EphemDE442"</span><span class="p">,</span> <span class="s2">"Position errors relative to DE442 after 60 seconds."</span><span class="p">,</span>
+        <span class="n">plt</span><span class="p">,</span> <span class="sa">r</span><span class="s2">"width=\textwidth"</span><span class="p">,</span> <span class="n">path</span><span class="p">,</span>
+    <span class="p">)</span>
+    <span class="k">if</span> <span class="n">show_plots</span><span class="p">:</span>
+        <span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
+    <span class="n">plt</span><span class="o">.</span><span class="n">close</span><span class="p">(</span><span class="n">fig</span><span class="p">)</span></div>
+
+
+
+<div class="viewcode-block" id="test_unitSpice">
+<a class="viewcode-back" href="../Documentation/simulation/environment/spiceInterface/_UnitTest/test_unitSpice.html#test_unitSpice.test_unitSpice">[docs]</a>
+<span class="nd">@pytest</span><span class="o">.</span><span class="n">mark</span><span class="o">.</span><span class="n">parametrize</span><span class="p">(</span><span class="s2">"DateSpice, DatePlot, MarsTruthPos, EarthTruthPos, SunTruthPos, useMsg"</span><span class="p">,</span> <span class="n">SPICE_CASES</span><span class="p">)</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">test_unitSpice</span><span class="p">(</span><span class="n">position_errors</span><span class="p">,</span> <span class="n">show_plots</span><span class="p">,</span> <span class="n">DateSpice</span><span class="p">,</span> <span class="n">DatePlot</span><span class="p">,</span> <span class="n">MarsTruthPos</span><span class="p">,</span> <span class="n">EarthTruthPos</span><span class="p">,</span>
+                   <span class="n">SunTruthPos</span><span class="p">,</span> <span class="n">useMsg</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Check timekeeping and geometric DE442 positions over a one-minute simulation."""</span>
+    <span class="c1"># each test method requires a single assert method to be called</span>
+    <span class="p">[</span><span class="n">testResults</span><span class="p">,</span> <span class="n">testMessage</span><span class="p">]</span> <span class="o">=</span> <span class="n">unitSpice</span><span class="p">(</span><span class="n">position_errors</span><span class="p">,</span> <span class="n">show_plots</span><span class="p">,</span> <span class="n">DateSpice</span><span class="p">,</span> <span class="n">DatePlot</span><span class="p">,</span> <span class="n">MarsTruthPos</span><span class="p">,</span>
+                                           <span class="n">EarthTruthPos</span><span class="p">,</span> <span class="n">SunTruthPos</span><span class="p">,</span> <span class="n">useMsg</span><span class="p">)</span>
+    <span class="k">assert</span> <span class="n">testResults</span> <span class="o">&lt;</span> <span class="mi">1</span><span class="p">,</span> <span class="n">testMessage</span></div>
+
+
+
+<span class="c1"># Run unit test</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">unitSpice</span><span class="p">(</span><span class="n">position_errors</span><span class="p">,</span> <span class="n">show_plots</span><span class="p">,</span> <span class="n">DateSpice</span><span class="p">,</span> <span class="n">DatePlot</span><span class="p">,</span> <span class="n">MarsTruthPos</span><span class="p">,</span> <span class="n">EarthTruthPos</span><span class="p">,</span> <span class="n">SunTruthPos</span><span class="p">,</span> <span class="n">useMsg</span><span class="p">):</span>
+    <span class="n">testFailCount</span> <span class="o">=</span> <span class="mi">0</span>  <span class="c1"># zero unit test result counter</span>
+    <span class="n">testMessages</span> <span class="o">=</span> <span class="p">[]</span>  <span class="c1"># create empty array to store test log messages</span>
+
+    <span class="c1"># Create a sim module as an empty container</span>
+    <span class="n">unitTaskName</span> <span class="o">=</span> <span class="s2">"unitTask"</span>  <span class="c1"># arbitrary name (don't change)</span>
+    <span class="n">unitProcessName</span> <span class="o">=</span> <span class="s2">"TestProcess"</span>  <span class="c1"># arbitrary name (don't change)</span>
+
+    <span class="c1"># Create a sim module as an empty container</span>
+    <span class="n">TotalSim</span> <span class="o">=</span> <span class="n">SimulationBaseClass</span><span class="o">.</span><span class="n">SimBaseClass</span><span class="p">()</span>
+
+    <span class="n">DynUnitTestProc</span> <span class="o">=</span> <span class="n">TotalSim</span><span class="o">.</span><span class="n">CreateNewProcess</span><span class="p">(</span><span class="n">unitProcessName</span><span class="p">)</span>
+    <span class="c1"># create the dynamics task and specify the integration update time</span>
+    <span class="n">DynUnitTestProc</span><span class="o">.</span><span class="n">addTask</span><span class="p">(</span><span class="n">TotalSim</span><span class="o">.</span><span class="n">CreateNewTask</span><span class="p">(</span><span class="n">unitTaskName</span><span class="p">,</span> <span class="n">macros</span><span class="o">.</span><span class="n">sec2nano</span><span class="p">(</span><span class="mf">0.1</span><span class="p">)))</span>
+
+    <span class="c1"># Initialize the spice modules that we are using.</span>
+    <span class="n">SpiceObject</span> <span class="o">=</span> <span class="n">spiceInterface</span><span class="o">.</span><span class="n">SpiceInterface</span><span class="p">()</span>
+    <span class="n">SpiceObject</span><span class="o">.</span><span class="n">ModelTag</span> <span class="o">=</span> <span class="s2">"SpiceInterfaceData"</span>
+    <span class="n">SpiceObject</span><span class="o">.</span><span class="n">SPICEDataPath</span> <span class="o">=</span> <span class="n">bskPath</span> <span class="o">+</span> <span class="s1">'/supportData/EphemerisData/'</span>
+    <span class="n">planetNames</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"earth"</span><span class="p">,</span> <span class="s2">"mars barycenter"</span><span class="p">,</span> <span class="s2">"sun"</span><span class="p">]</span>
+    <span class="n">SpiceObject</span><span class="o">.</span><span class="n">addPlanetNames</span><span class="p">(</span><span class="n">spiceInterface</span><span class="o">.</span><span class="n">StringVector</span><span class="p">(</span><span class="n">planetNames</span><span class="p">))</span>
+    <span class="n">SpiceObject</span><span class="o">.</span><span class="n">UTCCalInit</span> <span class="o">=</span> <span class="n">DateSpice</span>
+
+    <span class="k">if</span> <span class="n">useMsg</span><span class="p">:</span>      <span class="c1"># in this case check that the planet frame names can be set as well</span>
+        <span class="n">planetFrames</span> <span class="o">=</span> <span class="p">[]</span>
+        <span class="k">for</span> <span class="n">planet</span> <span class="ow">in</span> <span class="n">planetNames</span><span class="p">:</span>
+            <span class="n">planetFrames</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="s2">"IAU_"</span> <span class="o">+</span> <span class="n">planet</span><span class="p">)</span>
+        <span class="n">planetFrames</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">=</span> <span class="s2">""</span>    <span class="c1"># testing that default IAU values are used here</span>
+        <span class="n">SpiceObject</span><span class="o">.</span><span class="n">planetFrames</span> <span class="o">=</span> <span class="n">spiceInterface</span><span class="o">.</span><span class="n">StringVector</span><span class="p">(</span><span class="n">planetFrames</span><span class="p">)</span>
+
+    <span class="n">TotalSim</span><span class="o">.</span><span class="n">AddModelToTask</span><span class="p">(</span><span class="n">unitTaskName</span><span class="p">,</span> <span class="n">SpiceObject</span><span class="p">)</span>
+
+    <span class="k">if</span> <span class="n">useMsg</span><span class="p">:</span>
+        <span class="n">epochMsg</span> <span class="o">=</span> <span class="n">simHelpers</span><span class="o">.</span><span class="n">timeStringToGregorianUTCMsg</span><span class="p">(</span><span class="n">DateSpice</span><span class="p">)</span>
+        <span class="n">SpiceObject</span><span class="o">.</span><span class="n">epochInMsg</span><span class="o">.</span><span class="n">subscribeTo</span><span class="p">(</span><span class="n">epochMsg</span><span class="p">)</span>
+
+        <span class="c1"># The following value is set, but should not be used by the module.  This checks that the above</span>
+        <span class="c1"># epoch message over-rules any info set in this variable.</span>
+        <span class="n">SpiceObject</span><span class="o">.</span><span class="n">UTCCalInit</span> <span class="o">=</span> <span class="s2">"1990 February 10, 00:00:00.0 TDB"</span>
+
+    <span class="n">spiceObjectLog</span> <span class="o">=</span> <span class="n">SpiceObject</span><span class="o">.</span><span class="n">logger</span><span class="p">([</span><span class="s2">"GPSSeconds"</span><span class="p">,</span> <span class="s2">"J2000Current"</span><span class="p">,</span> <span class="s2">"julianDateCurrent"</span><span class="p">,</span> <span class="s2">"GPSWeek"</span><span class="p">])</span>
+    <span class="n">TotalSim</span><span class="o">.</span><span class="n">AddModelToTask</span><span class="p">(</span><span class="n">unitTaskName</span><span class="p">,</span> <span class="n">spiceObjectLog</span><span class="p">)</span>
+
+    <span class="c1"># Configure simulation</span>
+    <span class="n">TotalSim</span><span class="o">.</span><span class="n">ConfigureStopTime</span><span class="p">(</span><span class="nb">int</span><span class="p">(</span><span class="mf">60.0</span> <span class="o">*</span> <span class="mf">1E9</span><span class="p">))</span>
+
+    <span class="c1"># Execute simulation</span>
+    <span class="n">TotalSim</span><span class="o">.</span><span class="n">InitializeSimulation</span><span class="p">()</span>
+    <span class="n">TotalSim</span><span class="o">.</span><span class="n">ExecuteSimulation</span><span class="p">()</span>
+
+    <span class="c1"># Get the logged variables (GPS seconds, Julian Date)</span>
+    <span class="n">DataGPSSec</span> <span class="o">=</span> <span class="n">simHelpers</span><span class="o">.</span><span class="n">addTimeColumn</span><span class="p">(</span><span class="n">spiceObjectLog</span><span class="o">.</span><span class="n">times</span><span class="p">(),</span> <span class="n">spiceObjectLog</span><span class="o">.</span><span class="n">GPSSeconds</span><span class="p">)</span>
+    <span class="n">DataJD</span> <span class="o">=</span> <span class="n">simHelpers</span><span class="o">.</span><span class="n">addTimeColumn</span><span class="p">(</span><span class="n">spiceObjectLog</span><span class="o">.</span><span class="n">times</span><span class="p">(),</span> <span class="n">spiceObjectLog</span><span class="o">.</span><span class="n">julianDateCurrent</span><span class="p">)</span>
+
+    <span class="c1"># Get parametrized date from DatePlot</span>
+    <span class="n">year</span> <span class="o">=</span> <span class="s2">""</span><span class="o">.</span><span class="n">join</span><span class="p">((</span><span class="s2">"20"</span><span class="p">,</span> <span class="n">DatePlot</span><span class="p">[</span><span class="mi">6</span><span class="p">:</span><span class="mi">8</span><span class="p">]))</span>
+    <span class="n">date</span> <span class="o">=</span> <span class="n">datetime</span><span class="o">.</span><span class="n">datetime</span><span class="p">(</span> <span class="nb">int</span><span class="p">(</span><span class="n">year</span><span class="p">),</span> <span class="nb">int</span><span class="p">(</span><span class="n">DatePlot</span><span class="p">[</span><span class="mi">0</span><span class="p">:</span><span class="mi">2</span><span class="p">]),</span> <span class="nb">int</span><span class="p">(</span><span class="n">DatePlot</span><span class="p">[</span><span class="mi">3</span><span class="p">:</span><span class="mi">5</span><span class="p">]))</span>
+
+    <span class="c1"># Get the GPS time</span>
+    <span class="n">date2</span> <span class="o">=</span> <span class="n">datetime</span><span class="o">.</span><span class="n">datetime</span><span class="p">(</span><span class="mi">1980</span><span class="p">,</span> <span class="mo">0o1</span><span class="p">,</span> <span class="mi">6</span><span class="p">)</span>  <span class="c1"># Start of GPS time</span>
+    <span class="n">timeDiff</span> <span class="o">=</span> <span class="n">date</span><span class="o">-</span><span class="n">date2</span>  <span class="c1"># Time in days since GPS time</span>
+    <span class="n">GPSTimeSeconds</span> <span class="o">=</span> <span class="n">timeDiff</span><span class="o">.</span><span class="n">days</span><span class="o">*</span><span class="mi">86400</span>
+
+    <span class="c1"># Get the Julian day</span>
+    <span class="n">JulianStartDate</span> <span class="o">=</span> <span class="n">date</span><span class="o">.</span><span class="n">toordinal</span><span class="p">()</span><span class="o">+</span><span class="mf">1721424.5</span>
+
+    <span class="c1">#</span>
+    <span class="c1"># Begin testing module results to truth values</span>
+    <span class="c1">#</span>
+
+    <span class="c1"># Truth values</span>
+    <span class="c1"># For Time delta check</span>
+    <span class="n">GPSRow</span> <span class="o">=</span> <span class="n">DataGPSSec</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="p">:]</span>
+    <span class="n">InitDiff</span> <span class="o">=</span> <span class="n">GPSRow</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">-</span> <span class="n">GPSRow</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">*</span> <span class="mf">1.0E-9</span>
+    <span class="n">i</span> <span class="o">=</span> <span class="mi">1</span>
+
+    <span class="c1"># Compare the GPS seconds values</span>
+    <span class="n">AllowTolerance</span> <span class="o">=</span> <span class="mf">1E-6</span>
+    <span class="k">while</span> <span class="n">i</span> <span class="o">&lt;</span> <span class="n">DataGPSSec</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">0</span><span class="p">]:</span>
+        <span class="k">if</span> <span class="n">date</span><span class="o">.</span><span class="n">isoweekday</span><span class="p">()</span> <span class="o">==</span> <span class="mi">7</span><span class="p">:</span>  <span class="c1"># Skip test on Sundays, because it's the end of a GPS week (seconds go to zero)</span>
+            <span class="n">i</span> <span class="o">+=</span> <span class="mi">1</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="n">GPSRow</span> <span class="o">=</span> <span class="n">DataGPSSec</span><span class="p">[</span><span class="n">i</span><span class="p">,</span> <span class="p">:]</span>
+            <span class="n">CurrDiff</span> <span class="o">=</span> <span class="n">GPSRow</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">-</span> <span class="n">GPSRow</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">*</span> <span class="mf">1.0E-9</span>
+            <span class="k">if</span> <span class="nb">abs</span><span class="p">(</span><span class="n">CurrDiff</span> <span class="o">-</span> <span class="n">InitDiff</span><span class="p">)</span> <span class="o">&gt;</span> <span class="n">AllowTolerance</span><span class="p">:</span>
+                <span class="n">testFailCount</span> <span class="o">+=</span> <span class="mi">1</span>
+                <span class="n">testMessages</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="s2">"FAILED: Time delta check failed with difference of: </span><span class="si">%(DiffVal)f</span><span class="s2"> </span><span class="se">\n</span><span class="s2">"</span><span class="o">%</span> \
+                                <span class="p">{</span><span class="s2">"DiffVal"</span><span class="p">:</span> <span class="n">CurrDiff</span> <span class="o">-</span> <span class="n">InitDiff</span><span class="p">})</span>
+            <span class="n">i</span> <span class="o">+=</span> <span class="mi">1</span>
+
+    <span class="c1"># Truth values</span>
+    <span class="c1"># For absolute GPS time check</span>
+    <span class="k">if</span> <span class="n">date</span> <span class="o">&gt;</span> <span class="n">datetime</span><span class="o">.</span><span class="n">datetime</span><span class="p">(</span><span class="mi">2015</span><span class="p">,</span> <span class="mo">0o6</span><span class="p">,</span> <span class="mi">30</span><span class="p">):</span>  <span class="c1"># Taking into account the extra leap second added on 6/30/2015</span>
+        <span class="n">GPSEndTime</span> <span class="o">=</span> <span class="n">GPSTimeSeconds</span> <span class="o">+</span> <span class="mi">17</span> <span class="o">+</span> <span class="mf">60.0</span> <span class="o">-</span> <span class="mf">68.184</span>  <span class="c1"># 17 GPS skip seconds passed that date</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="n">GPSEndTime</span> <span class="o">=</span> <span class="n">GPSTimeSeconds</span> <span class="o">+</span> <span class="mi">16</span> <span class="o">+</span> <span class="mf">60.0</span> <span class="o">-</span> <span class="mf">67.184</span>  <span class="c1"># 16 GPS skip seconds before</span>
+    <span class="c1"># GPS time is atomic time, so remove the periodic TDB - TT term of the SPICE leap seconds kernel</span>
+    <span class="n">ETEnd</span> <span class="o">=</span> <span class="p">(</span><span class="n">date</span> <span class="o">-</span> <span class="n">datetime</span><span class="o">.</span><span class="n">datetime</span><span class="p">(</span><span class="mi">2000</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">12</span><span class="p">))</span><span class="o">.</span><span class="n">total_seconds</span><span class="p">()</span> <span class="o">+</span> <span class="mf">60.0</span>  <span class="c1"># [s] TDB past J2000</span>
+    <span class="n">meanAnomaly</span> <span class="o">=</span> <span class="mf">6.239996</span> <span class="o">+</span> <span class="mf">1.99096871E-7</span><span class="o">*</span><span class="n">ETEnd</span>  <span class="c1"># [rad] Earth-Moon barycenter mean anomaly</span>
+    <span class="n">eccentricAnomaly</span> <span class="o">=</span> <span class="n">meanAnomaly</span> <span class="o">+</span> <span class="mf">1.671E-2</span><span class="o">*</span><span class="n">numpy</span><span class="o">.</span><span class="n">sin</span><span class="p">(</span><span class="n">meanAnomaly</span><span class="p">)</span>  <span class="c1"># [rad]</span>
+    <span class="n">GPSEndTime</span> <span class="o">-=</span> <span class="mf">1.657E-3</span><span class="o">*</span><span class="n">numpy</span><span class="o">.</span><span class="n">sin</span><span class="p">(</span><span class="n">eccentricAnomaly</span><span class="p">)</span>  <span class="c1"># [s]</span>
+
+    <span class="n">GPSWeek</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">GPSEndTime</span> <span class="o">/</span> <span class="p">(</span><span class="mi">86400</span> <span class="o">*</span> <span class="mi">7</span><span class="p">))</span>
+    <span class="n">GPSSecondAssumed</span> <span class="o">=</span> <span class="n">GPSEndTime</span> <span class="o">-</span> <span class="n">GPSWeek</span> <span class="o">*</span> <span class="mi">86400</span> <span class="o">*</span> <span class="mi">7</span>
+    <span class="n">GPSSecDiff</span> <span class="o">=</span> <span class="nb">abs</span><span class="p">(</span><span class="n">GPSRow</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">-</span> <span class="n">GPSSecondAssumed</span><span class="p">)</span>
+
+    <span class="c1"># TestResults['GPSAbsTimeCheck'] = True</span>
+    <span class="n">AllowTolerance</span> <span class="o">=</span> <span class="mf">1E-4</span>
+    <span class="k">if</span> <span class="n">useMsg</span><span class="p">:</span>
+        <span class="n">AllowTolerance</span> <span class="o">=</span> <span class="mf">2E-2</span>
+    <span class="c1"># Skip test days that are Sunday because of the end of a GPS week</span>
+    <span class="k">if</span> <span class="n">date</span><span class="o">.</span><span class="n">isoweekday</span><span class="p">()</span> <span class="o">!=</span> <span class="mi">7</span> <span class="ow">and</span> <span class="n">GPSSecDiff</span> <span class="o">&gt;</span> <span class="n">AllowTolerance</span><span class="p">:</span>
+        <span class="n">testFailCount</span> <span class="o">+=</span> <span class="mi">1</span>
+        <span class="n">testMessages</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="s2">"FAILED: Absolute GPS time check failed with difference of: </span><span class="si">%(DiffVal)f</span><span class="s2"> </span><span class="se">\n</span><span class="s2">"</span> <span class="o">%</span> \
+                            <span class="p">{</span><span class="s2">"DiffVal"</span><span class="p">:</span> <span class="n">GPSSecDiff</span><span class="p">})</span>
+
+    <span class="c1"># Truth values</span>
+    <span class="c1"># For absolute Julian date time check</span>
+    <span class="k">if</span> <span class="n">date</span><span class="o">&gt;</span><span class="n">datetime</span><span class="o">.</span><span class="n">datetime</span><span class="p">(</span><span class="mi">2015</span><span class="p">,</span> <span class="mo">0o6</span><span class="p">,</span> <span class="mi">30</span><span class="p">):</span>  <span class="c1"># Taking into account the extra leap second added on 6/30/2015</span>
+        <span class="n">JDEndTime</span> <span class="o">=</span> <span class="n">JulianStartDate</span> <span class="o">+</span> <span class="mf">0.0006944440</span> <span class="o">-</span> <span class="mf">68.184</span> <span class="o">/</span> <span class="mi">86400</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="n">JDEndTime</span> <span class="o">=</span> <span class="n">JulianStartDate</span> <span class="o">+</span> <span class="mf">0.0006944440</span> <span class="o">-</span> <span class="mf">67.184</span> <span class="o">/</span> <span class="mi">86400</span>
+
+    <span class="c1"># Simulated values</span>
+    <span class="n">JDEndSim</span> <span class="o">=</span> <span class="n">DataJD</span><span class="p">[</span><span class="n">i</span> <span class="o">-</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">]</span>
+    <span class="n">JDTimeErrorAllow</span> <span class="o">=</span> <span class="mf">0.1</span> <span class="o">/</span> <span class="p">(</span><span class="mf">24.0</span> <span class="o">*</span> <span class="mf">3600.0</span><span class="p">)</span>
+    <span class="k">if</span> <span class="nb">abs</span><span class="p">(</span><span class="n">JDEndSim</span> <span class="o">-</span> <span class="n">JDEndTime</span><span class="p">)</span> <span class="o">&gt;</span> <span class="n">JDTimeErrorAllow</span><span class="p">:</span>
+        <span class="n">testFailCount</span> <span class="o">+=</span> <span class="mi">1</span>
+        <span class="n">testMessages</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="s2">"FAILED: Absolute Julian Date time check failed with difference of: </span><span class="si">%(DiffVal)f</span><span class="s2"> </span><span class="se">\n</span><span class="s2">"</span> <span class="o">%</span> \
+                            <span class="p">{</span><span class="s2">"DiffVal"</span><span class="p">:</span> <span class="nb">abs</span><span class="p">(</span><span class="n">JDEndSim</span> <span class="o">-</span> <span class="n">JDEndTime</span><span class="p">)})</span>
+
+    <span class="c1"># The epoch message rounds UTC to microseconds before conversion back to TDB.</span>
+    <span class="n">tolerance</span> <span class="o">=</span> <span class="mf">0.1</span> <span class="k">if</span> <span class="n">useMsg</span> <span class="k">else</span> <span class="mf">0.001</span>  <span class="c1"># [m]</span>
+    <span class="n">truth</span> <span class="o">=</span> <span class="n">numpy</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="n">EarthTruthPos</span><span class="p">,</span> <span class="n">MarsTruthPos</span><span class="p">,</span> <span class="n">SunTruthPos</span><span class="p">])</span> <span class="o">*</span> <span class="mf">1e3</span>  <span class="c1"># [m]</span>
+    <span class="n">positions</span> <span class="o">=</span> <span class="n">numpy</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="n">output</span><span class="o">.</span><span class="n">read</span><span class="p">()</span><span class="o">.</span><span class="n">PositionVector</span> <span class="k">for</span> <span class="n">output</span> <span class="ow">in</span> <span class="n">SpiceObject</span><span class="o">.</span><span class="n">planetStateOutMsgs</span><span class="p">])</span>
+    <span class="n">errors</span> <span class="o">=</span> <span class="n">numpy</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">norm</span><span class="p">(</span><span class="n">positions</span> <span class="o">-</span> <span class="n">truth</span><span class="p">,</span> <span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>  <span class="c1"># [m]</span>
+    <span class="n">position_errors</span><span class="p">[</span><span class="n">DatePlot</span><span class="p">]</span> <span class="o">=</span> <span class="n">errors</span>
+    <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">error</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">planetNames</span><span class="p">,</span> <span class="n">errors</span><span class="p">):</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="n">error</span> <span class="o">&lt;=</span> <span class="n">tolerance</span><span class="p">:</span>
+            <span class="n">testFailCount</span> <span class="o">+=</span> <span class="mi">1</span>
+            <span class="n">testMessages</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2"> position error </span><span class="si">{</span><span class="n">error</span><span class="si">:</span><span class="s2">.6g</span><span class="si">}</span><span class="s2"> m exceeds </span><span class="si">{</span><span class="n">tolerance</span><span class="si">}</span><span class="s2"> m"</span><span class="p">)</span>
+
+    <span class="k">if</span> <span class="n">date</span> <span class="o">==</span> <span class="n">datetime</span><span class="o">.</span><span class="n">datetime</span><span class="p">(</span><span class="mi">2016</span><span class="p">,</span><span class="mi">12</span><span class="p">,</span><span class="mi">20</span><span class="p">):</span> <span class="c1"># Only test the false files on the last test</span>
+
+        <span class="c1"># Test non existing directory</span>
+        <span class="n">SpiceObject</span><span class="o">.</span><span class="n">SPICEDataPath</span> <span class="o">=</span> <span class="s2">"ADirectoryThatDoesntreallyexist"</span>
+        <span class="n">SpiceObject</span><span class="o">.</span><span class="n">SPICELoaded</span> <span class="o">=</span> <span class="kc">False</span>
+
+        <span class="c1"># TotalSim.ConfigureStopTime(int(1E9)) #Uncomment these 3 lines to test false directory</span>
+        <span class="c1"># TotalSim.InitializeSimulation()</span>
+        <span class="c1"># TotalSim.ExecuteSimulation()</span>
+
+        <span class="c1"># Test overly long planet name</span>
+        <span class="n">SpiceObject</span><span class="o">.</span><span class="n">SPICEDataPath</span> <span class="o">=</span> <span class="s2">""</span>
+        <span class="n">SpiceObject</span><span class="o">.</span><span class="n">SPICELoaded</span> <span class="o">=</span> <span class="kc">False</span>
+        <span class="c1"># Uncomment these 4 lines to test false planet names</span>
+        <span class="c1"># SpiceObject.addPlanetNames(spiceInterface.StringVector(["earth", "mars", "sun",</span>
+        <span class="c1">#                                                     "thisisaplanetthatisntreallyanythingbutIneedthenametobesolongthatIhitaninvalidconditioninmycode"]))</span>
+        <span class="c1"># TotalSim.ConfigureStopTime(int(1E9))</span>
+        <span class="c1"># TotalSim.InitializeSimulation()</span>
+        <span class="c1"># TotalSim.ExecuteSimulation()</span>
+
+    <span class="c1"># print out success message if no error were found</span>
+    <span class="k">if</span> <span class="n">testFailCount</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
+        <span class="nb">print</span><span class="p">(</span><span class="s2">" </span><span class="se">\n</span><span class="s2"> PASSED "</span><span class="p">)</span>
+
+    <span class="c1"># each test method requires a single assert method to be called</span>
+    <span class="c1"># this check below just makes sure no sub-test failures were found</span>
+    <span class="k">return</span> <span class="p">[</span><span class="n">testFailCount</span><span class="p">,</span> <span class="s1">''</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">testMessages</span><span class="p">)]</span>
+
+<div class="viewcode-block" id="test_59_999999_second_epoch">
+<a class="viewcode-back" href="../Documentation/simulation/environment/spiceInterface/_UnitTest/test_unitSpice.html#test_unitSpice.test_59_999999_second_epoch">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">test_59_999999_second_epoch</span><span class="p">():</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Unit test added to reproduce issue #690</span>
+<span class="sd">    """</span>
+    <span class="n">DateSpice</span> <span class="o">=</span> <span class="s2">"2015 February 10, 00:00:59.999999 UTC"</span>
+
+    <span class="c1"># Create a sim module as an empty container</span>
+    <span class="n">unitTaskName</span> <span class="o">=</span> <span class="s2">"unitTask"</span>  <span class="c1"># arbitrary name (don't change)</span>
+    <span class="n">unitProcessName</span> <span class="o">=</span> <span class="s2">"TestProcess"</span>  <span class="c1"># arbitrary name (don't change)</span>
+
+    <span class="c1"># Create a sim module as an empty container</span>
+    <span class="n">TotalSim</span> <span class="o">=</span> <span class="n">SimulationBaseClass</span><span class="o">.</span><span class="n">SimBaseClass</span><span class="p">()</span>
+
+    <span class="n">DynUnitTestProc</span> <span class="o">=</span> <span class="n">TotalSim</span><span class="o">.</span><span class="n">CreateNewProcess</span><span class="p">(</span><span class="n">unitProcessName</span><span class="p">)</span>
+    <span class="c1"># create the dynamics task and specify the integration update time</span>
+    <span class="n">DynUnitTestProc</span><span class="o">.</span><span class="n">addTask</span><span class="p">(</span><span class="n">TotalSim</span><span class="o">.</span><span class="n">CreateNewTask</span><span class="p">(</span><span class="n">unitTaskName</span><span class="p">,</span> <span class="n">macros</span><span class="o">.</span><span class="n">sec2nano</span><span class="p">(</span><span class="mf">0.1</span><span class="p">)))</span>
+
+    <span class="c1"># Initialize the spice modules that we are using.</span>
+    <span class="n">SpiceObject</span> <span class="o">=</span> <span class="n">spiceInterface</span><span class="o">.</span><span class="n">SpiceInterface</span><span class="p">()</span>
+    <span class="n">SpiceObject</span><span class="o">.</span><span class="n">ModelTag</span> <span class="o">=</span> <span class="s2">"SpiceInterfaceData"</span>
+    <span class="n">SpiceObject</span><span class="o">.</span><span class="n">SPICEDataPath</span> <span class="o">=</span> <span class="n">bskPath</span> <span class="o">+</span> <span class="s1">'/supportData/EphemerisData/'</span>
+
+    <span class="n">TotalSim</span><span class="o">.</span><span class="n">AddModelToTask</span><span class="p">(</span><span class="n">unitTaskName</span><span class="p">,</span> <span class="n">SpiceObject</span><span class="p">)</span>
+
+    <span class="n">epochMsg</span> <span class="o">=</span> <span class="n">simHelpers</span><span class="o">.</span><span class="n">timeStringToGregorianUTCMsg</span><span class="p">(</span><span class="n">DateSpice</span><span class="p">)</span>
+    <span class="n">SpiceObject</span><span class="o">.</span><span class="n">epochInMsg</span><span class="o">.</span><span class="n">subscribeTo</span><span class="p">(</span><span class="n">epochMsg</span><span class="p">)</span>
+
+    <span class="c1"># Configure simulation</span>
+    <span class="n">TotalSim</span><span class="o">.</span><span class="n">ConfigureStopTime</span><span class="p">(</span><span class="nb">int</span><span class="p">(</span><span class="mf">60.0</span> <span class="o">*</span> <span class="mf">1E9</span><span class="p">))</span>
+
+    <span class="c1"># Execute simulation</span>
+    <span class="n">TotalSim</span><span class="o">.</span><span class="n">InitializeSimulation</span><span class="p">()</span>
+    <span class="n">TotalSim</span><span class="o">.</span><span class="n">ExecuteSimulation</span><span class="p">()</span>
+
+    <span class="nb">print</span><span class="p">(</span><span class="n">SpiceObject</span><span class="o">.</span><span class="n">UTCCalInit</span><span class="p">)</span>
+    <span class="k">assert</span><span class="p">(</span><span class="n">SpiceObject</span><span class="o">.</span><span class="n">UTCCalInit</span><span class="p">[</span><span class="o">-</span><span class="mi">15</span><span class="p">:]</span> <span class="o">==</span> <span class="s2">"59.999999 (UTC)"</span><span class="p">)</span></div>
+
+
+<span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">"__main__"</span><span class="p">:</span>
+    <span class="n">test_unitSpice</span><span class="p">({},</span> <span class="kc">True</span><span class="p">,</span> <span class="o">*</span><span class="n">SPICE_CASES</span><span class="p">[</span><span class="mi">0</span><span class="p">][:</span><span class="o">-</span><span class="mi">1</span><span class="p">],</span> <span class="n">useMsg</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+</pre></div>
+
+           </div>
+          </div>
+          <footer>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2027, Autonomous Vehicle Systems (AVS) Laboratory.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(false);
+      });
+  </script> 
+
+</body>
+</html>

@@ -1,0 +1,15 @@
+.. _scenarioLocationLinks:
+
+scenarioLocationLinks
+=====================
+
+.. toctree::
+   :maxdepth: 1
+   :caption: Files:
+
+.. bsk-module-guide-end::
+
+.. automodule:: scenarioLocationLinks
+   :members:
+   :show-inheritance:
+

@@ -1,0 +1,10 @@
+.. _thrusterOutput:
+
+thrusterOutput
+==============
+
+.. bsk-module-guide-end::
+
+.. doxygenfile:: thrusterOutput.h
+   :project: simulation/dynamics/Thrusters
+

@@ -1,0 +1,51 @@
+<?xml version='1.0' encoding='utf-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" role="group" data-bsk-flow="1" width="740" height="170" viewBox="0 0 740 170"><title>Basilisk message connections</title><desc>Numbers show execution order. Focus a connected port to trace its message. Hover for payload and connection details.</desc><style>
+text{font-family:-apple-system,BlinkMacSystemFont,'Helvetica Neue',Arial,sans-serif;
+ font-size:13px;font-weight:500;fill:#202f3a}
+.name,.large{font-size:15px;font-weight:600}
+.name{fill:white}
+.order,.kicker{font-size:11px;font-weight:700;letter-spacing:.6px}
+.order{fill:#f6dfa3}
+.minor,.kicker,.task,.legend{fill:#506272}
+.task{font-size:14px;font-weight:600}
+.minor,.legend{font-size:11px;font-weight:400}
+.cpp{fill:#325e80}.c{fill:#61574e}.python{fill:#36644c}.rust{fill:#963c2b}.unknown{fill:#4b5965}
+.body,.paper,.unused .pin{fill:white}
+.body,.recorder{stroke:#c5cfd6}
+.source{fill:#fdf7ea;stroke:#c19b5d}.recorder{fill:#f2f6f9}
+.pin{fill:#49657b;stroke:white;stroke-width:1.5}
+.unused .pin{stroke:#8796a0}.missing .pin,.stand .pin,.amber{fill:#8c631e}
+.question{font-size:10px;font-weight:700;fill:white}
+.red{fill:#ad4e43}.ring{fill:none;stroke:#ad4e43;stroke-width:1.3}
+.wire,.halo,.arrow{fill:none;stroke-width:1.85;stroke-linecap:round;stroke-linejoin:round}
+.halo{stroke:white;stroke-width:5}
+.normal{stroke:#49657b}.return{stroke:#147769}.external{stroke:#8c631e}
+.wire.external{stroke-dasharray:4 4}
+.port[tabindex]{cursor:pointer}
+@media screen{
+ .header:hover path,.header:focus-visible path{filter:brightness(1.13)}
+}
+@media print{
+ .port:focus,.header:focus{outline:none}
+}
+@media screen and (prefers-color-scheme:dark){
+ text{fill:#f6f6f5}.minor,.task,.kicker,.legend{fill:#c4d2db}
+ .body,.paper,.unused .pin{fill:#1b1d20}.body,.recorder{stroke:#56616b}
+ .recorder{fill:#283038}.source{fill:#332b1d;stroke:#c19b5d}
+ .cpp{fill:#bcdcf4}.c{fill:#e4dace}.python{fill:#b4e6c9}.rust{fill:#fac7bb}.unknown{fill:#d5dde3}
+ .name,.order,.question{fill:#28231f}.red{fill:#ff9e99}.ring{stroke:#ff9e99}
+ .pin{fill:#b6cddd;stroke:#1b1d20}.unused .pin{stroke:#8796a0}
+ .halo{stroke:#1b1d20}.normal{stroke:#b6cddd}.return{stroke:#69d5c1}.external{stroke:#f6cf80}
+ .missing .pin,.stand .pin,.amber{fill:#f6cf80}
+}
+
+@media screen{
+svg:has(.port[tabindex]:focus,.header:hover) :is(.port,.edge){opacity:.18}
+svg:has(.port.s0:focus):not(:has(.header:hover)) .s0{opacity:1}
+svg:has(.port.s2:focus):not(:has(.header:hover)) .s2{opacity:1}
+svg:has(.card[data-order="01"]&gt;.header:hover) .m01{opacity:1}
+}</style><rect class="paper" width="740" height="170" /><g transform="translate(4 42)"><text x="10" y="-14" class="task" text-anchor="start">dynamicsProcess  ›  dynamicsTask    1 s</text><g class="edge m01 s0" data-signal="s0"><path class="halo" d="M217,52C238,52 238,52 259,52" /><path class="wire external" d="M217,52C238,52 238,52 259,52" /><path class="arrow external" d="M253 48l6 4-6 4" /></g><g class="edge m01 s2" data-signal="s2"><path class="halo" d="M489,52C510,52 510,52 531,52" /><path class="wire normal" d="M489,52C510,52 510,52 531,52" /><path class="arrow normal" d="M525 48l6 4-6 4" /></g><g class="card" transform="translate(267 1)" data-name="cppModule1" data-task="dynamicsProcess  ›  dynamicsTask    1 s" data-order="01" data-module="Basilisk.moduleTemplates.cppModuleTemplate" data-class="CppModuleTemplate"><rect width="222" height="68" rx="8" class="body" /><g class="header"><path d="M0 8Q0 0 8 0H214Q222 0 222 8V26Q222 34 214 34H8Q0 34 0 26ZM0 24h222v10H0Z" class="cpp" /><text x="12" y="22" class="order" text-anchor="start">01</text><text x="105.0" y="22" class="name" text-anchor="middle">cppModule1</text><text x="210" y="22" class="order" text-anchor="end">C++</text></g><g class="port linked m01 s0" data-name="dataInMsg" data-payload="CModuleTemplateMsgPayload" data-direction="input" tabindex="0" data-signal="s0"><title>01 cppModule1 · dataInMsg · CModuleTemplateMsgPayload
+← inputMsg.inputMsg</title><text x="15" y="55.0" class="label" text-anchor="start">dataInMsg</text><circle class="pin" cx="0" cy="51.0" r="5" /></g><g class="port linked m01 s2" data-name="dataOutMsg" data-payload="CModuleTemplateMsgPayload" data-direction="output" tabindex="0" data-signal="s2"><title>01 cppModule1 · dataOutMsg · CModuleTemplateMsgPayload
+→ 02 Rec:CModuleTemplateMsg.recordedMsg</title><text x="207" y="55.0" class="label" text-anchor="end">dataOutMsg</text><circle class="pin" cx="222" cy="51.0" r="5" /></g></g><g class="card" transform="translate(539 17)" data-name="Rec:CModuleTemplateMsg" data-task="dynamicsProcess  ›  dynamicsTask    1 s" data-order="02"><rect width="164" height="70" rx="8" class="recorder" /><g class="port linked m01 s2" data-name="recordedMsg" data-payload="CModuleTemplateMsgPayload" data-direction="input" tabindex="0" data-signal="s2"><title>02 Rec:CModuleTemplateMsg · recordedMsg · CModuleTemplateMsgPayload
+← 01 cppModule1.dataOutMsg</title><circle class="ring" cx="49.0" cy="14" r="5" /><circle class="red" cx="49.0" cy="14" r="2.5" /><text x="37.0" y="18" class="kicker" text-anchor="end">02</text><text x="60.0" y="18" class="kicker" text-anchor="start">RECORDER</text><text x="82.0" y="39" class="label large" text-anchor="middle">recordedMsg</text><text x="82.0" y="56" class="minor" text-anchor="middle">CModuleTemplateMsg</text><circle class="pin" cx="0" cy="35" r="5" /></g></g><g class="card" transform="translate(10 17)" data-name="inputMsg"><rect width="207" height="70" rx="8" class="source" /><g class="port stand m01 s0" data-name="inputMsg" data-payload="CModuleTemplateMsgPayload" data-direction="output" tabindex="0" data-signal="s0"><title>inputMsg · inputMsg · CModuleTemplateMsgPayload
+→ 01 cppModule1.dataInMsg</title><text x="103.5" y="18" class="kicker amber" text-anchor="middle">STAND-ALONE</text><text x="103.5" y="39" class="label large" text-anchor="middle">inputMsg</text><text x="103.5" y="56" class="minor" text-anchor="middle">CModuleTemplateMsgPayload</text><circle class="pin" cx="207" cy="35" r="5" /></g></g></g><path class="wire normal" d="M16 152h20" /><text x="43" y="156" class="legend" text-anchor="start">Module link</text><path class="wire external" d="M131 152h20" /><text x="158" y="156" class="legend" text-anchor="start">Stand-alone</text></svg>

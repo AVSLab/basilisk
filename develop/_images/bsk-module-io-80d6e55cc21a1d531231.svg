@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="691" height="150" viewBox="0 0 691 150" role="img" id="dark">
+<title>relativeODuKF module input and output messages</title>
+<style>
+text { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Helvetica Neue", Arial, "Liberation Sans", sans-serif; }
+.module { fill: #61574e; }
+.message { fill: #fff; stroke: #c5ced5; }
+.name { fill: #1e252b; font-size: 15px; font-weight: 600; }
+.payload { fill: #525f69; font-size: 13px; }
+.optional { fill: #775a21; font-size: 11px; font-weight: 500; text-anchor: end; }
+.language { fill: #f2db9d; font-size: 11px; font-weight: 600; letter-spacing: 1.2px; }
+.module-name { fill: #fff; font-size: 17px; font-weight: 600; letter-spacing: -0.3px; }
+path { fill: none; stroke: #556675; stroke-width: 1.6; stroke-linejoin: round; stroke-linecap: round; }
+@media screen and (prefers-color-scheme: dark) {
+    svg .module { stroke: #e4dace; stroke-opacity: 0.55; }
+    svg .message { fill: #20262c; stroke: #52616d; }
+    svg .name { fill: #e3e9ee; }
+    svg .payload { fill: #b2c1cd; }
+    svg .optional { fill: #e8c685; }
+    svg path { stroke: #9aafbf; }
+}
+@media screen {
+    svg:target .module { stroke: #e4dace; stroke-opacity: 0.55; }
+    svg:target .message { fill: #20262c; stroke: #52616d; }
+    svg:target .name { fill: #e3e9ee; }
+    svg:target .payload { fill: #b2c1cd; }
+    svg:target .optional { fill: #e8c685; }
+    svg:target path { stroke: #9aafbf; }
+}
+</style>
+<g class="input">
+<rect class="message" x="12" y="46" width="186" height="58" rx="7"/>
+<text class="name" x="24" y="72">opNavInMsg</text>
+<text class="payload" x="24" y="91">OpNavMsgPayload</text>
+<path d="M203 75 C230 75 219 75 240 75 H248 m-6 -4 l6 4 -6 4"/>
+</g>
+<g text-anchor="middle">
+<rect class="module" x="254" y="35" width="168" height="80" rx="9"/>
+<text class="language" x="338" y="65">C MODULE</text>
+<text class="module-name" x="338" y="90">relativeODuKF</text>
+</g>
+<g class="output">
+<rect class="message" x="484" y="12" width="195" height="58" rx="7"/>
+<text class="name" x="496" y="38">navStateOutMsg</text>
+<text class="payload" x="496" y="57">NavTransMsgPayload</text>
+<path d="M427 64 C457 64 446 41 470 41 H478 m-6 -4 l6 4 -6 4"/>
+</g>
+<g class="output">
+<rect class="message" x="484" y="80" width="195" height="58" rx="7"/>
+<text class="name" x="496" y="106">filtDataOutMsg</text>
+<text class="payload" x="496" y="125">OpNavFilterMsgPayload</text>
+<path d="M427 86 C457 86 446 109 470 109 H478 m-6 -4 l6 4 -6 4"/>
+</g>
+</svg>

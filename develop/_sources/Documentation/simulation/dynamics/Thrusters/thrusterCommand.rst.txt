@@ -1,0 +1,10 @@
+.. _thrusterCommand:
+
+thrusterCommand
+===============
+
+.. bsk-module-guide-end::
+
+.. doxygenfile:: thrusterCommand.h
+   :project: simulation/dynamics/Thrusters
+

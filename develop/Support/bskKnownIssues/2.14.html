@@ -1,0 +1,391 @@
+
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Version 2.14 Known Issues &mdash; Basilisk 2.14.0b0
+ documentation</title>
+      <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../../_static/graphviz.css?v=4ae1632d" />
+      <link rel="stylesheet" type="text/css" href="../../_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" type="text/css" href="../../_static/css/custom.css?v=35aa3d8f" />
+
+  
+      <script src="../../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../../_static/documentation_options.js?v=28616e24"></script>
+      <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
+      <script src="../../_static/copybutton.js?v=3cd7d658"></script>
+      <script>window.MathJax = {"svg": {"fontCache": "global"}}</script>
+      <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
+      <script src="../../_static/js/sidebar.js?v=d885a88b"></script>
+      <script src="../../_static/js/message-flow.js?v=a258c728"></script>
+      <script src="../../_static/js/image-viewer.js?v=95337d4d"></script>
+      <script src="../../_static/js/sticky-tables.js?v=230b6c4d"></script>
+    <script src="../../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../../genindex.html" />
+    <link rel="search" title="Search" href="../../search.html" />
+    <link rel="next" title="Version 2.13 Known Issues" href="2.13.html" />
+    <link rel="prev" title="Basilisk Known Issues" href="../bskKnownIssues.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search"  style="background: #CFB87C" >
+  
+
+          
+          
+          <a href="../../index.html">
+            
+              <img src="../../_static/Basilisk-Logo.png" class="logo" alt="Logo"/>
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+  
+  <span class="beta-label bsk-logo-beta" role="img"
+        aria-label="Beta documentation for the upcoming Basilisk release"
+        title="Documentation for the upcoming Basilisk release">BETA</span>
+  
+  <nav class="bsk-version-switcher" aria-label="Documentation version">
+    <a href="https://avslab.github.io/basilisk/"
+       >Latest stable</a>
+    <a href="https://avslab.github.io/basilisk/develop/"
+       aria-current="true">Beta</a>
+  </nav>
+
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Basilisk:</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../../Install.html">Install</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../Build.html">Building from Source</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../Learn.html">Learning Basilisk</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="../../Support.html">Support</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="../bskReleaseNotes.html">Basilisk Release Notes</a></li>
+<li class="toctree-l2 current"><a class="reference internal" href="../bskKnownIssues.html">Basilisk Known Issues</a><ul class="current">
+<li class="toctree-l3 current"><a class="current reference internal" href="#">2.14</a></li>
+<li class="toctree-l3"><a class="reference internal" href="2.13.html">2.13</a></li>
+<li class="toctree-l3"><a class="reference internal" href="2.12.html">2.12</a></li>
+<li class="toctree-l3"><a class="reference internal" href="2.11.html">2.11</a></li>
+<li class="toctree-l3"><a class="reference internal" href="2.10.html">2.10</a></li>
+<li class="toctree-l3"><a class="reference internal" href="2.9.html">2.9</a></li>
+<li class="toctree-l3"><a class="reference internal" href="2.8.html">2.8</a></li>
+<li class="toctree-l3"><a class="reference internal" href="2.7.html">2.7</a></li>
+<li class="toctree-l3"><a class="reference internal" href="2.6.html">2.6</a></li>
+<li class="toctree-l3"><a class="reference internal" href="2.5.html">2.5</a></li>
+<li class="toctree-l3"><a class="reference internal" href="2.4.html">2.4</a></li>
+<li class="toctree-l3"><a class="reference internal" href="2.3.html">2.3</a></li>
+<li class="toctree-l3"><a class="reference internal" href="2.2.html">2.2</a></li>
+<li class="toctree-l3"><a class="reference internal" href="2.1.html">2.1</a></li>
+<li class="toctree-l3"><a class="reference internal" href="2.0.html">2.0</a></li>
+<li class="toctree-l3"><a class="reference internal" href="1.x-and-earlier.html">Version 1.x and earlier</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../User.html">User Information</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../Developer.html">Developer Information</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../Documentation/index.html">Documentation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../supportData.html">Support Data Files</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../ExternalSites.html">External Sites</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">BSK_SDK:</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../Extensions/overview.html">About Extensions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../Extensions/installing.html">Installing Basilisk Extensions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../Extensions/writing.html">Quick Start: Writing a Basilisk Extension</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">BSK_RL:</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference external" href="https://avslab.github.io/bsk_rl/">Documentation</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Vizard:</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../Vizard/Vizard.html">About Vizard</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../Vizard/VizardDownload.html">Download</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../Vizard/buildFromSource/index.html">Building from Source</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../Vizard/VizardReleaseNotes.html">Release Notes</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../Vizard/VizardGUI.html">User Guide</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../Vizard/vizardAdvanced/index.html">Advanced Features</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../Vizard/vizardGallery.html">Video Gallery</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu"  style="background: #CFB87C" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../index.html">Basilisk</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content style-external-links">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../../Support.html">Support</a></li>
+          <li class="breadcrumb-item"><a href="../bskKnownIssues.html">Basilisk Known Issues</a></li>
+      <li class="breadcrumb-item active">Version 2.14 Known Issues</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../../_sources/Support/bskKnownIssues/2.14.rst.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="version-2-14-known-issues">
+<h1>Version 2.14 Known Issues<a class="headerlink" href="#version-2-14-known-issues" title="Link to this heading"></a></h1>
+<section id="version-release">
+<span id="bsk-known-issues-current"></span><h2>Version 2.14.0b0
+<a class="headerlink" href="#version-release" title="Link to this heading"></a></h2>
+<ul>
+<li><p>In Basilisk 2.0.6 through 2.13.0, <a class="reference internal" href="../../Documentation/fswAlgorithms/smallBodyNavigation/smallBodyNavEKF/smallBodyNavEKF.html#smallbodynavekf"><span class="std std-ref">C++ Module: smallBodyNavEKF</span></a> omitted the squared
+reference distance of 1 AU when computing solar radiation pressure (SRP).
+This made the predicted SRP acceleration about <span class="math notranslate nohighlight">\(2.24 \times 10^{22}\)</span>
+times too small (issue #1763).</p>
+<p>The filter now applies the distance scaling internally. If you multiplied
+<code class="docutils literal notranslate"><span class="pre">P_0</span></code> or <code class="docutils literal notranslate"><span class="pre">C_SRP</span></code> by the square of 1 AU in meters to compensate, remove
+that factor when upgrading.</p>
+</li>
+<li><p>In Basilisk 1.7.2 through 2.13.0, <a class="reference internal" href="../../Documentation/fswAlgorithms/formationFlying/meanOEFeedback/meanOEFeedback.html#meanoefeedback"><span class="std std-ref">C Module: meanOEFeedback</span></a> computed an incorrect
+radial force in equinoctial mode (<code class="docutils literal notranslate"><span class="pre">oeType</span> <span class="pre">=</span> <span class="pre">1</span></code>, issue #1772). On circular
+orbits, the mean longitude term contributed only half the correct radial
+force. On eccentric orbits, the error varied with eccentricity and true anomaly.</p>
+<p>The controller now uses the correct derivative of mean longitude with
+respect to radial velocity. When upgrading, review any feedback gains
+adjusted to compensate for this error.</p>
+</li>
+<li><p>In Basilisk 0.5.0 through 2.13.0, <code class="docutils literal notranslate"><span class="pre">centeredDipoleMagField()</span></code> used Earth’s
+1925 IGRF coefficients instead of the documented 2020 values (issue #1782).</p></li>
+<li><p>In Basilisk 2.0.0 through 2.13.0, an unlinked message recorder could stop
+the simulation on its first update (<a class="reference external" href="https://github.com/AVSLab/basilisk/issues/1784">issue #1784</a>).
+Unlinked recorders now skip samples and warn once per reset. On affected
+versions, use <code class="docutils literal notranslate"><span class="pre">message.recorder()</span></code> to create a recorder connected to its source.</p></li>
+<li><p>Fixed <a class="reference external" href="https://github.com/AVSLab/basilisk/issues/1785">issue #1785</a> in
+<a class="reference internal" href="../../Documentation/fswAlgorithms/effectorInterfaces/forceTorqueThrForceMapping/forceTorqueThrForceMapping.html#forcetorquethrforcemapping"><span class="std std-ref">C Module: forceTorqueThrForceMapping</span></a>. In Basilisk 2.0.7 through 2.13.0, an
+uncontrollable axis could cause the module to misdirect or drop force or torque commands.</p></li>
+<li><p>Fixed <a class="reference external" href="https://github.com/AVSLab/basilisk/issues/1787">issue #1787</a> in
+<a class="reference internal" href="../../Documentation/fswAlgorithms/effectorInterfaces/thrForceMapping/thrForceMapping.html#thrforcemapping"><span class="std std-ref">C Module: thrForceMapping</span></a> (0.1.0 through 2.13.0) and <a class="reference internal" href="../../Documentation/fswAlgorithms/effectorInterfaces/forceTorqueThrForceMapping/forceTorqueThrForceMapping.html#forcetorquethrforcemapping"><span class="std std-ref">C Module: forceTorqueThrForceMapping</span></a>
+(2.0.7 through 2.13.0). A uniform on-pulsing offset could change the requested torque
+or force on unbalanced thruster layouts.</p></li>
+<li><p>In Basilisk 0.1.5 through 2.13.0, missing planet-center kernels could cause
+<code class="docutils literal notranslate"><span class="pre">SPICE(SPKINSUFFDATA)</span></code>. The gravity factory now loads them on demand.
+Giant-planet GMs also included moons, which could double-count their mass.
+Use the planet-only defaults when modeling moons separately.
+See <a class="reference external" href="https://github.com/AVSLab/basilisk/issues/1793">issue #1793</a> for details.</p></li>
+<li><p>In Basilisk 2.13.0, loading a second simulation’s SPK could silently change the first simulation’s states. Basilisk now rejects overlapping SPKs across interfaces. Run conflicting solutions in separate processes.</p></li>
+<li><p>In Basilisk 2.13.0, epoch messages could ignore custom leap seconds and invalid dates could terminate Python. The factory now uses the loaded time data and reports conversion failures as exceptions.</p></li>
+<li><p>In Basilisk 2.9.0 through 2.13.0, an HTTP error page could be cached as an
+SPK. Basilisk now checks downloaded SPK headers and record sizes. Remove
+any affected file from the support-data cache to download it again.</p></li>
+<li><p>In Basilisk 2.2.1 through 2.13.0, <a class="reference internal" href="../../examples/scenarioSatelliteConstellation.html#scenariosatelliteconstellation"><span class="std std-ref">scenarioSatelliteConstellation</span></a>
+used <code class="docutils literal notranslate"><span class="pre">F</span></code> degrees between adjacent planes, giving 1 degree instead of
+15 degrees for the default Walker 24/3/1 constellation (issue #1794).
+The example now uses <code class="docutils literal notranslate"><span class="pre">F</span> <span class="pre">*</span> <span class="pre">360</span> <span class="pre">/</span> <span class="pre">T</span></code> degrees. On affected versions,
+replace <code class="docutils literal notranslate"><span class="pre">F</span></code> with <code class="docutils literal notranslate"><span class="pre">F</span> <span class="pre">*</span> <span class="pre">PU</span></code> in the assignment to <code class="docutils literal notranslate"><span class="pre">oe.omega</span></code>.</p></li>
+<li><p>In Basilisk 0.1.4 through 2.13.0, <a class="reference internal" href="../../Documentation/simulation/environment/eclipse/eclipse.html#eclipse"><span class="std std-ref">C++ Module: eclipse</span></a> checked only the nearest eligible body.
+A lunar orbiter could report full sunlight in Earth’s shadow when both Earth and the Moon
+were configured (<a class="reference external" href="https://github.com/AVSLab/basilisk/issues/1795">issue #1795</a>).
+On affected versions, use one module per body and take the minimum for each spacecraft.</p>
+<p>The module could also miss partial eclipses near the horizon when the body’s center was
+farther from the Sun than the spacecraft. It now checks all configured radii and uses
+the lowest illumination factor among bodies closer to the spacecraft than the Sun.</p>
+</li>
+<li><p>In Basilisk 2.0.0 through 2.13.0, <a class="reference internal" href="../../Documentation/simulation/environment/eclipse/eclipse.html#eclipse"><span class="std std-ref">C++ Module: eclipse</span></a> could use zero positions from unwritten
+Sun or spacecraft messages and report incorrect illumination. Versions 2.1.2 through 2.13.0
+could report an unwritten planet message as an unknown planet. Versions 2.2.0 through 2.13.0
+also accepted non-finite custom radii. The module now identifies unwritten inputs and rejects
+non-finite radii. Write every input message before the first update and set <code class="docutils literal notranslate"><span class="pre">rEqCustom</span></code> to a finite,
+positive radius in meters for a custom body.</p></li>
+<li><p>In Basilisk 2.0.7 through 2.13.0, every solar panel in <a class="reference internal" href="../../examples/MultiSatBskSim/modelsMultiSat/BSK_MultiSatDynamics.html#bsk-multisatdynamics"><span class="std std-ref">BSK_MultiSatDynamics</span></a>
+used the first spacecraft’s eclipse factor. This could give incorrect power estimates
+when spacecraft entered or left shadow at different times. Each panel now uses its own
+spacecraft’s factor. On affected versions, subscribe each panel’s <code class="docutils literal notranslate"><span class="pre">sunEclipseInMsg</span></code>
+to <code class="docutils literal notranslate"><span class="pre">eclipseOutMsgs[self.spacecraftIndex]</span></code> in <code class="docutils literal notranslate"><span class="pre">SetSolarPanel()</span></code>.</p></li>
+<li><p>In Basilisk 2.9.0 through 2.13.0, importing a module that uses <code class="docutils literal notranslate"><span class="pre">EclipseMsgPayload</span></code>, such as <a class="reference internal" href="../../Documentation/simulation/environment/eclipse/eclipse.html#eclipse"><span class="std std-ref">C++ Module: eclipse</span></a> or <a class="reference internal" href="../../Documentation/simulation/dynamics/RadiationPressure/radiationPressure.html#radiationpressure"><span class="std std-ref">C++ Module: radiationPressure</span></a>, could make <code class="docutils literal notranslate"><span class="pre">messaging.EclipseMsg().read()</span></code> return a payload without the <code class="docutils literal notranslate"><span class="pre">illuminationFactor</span></code> attribute. Python code can now use <code class="docutils literal notranslate"><span class="pre">illuminationFactor</span></code> regardless of import order (<a class="reference external" href="https://github.com/AVSLab/basilisk/issues/1799">issue #1799</a>). On affected versions, read the same value through <code class="docutils literal notranslate"><span class="pre">shadowFactor</span></code>.</p></li>
+<li><p>In Basilisk releases through 2.13.0, duplicate or missing include guards could
+hide or redefine C and C++ types. The guards are now fixed. On affected releases,
+include each header once and keep conflicting headers in separate translation
+units. See <a class="reference external" href="https://github.com/AVSLab/basilisk/issues/1801">issue #1801</a> for details.</p></li>
+<li><p>In Basilisk 2.12.0 through 2.13.0, local documentation builds could import archived Python files from <code class="docutils literal notranslate"><span class="pre">benchmarks/outputFiles</span></code> and display outdated examples or API documentation. The build now adds only the dynamics benchmark directory to the Python import path. On affected versions, move archived Python files outside <code class="docutils literal notranslate"><span class="pre">benchmarks</span></code> and run <code class="docutils literal notranslate"><span class="pre">make</span> <span class="pre">html</span> <span class="pre">SPHINXOPTS=&quot;-E&quot;</span></code> from <code class="docutils literal notranslate"><span class="pre">docs</span></code>.</p></li>
+<li><p>In Basilisk 2.13.0, <a class="reference internal" href="../../Documentation/simulation/environment/eclipse/eclipse.html#eclipse"><span class="std std-ref">C++ Module: eclipse</span></a> can report zero illumination just outside total eclipse. This can delay Sun acquisition when a sensor accepts any positive signal. The fix computes the visible crescent directly when the gap exceeds the estimated roundoff.</p></li>
+<li><p>In Basilisk 0.5.0 through 2.13.0, <code class="docutils literal notranslate"><span class="pre">centeredDipoleMagField()</span></code> reversed the
+magnetic polarity of Jupiter and Saturn. It also used the wrong polarity
+for Neptune and misaligned the dipoles of Uranus and Neptune in the default SPICE IAU frames
+(<a class="reference external" href="https://github.com/AVSLab/basilisk/issues/1791">issue #1791</a>).
+The helper now uses degree-one coefficients in each planet’s IAU frame.
+On affected versions, set <code class="docutils literal notranslate"><span class="pre">planetRadius</span></code>, <code class="docutils literal notranslate"><span class="pre">g10</span></code>, <code class="docutils literal notranslate"><span class="pre">g11</span></code> and <code class="docutils literal notranslate"><span class="pre">h11</span></code> directly
+from the table in <a class="reference internal" href="../../Documentation/simulation/environment/magneticFieldCenteredDipole/magneticFieldCenteredDipole.html#magneticfieldcentereddipole"><span class="std std-ref">C++ Module: magneticFieldCenteredDipole</span></a>, converting kilometers
+to meters and nanotesla to tesla. Remove manual corrections when upgrading.</p></li>
+<li><p>In Basilisk 0.5.0 through 2.13.0, the centered dipole technical memorandum
+omitted the factor <span class="math notranslate nohighlight">\(R^3\)</span> from the potential and field equations for
+Gauss coefficients expressed in tesla. Use the corrected equations in
+<a class="reference internal" href="../../Documentation/simulation/environment/magneticFieldCenteredDipole/magneticFieldCenteredDipole.html#magneticfieldcentereddipole"><span class="std std-ref">C++ Module: magneticFieldCenteredDipole</span></a>. The implementation already includes
+this factor.</p></li>
+<li><p>In Basilisk 0.5.0 through 2.13.0, the two-spacecraft centered dipole test
+could report success with empty recordings. From 0.7.2 through 2.13.0 it
+also supplied an upper reach in kilometers where the module expects meters.
+The revised test verifies that the module writes both initial messages,
+requires all samples from both spacecraft and checks each limit at the
+boundary and one meter to either side. These test errors did not affect
+the module’s field calculation.</p></li>
+<li><p>In Basilisk 2.11.0 through 2.13.0, calling <code class="docutils literal notranslate"><span class="pre">GetMessageConnectionGraph(includeUnlinked=False)</span></code>
+after unsubscribing a recorded input could leave an edge pointing from a hidden port.
+The graph now lists the recorder input in <code class="docutils literal notranslate"><span class="pre">unresolvedInputs</span></code> and omits that edge.
+On affected versions, use <code class="docutils literal notranslate"><span class="pre">includeUnlinked=True</span></code> to keep the source port visible.</p></li>
+<li><p>In Basilisk 1.7.2 through 2.13.0, an unsupported <code class="docutils literal notranslate"><span class="pre">oeType</span></code> in <a class="reference internal" href="../../Documentation/fswAlgorithms/formationFlying/meanOEFeedback/meanOEFeedback.html#meanoefeedback"><span class="std std-ref">C Module: meanOEFeedback</span></a>
+could produce an unpredictable force command from uninitialized data.
+Use <code class="docutils literal notranslate"><span class="pre">oeType</span> <span class="pre">=</span> <span class="pre">0</span></code> for classical elements or <code class="docutils literal notranslate"><span class="pre">oeType</span> <span class="pre">=</span> <span class="pre">1</span></code> for equinoctial
+elements. The controller now rejects other values at reset and at every
+update before writing a new force command.</p></li>
+<li><p>In Basilisk 2.11.0 through 2.13.0, the I/O diagrams for <code class="docutils literal notranslate"><span class="pre">forceAtSiteLTI</span></code>,
+<code class="docutils literal notranslate"><span class="pre">orbitalElementControl</span></code> and <code class="docutils literal notranslate"><span class="pre">singleActuatorLTI</span></code> used the Python color.
+These C++ classes share a SWIG interface, so their pages lack individual
+language badges. The corrected pages specify <code class="docutils literal notranslate"><span class="pre">:module-type:</span> <span class="pre">C++</span></code> in each
+<code class="docutils literal notranslate"><span class="pre">bsk-module-io</span></code> directive. The message tables are unchanged.</p></li>
+<li><p>In Basilisk 2.12.0 through 2.13.0, the release guide omitted the step that
+generates dynamics-comparison figures. Following the guide in a fresh checkout
+could cause a strict HTML build to fail on missing images. The updated guide
+includes this step. For those releases, build with <code class="docutils literal notranslate"><span class="pre">--mujoco</span> <span class="pre">True</span></code> and run
+<code class="docutils literal notranslate"><span class="pre">python</span> <span class="pre">examples/dynamicsComparison/runAllComparisons.py</span> <span class="pre">--documentation-figures</span></code>
+from the repository root before building the documentation.</p></li>
+<li><p><a class="reference internal" href="../../examples/scenarioMomentumDumping.html#scenariomomentumdumping"><span class="std std-ref">scenarioMomentumDumping</span></a> used inconsistent centers of mass and
+plotted wheel momentum and time incorrectly in Basilisk 2.1.4 through
+2.13.0. From 2.2.0 through 2.13.0, late commands could also shorten or
+suppress thruster pulses. The example now uses a common center of mass,
+corrects the plots and applies commands on time.</p></li>
+<li><p>In Basilisk 2.13.0, both <a class="reference internal" href="../../examples/scenarioMomentumDumping.html#scenariomomentumdumping"><span class="std std-ref">scenarioMomentumDumping</span></a> and
+<a class="reference internal" href="../../examples/mujoco/scenarioMomentumDumpingMuJoCo.html#scenariomomentumdumpingmujoco"><span class="std std-ref">scenarioMomentumDumpingMuJoCo</span></a> fired too early. Both now fire at
+10 s and 110 s. Corrected thrust allocation and timing also prevent
+the MuJoCo example from dumping too much wheel momentum.</p></li>
+<li><p>In Basilisk 2.10.0 through 2.13.0, <a class="reference internal" href="../../examples/scenarioMagneticFieldWMM.html#scenariomagneticfieldwmm"><span class="std std-ref">scenarioMagneticFieldWMM</span></a>,
+<a class="reference internal" href="../../examples/scenarioTAM.html#scenariotam"><span class="std std-ref">scenarioTAM</span></a> and <a class="reference internal" href="../../examples/scenarioTAMcomparison.html#scenariotamcomparison"><span class="std std-ref">scenarioTAMcomparison</span></a> extrapolated WMM2025
+back to 2019, outside the model’s validity period. All three examples now
+start the WMM calculation on 27 June 2025. On affected versions, change the
+year in each example’s <code class="docutils literal notranslate"><span class="pre">timeStringToGregorianUTCMsg()</span></code> call to 2025.
+The elliptical Earth cases demonstrate radial limits at altitudes above
+the published accuracy ranges for the field components.</p></li>
+<li><p>Through Basilisk 2.13.0, <a class="reference internal" href="../../examples/scenarioTAM.html#scenariotam"><span class="std std-ref">scenarioTAM</span></a> (since 2.0.0) and
+<a class="reference internal" href="../../examples/scenarioTAMcomparison.html#scenariotamcomparison"><span class="std std-ref">scenarioTAMcomparison</span></a> (since 2.1.0) used Vizard’s default epoch
+of 1 January 2019 for Earth orbits even when the magnetic field used a
+different date. Both examples now share the WMM epoch with Vizard.
+On affected versions, save the interface returned by
+<code class="docutils literal notranslate"><span class="pre">enableUnityVisualization()</span></code> as <code class="docutils literal notranslate"><span class="pre">viz</span></code> and call
+<code class="docutils literal notranslate"><span class="pre">viz.epochInMsg.subscribeTo(epochMsg)</span></code> before initialization when
+Vizard is available and the example uses WMM.</p></li>
+<li><p>In Basilisk 2.13.0, <a class="reference internal" href="../../examples/scenarioAttitudeFeedback2T_TH.html#scenarioattitudefeedback2t-th"><span class="std std-ref">scenarioAttitudeFeedback2T_TH</span></a>,
+<a class="reference internal" href="../../examples/scenarioAttitudeFeedback2T_stateEffTH.html#scenarioattitudefeedback2t-stateeffth"><span class="std std-ref">scenarioAttitudeFeedback2T_stateEffTH</span></a>, <a class="reference internal" href="../../examples/scenarioOrbitManeuverTH.html#scenarioorbitmaneuverth"><span class="std std-ref">scenarioOrbitManeuverTH</span></a>
+and <a class="reference internal" href="../../examples/scenarioFormationReconfig.html#scenarioformationreconfig"><span class="std std-ref">scenarioFormationReconfig</span></a> could miss short pulses or deliver
+too little impulse. The updated examples use task ordering and dynamics
+time steps that account for the commanded burn durations.</p></li>
+<li><p>In Basilisk 2.13.0, <a class="reference internal" href="../../examples/scenarioBasicOrbitStream.html#scenariobasicorbitstream"><span class="std std-ref">scenarioBasicOrbitStream</span></a> and
+<a class="reference internal" href="../../examples/MultiSatBskSim/scenariosMultiSat/scenario_StationKeepingMultiSat.html#scenario-stationkeepingmultisat"><span class="std std-ref">scenario_StationKeepingMultiSat</span></a> could delay thruster commands
+and show outdated or mislabeled data. Both examples now synchronize
+thrust and Vizard updates and correct the affected plots. The streaming
+example also responds immediately to stop commands.</p></li>
+<li><p>In Basilisk 2.13.0, native extensions built with BSK-SDK could assign the same
+<code class="docutils literal notranslate"><span class="pre">moduleID</span></code> to different models. This could misidentify message writers and
+cause a Vizard reset to clear another writer’s gateway message. Concurrent
+model construction could also produce duplicate IDs. Upgrade Basilisk and
+rebuild all native extensions and message wheels with the matching BSK-SDK
+to share the thread-safe allocator. See
+<a class="reference external" href="https://github.com/AVSLab/bsk_sdk/issues/37">BSK-SDK issue #37</a>.</p></li>
+<li><p>In Basilisk 2.0.6 through 2.13.0, <a class="reference internal" href="../../Documentation/fswAlgorithms/smallBodyNavigation/smallBodyNavEKF/smallBodyNavEKF.html#smallbodynavekf"><span class="std std-ref">C++ Module: smallBodyNavEKF</span></a> used an incorrect
+coefficient in the partial derivative of the small body’s MRP rate with
+respect to its angular velocity (issue #1768). The error grew with the
+MRP norm and could distort the predicted attitude covariance and subsequent
+measurement updates. The filter now uses the same MRP kinematic matrix
+for state propagation and the angular velocity partial.</p></li>
+<li><p>In Basilisk 0.1.0 through 2.13.0, <a class="reference internal" href="../../Documentation/fswAlgorithms/attGuidance/sunSafePoint/sunSafePoint.html#sunsafepoint"><span class="std std-ref">sunSafePoint</span></a> skipped
+tracking when the Sun vector magnitude equaled a positive <code class="docutils literal notranslate"><span class="pre">minUnitMag</span></code> (issue #1773).
+The threshold is now inclusive. On affected versions, set
+<code class="docutils literal notranslate"><span class="pre">minUnitMag</span></code> slightly below the smallest magnitude you want to track.</p></li>
+<li><p>In Basilisk 0.2.2 through 2.13.0, <a class="reference internal" href="../../Documentation/fswAlgorithms/attGuidance/sunSafePoint/sunSafePoint.html#sunsafepoint"><span class="std std-ref">sunSafePoint</span></a> could report
+zero attitude error when the commanded axis pointed directly away from the Sun
+and <code class="docutils literal notranslate"><span class="pre">smallAngle</span></code> was zero. The module now reports a 180-degree rotation
+about a perpendicular axis. On affected versions, set <code class="docutils literal notranslate"><span class="pre">smallAngle</span></code> to a
+small positive tolerance in radians.</p></li>
+<li><p>In Basilisk 2.12.2 and 2.13.0, iterating directly over a vector property
+such as <code class="docutils literal notranslate"><span class="pre">viz.scData</span></code> or <code class="docutils literal notranslate"><span class="pre">planetElements</span></code> could crash Python when the loop
+ended, even if the vector was empty. The crash depended on module import
+order. The SWIG bindings now hold Python’s global interpreter lock when
+copying or destroying an iterator.</p>
+<p>On affected versions, keep a reference to the vector until the loop finishes:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">spacecraft_data</span> <span class="o">=</span> <span class="n">viz</span><span class="o">.</span><span class="n">scData</span>
+<span class="k">for</span> <span class="n">entry</span> <span class="ow">in</span> <span class="n">spacecraft_data</span><span class="p">:</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">entry</span><span class="o">.</span><span class="n">spacecraftName</span><span class="p">)</span>
+</pre></div>
+</div>
+</li>
+<li><p>In Basilisk 2.11.0 through 2.13.0, a downloaded copy of <a class="reference internal" href="../../Learn/bskPrinciples/bskPrinciples-5a.html#bskprinciples-5a"><span class="std std-ref">Visualizing Message Connections</span></a> could
+create a documentation directory outside the script’s folder or fail to write its
+Graphviz files. The updated sample saves these files beside the downloaded script.
+On affected versions, run the sample from the repository’s <code class="docutils literal notranslate"><span class="pre">docs/source/codeSamples</span></code> directory.</p></li>
+<li><p>Vizard 2.4.0 projects ground tracks onto a reference sphere, so the lines can float above or disappear inside irregular bodies. Vizard 2.5 follows the loaded shape for both tracks and their markers. Open the existing recording with the appropriate model bundle installed. See <a class="reference external" href="https://github.com/AVSLab/vizard/issues/4">Vizard issue 4</a>.</p></li>
+<li><p>In Basilisk 2.13.0, viewers joining a Vizard broadcast after the first frame can miss the epoch, stations and map regions. Basilisk 2.14 includes them in periodic <a class="reference internal" href="../../Documentation/simulation/vizard/vizInterface/vizInterface.html#vizardsetupframes"><span class="std std-ref">setup frames</span></a>. With the older publisher, open a recording made from the start of the run to see the full scene.</p></li>
+<li><p>Vizard 2.4, including 2.4.1, may combine separate thruster groups or
+lose storage labels after the first frame when reading <a class="reference internal" href="../../Documentation/simulation/vizard/vizInterface/vizInterface.html#vizardsetupframes"><span class="std std-ref">compact
+recordings or live streams</span></a> from the Basilisk tag
+<code class="docutils literal notranslate"><span class="pre">support/vizard-2.5.0-b8</span></code>. Use <a class="reference internal" href="../../Vizard/VizardReleaseNotes.html#vizard250b8"><span class="std std-ref">Vizard 2.5.0-b8</span></a>
+or later to open the recording or connect to the stream.</p></li>
+<li><p>In Basilisk 2.13.0, a reaction wheel, thruster or coarse sun sensor that first publishes after visualization starts can change the device order seen by Vizard. Schedule each input to publish before the first visualization frame. Basilisk 2.14 checks these inputs before sending the first <a class="reference internal" href="../../Documentation/simulation/vizard/vizInterface/vizInterface.html#vizardsetupframes"><span class="std std-ref">setup frame</span></a>.</p></li>
+<li><p>In Basilisk 2.13.0, <code class="docutils literal notranslate"><span class="pre">vizSupport.changeLocation</span></code> accepted <code class="docutils literal notranslate"><span class="pre">label</span></code> but left the previous text unchanged. This is fixed. In affected releases, set the initial label with <code class="docutils literal notranslate"><span class="pre">vizSupport.addLocation</span></code>.</p></li>
+<li><p>In Basilisk 2.13.0, resetting a recording without a two-way connection can empty an existing file before the first frame is ready. Choose a different output filename for each run. Basilisk 2.14 delays opening the file until the first frame is ready to write.</p></li>
+<li><p>With the Basilisk tag <code class="docutils literal notranslate"><span class="pre">support/vizard-2.5.0-b8</span></code>, assigning a plain
+spacecraft sprite during a run can leave its previous style active.
+On that tag, send a complete style through <code class="docutils literal notranslate"><span class="pre">VizSpriteStyleMsg</span></code> to
+<a class="reference internal" href="../../Vizard/vizardAdvanced/vizardSettings.html#vizardplainsprite"><span class="std std-ref">restore a plain sprite</span></a>. Later Basilisk
+builds with this fix also support direct assignment.</p></li>
+</ul>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="../bskKnownIssues.html" class="btn btn-neutral float-left" title="Basilisk Known Issues" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="2.13.html" class="btn btn-neutral float-right" title="Version 2.13 Known Issues" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2027, Autonomous Vehicle Systems (AVS) Laboratory.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(false);
+      });
+  </script> 
+
+</body>
+</html>

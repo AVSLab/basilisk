@@ -1,0 +1,15 @@
+.. _scenarioPlanarThrusterMapping:
+
+scenarioPlanarThrusterMapping
+=============================
+
+.. toctree::
+   :maxdepth: 1
+   :caption: Files:
+
+.. bsk-module-guide-end::
+
+.. automodule:: scenarioPlanarThrusterMapping
+   :members:
+   :show-inheritance:
+

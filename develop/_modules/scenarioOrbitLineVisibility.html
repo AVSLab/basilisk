@@ -1,0 +1,284 @@
+
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>scenarioOrbitLineVisibility &mdash; Basilisk 2.14.0b0
+ documentation</title>
+      <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../_static/graphviz.css?v=4ae1632d" />
+      <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" type="text/css" href="../_static/css/custom.css?v=35aa3d8f" />
+
+  
+      <script src="../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../_static/documentation_options.js?v=28616e24"></script>
+      <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
+      <script src="../_static/copybutton.js?v=3cd7d658"></script>
+      <script src="../_static/js/sidebar.js?v=d885a88b"></script>
+      <script src="../_static/js/message-flow.js?v=a258c728"></script>
+      <script src="../_static/js/image-viewer.js?v=95337d4d"></script>
+      <script src="../_static/js/sticky-tables.js?v=230b6c4d"></script>
+    <script src="../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search"  style="background: #CFB87C" >
+  
+
+          
+          
+          <a href="../index.html">
+            
+              <img src="../_static/Basilisk-Logo.png" class="logo" alt="Logo"/>
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+  
+  <span class="beta-label bsk-logo-beta" role="img"
+        aria-label="Beta documentation for the upcoming Basilisk release"
+        title="Documentation for the upcoming Basilisk release">BETA</span>
+  
+  <nav class="bsk-version-switcher" aria-label="Documentation version">
+    <a href="https://avslab.github.io/basilisk/"
+       >Latest stable</a>
+    <a href="https://avslab.github.io/basilisk/develop/"
+       aria-current="true">Beta</a>
+  </nav>
+
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Basilisk:</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../Install.html">Install</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../Build.html">Building from Source</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../Learn.html">Learning Basilisk</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../Support.html">Support</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../Documentation/index.html">Documentation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../supportData.html">Support Data Files</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../ExternalSites.html">External Sites</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">BSK_SDK:</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../Extensions/overview.html">About Extensions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../Extensions/installing.html">Installing Basilisk Extensions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../Extensions/writing.html">Quick Start: Writing a Basilisk Extension</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">BSK_RL:</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference external" href="https://avslab.github.io/bsk_rl/">Documentation</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Vizard:</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../Vizard/Vizard.html">About Vizard</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../Vizard/VizardDownload.html">Download</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../Vizard/buildFromSource/index.html">Building from Source</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../Vizard/VizardReleaseNotes.html">Release Notes</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../Vizard/VizardGUI.html">User Guide</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../Vizard/vizardAdvanced/index.html">Advanced Features</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../Vizard/vizardGallery.html">Video Gallery</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu"  style="background: #CFB87C" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../index.html">Basilisk</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content style-external-links">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="index.html">Module code</a></li>
+      <li class="breadcrumb-item active">scenarioOrbitLineVisibility</li>
+      <li class="wy-breadcrumbs-aside">
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <h1>Source code for scenarioOrbitLineVisibility</h1><div class="highlight"><pre>
+<span></span><span class="c1">#</span>
+<span class="c1">#  ISC License</span>
+<span class="c1">#</span>
+<span class="c1">#  Copyright (c) 2026, Autonomous Vehicle Systems Lab, University of Colorado at Boulder</span>
+<span class="c1">#</span>
+<span class="c1">#  Permission to use, copy, modify, and/or distribute this software for any</span>
+<span class="c1">#  purpose with or without fee is hereby granted, provided that the above</span>
+<span class="c1">#  copyright notice and this permission notice appear in all copies.</span>
+<span class="c1">#</span>
+<span class="c1">#  THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES</span>
+<span class="c1">#  WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF</span>
+<span class="c1">#  MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR</span>
+<span class="c1">#  ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES</span>
+<span class="c1">#  WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN</span>
+<span class="c1">#  ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF</span>
+<span class="c1">#  OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.</span>
+<span class="c1">#</span>
+
+<span class="sd">"""Show selected :ref:`orbit lines and ground tracks &lt;vizardLineVisibility&gt;` in Vizard 2.5.</span>
+
+<span class="sd">Two imaging satellites orbit Earth with 100 resident space objects (RSOs).</span>
+<span class="sd">In Planet View the imagers use 3D models at twice their factory size.</span>
+<span class="sd">The RSOs stay small gray sprites at any zoom</span>
+<span class="sd">because each has ``alwaysShowAsSprite = True``. Only the imagers start with</span>
+<span class="sd">orbit lines and ground tracks.</span>
+
+<span class="sd">1. Uncomment ``saveFile=__file__,`` and run this example. Open</span>
+<span class="sd">   ``examples/_VizFiles/scenarioOrbitLineVisibility_UnityViz.bin`` in Vizard.</span>
+<span class="sd">2. At 10 minutes, Imager 1 shows an orange osculating orbit and its ground</span>
+<span class="sd">   track. Imager 2 shows the simulated trajectory and its ground track in blue.</span>
+<span class="sd">3. Move the time slider past 15 minutes. The two imagers swap line types.</span>
+<span class="sd">   Move back to see the original selection.</span>
+<span class="sd">4. Pause playback and hover over a gray circle to check the RSO's name.</span>
+<span class="sd">   Right-click it (or Control-click on macOS) and choose **Osculating orbit** then **Show**.</span>
+<span class="sd">   Turn the orbit lines off and on under **View**. The selected RSO keeps</span>
+<span class="sd">   its orbit. Choose **Use script** for that orbit to hide it again.</span>
+<span class="sd">5. Under **File &gt; Settings &gt; General &gt; Model Size**, change **Spacecraft in</span>
+<span class="sd">   Planet View** from ``2.0`` to ``1.0``. Both imagers shrink to half their</span>
+<span class="sd">   previous size. The gray circles keep their size.</span>
+<span class="sd">6. Double-click a gray circle to focus the camera on it. The RSO stays a</span>
+<span class="sd">   sprite even in close-up. Compare it with the 3D model of an imager.</span>
+<span class="sd">"""</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">math</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">Basilisk.simulation</span><span class="w"> </span><span class="kn">import</span> <span class="n">spacecraft</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">Basilisk.utilities</span><span class="w"> </span><span class="kn">import</span> <span class="n">SimulationBaseClass</span><span class="p">,</span> <span class="n">macros</span><span class="p">,</span> <span class="n">simHelpers</span><span class="p">,</span> <span class="n">simIncludeGravBody</span><span class="p">,</span> <span class="n">vizSupport</span>
+
+
+<div class="viewcode-block" id="run">
+<a class="viewcode-back" href="../examples/scenarioOrbitLineVisibility.html#scenarioOrbitLineVisibility.run">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">run</span><span class="p">():</span>
+<span class="w">    </span><span class="sd">"""Propagate a mixed fleet for 30 minutes and switch the selected lines halfway through."""</span>
+    <span class="n">sim</span> <span class="o">=</span> <span class="n">SimulationBaseClass</span><span class="o">.</span><span class="n">SimBaseClass</span><span class="p">()</span>
+    <span class="n">task</span> <span class="o">=</span> <span class="s2">"orbitTask"</span>
+    <span class="n">step</span> <span class="o">=</span> <span class="mf">10.0</span>  <span class="c1"># [s]</span>
+    <span class="n">sim</span><span class="o">.</span><span class="n">CreateNewProcess</span><span class="p">(</span><span class="s2">"orbitProcess"</span><span class="p">)</span><span class="o">.</span><span class="n">addTask</span><span class="p">(</span><span class="n">sim</span><span class="o">.</span><span class="n">CreateNewTask</span><span class="p">(</span><span class="n">task</span><span class="p">,</span> <span class="n">macros</span><span class="o">.</span><span class="n">sec2nano</span><span class="p">(</span><span class="n">step</span><span class="p">)))</span>
+    <span class="n">bodies</span> <span class="o">=</span> <span class="n">simIncludeGravBody</span><span class="o">.</span><span class="n">gravBodyFactory</span><span class="p">()</span>
+    <span class="n">earth</span> <span class="o">=</span> <span class="n">bodies</span><span class="o">.</span><span class="n">createEarth</span><span class="p">()</span>
+    <span class="n">earth</span><span class="o">.</span><span class="n">isCentralBody</span> <span class="o">=</span> <span class="kc">True</span>
+    <span class="c1"># Keep both imagers on the near side of Earth in Vizard's initial view during the handoff.</span>
+    <span class="n">imager_orbits</span> <span class="o">=</span> <span class="p">((</span><span class="mf">9900e3</span><span class="p">,</span> <span class="mi">150</span><span class="p">,</span> <span class="mi">25</span><span class="p">),</span> <span class="p">(</span><span class="mf">10600e3</span><span class="p">,</span> <span class="mi">92</span><span class="p">,</span> <span class="mi">76</span><span class="p">))</span>  <span class="c1"># Radius [m], phase [deg], inclination [deg]</span>
+    <span class="n">fleet</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="k">for</span> <span class="n">index</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">102</span><span class="p">):</span>
+        <span class="n">vehicle</span> <span class="o">=</span> <span class="n">spacecraft</span><span class="o">.</span><span class="n">Spacecraft</span><span class="p">()</span>
+        <span class="n">vehicle</span><span class="o">.</span><span class="n">ModelTag</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"Imager </span><span class="si">{</span><span class="n">index</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="si">}</span><span class="s2">"</span> <span class="k">if</span> <span class="n">index</span> <span class="o">&lt;</span> <span class="mi">2</span> <span class="k">else</span> <span class="sa">f</span><span class="s2">"RSO </span><span class="si">{</span><span class="n">index</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="mi">1</span><span class="si">}</span><span class="s2">"</span>
+        <span class="n">vehicle</span><span class="o">.</span><span class="n">hub</span><span class="o">.</span><span class="n">mHub</span> <span class="o">=</span> <span class="mf">100.0</span>  <span class="c1"># [kg]</span>
+        <span class="n">vehicle</span><span class="o">.</span><span class="n">hub</span><span class="o">.</span><span class="n">IHubPntBc_B</span> <span class="o">=</span> <span class="n">simHelpers</span><span class="o">.</span><span class="n">np2EigenMatrix3d</span><span class="p">([</span><span class="mi">50</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">50</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">50</span><span class="p">])</span>  <span class="c1"># [kg m^2]</span>
+        <span class="k">if</span> <span class="n">index</span> <span class="o">&lt;</span> <span class="nb">len</span><span class="p">(</span><span class="n">imager_orbits</span><span class="p">):</span>
+            <span class="n">radius</span><span class="p">,</span> <span class="n">phase_deg</span><span class="p">,</span> <span class="n">inclination_deg</span> <span class="o">=</span> <span class="n">imager_orbits</span><span class="p">[</span><span class="n">index</span><span class="p">]</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="n">radius</span> <span class="o">=</span> <span class="mf">7600e3</span> <span class="o">+</span> <span class="p">(</span><span class="n">index</span> <span class="o">%</span> <span class="mi">7</span><span class="p">)</span> <span class="o">*</span> <span class="mf">320e3</span>  <span class="c1"># [m]</span>
+            <span class="n">phase_deg</span> <span class="o">=</span> <span class="mi">150</span> <span class="o">+</span> <span class="mf">137.5</span> <span class="o">*</span> <span class="n">index</span>  <span class="c1"># [deg]</span>
+            <span class="n">inclination_deg</span> <span class="o">=</span> <span class="mi">25</span> <span class="o">+</span> <span class="p">(</span><span class="n">index</span> <span class="o">*</span> <span class="mi">51</span><span class="p">)</span> <span class="o">%</span> <span class="mi">130</span>  <span class="c1"># [deg]</span>
+        <span class="n">speed</span> <span class="o">=</span> <span class="n">math</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="n">earth</span><span class="o">.</span><span class="n">mu</span> <span class="o">/</span> <span class="n">radius</span><span class="p">)</span>  <span class="c1"># [m/s]</span>
+        <span class="n">phase</span> <span class="o">=</span> <span class="n">math</span><span class="o">.</span><span class="n">radians</span><span class="p">(</span><span class="n">phase_deg</span><span class="p">)</span>
+        <span class="n">inclination</span> <span class="o">=</span> <span class="n">math</span><span class="o">.</span><span class="n">radians</span><span class="p">(</span><span class="n">inclination_deg</span><span class="p">)</span>
+        <span class="n">radial</span> <span class="o">=</span> <span class="n">math</span><span class="o">.</span><span class="n">cos</span><span class="p">(</span><span class="n">phase</span><span class="p">)</span>
+        <span class="n">along</span> <span class="o">=</span> <span class="n">math</span><span class="o">.</span><span class="n">sin</span><span class="p">(</span><span class="n">phase</span><span class="p">)</span>
+        <span class="n">cosine</span> <span class="o">=</span> <span class="n">math</span><span class="o">.</span><span class="n">cos</span><span class="p">(</span><span class="n">inclination</span><span class="p">)</span>
+        <span class="n">sine</span> <span class="o">=</span> <span class="n">math</span><span class="o">.</span><span class="n">sin</span><span class="p">(</span><span class="n">inclination</span><span class="p">)</span>
+        <span class="n">vehicle</span><span class="o">.</span><span class="n">hub</span><span class="o">.</span><span class="n">r_CN_NInit</span> <span class="o">=</span> <span class="p">[</span><span class="n">radius</span> <span class="o">*</span> <span class="n">radial</span><span class="p">,</span> <span class="n">radius</span> <span class="o">*</span> <span class="n">along</span> <span class="o">*</span> <span class="n">cosine</span><span class="p">,</span> <span class="n">radius</span> <span class="o">*</span> <span class="n">along</span> <span class="o">*</span> <span class="n">sine</span><span class="p">]</span>  <span class="c1"># [m]</span>
+        <span class="n">vehicle</span><span class="o">.</span><span class="n">hub</span><span class="o">.</span><span class="n">v_CN_NInit</span> <span class="o">=</span> <span class="p">[</span><span class="o">-</span><span class="n">speed</span> <span class="o">*</span> <span class="n">along</span><span class="p">,</span> <span class="n">speed</span> <span class="o">*</span> <span class="n">radial</span> <span class="o">*</span> <span class="n">cosine</span><span class="p">,</span> <span class="n">speed</span> <span class="o">*</span> <span class="n">radial</span> <span class="o">*</span> <span class="n">sine</span><span class="p">]</span>  <span class="c1"># [m/s]</span>
+        <span class="n">bodies</span><span class="o">.</span><span class="n">addBodiesTo</span><span class="p">(</span><span class="n">vehicle</span><span class="p">)</span>
+        <span class="n">sim</span><span class="o">.</span><span class="n">AddModelToTask</span><span class="p">(</span><span class="n">task</span><span class="p">,</span> <span class="n">vehicle</span><span class="p">)</span>
+        <span class="n">fleet</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">vehicle</span><span class="p">)</span>
+
+    <span class="k">if</span> <span class="n">vizSupport</span><span class="o">.</span><span class="n">vizFound</span><span class="p">:</span>
+        <span class="n">viz</span> <span class="o">=</span> <span class="n">vizSupport</span><span class="o">.</span><span class="n">enableUnityVisualization</span><span class="p">(</span>
+            <span class="n">sim</span><span class="p">,</span> <span class="n">task</span><span class="p">,</span> <span class="n">fleet</span><span class="p">,</span>
+            <span class="c1"># saveFile=__file__,</span>
+        <span class="p">)</span>
+        <span class="n">viz</span><span class="o">.</span><span class="n">settings</span><span class="o">.</span><span class="n">mainCameraTarget</span> <span class="o">=</span> <span class="s2">"earth"</span>
+        <span class="n">viz</span><span class="o">.</span><span class="n">settings</span><span class="o">.</span><span class="n">showSpacecraftAsSprites</span> <span class="o">=</span> <span class="o">-</span><span class="mi">1</span>  <span class="c1"># Use 3D models for the imagers.</span>
+        <span class="n">viz</span><span class="o">.</span><span class="n">settings</span><span class="o">.</span><span class="n">spacecraftPlanetViewSizeFactor</span> <span class="o">=</span> <span class="mf">2.0</span>  <span class="c1"># [-] Double the imagers in Planet View.</span>
+        <span class="n">viz</span><span class="o">.</span><span class="n">settings</span><span class="o">.</span><span class="n">showSpacecraftLabels</span> <span class="o">=</span> <span class="o">-</span><span class="mi">1</span>
+        <span class="n">viz</span><span class="o">.</span><span class="n">settings</span><span class="o">.</span><span class="n">defaultSpacecraftSprite</span> <span class="o">=</span> <span class="n">vizSupport</span><span class="o">.</span><span class="n">setSprite</span><span class="p">(</span><span class="s2">"CIRCLE"</span><span class="p">,</span> <span class="s2">"gray"</span><span class="p">,</span> <span class="n">size</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+        <span class="k">for</span> <span class="n">index</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">imager_orbits</span><span class="p">),</span> <span class="nb">len</span><span class="p">(</span><span class="n">fleet</span><span class="p">)):</span>
+            <span class="n">viz</span><span class="o">.</span><span class="n">scData</span><span class="p">[</span><span class="n">index</span><span class="p">]</span><span class="o">.</span><span class="n">alwaysShowAsSprite</span> <span class="o">=</span> <span class="kc">True</span>
+
+        <span class="n">viz</span><span class="o">.</span><span class="n">settings</span><span class="o">.</span><span class="n">spacecraftOrbitLineWidth</span> <span class="o">=</span> <span class="mf">2.0</span>  <span class="c1"># [-]</span>
+        <span class="c1"># Only the two imagers opt into the line displays below.</span>
+        <span class="n">viz</span><span class="o">.</span><span class="n">settings</span><span class="o">.</span><span class="n">orbitLinesOn</span> <span class="o">=</span> <span class="o">-</span><span class="mi">1</span>
+        <span class="n">viz</span><span class="o">.</span><span class="n">settings</span><span class="o">.</span><span class="n">trueTrajectoryLinesOn</span> <span class="o">=</span> <span class="o">-</span><span class="mi">1</span>
+        <span class="n">viz</span><span class="o">.</span><span class="n">settings</span><span class="o">.</span><span class="n">showOsculatingGroundTrackLines</span> <span class="o">=</span> <span class="o">-</span><span class="mi">1</span>
+        <span class="n">viz</span><span class="o">.</span><span class="n">settings</span><span class="o">.</span><span class="n">showTruePathGroundTrackLines</span> <span class="o">=</span> <span class="o">-</span><span class="mi">1</span>
+        <span class="k">for</span> <span class="n">index</span><span class="p">,</span> <span class="n">color</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">((</span><span class="s2">"orange"</span><span class="p">,</span> <span class="s2">"deepskyblue"</span><span class="p">)):</span>
+            <span class="n">imager</span> <span class="o">=</span> <span class="n">viz</span><span class="o">.</span><span class="n">scData</span><span class="p">[</span><span class="n">index</span><span class="p">]</span>
+            <span class="n">imager</span><span class="o">.</span><span class="n">spacecraftSprite</span> <span class="o">=</span> <span class="n">vizSupport</span><span class="o">.</span><span class="n">setSprite</span><span class="p">(</span><span class="s2">"SQUARE"</span><span class="p">,</span> <span class="n">color</span><span class="p">,</span> <span class="n">size</span><span class="o">=</span><span class="mi">4</span><span class="p">)</span>
+            <span class="n">imager</span><span class="o">.</span><span class="n">showLabel</span> <span class="o">=</span> <span class="mi">1</span>
+            <span class="n">rgba</span> <span class="o">=</span> <span class="n">vizSupport</span><span class="o">.</span><span class="n">vizInterface</span><span class="o">.</span><span class="n">IntVector</span><span class="p">(</span><span class="n">vizSupport</span><span class="o">.</span><span class="n">toRGBA255</span><span class="p">(</span><span class="n">color</span><span class="p">))</span>
+            <span class="n">imager</span><span class="o">.</span><span class="n">oscOrbitLineColor</span> <span class="o">=</span> <span class="n">rgba</span>
+            <span class="n">imager</span><span class="o">.</span><span class="n">trueTrajectoryLineColor</span> <span class="o">=</span> <span class="n">rgba</span>
+            <span class="n">imager</span><span class="o">.</span><span class="n">groundTrackLineColor</span> <span class="o">=</span> <span class="n">rgba</span>
+
+    <span class="n">sim</span><span class="o">.</span><span class="n">InitializeSimulation</span><span class="p">()</span>
+    <span class="k">for</span> <span class="n">interval</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">2</span><span class="p">):</span>
+        <span class="k">if</span> <span class="n">vizSupport</span><span class="o">.</span><span class="n">vizFound</span><span class="p">:</span>
+            <span class="c1"># Select one imager's osculating orbit and the other imager's true trajectory.</span>
+            <span class="k">for</span> <span class="n">index</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">2</span><span class="p">):</span>
+                <span class="n">imager</span> <span class="o">=</span> <span class="n">viz</span><span class="o">.</span><span class="n">scData</span><span class="p">[</span><span class="n">index</span><span class="p">]</span>
+                <span class="n">imager</span><span class="o">.</span><span class="n">showOsculatingOrbitLine</span> <span class="o">=</span> <span class="mi">1</span> <span class="k">if</span> <span class="n">index</span> <span class="o">==</span> <span class="n">interval</span> <span class="k">else</span> <span class="o">-</span><span class="mi">1</span>
+                <span class="n">imager</span><span class="o">.</span><span class="n">showOsculatingGroundTrack</span> <span class="o">=</span> <span class="n">imager</span><span class="o">.</span><span class="n">showOsculatingOrbitLine</span>
+                <span class="n">imager</span><span class="o">.</span><span class="n">showTrueTrajectoryLine</span> <span class="o">=</span> <span class="mi">1</span> <span class="k">if</span> <span class="n">index</span> <span class="o">!=</span> <span class="n">interval</span> <span class="k">else</span> <span class="o">-</span><span class="mi">1</span>
+                <span class="n">imager</span><span class="o">.</span><span class="n">showTrueTrajectoryGroundTrack</span> <span class="o">=</span> <span class="n">imager</span><span class="o">.</span><span class="n">showTrueTrajectoryLine</span>
+        <span class="n">sim</span><span class="o">.</span><span class="n">ConfigureStopTime</span><span class="p">(</span><span class="n">macros</span><span class="o">.</span><span class="n">min2nano</span><span class="p">(</span><span class="mi">15</span> <span class="o">*</span> <span class="p">(</span><span class="n">interval</span> <span class="o">+</span> <span class="mi">1</span><span class="p">)))</span>  <span class="c1"># [ns]</span>
+        <span class="n">sim</span><span class="o">.</span><span class="n">ExecuteSimulation</span><span class="p">()</span></div>
+
+
+
+<span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">"__main__"</span><span class="p">:</span>
+    <span class="n">run</span><span class="p">()</span>
+</pre></div>
+
+           </div>
+          </div>
+          <footer>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2027, Autonomous Vehicle Systems (AVS) Laboratory.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(false);
+      });
+  </script> 
+
+</body>
+</html>

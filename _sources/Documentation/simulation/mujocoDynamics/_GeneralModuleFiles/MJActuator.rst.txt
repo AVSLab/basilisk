@@ -1,0 +1,10 @@
+.. _MJActuator:
+
+MJActuator
+==========
+
+.. bsk-module-guide-end::
+
+.. doxygenfile:: MJActuator.h
+   :project: simulation/mujocoDynamics/_GeneralModuleFiles
+

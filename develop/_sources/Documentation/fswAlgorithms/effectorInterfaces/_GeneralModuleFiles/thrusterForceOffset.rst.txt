@@ -1,0 +1,10 @@
+.. _thrusterForceOffset:
+
+thrusterForceOffset
+===================
+
+.. bsk-module-guide-end::
+
+.. doxygenfile:: thrusterForceOffset.h
+   :project: fswAlgorithms/effectorInterfaces/_GeneralModuleFiles
+

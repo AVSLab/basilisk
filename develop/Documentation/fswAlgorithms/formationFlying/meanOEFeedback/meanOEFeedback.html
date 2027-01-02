@@ -1,0 +1,483 @@
+
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../../../../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>C Module: meanOEFeedback &mdash; Basilisk 2.14.0b0
+ documentation</title>
+      <link rel="stylesheet" type="text/css" href="../../../../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../../../../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../../../../_static/graphviz.css?v=4ae1632d" />
+      <link rel="stylesheet" type="text/css" href="../../../../_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" type="text/css" href="../../../../_static/css/custom.css?v=35aa3d8f" />
+
+  
+      <script src="../../../../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../../../../_static/documentation_options.js?v=28616e24"></script>
+      <script src="../../../../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script src="../../../../_static/clipboard.min.js?v=a7894cd8"></script>
+      <script src="../../../../_static/copybutton.js?v=3cd7d658"></script>
+      <script>window.MathJax = {"svg": {"fontCache": "global"}}</script>
+      <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
+      <script src="../../../../_static/js/sidebar.js?v=d885a88b"></script>
+      <script src="../../../../_static/js/message-flow.js?v=a258c728"></script>
+      <script src="../../../../_static/js/image-viewer.js?v=95337d4d"></script>
+      <script src="../../../../_static/js/sticky-tables.js?v=230b6c4d"></script>
+    <script src="../../../../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../../../../genindex.html" />
+    <link rel="search" title="Search" href="../../../../search.html" />
+    <link rel="next" title="_UnitTest" href="_UnitTest/index.html" />
+    <link rel="prev" title="test_inertialCartFeedback" href="../inertialCartFeedback/_UnitTest/test_inertialCartFeedback.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search"  style="background: #CFB87C" >
+  
+
+          
+          
+          <a href="../../../../index.html">
+            
+              <img src="../../../../_static/Basilisk-Logo.png" class="logo" alt="Logo"/>
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../../../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+  
+  <span class="beta-label bsk-logo-beta" role="img"
+        aria-label="Beta documentation for the upcoming Basilisk release"
+        title="Documentation for the upcoming Basilisk release">BETA</span>
+  
+  <nav class="bsk-version-switcher" aria-label="Documentation version">
+    <a href="https://avslab.github.io/basilisk/"
+       >Latest stable</a>
+    <a href="https://avslab.github.io/basilisk/develop/"
+       aria-current="true">Beta</a>
+  </nav>
+
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Basilisk:</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../../../../Install.html">Install</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../Build.html">Building from Source</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../Learn.html">Learning Basilisk</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../Support.html">Support</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="../../../index.html">Documentation</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="../../../architecture/index.html">architecture</a></li>
+<li class="toctree-l2 current"><a class="reference internal" href="../../index.html">fswAlgorithms</a><ul class="current">
+<li class="toctree-l3"><a class="reference internal" href="../../attControl/index.html">attControl</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../attDetermination/index.html">attDetermination</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../attGuidance/index.html">attGuidance</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../dvGuidance/index.html">dvGuidance</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../effectorInterfaces/index.html">effectorInterfaces</a></li>
+<li class="toctree-l3 current"><a class="reference internal" href="../index.html">formationFlying</a><ul class="current">
+<li class="toctree-l4"><a class="reference internal" href="../etSphericalControl/etSphericalControl.html">etSphericalControl</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../formationBarycenter/formationBarycenter.html">formationBarycenter</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../hillFrameRelativeControl/hillFrameRelativeControl.html">hillFrameRelativeControl</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../hillStateConverter/hillStateConverter.html">hillStateConverter</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../hillToAttRef/hillToAttRef.html">hillToAttRef</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../inertialCartFeedback/inertialCartFeedback.html">inertialCartFeedback</a></li>
+<li class="toctree-l4 current"><a class="current reference internal" href="#">meanOEFeedback</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../spacecraftPointing/spacecraftPointing.html">spacecraftPointing</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../spacecraftReconfig/spacecraftReconfig.html">spacecraftReconfig</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="../../fswUtilities/index.html">fswUtilities</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../imageProcessing/index.html">imageProcessing</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../opticalNavigation/index.html">opticalNavigation</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../orbitControl/index.html">orbitControl</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../rwConfigData/index.html">rwConfigData</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../sensorInterfaces/index.html">sensorInterfaces</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../smallBodyNavigation/index.html">smallBodyNavigation</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../stateEstimation/index.html">stateEstimation</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../transDetermination/index.html">transDetermination</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../transGuidance/index.html">transGuidance</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../vehicleConfigData/index.html">vehicleConfigData</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../../moduleTemplates/index.html">moduleTemplates</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../simulation/index.html">simulation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../utilities/index.html">utilities</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../supportData.html">Support Data Files</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../ExternalSites.html">External Sites</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">BSK_SDK:</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../../../Extensions/overview.html">About Extensions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../Extensions/installing.html">Installing Basilisk Extensions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../Extensions/writing.html">Quick Start: Writing a Basilisk Extension</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">BSK_RL:</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference external" href="https://avslab.github.io/bsk_rl/">Documentation</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Vizard:</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../../../Vizard/Vizard.html">About Vizard</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../Vizard/VizardDownload.html">Download</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../Vizard/buildFromSource/index.html">Building from Source</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../Vizard/VizardReleaseNotes.html">Release Notes</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../Vizard/VizardGUI.html">User Guide</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../Vizard/vizardAdvanced/index.html">Advanced Features</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../Vizard/vizardGallery.html">Video Gallery</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu"  style="background: #CFB87C" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../../../index.html">Basilisk</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content style-external-links">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../../../index.html">Documentation</a></li>
+          <li class="breadcrumb-item"><a href="../../index.html">fswAlgorithms</a></li>
+          <li class="breadcrumb-item"><a href="../index.html">formationFlying</a></li>
+      <li class="breadcrumb-item active"><span class="module-type-label module-type-c">C</span> Module: meanOEFeedback</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../../../../_sources/Documentation/fswAlgorithms/formationFlying/meanOEFeedback/meanOEFeedback.rst.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="c-module-meanoefeedback">
+<span id="meanoefeedback"></span><h1><span class="module-type-label module-type-c">C</span> Module: meanOEFeedback<a class="headerlink" href="#c-module-meanoefeedback" title="Link to this heading"></a></h1>
+<aside class="bsk-module-auxiliary sidebar">
+<p class="sidebar-title">Auxiliary Files</p>
+<ul class="simple">
+<li><p><a class="reference internal" href="_UnitTest/index.html"><span class="doc">Unit tests</span></a></p></li>
+</ul>
+<p><strong>Example usage</strong></p>
+<ul class="bsk-module-examples simple">
+<li><p><a class="reference internal" href="../../../../examples/scenarioFormationMeanOEFeedback.html">scenario<wbr>Formation<wbr>Mean<wbr>OEFeedback</a></p></li>
+</ul>
+</aside>
+<div class="toctree-wrapper compound">
+</div>
+<section id="summary">
+<h2>Summary<a class="headerlink" href="#summary" title="Link to this heading"></a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">meanOEFeedback</span></code> commands a force on a deputy spacecraft to maintain prescribed
+differences between its mean orbital elements and those of a chief spacecraft.
+The controller uses the Lyapunov feedback law in Chapter 14 of
+<a class="reference external" href="https://doi.org/10.2514/4.105210">Analytical Mechanics of Space Systems</a>.
+It supports classical and equinoctial elements. See <a class="reference internal" href="../../../../examples/scenarioFormationMeanOEFeedback.html#scenarioformationmeanoefeedback"><span class="std std-ref">scenarioFormationMeanOEFeedback</span></a>
+for an example of both modes.</p>
+</section>
+<section id="message-connection-descriptions">
+<h2>Message Connection Descriptions<a class="headerlink" href="#message-connection-descriptions" title="Link to this heading"></a></h2>
+<p>Supply both spacecraft states relative to the same central body in the same
+inertial frame. The controller expresses the force command in that frame.</p>
+<a class="reference internal image-reference" href="../../../../_images/bsk-module-io-4827b4a1140de067069e.svg" id="moduleio-meanoefeedback"><picture><source media="screen and (prefers-color-scheme: dark)" srcset="../../../../_images/bsk-module-io-4827b4a1140de067069e.svg#dark" /><img alt="meanOEFeedback module input and output messages" class="bsk-module-io" src="../../../../_images/bsk-module-io-4827b4a1140de067069e.svg" />
+</picture></a>
+<table class="docutils align-default" id="id1">
+<caption><span class="caption-text">Module I/O Messages</span><a class="headerlink" href="#id1" title="Link to this table"></a></caption>
+<colgroup>
+<col style="width: 25.0%" />
+<col style="width: 25.0%" />
+<col style="width: 50.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Msg Variable Name</p></th>
+<th class="head"><p>Msg Type</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>chiefTransInMsg</p></td>
+<td><p><a class="reference internal" href="../../../architecture/msgPayloadDefC/NavTransMsgPayload.html#navtransmsgpayload"><span class="std std-ref">NavTransMsgPayload</span></a></p></td>
+<td><p>Chief position in meters and velocity in meters per second</p></td>
+</tr>
+<tr class="row-odd"><td><p>deputyTransInMsg</p></td>
+<td><p><a class="reference internal" href="../../../architecture/msgPayloadDefC/NavTransMsgPayload.html#navtransmsgpayload"><span class="std std-ref">NavTransMsgPayload</span></a></p></td>
+<td><p>Deputy position in meters and velocity in meters per second</p></td>
+</tr>
+<tr class="row-even"><td><p>forceOutMsg</p></td>
+<td><p><a class="reference internal" href="../../../architecture/msgPayloadDefC/CmdForceInertialMsgPayload.html#cmdforceinertialmsgpayload"><span class="std std-ref">CmdForceInertialMsgPayload</span></a></p></td>
+<td><p>Inertial force on the deputy in newtons</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="module-assumptions-and-limitations">
+<h2>Module Assumptions and Limitations<a class="headerlink" href="#module-assumptions-and-limitations" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p>This module assumes that the target orbital element difference is constant during simulation.</p></li>
+<li><p>Both the chief and the deputy must be on elliptic orbits
+(<span class="math notranslate nohighlight">\(a &gt; 0\)</span>, <span class="math notranslate nohighlight">\(0 \leq e &lt; 1\)</span>), even when <code class="docutils literal notranslate"><span class="pre">J2</span> <span class="pre">=</span> <span class="pre">0</span></code>.
+Setting <code class="docutils literal notranslate"><span class="pre">J2</span> <span class="pre">=</span> <span class="pre">0</span></code> skips the mean/osculating correction and uses two-body elements.</p></li>
+<li><p>For nonzero <span class="math notranslate nohighlight">\(J_2\)</span>, the first-order mean/osculating conversion also
+requires small corrections and an inclination away from the critical
+values where <span class="math notranslate nohighlight">\(1 - 5\cos^2 i = 0\)</span>.</p></li>
+<li><p>Use <code class="docutils literal notranslate"><span class="pre">oeType</span> <span class="pre">=</span> <span class="pre">1</span></code> for circular or prograde equatorial orbits. The classical
+control matrix is singular at zero eccentricity or equatorial inclination.
+The equinoctial control matrix is singular at retrograde equatorial
+inclination, <span class="math notranslate nohighlight">\(i = \pi\)</span>.</p></li>
+<li><p>Failed mean-element or equinoctial conversions raise a Basilisk error before
+a force message is written. For nonzero <span class="math notranslate nohighlight">\(J_2\)</span>, the mean-element map rejects
+<code class="docutils literal notranslate"><span class="pre">abs(1</span> <span class="pre">-</span> <span class="pre">5*cos(i)**2)</span> <span class="pre">&lt;=</span> <span class="pre">sqrt(machine</span> <span class="pre">epsilon)</span></code> as numerically singular.
+The prograde equinoctial map rejects <code class="docutils literal notranslate"><span class="pre">cos(i/2)</span> <span class="pre">&lt;=</span> <span class="pre">8*machine</span> <span class="pre">epsilon</span></code>.
+Accepted states must still satisfy the small-perturbation assumption.</p></li>
+</ul>
+</section>
+<section id="user-guide">
+<h2>User Guide<a class="headerlink" href="#user-guide" title="Link to this heading"></a></h2>
+<p>Set <code class="docutils literal notranslate"><span class="pre">mu</span></code> to the central body’s gravitational parameter in <span class="math notranslate nohighlight">\(\mathrm{m^3/s^2}\)</span>
+and <code class="docutils literal notranslate"><span class="pre">req</span></code> to its equatorial radius in meters. Both must be positive.
+Set <code class="docutils literal notranslate"><span class="pre">J2</span></code> to the body’s finite, nonnegative, dimensionless second zonal
+harmonic coefficient. The module converts each Cartesian state to osculating
+elements and applies the first-order <span class="math notranslate nohighlight">\(J_2\)</span> corrections from Brouwer’s
+theory to obtain mean elements.</p>
+<section id="element-order-and-units">
+<h3>Element order and units<a class="headerlink" href="#element-order-and-units" title="Link to this heading"></a></h3>
+<p>The choice of <code class="docutils literal notranslate"><span class="pre">oeType</span></code> sets the order of the six entries in <code class="docutils literal notranslate"><span class="pre">targetDiffOeMean</span></code>
+and the rows and columns of <code class="docutils literal notranslate"><span class="pre">K</span></code>.</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">oeType</span> <span class="pre">=</span> <span class="pre">0</span></code> (default) uses the classical elements
+<span class="math notranslate nohighlight">\((a, e, i, \Omega, \omega, M)\)</span>, where <span class="math notranslate nohighlight">\(M\)</span> is the mean anomaly.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">oeType</span> <span class="pre">=</span> <span class="pre">1</span></code> uses the equinoctial elements
+<span class="math notranslate nohighlight">\((a, P_1, P_2, Q_1, Q_2, \ell)\)</span>, where <span class="math notranslate nohighlight">\(\ell\)</span> is the mean longitude.</p></li>
+</ul>
+<p>The controller checks <code class="docutils literal notranslate"><span class="pre">oeType</span></code> at reset and at every update. Any other
+value raises a Basilisk error before the controller writes a new force command.</p>
+<p>With longitude of periapsis <span class="math notranslate nohighlight">\(\varpi = \Omega + \omega\)</span> and true anomaly
+<span class="math notranslate nohighlight">\(f\)</span>, the equinoctial components and true longitude <span class="math notranslate nohighlight">\(L\)</span> are</p>
+<div class="math notranslate nohighlight">
+\[\begin{split}\begin{aligned}
+P_1 &amp;= e\sin\varpi, &amp; P_2 &amp;= e\cos\varpi, \\
+Q_1 &amp;= \tan(i/2)\sin\Omega, &amp; Q_2 &amp;= \tan(i/2)\cos\Omega, \\
+\ell &amp;= \varpi + M, &amp; L &amp;= \varpi + f.
+\end{aligned}\end{split}\]</div>
+<p>Set <code class="docutils literal notranslate"><span class="pre">targetDiffOeMean</span></code> to the desired deputy minus chief differences.
+The first entry is the desired fractional semimajor axis difference
+<span class="math notranslate nohighlight">\((a_d-a_c)/a_c\)</span>, where <span class="math notranslate nohighlight">\(d\)</span> denotes the deputy and <span class="math notranslate nohighlight">\(c\)</span> the chief.
+Supply angles in radians. All other entries are dimensionless.</p>
+<p>Set <code class="docutils literal notranslate"><span class="pre">K</span></code> to a <span class="math notranslate nohighlight">\(6 \times 6\)</span> feedback gain matrix, flattened in row-major
+order into 36 entries. With angles in radians and the semimajor axis difference
+normalized, the gain entries have units of <span class="math notranslate nohighlight">\(\mathrm{N\,m/s}\)</span>.</p>
+</section>
+</section>
+<section id="control-law">
+<h2>Control law<a class="headerlink" href="#control-law" title="Link to this heading"></a></h2>
+<p>The controller forms the measured differences in the same order and with
+the same normalization as <code class="docutils literal notranslate"><span class="pre">targetDiffOeMean</span></code>. It subtracts the target from
+the measured differences and wraps each angular error to <span class="math notranslate nohighlight">\([-\pi,\pi]\)</span>.
+The resulting error vector <span class="math notranslate nohighlight">\(\Delta\mathbf{x}\)</span> determines the force
+in the deputy’s Hill frame <span class="math notranslate nohighlight">\(H\)</span> through Eq. <a class="reference internal" href="#equation-eq-control-input">(1)</a>.</p>
+<div class="math notranslate nohighlight" id="equation-eq-control-input">
+<span class="eqno">(1)<a class="headerlink" href="#equation-eq-control-input" title="Link to this equation"></a></span>\[\mathbf{F}_H = -B(\mathbf{x}_d)^{\mathsf{T}} K \Delta\mathbf{x}\]</div>
+<p>The columns of the <span class="math notranslate nohighlight">\(6 \times 3\)</span> matrix <span class="math notranslate nohighlight">\(B\)</span> correspond to the
+radial, transverse and orbit-normal directions. The controller evaluates
+Gauss’s planetary equations at the deputy’s mean elements <span class="math notranslate nohighlight">\(\mathbf{x}_d\)</span>
+and divides the semimajor axis row by <span class="math notranslate nohighlight">\(a_d\)</span>. It uses the deputy’s
+measured position and velocity to rotate <span class="math notranslate nohighlight">\(\mathbf{F}_H\)</span> into the
+inertial frame for <code class="docutils literal notranslate"><span class="pre">forceOutMsg</span></code>. With <code class="docutils literal notranslate"><span class="pre">J2</span> <span class="pre">=</span> <span class="pre">0</span></code>, each column of <span class="math notranslate nohighlight">\(B\)</span>
+gives the element sensitivities to a velocity change along that axis at
+fixed position, with the first row normalized as above.</p>
+<section id="radial-response-of-mean-longitude">
+<h3>Radial response of mean longitude<a class="headerlink" href="#radial-response-of-mean-longitude" title="Link to this heading"></a></h3>
+<p>The equinoctial controller uses the current mean longitude <span class="math notranslate nohighlight">\(\ell\)</span>.
+<a class="reference external" href="https://www.researchgate.net/publication/228703564_Application_of_several_control_techniques_for_the_ionospheric_observation_nanosatellite_formation">Naasz, Karlgaard and Hall (2002)</a>
+use mean longitude at epoch <span class="math notranslate nohighlight">\(\ell_0 = \ell - nt\)</span> in their control law,
+where <span class="math notranslate nohighlight">\(n\)</span> is mean motion and <span class="math notranslate nohighlight">\(t\)</span> is time since epoch.
+In the radial entry of Eqs. (62) and (69), the factor <span class="math notranslate nohighlight">\(-pa/[h(a+b)]\)</span>
+also multiplies <span class="math notranslate nohighlight">\(2b/a\)</span>. For Basilisk’s <span class="math notranslate nohighlight">\(\ell\)</span>, the term
+<span class="math notranslate nohighlight">\(-2rb/(ah)\)</span> enters separately
+(<a class="reference external" href="https://github.com/AVSLab/basilisk/issues/1772">issue #1772</a>).</p>
+<p>Let <span class="math notranslate nohighlight">\(\eta=\sqrt{1-e^2}\)</span>, <span class="math notranslate nohighlight">\(b=a\eta\)</span>, <span class="math notranslate nohighlight">\(p=a(1-e^2)\)</span>,
+<span class="math notranslate nohighlight">\(r=p/(1+e\cos f)\)</span> and <span class="math notranslate nohighlight">\(h=\sqrt{\mu p}\)</span> for the deputy’s orbit.
+For <span class="math notranslate nohighlight">\(e&gt;0\)</span>, sum the radial coefficients of <span class="math notranslate nohighlight">\(\Omega\)</span>,
+<span class="math notranslate nohighlight">\(\omega\)</span> and <span class="math notranslate nohighlight">\(M\)</span> in the classical Gauss equations
+(Eq. 14.213 of <em>Analytical Mechanics of Space Systems</em>). Using
+<span class="math notranslate nohighlight">\((1-\eta)/e=e/(1+\eta)\)</span> and <span class="math notranslate nohighlight">\(e\cos f=P_1\sin L+P_2\cos L\)</span> gives</p>
+<div class="math notranslate nohighlight">
+\[\begin{split}\begin{aligned}
+B_{\ell,r}
+    &amp;= 0 - \frac{p\cos f}{he} + \frac{\eta(p\cos f-2re)}{he} \\
+    &amp;= -\frac{pa}{h(a+b)}(P_1\sin L+P_2\cos L) - \frac{2rb}{ah}.
+\end{aligned}\end{split}\]</div>
+<p>The final expression is regular at <span class="math notranslate nohighlight">\(e=0\)</span>. On a circular orbit,
+<span class="math notranslate nohighlight">\(p=r=a=b\)</span> and the coefficient reduces to
+<span class="math notranslate nohighlight">\(B_{\ell,r}=-2a/h=-2\sqrt{a/\mu}\)</span>.
+If only the mean longitude gain <span class="math notranslate nohighlight">\(K_{\ell\ell}\)</span> (entry <code class="docutils literal notranslate"><span class="pre">K[35]</span></code>
+in the flattened array) is active, the radial force is
+<span class="math notranslate nohighlight">\(F_r=2K_{\ell\ell}\Delta\ell\sqrt{a/\mu}\)</span>. For a positive gain, a
+deputy ahead of its target receives an outward radial force.</p>
+<hr class="docutils" />
+<div class="breathe-sectiondef docutils container">
+<p class="breathe-sectiondef-title rubric" id="breathe-section-title-functions">Functions</p>
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv423SelfInit_meanOEFeedbackP20meanOEFeedbackConfig7int64_t">
+<span id="_CPPv323SelfInit_meanOEFeedbackP20meanOEFeedbackConfig7int64_t"></span><span id="_CPPv223SelfInit_meanOEFeedbackP20meanOEFeedbackConfig7int64_t"></span><span id="SelfInit_meanOEFeedback__meanOEFeedbackConfigP.int64_t"></span><span class="target" id="mean_o_e_feedback_8h_1a05e5206c33f0d7ec572ba34c064c0e22"></span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">SelfInit_meanOEFeedback</span></span></span><span class="sig-paren">(</span><a class="reference internal" href="#_CPPv420meanOEFeedbackConfig" title="meanOEFeedbackConfig"><span class="n"><span class="pre">meanOEFeedbackConfig</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n sig-param"><span class="pre">configData</span></span>, <span class="n"><span class="pre">int64_t</span></span><span class="w"> </span><span class="n sig-param"><span class="pre">moduleID</span></span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv423SelfInit_meanOEFeedbackP20meanOEFeedbackConfig7int64_t" title="Link to this definition"></a><br /></dt>
+<dd><p>Initialize the deputy’s inertial force output message. </p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>configData</strong> – The configuration data associated with this module </p></li>
+<li><p><strong>moduleID</strong> – The Basilisk module identifier </p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv421Update_meanOEFeedbackP20meanOEFeedbackConfig8uint64_t7int64_t">
+<span id="_CPPv321Update_meanOEFeedbackP20meanOEFeedbackConfig8uint64_t7int64_t"></span><span id="_CPPv221Update_meanOEFeedbackP20meanOEFeedbackConfig8uint64_t7int64_t"></span><span id="Update_meanOEFeedback__meanOEFeedbackConfigP.uint64_t.int64_t"></span><span class="target" id="mean_o_e_feedback_8h_1acee5d70ca3208dba75b357daabd01bd5"></span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">Update_meanOEFeedback</span></span></span><span class="sig-paren">(</span><a class="reference internal" href="#_CPPv420meanOEFeedbackConfig" title="meanOEFeedbackConfig"><span class="n"><span class="pre">meanOEFeedbackConfig</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n sig-param"><span class="pre">configData</span></span>, <span class="n"><span class="pre">uint64_t</span></span><span class="w"> </span><span class="n sig-param"><span class="pre">callTime</span></span>, <span class="n"><span class="pre">int64_t</span></span><span class="w"> </span><span class="n sig-param"><span class="pre">moduleID</span></span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv421Update_meanOEFeedbackP20meanOEFeedbackConfig8uint64_t7int64_t" title="Link to this definition"></a><br /></dt>
+<dd><p>Compute the deputy’s inertial force command from the mean orbital element errors. </p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>configData</strong> – The configuration data associated with the module </p></li>
+<li><p><strong>callTime</strong> – The clock time at which the function was called (nanoseconds) </p></li>
+<li><p><strong>moduleID</strong> – The Basilisk module identifier </p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv420Reset_meanOEFeedbackP20meanOEFeedbackConfig8uint64_t7int64_t">
+<span id="_CPPv320Reset_meanOEFeedbackP20meanOEFeedbackConfig8uint64_t7int64_t"></span><span id="_CPPv220Reset_meanOEFeedbackP20meanOEFeedbackConfig8uint64_t7int64_t"></span><span id="Reset_meanOEFeedback__meanOEFeedbackConfigP.uint64_t.int64_t"></span><span class="target" id="mean_o_e_feedback_8h_1a94444c260af9f181e17d0727d2a92f2e"></span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">Reset_meanOEFeedback</span></span></span><span class="sig-paren">(</span><a class="reference internal" href="#_CPPv420meanOEFeedbackConfig" title="meanOEFeedbackConfig"><span class="n"><span class="pre">meanOEFeedbackConfig</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n sig-param"><span class="pre">configData</span></span>, <span class="n"><span class="pre">uint64_t</span></span><span class="w"> </span><span class="n sig-param"><span class="pre">callTime</span></span>, <span class="n"><span class="pre">int64_t</span></span><span class="w"> </span><span class="n sig-param"><span class="pre">moduleID</span></span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv420Reset_meanOEFeedbackP20meanOEFeedbackConfig8uint64_t7int64_t" title="Link to this definition"></a><br /></dt>
+<dd><p>Check the navigation message connections, orbital element type and central body parameters. </p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>configData</strong> – The configuration data associated with the module </p></li>
+<li><p><strong>callTime</strong> – The clock time at which the function was called (nanoseconds) </p></li>
+<li><p><strong>moduleID</strong> – The Basilisk module identifier </p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+</div>
+<dl class="cpp struct">
+<dt class="sig sig-object cpp" id="_CPPv420meanOEFeedbackConfig">
+<span id="_CPPv320meanOEFeedbackConfig"></span><span id="_CPPv220meanOEFeedbackConfig"></span><span id="meanOEFeedbackConfig"></span><span class="target" id="structmean_o_e_feedback_config"></span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">meanOEFeedbackConfig</span></span></span><a class="headerlink" href="#_CPPv420meanOEFeedbackConfig" title="Link to this definition"></a><br /></dt>
+<dd><div class="docutils container">
+<em>#include &lt;meanOEFeedback.h&gt;</em></div>
+<p>Top level structure for the sub-module routines. </p>
+<div class="breathe-sectiondef docutils container">
+<p class="breathe-sectiondef-title rubric" id="breathe-section-title-public-members">Public Members</p>
+<dl class="cpp var">
+<dt class="sig sig-object cpp" id="_CPPv4N20meanOEFeedbackConfig15chiefTransInMsgE">
+<span id="_CPPv3N20meanOEFeedbackConfig15chiefTransInMsgE"></span><span id="_CPPv2N20meanOEFeedbackConfig15chiefTransInMsgE"></span><span id="meanOEFeedbackConfig::chiefTransInMsg__NavTransMsg_C"></span><span class="target" id="structmean_o_e_feedback_config_1a752e8c831979731bf385de5085871a64"></span><span class="n"><span class="pre">NavTransMsg_C</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">chiefTransInMsg</span></span></span><a class="headerlink" href="#_CPPv4N20meanOEFeedbackConfig15chiefTransInMsgE" title="Link to this definition"></a><br /></dt>
+<dd><p>chief orbit input message </p>
+</dd></dl>
+
+<dl class="cpp var">
+<dt class="sig sig-object cpp" id="_CPPv4N20meanOEFeedbackConfig16deputyTransInMsgE">
+<span id="_CPPv3N20meanOEFeedbackConfig16deputyTransInMsgE"></span><span id="_CPPv2N20meanOEFeedbackConfig16deputyTransInMsgE"></span><span id="meanOEFeedbackConfig::deputyTransInMsg__NavTransMsg_C"></span><span class="target" id="structmean_o_e_feedback_config_1a660e624bf78548db1c2f1be57937c22f"></span><span class="n"><span class="pre">NavTransMsg_C</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">deputyTransInMsg</span></span></span><a class="headerlink" href="#_CPPv4N20meanOEFeedbackConfig16deputyTransInMsgE" title="Link to this definition"></a><br /></dt>
+<dd><p>deputy orbit input message </p>
+</dd></dl>
+
+<dl class="cpp var">
+<dt class="sig sig-object cpp" id="_CPPv4N20meanOEFeedbackConfig11forceOutMsgE">
+<span id="_CPPv3N20meanOEFeedbackConfig11forceOutMsgE"></span><span id="_CPPv2N20meanOEFeedbackConfig11forceOutMsgE"></span><span id="meanOEFeedbackConfig::forceOutMsg__CmdForceInertialMsg_C"></span><span class="target" id="structmean_o_e_feedback_config_1a851e7fa2e02b25583a5d9e796d1a5f49"></span><span class="n"><span class="pre">CmdForceInertialMsg_C</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">forceOutMsg</span></span></span><a class="headerlink" href="#_CPPv4N20meanOEFeedbackConfig11forceOutMsgE" title="Link to this definition"></a><br /></dt>
+<dd><p>deputy control force output message </p>
+</dd></dl>
+
+<dl class="cpp var">
+<dt class="sig sig-object cpp" id="_CPPv4N20meanOEFeedbackConfig1KE">
+<span id="_CPPv3N20meanOEFeedbackConfig1KE"></span><span id="_CPPv2N20meanOEFeedbackConfig1KE"></span><span id="meanOEFeedbackConfig::K__doubleA"></span><span class="target" id="structmean_o_e_feedback_config_1acfc39d692a1f3cb54ea20106b3cf7b34"></span><span class="kt"><span class="pre">double</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">K</span></span></span><span class="p"><span class="pre">[</span></span><span class="m"><span class="pre">36</span></span><span class="p"><span class="pre">]</span></span><a class="headerlink" href="#_CPPv4N20meanOEFeedbackConfig1KE" title="Link to this definition"></a><br /></dt>
+<dd><p>[N*m/s] Row-major 6 by 6 Lyapunov gain matrix </p>
+</dd></dl>
+
+<dl class="cpp var">
+<dt class="sig sig-object cpp" id="_CPPv4N20meanOEFeedbackConfig16targetDiffOeMeanE">
+<span id="_CPPv3N20meanOEFeedbackConfig16targetDiffOeMeanE"></span><span id="_CPPv2N20meanOEFeedbackConfig16targetDiffOeMeanE"></span><span id="meanOEFeedbackConfig::targetDiffOeMean__doubleA"></span><span class="target" id="structmean_o_e_feedback_config_1a604802bcef8d0e6ba3b877a78136dcbe"></span><span class="kt"><span class="pre">double</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">targetDiffOeMean</span></span></span><span class="p"><span class="pre">[</span></span><span class="m"><span class="pre">6</span></span><span class="p"><span class="pre">]</span></span><a class="headerlink" href="#_CPPv4N20meanOEFeedbackConfig16targetDiffOeMeanE" title="Link to this definition"></a><br /></dt>
+<dd><p>Target mean element differences (deputy minus chief), starting with (a_d - a_c)/a_c. </p>
+</dd></dl>
+
+<dl class="cpp var">
+<dt class="sig sig-object cpp" id="_CPPv4N20meanOEFeedbackConfig6oeTypeE">
+<span id="_CPPv3N20meanOEFeedbackConfig6oeTypeE"></span><span id="_CPPv2N20meanOEFeedbackConfig6oeTypeE"></span><span id="meanOEFeedbackConfig::oeType__uint8_t"></span><span class="target" id="structmean_o_e_feedback_config_1ac8ba7f9f3695f5705e4eb3e9620a3721"></span><span class="n"><span class="pre">uint8_t</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">oeType</span></span></span><a class="headerlink" href="#_CPPv4N20meanOEFeedbackConfig6oeTypeE" title="Link to this definition"></a><br /></dt>
+<dd><p>0 for classical elements (default), 1 for equinoctial elements </p>
+</dd></dl>
+
+<dl class="cpp var">
+<dt class="sig sig-object cpp" id="_CPPv4N20meanOEFeedbackConfig2muE">
+<span id="_CPPv3N20meanOEFeedbackConfig2muE"></span><span id="_CPPv2N20meanOEFeedbackConfig2muE"></span><span id="meanOEFeedbackConfig::mu__double"></span><span class="target" id="structmean_o_e_feedback_config_1a2c25e9c01606eab0dcaa4c04d2cfb3bd"></span><span class="kt"><span class="pre">double</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">mu</span></span></span><a class="headerlink" href="#_CPPv4N20meanOEFeedbackConfig2muE" title="Link to this definition"></a><br /></dt>
+<dd><p>[m^3/s^2] Central body’s gravitational parameter </p>
+</dd></dl>
+
+<dl class="cpp var">
+<dt class="sig sig-object cpp" id="_CPPv4N20meanOEFeedbackConfig3reqE">
+<span id="_CPPv3N20meanOEFeedbackConfig3reqE"></span><span id="_CPPv2N20meanOEFeedbackConfig3reqE"></span><span id="meanOEFeedbackConfig::req__double"></span><span class="target" id="structmean_o_e_feedback_config_1a55a46ee5b317ac99d7a060a3ce04e0e3"></span><span class="kt"><span class="pre">double</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">req</span></span></span><a class="headerlink" href="#_CPPv4N20meanOEFeedbackConfig3reqE" title="Link to this definition"></a><br /></dt>
+<dd><p>[m] Central body’s equatorial radius </p>
+</dd></dl>
+
+<dl class="cpp var">
+<dt class="sig sig-object cpp" id="_CPPv4N20meanOEFeedbackConfig2J2E">
+<span id="_CPPv3N20meanOEFeedbackConfig2J2E"></span><span id="_CPPv2N20meanOEFeedbackConfig2J2E"></span><span id="meanOEFeedbackConfig::J2__double"></span><span class="target" id="structmean_o_e_feedback_config_1ab4b3003e665b94a62f7aa4ab1fda88d6"></span><span class="kt"><span class="pre">double</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">J2</span></span></span><a class="headerlink" href="#_CPPv4N20meanOEFeedbackConfig2J2E" title="Link to this definition"></a><br /></dt>
+<dd><p>[-] Second zonal harmonic coefficient, zero for two-body elements </p>
+</dd></dl>
+
+<dl class="cpp var">
+<dt class="sig sig-object cpp" id="_CPPv4N20meanOEFeedbackConfig9bskLoggerE">
+<span id="_CPPv3N20meanOEFeedbackConfig9bskLoggerE"></span><span id="_CPPv2N20meanOEFeedbackConfig9bskLoggerE"></span><span id="meanOEFeedbackConfig::bskLogger__BSKLoggerP"></span><span class="target" id="structmean_o_e_feedback_config_1ad4c01a1d2fc74b5bf9ba834d20079b8a"></span><span class="n"><span class="pre">BSKLogger</span></span><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="sig-name descname"><span class="n"><span class="pre">bskLogger</span></span></span><a class="headerlink" href="#_CPPv4N20meanOEFeedbackConfig9bskLoggerE" title="Link to this definition"></a><br /></dt>
+<dd><p>BSK Logging. </p>
+</dd></dl>
+
+</div>
+</dd></dl>
+
+</section>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="../inertialCartFeedback/_UnitTest/test_inertialCartFeedback.html" class="btn btn-neutral float-left" title="test_inertialCartFeedback" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="_UnitTest/index.html" class="btn btn-neutral float-right" title="_UnitTest" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2027, Autonomous Vehicle Systems (AVS) Laboratory.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(false);
+      });
+  </script> 
+
+</body>
+</html>

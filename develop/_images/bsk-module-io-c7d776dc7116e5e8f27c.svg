@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="828" height="218" viewBox="0 0 828 218" role="img" id="dark">
+<title>celestialTwoBodyPoint module input and output messages</title>
+<style>
+text { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Helvetica Neue", Arial, "Liberation Sans", sans-serif; }
+.module { fill: #61574e; }
+.message { fill: #fff; stroke: #c5ced5; }
+.name { fill: #1e252b; font-size: 15px; font-weight: 600; }
+.payload { fill: #525f69; font-size: 13px; }
+.optional { fill: #775a21; font-size: 11px; font-weight: 500; text-anchor: end; }
+.language { fill: #f2db9d; font-size: 11px; font-weight: 600; letter-spacing: 1.2px; }
+.module-name { fill: #fff; font-size: 17px; font-weight: 600; letter-spacing: -0.3px; }
+path { fill: none; stroke: #556675; stroke-width: 1.6; stroke-linejoin: round; stroke-linecap: round; }
+@media screen and (prefers-color-scheme: dark) {
+    svg .module { stroke: #e4dace; stroke-opacity: 0.55; }
+    svg .message { fill: #20262c; stroke: #52616d; }
+    svg .name { fill: #e3e9ee; }
+    svg .payload { fill: #b2c1cd; }
+    svg .optional { fill: #e8c685; }
+    svg path { stroke: #9aafbf; }
+}
+@media screen {
+    svg:target .module { stroke: #e4dace; stroke-opacity: 0.55; }
+    svg:target .message { fill: #20262c; stroke: #52616d; }
+    svg:target .name { fill: #e3e9ee; }
+    svg:target .payload { fill: #b2c1cd; }
+    svg:target .optional { fill: #e8c685; }
+    svg:target path { stroke: #9aafbf; }
+}
+</style>
+<g class="input">
+<rect class="message" x="12" y="12" width="245" height="58" rx="7"/>
+<text class="name" x="24" y="38">transNavInMsg</text>
+<text class="payload" x="24" y="57">NavTransMsgPayload</text>
+<path d="M262 41 C295 41 284 87 311 87 H319 m-6 -4 l6 4 -6 4"/>
+</g>
+<g class="input">
+<rect class="message" x="12" y="80" width="245" height="58" rx="7"/>
+<text class="name" x="24" y="106">celBodyInMsg</text>
+<text class="payload" x="24" y="125">EphemerisMsgPayload</text>
+<path d="M262 109 C295 109 284 109 311 109 H319 m-6 -4 l6 4 -6 4"/>
+</g>
+<g class="input">
+<rect class="message" x="12" y="148" width="245" height="58" rx="7"/>
+<text class="name" x="24" y="174">secCelBodyInMsg</text>
+<text class="optional" x="245" y="174">Optional</text>
+<text class="payload" x="24" y="193">EphemerisMsgPayload</text>
+<path d="M262 177 C295 177 284 131 311 131 H319 m-6 -4 l6 4 -6 4"/>
+</g>
+<g text-anchor="middle">
+<rect class="module" x="325" y="69" width="249" height="80" rx="9"/>
+<text class="language" x="449" y="99">C MODULE</text>
+<text class="module-name" x="449" y="124">celestialTwoBodyPoint</text>
+</g>
+<g class="output">
+<rect class="message" x="630" y="80" width="186" height="58" rx="7"/>
+<text class="name" x="642" y="106">attRefOutMsg</text>
+<text class="payload" x="642" y="125">AttRefMsgPayload</text>
+<path d="M579 109 C606 109 595 109 616 109 H624 m-6 -4 l6 4 -6 4"/>
+</g>
+</svg>

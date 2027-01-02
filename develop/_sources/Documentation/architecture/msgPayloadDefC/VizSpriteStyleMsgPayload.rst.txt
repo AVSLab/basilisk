@@ -1,0 +1,10 @@
+.. _VizSpriteStyleMsgPayload:
+
+VizSpriteStyleMsgPayload
+========================
+
+.. bsk-module-guide-end::
+
+.. doxygenfile:: VizSpriteStyleMsgPayload.h
+   :project: architecture/msgPayloadDefC
+

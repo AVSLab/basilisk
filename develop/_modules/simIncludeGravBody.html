@@ -1,0 +1,1155 @@
+
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>simIncludeGravBody &mdash; Basilisk 2.14.0b0
+ documentation</title>
+      <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../_static/graphviz.css?v=4ae1632d" />
+      <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" type="text/css" href="../_static/css/custom.css?v=35aa3d8f" />
+
+  
+      <script src="../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../_static/documentation_options.js?v=28616e24"></script>
+      <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
+      <script src="../_static/copybutton.js?v=3cd7d658"></script>
+      <script src="../_static/js/sidebar.js?v=d885a88b"></script>
+      <script src="../_static/js/message-flow.js?v=a258c728"></script>
+      <script src="../_static/js/image-viewer.js?v=95337d4d"></script>
+      <script src="../_static/js/sticky-tables.js?v=230b6c4d"></script>
+    <script src="../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search"  style="background: #CFB87C" >
+  
+
+          
+          
+          <a href="../index.html">
+            
+              <img src="../_static/Basilisk-Logo.png" class="logo" alt="Logo"/>
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+  
+  <span class="beta-label bsk-logo-beta" role="img"
+        aria-label="Beta documentation for the upcoming Basilisk release"
+        title="Documentation for the upcoming Basilisk release">BETA</span>
+  
+  <nav class="bsk-version-switcher" aria-label="Documentation version">
+    <a href="https://avslab.github.io/basilisk/"
+       >Latest stable</a>
+    <a href="https://avslab.github.io/basilisk/develop/"
+       aria-current="true">Beta</a>
+  </nav>
+
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Basilisk:</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../Install.html">Install</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../Build.html">Building from Source</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../Learn.html">Learning Basilisk</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../Support.html">Support</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../Documentation/index.html">Documentation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../supportData.html">Support Data Files</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../ExternalSites.html">External Sites</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">BSK_SDK:</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../Extensions/overview.html">About Extensions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../Extensions/installing.html">Installing Basilisk Extensions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../Extensions/writing.html">Quick Start: Writing a Basilisk Extension</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">BSK_RL:</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference external" href="https://avslab.github.io/bsk_rl/">Documentation</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Vizard:</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../Vizard/Vizard.html">About Vizard</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../Vizard/VizardDownload.html">Download</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../Vizard/buildFromSource/index.html">Building from Source</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../Vizard/VizardReleaseNotes.html">Release Notes</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../Vizard/VizardGUI.html">User Guide</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../Vizard/vizardAdvanced/index.html">Advanced Features</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../Vizard/vizardGallery.html">Video Gallery</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu"  style="background: #CFB87C" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../index.html">Basilisk</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content style-external-links">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="index.html">Module code</a></li>
+      <li class="breadcrumb-item active">simIncludeGravBody</li>
+      <li class="wy-breadcrumbs-aside">
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <h1>Source code for simIncludeGravBody</h1><div class="highlight"><pre>
+<span></span><span class="c1"># ISC License</span>
+<span class="c1">#</span>
+<span class="c1"># Copyright (c) 2023, Autonomous Vehicle Systems Lab, University of Colorado at Boulder</span>
+<span class="c1">#</span>
+<span class="c1"># Permission to use, copy, modify, and/or distribute this software for any</span>
+<span class="c1"># purpose with or without fee is hereby granted, provided that the above</span>
+<span class="c1"># copyright notice and this permission notice appear in all copies.</span>
+<span class="c1">#</span>
+<span class="c1"># THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES</span>
+<span class="c1"># WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF</span>
+<span class="c1"># MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR</span>
+<span class="c1"># ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES</span>
+<span class="c1"># WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN</span>
+<span class="c1"># ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF</span>
+<span class="c1"># OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.</span>
+
+<span class="sd">"""Create gravity-body descriptors and connect them to Basilisk dynamics.</span>
+
+<span class="sd">The usual workflow is to create the bodies first, mark one body as central when</span>
+<span class="sd">appropriate, and then attach the factory bodies to a dynamics object:</span>
+
+<span class="sd">.. code-block:: python</span>
+
+<span class="sd">    from Basilisk.utilities import simIncludeGravBody</span>
+
+<span class="sd">    gravFactory = simIncludeGravBody.gravBodyFactory()</span>
+<span class="sd">    earth = gravFactory.createEarth()</span>
+<span class="sd">    earth.isCentralBody = True</span>
+<span class="sd">    gravFactory.addBodiesTo(spacecraftObject)</span>
+
+<span class="sd">The same ``addBodiesTo()`` call accepts a MuJoCo ``MJScene``. In that case the</span>
+<span class="sd">factory creates the intermediate ``NBodyGravity`` model and connects every</span>
+<span class="sd">MuJoCo body as a gravity target.</span>
+
+<span class="sd">Call ``createSpiceInterface()`` after creating the gravity bodies. The factory</span>
+<span class="sd">then connects each body's ephemeris input to the corresponding SPICE output.</span>
+
+<span class="sd">.. _planetCenterOrBarycenter:</span>
+
+<span class="sd">Choosing a planet center or a system barycenter</span>
+<span class="sd">-----------------------------------------------</span>
+
+<span class="sd">Use the **planet center** for a spacecraft orbiting or flying past a planet.</span>
+<span class="sd">The named helpers such as ``createSaturn()`` select the planet's position,</span>
+<span class="sd">velocity and IAU body-fixed frame by default. Use this state for local gravity,</span>
+<span class="sd">spherical harmonics, eclipse, albedo, magnetic fields and optical navigation.</span>
+<span class="sd">For example, on 2025 June 27 at 10:23 UTC, Saturn's center was about 291 km</span>
+<span class="sd">from its system barycenter according to ``sat480.bsp``. Using the barycenter</span>
+<span class="sd">would shift Saturn's apparent limb and the location of its gravity field.</span>
+
+<span class="sd">A **system barycenter** is useful when a distant planet and its moons are</span>
+<span class="sd">represented by a single point mass at their combined center of mass.</span>
+<span class="sd">This approximation works best at distances much greater than the orbital</span>
+<span class="sd">radii of the massive moons. Use ``createBody("saturn barycenter")`` to select</span>
+<span class="sd">both the system state and its combined gravitational parameter. Adding</span>
+<span class="sd">Saturn's moons separately in this case would count their mass twice.</span>
+
+<span class="sd">For example, a Jupiter orbiter can select Saturn's system barycenter for a</span>
+<span class="sd">distant perturbation.</span>
+
+<span class="sd">.. code-block:: python</span>
+
+<span class="sd">    factory = simIncludeGravBody.gravBodyFactory()</span>
+<span class="sd">    jupiter = factory.createJupiter()</span>
+<span class="sd">    jupiter.isCentralBody = True</span>
+<span class="sd">    saturnSystem = factory.createBody("saturn barycenter")</span>
+<span class="sd">    spice = factory.createSpiceInterface(time="2025 JUN 27 10:23:00 UTC")</span>
+<span class="sd">    spice.zeroBase = "jupiter"</span>
+
+<span class="sd">The factory sets ``body.mu`` in m³/s² at creation. In this example, Jupiter</span>
+<span class="sd">uses ``MU_JUPITER * 1e9`` and the Saturn system uses ``MU_SATURN_SYSTEM * 1e9``.</span>
+<span class="sd">``astroConstants`` and ``orbitalMotion`` expose the same constants in km³/s²</span>
+<span class="sd">from `NAIF's GM kernel &lt;https://naif.jpl.nasa.gov/pub/naif/generic_kernels/pck/gm_de440.tpc&gt;`__.</span>
+<span class="sd">The factory supports system barycenters for Earth, Mars, Jupiter, Saturn,</span>
+<span class="sd">Uranus and Neptune. Pluto also has both constants for use with custom bodies.</span>
+
+<span class="sd">Set ``body.mu`` before simulation initialization to use a mission-specific</span>
+<span class="sd">value. To use the GM from a spherical harmonic coefficient file, set</span>
+<span class="sd">``body.mu = body.spherHarm.muBody`` after loading the coefficients.</span>
+<span class="sd">Overriding ``spicePlanetNames`` changes the translation only. Neither the</span>
+<span class="sd">target list nor a custom SPICE kernel list changes ``body.mu``.</span>
+
+<span class="sd">Use ``spicePlanetFrames`` for independent frame overrides. For eclipse,</span>
+<span class="sd">albedo and antenna models, use lowercase planet names such as ``"saturn"``.</span>
+<span class="sd">These models need Earth's physical center and reject ``"earth barycenter"``.</span>
+<span class="sd">To model the Earth-Moon system as one distant mass while using Earth for</span>
+<span class="sd">these models, append ``"earth"`` to ``spicePlanetNames`` and connect that</span>
+<span class="sd">extra output to the environment models. This adds no gravity source.</span>
+
+<span class="sd">The observer (``zeroBase``) sets the common origin of the output states.</span>
+<span class="sd">If the observer needs a center kernel and is absent from the gravity bodies,</span>
+<span class="sd">append its name to ``spicePlanetNames`` when creating the interface. Setting</span>
+<span class="sd">``zeroBase`` later does not load kernels. An explicit ``spiceKernelFileNames``</span>
+<span class="sd">list replaces the automatic selection and must cover the targets, observer,</span>
+<span class="sd">frames and simulation interval.</span>
+
+<span class="sd">With default kernels, extra numeric targets and barycenters for Earth, Mars</span>
+<span class="sd">and the giant planets receive the planet's IAU orientation. With an explicit</span>
+<span class="sd">kernel list, extra outputs use SPICE frame lookup unless you specify</span>
+<span class="sd">``spicePlanetFrames``. Set the frame explicitly for a numeric ID or barycenter</span>
+<span class="sd">if its orientation is required. Gravity bodies retain their configured frames.</span>
+
+<span class="sd">To reproduce the attitudes of extra outputs when reusing a kernel list,</span>
+<span class="sd">save ``list(spice.planetFrames)`` from the original interface and pass it</span>
+<span class="sd">as ``spicePlanetFrames`` with the same ordered ``spicePlanetNames``.</span>
+<span class="sd">For example, an extra ``"599"`` output can retain Jupiter's position but</span>
+<span class="sd">return an identity rotation if you replay only the kernels and targets.</span>
+
+<span class="sd">For translation alone, call ``spice.setPlanetOrientationDisabled("earth")``</span>
+<span class="sd">before initialization, using the exact target name. This skips orientation</span>
+<span class="sd">queries for that target and supplies an identity matrix and zero rate.</span>
+
+<span class="sd">Planet-center kernels</span>
+<span class="sd">---------------------</span>
+
+<span class="sd">DE442 supplies system barycenters for the five planets below. With default</span>
+<span class="sd">kernels, ``createSpiceInterface()`` downloads and caches one small SPK per</span>
+<span class="sd">requested center. Each file adds only the planet's state relative to its</span>
+<span class="sd">system barycenter. Creating gravity bodies alone requires no download.</span>
+
+<span class="sd">The small SPKs preserve the original center offsets exactly. The full NAIF</span>
+<span class="sd">satellite files also contain DE440 or DE442 segments for the Sun, Earth and</span>
+<span class="sd">system barycenters. Using only the center offsets keeps all planets on the</span>
+<span class="sd">same planetary ephemeris, regardless of which centers are requested.</span>
+
+<span class="sd">When reproducing a mission trajectory, use the same planetary ephemeris as</span>
+<span class="sd">the trajectory. At 2025 June 27 10:23 UTC the Earth-relative position of</span>
+<span class="sd">Uranus differs by about 943 km between DE430 and DE442. To switch to DE430,</span>
+<span class="sd">replace ``de442.bsp`` with ``de430.bsp``. A list containing both is invalid.</span>
+<span class="sd">To reproduce earlier Earth and Moon states with DE430, pass the same</span>
+<span class="sd">kernel list to the initial state query and the simulation. When using a</span>
+<span class="sd">custom directory, pass ``factory.spiceKernelFileNames`` to the query after</span>
+<span class="sd">creating the interface. It contains absolute paths for custom files.</span>
+
+<span class="sd">.. code-block:: python</span>
+
+<span class="sd">    from Basilisk.utilities import planetStates, simIncludeGravBody</span>
+<span class="sd">    from Basilisk.utilities.supportDataTools.dataFetcher import DataFile</span>
+
+<span class="sd">    data = DataFile.EphemerisData</span>
+<span class="sd">    kernels = [data.naif0012, data.pck00010, data.de_403_masses, data.de430]</span>
+<span class="sd">    epoch = "2025 JUN 27 10:23:00 UTC"</span>
+<span class="sd">    factory = simIncludeGravBody.gravBodyFactory(["earth", "moon"])</span>
+<span class="sd">    spice = factory.createSpiceInterface(time=epoch, spiceKernelFileNames=kernels)</span>
+<span class="sd">    position, velocity = planetStates.planetPositionVelocity(</span>
+<span class="sd">        "earth", epoch, spiceKernelFileNames=kernels</span>
+<span class="sd">    )</span>
+
+<span class="sd">For a planet center in the table below, add the corresponding entry, such</span>
+<span class="sd">as ``data.saturn_center``. The helper temporarily loads the listed files in</span>
+<span class="sd">the ``pyswice`` pool and restores the caller's kernels after the query.</span>
+<span class="sd">To reproduce a previous gravity model, also set each body's ``mu`` explicitly.</span>
+
+<span class="sd">Within one interface, list mission files before the planetary ephemeris</span>
+<span class="sd">if the planetary ephemeris should take precedence. For example,</span>
+<span class="sd">``hst_edited.bsp`` also contains Earth and Sun data. Loading DE442 last</span>
+<span class="sd">keeps Hubble's trajectory and uses DE442 for Earth and the Sun.</span>
+
+<span class="sd">Simulation interfaces in one process share a SPICE pool. Give each interface</span>
+<span class="sd">its complete kernel list, even when another interface already has the files</span>
+<span class="sd">loaded. For example, a Jupiter query that omits ``data.jupiter_center`` can</span>
+<span class="sd">succeed until the interface that loaded it calls ``factory.unloadSpiceKernels()``.</span>
+<span class="sd">Listing the same file on both interfaces keeps it loaded until both release it.</span>
+
+<span class="sd">Basilisk rejects distinct SPKs with overlapping coverage of the same target</span>
+<span class="sd">across interfaces, including SPKs loaded through meta-kernels. Time and</span>
+<span class="sd">orientation kernels can still change another simulation's epochs or attitudes.</span>
+<span class="sd">Use consistent kernels or run conflicting solutions in separate processes.</span>
+
+<span class="sd">.. list-table:: Approximate first-download sizes and coverage in TDB</span>
+<span class="sd">   :header-rows: 1</span>
+
+<span class="sd">   * - Planet</span>
+<span class="sd">     - Basilisk SPK</span>
+<span class="sd">     - Size</span>
+<span class="sd">     - Start</span>
+<span class="sd">     - End</span>
+<span class="sd">   * - Mars</span>
+<span class="sd">     - ``bsk-mar099s-499.bsp``</span>
+<span class="sd">     - 15.9 MiB</span>
+<span class="sd">     - 1995-01-01</span>
+<span class="sd">     - 2050-01-01</span>
+<span class="sd">   * - Jupiter</span>
+<span class="sd">     - ``bsk-jup348-599.bsp``</span>
+<span class="sd">     - 24.8 MiB</span>
+<span class="sd">     - 1799-01-16</span>
+<span class="sd">     - 2199-12-15</span>
+<span class="sd">   * - Saturn</span>
+<span class="sd">     - ``bsk-sat480-699.bsp``</span>
+<span class="sd">     - 7.6 MiB</span>
+<span class="sd">     - 1950-01-01</span>
+<span class="sd">     - 2050-01-01</span>
+<span class="sd">   * - Uranus</span>
+<span class="sd">     - ``bsk-ura184_part-3-799.bsp``</span>
+<span class="sd">     - 27.9 MiB</span>
+<span class="sd">     - 1600-01-04</span>
+<span class="sd">     - 2399-12-17</span>
+<span class="sd">   * - Neptune</span>
+<span class="sd">     - ``bsk-nep097-899.bsp``</span>
+<span class="sd">     - 9.8 MiB</span>
+<span class="sd">     - 1600-01-10</span>
+<span class="sd">     - 2399-12-31</span>
+
+<span class="sd">All endpoints are at 00:00 TDB. See the</span>
+<span class="sd">`NAIF satellite SPK summaries &lt;https://naif.jpl.nasa.gov/pub/naif/generic_kernels/spk/satellites/aa_summaries.txt&gt;`__</span>
+<span class="sd">for the source solutions. Missing coverage raises an error. The factory</span>
+<span class="sd">never substitutes a barycenter for a missing center.</span>
+
+<span class="sd">**Migration.** ``createJupiter()`` now uses the key ``"jupiter"``. For the</span>
+<span class="sd">previous key and state use ``createBody("jupiter barycenter")``. The four</span>
+<span class="sd">giant planets now use center property names such as ``saturn_planet_data``.</span>
+<span class="sd">The legacy ``createMarsBarycenter()`` helper is deprecated. Use</span>
+<span class="sd">``createMars()`` for the center or ``createBody("mars barycenter")``</span>
+<span class="sd">to retain the system state.</span>
+<span class="sd">"""</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">os</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">dataclasses</span><span class="w"> </span><span class="kn">import</span> <span class="n">dataclass</span><span class="p">,</span> <span class="n">replace</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
+    <span class="n">Any</span><span class="p">,</span>
+    <span class="n">Dict</span><span class="p">,</span>
+    <span class="n">Iterable</span><span class="p">,</span>
+    <span class="n">List</span><span class="p">,</span>
+    <span class="n">Optional</span><span class="p">,</span>
+    <span class="n">Protocol</span><span class="p">,</span>
+    <span class="n">Sequence</span><span class="p">,</span>
+    <span class="n">Union</span><span class="p">,</span>
+    <span class="n">overload</span><span class="p">,</span>
+    <span class="n">runtime_checkable</span><span class="p">,</span>
+<span class="p">)</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">Basilisk</span><span class="w"> </span><span class="kn">import</span> <span class="n">__path__</span><span class="p">,</span> <span class="n">hasBuildFeature</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">Basilisk.architecture</span><span class="w"> </span><span class="kn">import</span> <span class="n">astroConstants</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">Basilisk.architecture</span><span class="w"> </span><span class="kn">import</span> <span class="n">messaging</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">Basilisk.simulation</span><span class="w"> </span><span class="kn">import</span> <span class="n">gravityEffector</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">Basilisk.simulation</span><span class="w"> </span><span class="kn">import</span> <span class="n">spiceInterface</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">Basilisk.simulation.gravityEffector</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
+    <span class="n">loadGravFromFile</span> <span class="k">as</span> <span class="n">loadGravFromFile_python</span><span class="p">,</span>
+<span class="p">)</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">Basilisk.simulation.gravityEffector</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
+    <span class="n">loadPolyFromFile</span> <span class="k">as</span> <span class="n">loadPolyFromFile_python</span><span class="p">,</span>
+<span class="p">)</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">Basilisk.utilities</span><span class="w"> </span><span class="kn">import</span> <span class="n">simHelpers</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">Basilisk.utilities.deprecated</span><span class="w"> </span><span class="kn">import</span> <span class="n">deprecated</span><span class="p">,</span> <span class="n">deprecationWarn</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">Basilisk.utilities.supportDataTools.dataFetcher</span><span class="w"> </span><span class="kn">import</span> <span class="n">DataFile</span><span class="p">,</span> <span class="n">POOCH</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">Basilisk.utilities.supportDataTools.planetCenterKernels</span><span class="w"> </span><span class="kn">import</span> <span class="n">PLANET_CENTERS</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">Basilisk.utilities.supportDataTools.spiceKernels</span><span class="w"> </span><span class="kn">import</span> <span class="n">DEFAULT_KERNELS</span><span class="p">,</span> <span class="n">planet_center_kernels</span><span class="p">,</span> <span class="n">resolve_kernels</span>
+
+<span class="c1"># Enable ANSI color codes in the Windows terminal.</span>
+<span class="n">os</span><span class="o">.</span><span class="n">system</span><span class="p">(</span><span class="s2">""</span><span class="p">)</span>
+
+
+<div class="viewcode-block" id="BodyData">
+<a class="viewcode-back" href="../Documentation/utilities/simIncludeGravBody.html#simIncludeGravBody.BodyData">[docs]</a>
+<span class="nd">@dataclass</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">BodyData</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""A class that contains information about a body in the simulation.</span>
+
+<span class="sd">    Args:</span>
+<span class="sd">        identifier (str): The lookup key in the factory's ``gravBodies`` dictionary.</span>
+<span class="sd">        planetName (str): The name that identifies the body within the simulation.</span>
+<span class="sd">        displayName (str): The name for the body in the Vizard display.</span>
+<span class="sd">        modelDictionaryKey (str): Vizard model key name.</span>
+<span class="sd">        mu (float): Gravitational parameter in m^3/s^2.</span>
+<span class="sd">        radEquator (float): Equatorial radius of the body in meters.</span>
+<span class="sd">        spicePlanetFrame (str): The name of the SPICE frame (attitude provider).</span>
+<span class="sd">        radiusRatio (float, optional): Used to compute ellipticity. It is</span>
+<span class="sd">            provided for bodies in the basic Vizard body dictionary. Defaults to 1.</span>
+<span class="sd">    """</span>
+
+    <span class="n">identifier</span><span class="p">:</span> <span class="nb">str</span>
+    <span class="n">planetName</span><span class="p">:</span> <span class="nb">str</span>
+    <span class="n">displayName</span><span class="p">:</span> <span class="nb">str</span>
+    <span class="n">modelDictionaryKey</span><span class="p">:</span> <span class="nb">str</span>
+    <span class="n">mu</span><span class="p">:</span> <span class="nb">float</span>
+    <span class="n">radEquator</span><span class="p">:</span> <span class="nb">float</span>
+    <span class="n">spicePlanetFrame</span><span class="p">:</span> <span class="nb">str</span>
+    <span class="n">radiusRatio</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mi">1</span></div>
+
+
+
+<span class="c1"># ``astroConstants`` stores gravitational parameters in km^3/s^2 and radii in</span>
+<span class="c1"># km. The multipliers below convert them to the SI units used by the dynamics.</span>
+<span class="n">BODY_DATA</span> <span class="o">=</span> <span class="p">{</span>
+    <span class="s2">"sun"</span><span class="p">:</span> <span class="n">BodyData</span><span class="p">(</span>
+        <span class="n">identifier</span><span class="o">=</span><span class="s2">"sun"</span><span class="p">,</span>
+        <span class="n">planetName</span><span class="o">=</span><span class="s2">"sun_planet_data"</span><span class="p">,</span>
+        <span class="n">displayName</span><span class="o">=</span><span class="s2">"sun"</span><span class="p">,</span>
+        <span class="n">modelDictionaryKey</span><span class="o">=</span><span class="s2">""</span><span class="p">,</span>
+        <span class="n">mu</span><span class="o">=</span><span class="n">astroConstants</span><span class="o">.</span><span class="n">MU_SUN</span> <span class="o">*</span> <span class="mf">1e9</span><span class="p">,</span>
+        <span class="n">radEquator</span><span class="o">=</span><span class="n">astroConstants</span><span class="o">.</span><span class="n">REQ_SUN</span> <span class="o">*</span> <span class="mf">1e3</span><span class="p">,</span>
+        <span class="n">spicePlanetFrame</span><span class="o">=</span><span class="s2">"IAU_sun"</span><span class="p">,</span>
+    <span class="p">),</span>
+    <span class="s2">"mercury"</span><span class="p">:</span> <span class="n">BodyData</span><span class="p">(</span>
+        <span class="n">identifier</span><span class="o">=</span><span class="s2">"mercury"</span><span class="p">,</span>
+        <span class="n">planetName</span><span class="o">=</span><span class="s2">"mercury_planet_data"</span><span class="p">,</span>
+        <span class="n">displayName</span><span class="o">=</span><span class="s2">"mercury"</span><span class="p">,</span>
+        <span class="n">modelDictionaryKey</span><span class="o">=</span><span class="s2">""</span><span class="p">,</span>
+        <span class="n">mu</span><span class="o">=</span><span class="n">astroConstants</span><span class="o">.</span><span class="n">MU_MERCURY</span> <span class="o">*</span> <span class="mf">1e9</span><span class="p">,</span>
+        <span class="n">radEquator</span><span class="o">=</span><span class="n">astroConstants</span><span class="o">.</span><span class="n">REQ_MERCURY</span> <span class="o">*</span> <span class="mf">1e3</span><span class="p">,</span>
+        <span class="n">spicePlanetFrame</span><span class="o">=</span><span class="s2">"IAU_mercury"</span><span class="p">,</span>
+    <span class="p">),</span>
+    <span class="s2">"venus"</span><span class="p">:</span> <span class="n">BodyData</span><span class="p">(</span>
+        <span class="n">identifier</span><span class="o">=</span><span class="s2">"venus"</span><span class="p">,</span>
+        <span class="n">planetName</span><span class="o">=</span><span class="s2">"venus_planet_data"</span><span class="p">,</span>
+        <span class="n">displayName</span><span class="o">=</span><span class="s2">"venus"</span><span class="p">,</span>
+        <span class="n">modelDictionaryKey</span><span class="o">=</span><span class="s2">""</span><span class="p">,</span>
+        <span class="n">mu</span><span class="o">=</span><span class="n">astroConstants</span><span class="o">.</span><span class="n">MU_VENUS</span> <span class="o">*</span> <span class="mf">1e9</span><span class="p">,</span>
+        <span class="n">radEquator</span><span class="o">=</span><span class="n">astroConstants</span><span class="o">.</span><span class="n">REQ_VENUS</span> <span class="o">*</span> <span class="mf">1e3</span><span class="p">,</span>
+        <span class="n">spicePlanetFrame</span><span class="o">=</span><span class="s2">"IAU_venus"</span><span class="p">,</span>
+    <span class="p">),</span>
+    <span class="s2">"earth"</span><span class="p">:</span> <span class="n">BodyData</span><span class="p">(</span>
+        <span class="n">identifier</span><span class="o">=</span><span class="s2">"earth"</span><span class="p">,</span>
+        <span class="n">planetName</span><span class="o">=</span><span class="s2">"earth_planet_data"</span><span class="p">,</span>
+        <span class="n">displayName</span><span class="o">=</span><span class="s2">"earth"</span><span class="p">,</span>
+        <span class="n">modelDictionaryKey</span><span class="o">=</span><span class="s2">""</span><span class="p">,</span>
+        <span class="n">mu</span><span class="o">=</span><span class="n">astroConstants</span><span class="o">.</span><span class="n">MU_EARTH</span> <span class="o">*</span> <span class="mf">1e9</span><span class="p">,</span>
+        <span class="n">radEquator</span><span class="o">=</span><span class="n">astroConstants</span><span class="o">.</span><span class="n">REQ_EARTH</span> <span class="o">*</span> <span class="mf">1e3</span><span class="p">,</span>
+        <span class="n">spicePlanetFrame</span><span class="o">=</span><span class="s2">"IAU_earth"</span><span class="p">,</span>
+    <span class="p">),</span>
+    <span class="s2">"moon"</span><span class="p">:</span> <span class="n">BodyData</span><span class="p">(</span>
+        <span class="n">identifier</span><span class="o">=</span><span class="s2">"moon"</span><span class="p">,</span>
+        <span class="n">planetName</span><span class="o">=</span><span class="s2">"moon_planet_data"</span><span class="p">,</span>
+        <span class="n">displayName</span><span class="o">=</span><span class="s2">"moon"</span><span class="p">,</span>
+        <span class="n">modelDictionaryKey</span><span class="o">=</span><span class="s2">""</span><span class="p">,</span>
+        <span class="n">mu</span><span class="o">=</span><span class="n">astroConstants</span><span class="o">.</span><span class="n">MU_MOON</span> <span class="o">*</span> <span class="mf">1e9</span><span class="p">,</span>
+        <span class="n">radEquator</span><span class="o">=</span><span class="n">astroConstants</span><span class="o">.</span><span class="n">REQ_MOON</span> <span class="o">*</span> <span class="mf">1e3</span><span class="p">,</span>
+        <span class="n">spicePlanetFrame</span><span class="o">=</span><span class="s2">"IAU_moon"</span><span class="p">,</span>
+    <span class="p">),</span>
+    <span class="s2">"mars"</span><span class="p">:</span> <span class="n">BodyData</span><span class="p">(</span>
+        <span class="n">identifier</span><span class="o">=</span><span class="s2">"mars"</span><span class="p">,</span>
+        <span class="n">planetName</span><span class="o">=</span><span class="s2">"mars_planet_data"</span><span class="p">,</span>
+        <span class="n">displayName</span><span class="o">=</span><span class="s2">"mars"</span><span class="p">,</span>
+        <span class="n">modelDictionaryKey</span><span class="o">=</span><span class="s2">""</span><span class="p">,</span>
+        <span class="n">mu</span><span class="o">=</span><span class="n">astroConstants</span><span class="o">.</span><span class="n">MU_MARS</span> <span class="o">*</span> <span class="mf">1e9</span><span class="p">,</span>
+        <span class="n">radEquator</span><span class="o">=</span><span class="n">astroConstants</span><span class="o">.</span><span class="n">REQ_MARS</span> <span class="o">*</span> <span class="mf">1e3</span><span class="p">,</span>
+        <span class="n">spicePlanetFrame</span><span class="o">=</span><span class="s2">"IAU_mars"</span><span class="p">,</span>
+    <span class="p">),</span>
+    <span class="s2">"jupiter"</span><span class="p">:</span> <span class="n">BodyData</span><span class="p">(</span>
+        <span class="n">identifier</span><span class="o">=</span><span class="s2">"jupiter"</span><span class="p">,</span>
+        <span class="n">planetName</span><span class="o">=</span><span class="s2">"jupiter_planet_data"</span><span class="p">,</span>
+        <span class="n">displayName</span><span class="o">=</span><span class="s2">"jupiter"</span><span class="p">,</span>
+        <span class="n">modelDictionaryKey</span><span class="o">=</span><span class="s2">""</span><span class="p">,</span>
+        <span class="n">mu</span><span class="o">=</span><span class="n">astroConstants</span><span class="o">.</span><span class="n">MU_JUPITER</span> <span class="o">*</span> <span class="mf">1e9</span><span class="p">,</span>
+        <span class="n">radEquator</span><span class="o">=</span><span class="n">astroConstants</span><span class="o">.</span><span class="n">REQ_JUPITER</span> <span class="o">*</span> <span class="mf">1e3</span><span class="p">,</span>
+        <span class="n">spicePlanetFrame</span><span class="o">=</span><span class="s2">"IAU_jupiter"</span><span class="p">,</span>
+    <span class="p">),</span>
+    <span class="s2">"saturn"</span><span class="p">:</span> <span class="n">BodyData</span><span class="p">(</span>
+        <span class="n">identifier</span><span class="o">=</span><span class="s2">"saturn"</span><span class="p">,</span>
+        <span class="n">planetName</span><span class="o">=</span><span class="s2">"saturn_planet_data"</span><span class="p">,</span>
+        <span class="n">displayName</span><span class="o">=</span><span class="s2">"saturn"</span><span class="p">,</span>
+        <span class="n">modelDictionaryKey</span><span class="o">=</span><span class="s2">""</span><span class="p">,</span>
+        <span class="n">mu</span><span class="o">=</span><span class="n">astroConstants</span><span class="o">.</span><span class="n">MU_SATURN</span> <span class="o">*</span> <span class="mf">1e9</span><span class="p">,</span>
+        <span class="n">radEquator</span><span class="o">=</span><span class="n">astroConstants</span><span class="o">.</span><span class="n">REQ_SATURN</span> <span class="o">*</span> <span class="mf">1e3</span><span class="p">,</span>
+        <span class="n">spicePlanetFrame</span><span class="o">=</span><span class="s2">"IAU_saturn"</span><span class="p">,</span>
+    <span class="p">),</span>
+    <span class="s2">"uranus"</span><span class="p">:</span> <span class="n">BodyData</span><span class="p">(</span>
+        <span class="n">identifier</span><span class="o">=</span><span class="s2">"uranus"</span><span class="p">,</span>
+        <span class="n">planetName</span><span class="o">=</span><span class="s2">"uranus_planet_data"</span><span class="p">,</span>
+        <span class="n">displayName</span><span class="o">=</span><span class="s2">"uranus"</span><span class="p">,</span>
+        <span class="n">modelDictionaryKey</span><span class="o">=</span><span class="s2">""</span><span class="p">,</span>
+        <span class="n">mu</span><span class="o">=</span><span class="n">astroConstants</span><span class="o">.</span><span class="n">MU_URANUS</span> <span class="o">*</span> <span class="mf">1e9</span><span class="p">,</span>
+        <span class="n">radEquator</span><span class="o">=</span><span class="n">astroConstants</span><span class="o">.</span><span class="n">REQ_URANUS</span> <span class="o">*</span> <span class="mf">1e3</span><span class="p">,</span>
+        <span class="n">spicePlanetFrame</span><span class="o">=</span><span class="s2">"IAU_uranus"</span><span class="p">,</span>
+    <span class="p">),</span>
+    <span class="s2">"neptune"</span><span class="p">:</span> <span class="n">BodyData</span><span class="p">(</span>
+        <span class="n">identifier</span><span class="o">=</span><span class="s2">"neptune"</span><span class="p">,</span>
+        <span class="n">planetName</span><span class="o">=</span><span class="s2">"neptune_planet_data"</span><span class="p">,</span>
+        <span class="n">displayName</span><span class="o">=</span><span class="s2">"neptune"</span><span class="p">,</span>
+        <span class="n">modelDictionaryKey</span><span class="o">=</span><span class="s2">""</span><span class="p">,</span>
+        <span class="n">mu</span><span class="o">=</span><span class="n">astroConstants</span><span class="o">.</span><span class="n">MU_NEPTUNE</span> <span class="o">*</span> <span class="mf">1e9</span><span class="p">,</span>
+        <span class="n">radEquator</span><span class="o">=</span><span class="n">astroConstants</span><span class="o">.</span><span class="n">REQ_NEPTUNE</span> <span class="o">*</span> <span class="mf">1e3</span><span class="p">,</span>
+        <span class="n">spicePlanetFrame</span><span class="o">=</span><span class="s2">"IAU_neptune"</span><span class="p">,</span>
+    <span class="p">),</span>
+<span class="p">}</span>
+
+
+<span class="c1"># A barycenter represents the planet and its moons as a single point mass.</span>
+<span class="c1"># Retain the planet's IAU frame and the existing Vizard display names.</span>
+<span class="n">_TARGET_FRAMES</span> <span class="o">=</span> <span class="p">{}</span>
+<span class="k">for</span> <span class="n">_planet</span><span class="p">,</span> <span class="n">_system_mu</span> <span class="ow">in</span> <span class="p">{</span>
+    <span class="s2">"earth"</span><span class="p">:</span> <span class="n">astroConstants</span><span class="o">.</span><span class="n">MU_EARTH_SYSTEM</span><span class="p">,</span>
+    <span class="s2">"mars"</span><span class="p">:</span> <span class="n">astroConstants</span><span class="o">.</span><span class="n">MU_MARS_SYSTEM</span><span class="p">,</span>
+    <span class="s2">"jupiter"</span><span class="p">:</span> <span class="n">astroConstants</span><span class="o">.</span><span class="n">MU_JUPITER_SYSTEM</span><span class="p">,</span>
+    <span class="s2">"saturn"</span><span class="p">:</span> <span class="n">astroConstants</span><span class="o">.</span><span class="n">MU_SATURN_SYSTEM</span><span class="p">,</span>
+    <span class="s2">"uranus"</span><span class="p">:</span> <span class="n">astroConstants</span><span class="o">.</span><span class="n">MU_URANUS_SYSTEM</span><span class="p">,</span>
+    <span class="s2">"neptune"</span><span class="p">:</span> <span class="n">astroConstants</span><span class="o">.</span><span class="n">MU_NEPTUNE_SYSTEM</span><span class="p">,</span>
+<span class="p">}</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+    <span class="n">_key</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">_planet</span><span class="si">}</span><span class="s2"> barycenter"</span>
+    <span class="n">BODY_DATA</span><span class="p">[</span><span class="n">_key</span><span class="p">]</span> <span class="o">=</span> <span class="n">replace</span><span class="p">(</span>
+        <span class="n">BODY_DATA</span><span class="p">[</span><span class="n">_planet</span><span class="p">],</span>
+        <span class="n">identifier</span><span class="o">=</span><span class="n">_key</span><span class="p">,</span>
+        <span class="n">planetName</span><span class="o">=</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">_key</span><span class="si">}</span><span class="s2">_planet_data"</span><span class="p">,</span>
+        <span class="n">displayName</span><span class="o">=</span><span class="n">_key</span> <span class="k">if</span> <span class="n">_planet</span> <span class="o">==</span> <span class="s2">"mars"</span> <span class="k">else</span> <span class="n">_planet</span><span class="p">,</span>
+        <span class="n">mu</span><span class="o">=</span><span class="n">_system_mu</span> <span class="o">*</span> <span class="mf">1e9</span><span class="p">,</span>  <span class="c1"># [m^3/s^2]</span>
+    <span class="p">)</span>
+
+    <span class="c1"># Extra SPICE outputs have no gravity descriptor to supply the IAU frame.</span>
+    <span class="c1"># Earth is already in DE442 and has no separate planet-center kernel.</span>
+    <span class="n">_target</span> <span class="o">=</span> <span class="mi">399</span> <span class="k">if</span> <span class="n">_planet</span> <span class="o">==</span> <span class="s2">"earth"</span> <span class="k">else</span> <span class="n">PLANET_CENTERS</span><span class="p">[</span><span class="n">_planet</span><span class="p">]</span><span class="o">.</span><span class="n">target</span>
+    <span class="k">for</span> <span class="n">_name</span> <span class="ow">in</span> <span class="p">(</span><span class="n">_planet</span><span class="p">,</span> <span class="n">_key</span><span class="p">,</span> <span class="nb">str</span><span class="p">(</span><span class="n">_target</span><span class="p">),</span> <span class="nb">str</span><span class="p">(</span><span class="n">_target</span> <span class="o">//</span> <span class="mi">100</span><span class="p">)):</span>
+        <span class="n">_TARGET_FRAMES</span><span class="p">[</span><span class="n">_name</span><span class="p">]</span> <span class="o">=</span> <span class="n">BODY_DATA</span><span class="p">[</span><span class="n">_planet</span><span class="p">]</span><span class="o">.</span><span class="n">spicePlanetFrame</span>
+
+
+<div class="viewcode-block" id="WithGravField">
+<a class="viewcode-back" href="../Documentation/utilities/simIncludeGravBody.html#simIncludeGravBody.WithGravField">[docs]</a>
+<span class="nd">@runtime_checkable</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">WithGravField</span><span class="p">(</span><span class="n">Protocol</span><span class="p">):</span>
+    <span class="c1"># SWIG classes do not expose enough static type information to name the</span>
+    <span class="c1"># concrete gravity-effector type here. Runtime protocol checking lets the</span>
+    <span class="c1"># factory recognize objects such as ``spacecraft.Spacecraft`` by interface.</span>
+    <span class="n">gravField</span><span class="p">:</span> <span class="n">Any</span></div>
+
+
+
+<div class="viewcode-block" id="WithSetGravBodies">
+<a class="viewcode-back" href="../Documentation/utilities/simIncludeGravBody.html#simIncludeGravBody.WithSetGravBodies">[docs]</a>
+<span class="nd">@runtime_checkable</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">WithSetGravBodies</span><span class="p">(</span><span class="n">Protocol</span><span class="p">):</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">setGravBodies</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">gravBodies</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="o">...</span></div>
+
+
+
+<span class="n">KernelFile</span> <span class="o">=</span> <span class="n">Union</span><span class="p">[</span><span class="n">DataFile</span><span class="o">.</span><span class="n">EphemerisData</span><span class="p">,</span> <span class="nb">str</span><span class="p">,</span> <span class="n">Path</span><span class="p">]</span>
+
+
+<div class="viewcode-block" id="gravBodyFactory">
+<a class="viewcode-back" href="../Documentation/utilities/simIncludeGravBody.html#simIncludeGravBody.gravBodyFactory">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">gravBodyFactory</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Create and retain the gravity bodies used by a simulation.</span>
+
+<span class="sd">    ``gravBodies`` is the factory's canonical dictionary of</span>
+<span class="sd">    ``GravBodyData`` descriptors. A descriptor can be shared by conventional</span>
+<span class="sd">    spacecraft dynamics, MuJoCo dynamics, SPICE, and Vizard without copying its</span>
+<span class="sd">    gravity model or configuration.</span>
+<span class="sd">    """</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">bodyNames</span><span class="p">:</span> <span class="n">Iterable</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="p">[]):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_frameIndices</span><span class="p">:</span> <span class="n">Dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">int</span><span class="p">]</span> <span class="o">=</span> <span class="p">{}</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">spicePlanetFrames</span><span class="p">:</span> <span class="n">List</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="p">[]</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">gravBodies</span><span class="p">:</span> <span class="n">Dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">gravityEffector</span><span class="o">.</span><span class="n">GravBodyData</span><span class="p">]</span> <span class="o">=</span> <span class="p">{}</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">spiceObject</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">spiceInterface</span><span class="o">.</span><span class="n">SpiceInterface</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">spiceKernelFileNames</span><span class="p">:</span> <span class="n">List</span><span class="p">[</span><span class="n">KernelFile</span><span class="p">]</span> <span class="o">=</span> <span class="p">[]</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_loadedKernelPaths</span><span class="p">:</span> <span class="n">List</span><span class="p">[</span><span class="n">Path</span><span class="p">]</span> <span class="o">=</span> <span class="p">[]</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">epochMsg</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">messaging</span><span class="o">.</span><span class="n">EpochMsg</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span>
+        <span class="k">if</span> <span class="n">bodyNames</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">createBodies</span><span class="p">(</span><span class="n">bodyNames</span><span class="p">)</span>
+
+<div class="viewcode-block" id="gravBodyFactory.addBodiesTo">
+<a class="viewcode-back" href="../Documentation/utilities/simIncludeGravBody.html#simIncludeGravBody.gravBodyFactory.addBodiesTo">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">addBodiesTo</span><span class="p">(</span>
+        <span class="bp">self</span><span class="p">,</span>
+        <span class="n">objectToAddTheBodies</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span>
+    <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Optional</span><span class="p">[</span><span class="n">Any</span><span class="p">]:</span>
+<span class="w">        </span><span class="sd">"""Attach the factory's gravity bodies to a dynamics object.</span>
+
+<span class="sd">        A conventional dynamics object may be a ``GravityEffector`` or expose a</span>
+<span class="sd">        ``gravField`` attribute. When an ``MJScene`` is provided, this method</span>
+<span class="sd">        creates one ``NBodyGravity`` model, adds every factory body as a gravity</span>
+<span class="sd">        source, and adds every MuJoCo body as a gravity target.</span>
+
+<span class="sd">        Args:</span>
+<span class="sd">            objectToAddTheBodies (Any): Dynamics object that should receive the</span>
+<span class="sd">                factory's gravity bodies.</span>
+
+<span class="sd">        Returns:</span>
+<span class="sd">            Optional[Any]: The created ``NBodyGravity`` model for an ``MJScene``;</span>
+<span class="sd">                otherwise, ``None``.</span>
+
+<span class="sd">        Raises:</span>
+<span class="sd">            TypeError: If the supplied object is not a supported dynamics object.</span>
+<span class="sd">            ValueError: If gravity was already attached to the ``MJScene``.</span>
+
+<span class="sd">        .. note::</span>
+
+<span class="sd">           When factory bodies use SPICE ephemerides, add the factory's</span>
+<span class="sd">           ``spiceObject`` to the ``MJScene`` dynamics task before calling this</span>
+<span class="sd">           method. This keeps planet states current at each MuJoCo integrator</span>
+<span class="sd">           substep.</span>
+<span class="sd">        """</span>
+        <span class="c1"># Standard dynamics objects such as ``Spacecraft`` own a gravity</span>
+        <span class="c1"># effector in ``gravField``. Accepting either the owner or the effector</span>
+        <span class="c1"># keeps the long-standing ``addBodiesTo()`` calling convention.</span>
+        <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">objectToAddTheBodies</span><span class="p">,</span> <span class="n">WithGravField</span><span class="p">):</span>
+            <span class="n">objectToAddTheBodies</span> <span class="o">=</span> <span class="n">objectToAddTheBodies</span><span class="o">.</span><span class="n">gravField</span>
+
+        <span class="c1"># GravityEffectors expose ``setGravBodies``. Checking for that protocol</span>
+        <span class="c1"># first preserves the conventional path without importing MuJoCo.</span>
+        <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">objectToAddTheBodies</span><span class="p">,</span> <span class="n">WithSetGravBodies</span><span class="p">):</span>
+            <span class="n">bodies</span> <span class="o">=</span> <span class="n">gravityEffector</span><span class="o">.</span><span class="n">GravBodyVector</span><span class="p">(</span><span class="nb">list</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">gravBodies</span><span class="o">.</span><span class="n">values</span><span class="p">()))</span>
+            <span class="n">objectToAddTheBodies</span><span class="o">.</span><span class="n">setGravBodies</span><span class="p">(</span><span class="n">bodies</span><span class="p">)</span>
+            <span class="k">return</span> <span class="kc">None</span>
+
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_addBodiesToMJScene</span><span class="p">(</span><span class="n">objectToAddTheBodies</span><span class="p">)</span></div>
+
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_addBodiesToMJScene</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">scene</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Any</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Create and attach an ``NBodyGravity`` model for a MuJoCo scene."""</span>
+        <span class="c1"># MuJoCo is optional. Check the recorded build configuration before</span>
+        <span class="c1"># importing its modules so an enabled but broken build still fails.</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="n">hasBuildFeature</span><span class="p">(</span><span class="s2">"mujoco"</span><span class="p">):</span>
+            <span class="k">raise</span> <span class="ne">TypeError</span><span class="p">(</span>
+                <span class="s2">"The supplied object does not support gravity-body attachment, "</span>
+                <span class="s2">"and this Basilisk build does not include MuJoCo."</span>
+            <span class="p">)</span>
+
+        <span class="kn">from</span><span class="w"> </span><span class="nn">Basilisk.simulation</span><span class="w"> </span><span class="kn">import</span> <span class="n">NBodyGravity</span>
+        <span class="kn">from</span><span class="w"> </span><span class="nn">Basilisk.simulation</span><span class="w"> </span><span class="kn">import</span> <span class="n">mujoco</span>
+
+        <span class="k">if</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">scene</span><span class="p">,</span> <span class="n">mujoco</span><span class="o">.</span><span class="n">MJScene</span><span class="p">):</span>
+            <span class="k">raise</span> <span class="ne">TypeError</span><span class="p">(</span>
+                <span class="s2">"addBodiesTo() requires a GravityEffector, an object with a "</span>
+                <span class="s2">"gravField attribute, or an MJScene."</span>
+            <span class="p">)</span>
+
+        <span class="c1"># Attaching twice would duplicate every gravity force actuator. Keep a</span>
+        <span class="c1"># scene-side marker so that the error is caught before modifying it.</span>
+        <span class="n">cacheAttribute</span> <span class="o">=</span> <span class="s2">"_gravBodyFactoryNBodyGravity"</span>
+        <span class="k">if</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">scene</span><span class="p">,</span> <span class="n">cacheAttribute</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+                <span class="sa">f</span><span class="s2">"Gravity bodies have already been added to MJScene '</span><span class="si">{</span><span class="n">scene</span><span class="o">.</span><span class="n">ModelTag</span><span class="si">}</span><span class="s2">'."</span>
+            <span class="p">)</span>
+
+        <span class="n">gravity</span> <span class="o">=</span> <span class="n">NBodyGravity</span><span class="o">.</span><span class="n">NBodyGravity</span><span class="p">()</span>
+        <span class="n">gravity</span><span class="o">.</span><span class="n">ModelTag</span> <span class="o">=</span> <span class="p">(</span>
+            <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">scene</span><span class="o">.</span><span class="n">ModelTag</span><span class="si">}</span><span class="s2">_gravity"</span> <span class="k">if</span> <span class="n">scene</span><span class="o">.</span><span class="n">ModelTag</span> <span class="k">else</span> <span class="s2">"mujocoScene_gravity"</span>
+        <span class="p">)</span>
+
+        <span class="c1"># A factory body is a gravity *source*. The descriptor overload lets</span>
+        <span class="c1"># NBodyGravity read its model, central-body flag, and SPICE input</span>
+        <span class="c1"># directly from the same GravBodyData used by standard spacecraft.</span>
+        <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">gravBody</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">gravBodies</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+            <span class="n">gravity</span><span class="o">.</span><span class="n">addGravitySourceFromBody</span><span class="p">(</span><span class="n">name</span><span class="p">,</span> <span class="n">gravBody</span><span class="p">)</span>
+
+        <span class="c1"># Gravity is applied independently at each MuJoCo body's center of</span>
+        <span class="c1"># mass. This preserves gravity-gradient forces across articulated or</span>
+        <span class="c1"># otherwise extended systems.</span>
+        <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="n">scene</span><span class="o">.</span><span class="n">getBodyNames</span><span class="p">():</span>
+            <span class="n">gravity</span><span class="o">.</span><span class="n">addGravityTarget</span><span class="p">(</span><span class="n">name</span><span class="p">,</span> <span class="n">scene</span><span class="o">.</span><span class="n">getBody</span><span class="p">(</span><span class="n">name</span><span class="p">))</span>
+
+        <span class="n">scene</span><span class="o">.</span><span class="n">AddModelToDynamicsTask</span><span class="p">(</span><span class="n">gravity</span><span class="p">)</span>
+
+        <span class="c1"># MJScene stores raw model pointers in its dynamics task, so retain the</span>
+        <span class="c1"># Python model for at least as long as the scene.</span>
+        <span class="nb">setattr</span><span class="p">(</span><span class="n">scene</span><span class="p">,</span> <span class="n">cacheAttribute</span><span class="p">,</span> <span class="n">gravity</span><span class="p">)</span>
+
+        <span class="c1"># Match the standard spacecraft path, where Vizard discovers the</span>
+        <span class="c1"># attached gravity bodies through the dynamics object.</span>
+        <span class="n">scene</span><span class="o">.</span><span class="n">_vizGravBodies</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">gravBodies</span>
+
+        <span class="k">return</span> <span class="n">gravity</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_registerBody</span><span class="p">(</span>
+        <span class="bp">self</span><span class="p">,</span>
+        <span class="n">identifier</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
+        <span class="n">body</span><span class="p">:</span> <span class="n">gravityEffector</span><span class="o">.</span><span class="n">GravBodyData</span><span class="p">,</span>
+        <span class="n">frame</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
+    <span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Reserve one frame slot per body, including custom bodies with automatic frames."""</span>
+        <span class="n">index</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_frameIndices</span><span class="o">.</span><span class="n">setdefault</span><span class="p">(</span><span class="n">identifier</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_frameIndices</span><span class="p">))</span>
+        <span class="k">if</span> <span class="n">index</span> <span class="o">&gt;=</span> <span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">spicePlanetFrames</span><span class="p">):</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">spicePlanetFrames</span><span class="o">.</span><span class="n">extend</span><span class="p">([</span><span class="s2">""</span><span class="p">]</span> <span class="o">*</span> <span class="p">(</span><span class="n">index</span> <span class="o">+</span> <span class="mi">1</span> <span class="o">-</span> <span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">spicePlanetFrames</span><span class="p">)))</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">spicePlanetFrames</span><span class="p">[</span><span class="n">index</span><span class="p">]</span> <span class="o">=</span> <span class="n">frame</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">gravBodies</span><span class="p">[</span><span class="n">identifier</span><span class="p">]</span> <span class="o">=</span> <span class="n">body</span>
+
+    <span class="c1"># ``GravBodyData`` starts with a point-mass gravity model and is not a</span>
+    <span class="c1"># central body. Users should set ``isCentralBody = True`` on the appropriate</span>
+    <span class="c1"># body and may replace the point-mass model before simulation initialization.</span>
+
+<div class="viewcode-block" id="gravBodyFactory.createBody">
+<a class="viewcode-back" href="../Documentation/utilities/simIncludeGravBody.html#simIncludeGravBody.gravBodyFactory.createBody">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">createBody</span><span class="p">(</span>
+        <span class="bp">self</span><span class="p">,</span> <span class="n">bodyData</span><span class="p">:</span> <span class="n">Union</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">BodyData</span><span class="p">]</span>
+    <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">gravityEffector</span><span class="o">.</span><span class="n">GravBodyData</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Create a body using its gravitational parameter or the system value for a barycenter.</span>
+
+<span class="sd">        Args:</span>
+<span class="sd">            bodyData (Union[str, BodyData]):</span>
+<span class="sd">                A key in ``BODY_DATA`` or a ``BodyData`` instance.</span>
+
+<span class="sd">        Returns:</span>
+<span class="sd">            gravityEffector.GravBodyData: The body object with corresponding data.</span>
+<span class="sd">        """</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">bodyData</span><span class="p">,</span> <span class="n">BodyData</span><span class="p">):</span>
+            <span class="c1"># Accept both ``"mars barycenter"`` and ``"mars_barycenter"`` to</span>
+            <span class="c1"># match common SPICE-name spelling in user scripts.</span>
+            <span class="n">key</span> <span class="o">=</span> <span class="n">bodyData</span><span class="o">.</span><span class="n">lower</span><span class="p">()</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="s2">"_"</span><span class="p">,</span> <span class="s2">" "</span><span class="p">)</span>
+            <span class="k">if</span> <span class="n">key</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">BODY_DATA</span><span class="p">:</span>
+                <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+                    <span class="sa">f</span><span class="s2">"Body </span><span class="si">{</span><span class="n">bodyData</span><span class="si">}</span><span class="s2"> is unknown. "</span>
+                    <span class="sa">f</span><span class="s2">"Valid options are: </span><span class="si">{</span><span class="s1">', '</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">BODY_DATA</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span>
+                <span class="p">)</span>
+
+            <span class="n">bodyData</span> <span class="o">=</span> <span class="n">BODY_DATA</span><span class="p">[</span><span class="n">key</span><span class="p">]</span>
+
+        <span class="c1"># The descriptor owns the gravity configuration; dynamics objects only</span>
+        <span class="c1"># retain a shared reference to it when ``addBodiesTo()`` is called.</span>
+        <span class="n">body</span> <span class="o">=</span> <span class="n">gravityEffector</span><span class="o">.</span><span class="n">GravBodyData</span><span class="p">()</span>
+        <span class="n">body</span><span class="o">.</span><span class="n">planetName</span> <span class="o">=</span> <span class="n">bodyData</span><span class="o">.</span><span class="n">planetName</span>
+        <span class="n">body</span><span class="o">.</span><span class="n">displayName</span> <span class="o">=</span> <span class="n">bodyData</span><span class="o">.</span><span class="n">displayName</span>
+        <span class="n">body</span><span class="o">.</span><span class="n">modelDictionaryKey</span> <span class="o">=</span> <span class="n">bodyData</span><span class="o">.</span><span class="n">modelDictionaryKey</span>
+        <span class="n">body</span><span class="o">.</span><span class="n">mu</span> <span class="o">=</span> <span class="n">bodyData</span><span class="o">.</span><span class="n">mu</span>
+        <span class="n">body</span><span class="o">.</span><span class="n">radEquator</span> <span class="o">=</span> <span class="n">bodyData</span><span class="o">.</span><span class="n">radEquator</span>
+        <span class="n">body</span><span class="o">.</span><span class="n">radiusRatio</span> <span class="o">=</span> <span class="n">bodyData</span><span class="o">.</span><span class="n">radiusRatio</span>
+
+        <span class="bp">self</span><span class="o">.</span><span class="n">_registerBody</span><span class="p">(</span><span class="n">bodyData</span><span class="o">.</span><span class="n">identifier</span><span class="p">,</span> <span class="n">body</span><span class="p">,</span> <span class="n">bodyData</span><span class="o">.</span><span class="n">spicePlanetFrame</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">body</span></div>
+
+
+<div class="viewcode-block" id="gravBodyFactory.createBodies">
+<a class="viewcode-back" href="../Documentation/utilities/simIncludeGravBody.html#simIncludeGravBody.gravBodyFactory.createBodies">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">createBodies</span><span class="p">(</span>
+        <span class="bp">self</span><span class="p">,</span> <span class="o">*</span><span class="n">bodyNames</span><span class="p">:</span> <span class="n">Union</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Iterable</span><span class="p">[</span><span class="nb">str</span><span class="p">]]</span>
+    <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">gravityEffector</span><span class="o">.</span><span class="n">GravBodyData</span><span class="p">]:</span>
+<span class="w">        </span><span class="sd">"""A convenience function to create multiple typical solar system bodies.</span>
+
+<span class="sd">        Args:</span>
+<span class="sd">            bodyNames (Union[str, Iterable[str]]):</span>
+<span class="sd">                Body names from ``BODY_DATA``, individually or in an iterable.</span>
+
+<span class="sd">        Returns:</span>
+<span class="sd">            Dict[str, gravityEffector.GravBodyData]:</span>
+<span class="sd">                A dictionary of gravity body objects held by the gravity factory.</span>
+<span class="sd">        """</span>
+        <span class="c1"># Support either ``createBodies("earth", "moon")`` or</span>
+        <span class="c1"># ``createBodies(["earth", "moon"])`` without making users reshape</span>
+        <span class="c1"># their existing collection.</span>
+        <span class="k">for</span> <span class="n">nameOrIterableOfNames</span> <span class="ow">in</span> <span class="n">bodyNames</span><span class="p">:</span>
+            <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">nameOrIterableOfNames</span><span class="p">,</span> <span class="nb">str</span><span class="p">):</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">createBody</span><span class="p">(</span><span class="n">nameOrIterableOfNames</span><span class="p">)</span>
+            <span class="k">else</span><span class="p">:</span>
+                <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="n">nameOrIterableOfNames</span><span class="p">:</span>
+                    <span class="bp">self</span><span class="o">.</span><span class="n">createBody</span><span class="p">(</span><span class="n">name</span><span class="p">)</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">gravBodies</span></div>
+
+
+    <span class="c1"># Named helpers below are intentionally thin wrappers. They provide</span>
+    <span class="c1"># discoverable IDE completion while keeping all initialization in</span>
+    <span class="c1"># ``createBody()``.</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">createSun</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">createBody</span><span class="p">(</span><span class="s2">"sun"</span><span class="p">)</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">createMercury</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">createBody</span><span class="p">(</span><span class="s2">"mercury"</span><span class="p">)</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">createVenus</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">createBody</span><span class="p">(</span><span class="s2">"venus"</span><span class="p">)</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">createEarth</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">createBody</span><span class="p">(</span><span class="s2">"earth"</span><span class="p">)</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">createMoon</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">createBody</span><span class="p">(</span><span class="s2">"moon"</span><span class="p">)</span>
+
+<div class="viewcode-block" id="gravBodyFactory.createMars">
+<a class="viewcode-back" href="../Documentation/utilities/simIncludeGravBody.html#simIncludeGravBody.gravBodyFactory.createMars">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">createMars</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""Create Mars with its planet center as the default SPICE target."""</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">createBody</span><span class="p">(</span><span class="s2">"mars"</span><span class="p">)</span></div>
+
+
+    <span class="nd">@deprecated</span><span class="p">(</span>
+        <span class="s2">"2027/12/31"</span><span class="p">,</span>
+        <span class="s2">"Use createMars() for the planet center or createBody('mars barycenter') for the system."</span><span class="p">,</span>
+    <span class="p">)</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">createMarsBarycenter</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""Create the Mars system barycenter for compatibility with older scripts."""</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">createBody</span><span class="p">(</span><span class="s2">"mars barycenter"</span><span class="p">)</span>
+
+<div class="viewcode-block" id="gravBodyFactory.createJupiter">
+<a class="viewcode-back" href="../Documentation/utilities/simIncludeGravBody.html#simIncludeGravBody.gravBodyFactory.createJupiter">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">createJupiter</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""Create Jupiter with its planet center as the default SPICE target."""</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">createBody</span><span class="p">(</span><span class="s2">"jupiter"</span><span class="p">)</span></div>
+
+
+<div class="viewcode-block" id="gravBodyFactory.createSaturn">
+<a class="viewcode-back" href="../Documentation/utilities/simIncludeGravBody.html#simIncludeGravBody.gravBodyFactory.createSaturn">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">createSaturn</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""Create Saturn with its planet center as the default SPICE target."""</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">createBody</span><span class="p">(</span><span class="s2">"saturn"</span><span class="p">)</span></div>
+
+
+<div class="viewcode-block" id="gravBodyFactory.createUranus">
+<a class="viewcode-back" href="../Documentation/utilities/simIncludeGravBody.html#simIncludeGravBody.gravBodyFactory.createUranus">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">createUranus</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""Create Uranus with its planet center as the default SPICE target."""</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">createBody</span><span class="p">(</span><span class="s2">"uranus"</span><span class="p">)</span></div>
+
+
+<div class="viewcode-block" id="gravBodyFactory.createNeptune">
+<a class="viewcode-back" href="../Documentation/utilities/simIncludeGravBody.html#simIncludeGravBody.gravBodyFactory.createNeptune">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">createNeptune</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""Create Neptune with its planet center as the default SPICE target."""</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">createBody</span><span class="p">(</span><span class="s2">"neptune"</span><span class="p">)</span></div>
+
+
+<div class="viewcode-block" id="gravBodyFactory.createCustomGravObject">
+<a class="viewcode-back" href="../Documentation/utilities/simIncludeGravBody.html#simIncludeGravBody.gravBodyFactory.createCustomGravObject">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">createCustomGravObject</span><span class="p">(</span>
+        <span class="bp">self</span><span class="p">,</span>
+        <span class="n">label</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
+        <span class="n">mu</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span>
+        <span class="n">displayName</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="n">modelDictionaryKey</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="n">radEquator</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">float</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="n">radiusRatio</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">float</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="n">planetFrame</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">gravityEffector</span><span class="o">.</span><span class="n">GravBodyData</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Create a custom gravity body object.</span>
+
+<span class="sd">        Args:</span>
+<span class="sd">            label (str): Gravity body name.</span>
+<span class="sd">            mu (float): Gravitational parameter in m^3/s^2.</span>
+<span class="sd">            displayName (Optional[str], optional): Vizard celestial-body name. If</span>
+<span class="sd">                omitted, Vizard uses the gravity body's ``planetName``. Defaults</span>
+<span class="sd">                to None.</span>
+<span class="sd">            modelDictionaryKey (Optional[str], optional): Vizard model key name.</span>
+<span class="sd">                If not set, then either the displayName or planetName is used to</span>
+<span class="sd">                set the model. Defaults to None.</span>
+<span class="sd">            radEquator (Optional[float], optional): Equatorial radius in meters.</span>
+<span class="sd">                Defaults to None.</span>
+<span class="sd">            radiusRatio (Optional[float], optional): Ratio of the polar radius to</span>
+<span class="sd">                the equatorial radius. Defaults to None.</span>
+<span class="sd">            planetFrame (Optional[str], optional): Name of the SPICE planet</span>
+<span class="sd">                frame. Defaults to None.</span>
+
+<span class="sd">        Returns:</span>
+<span class="sd">            gravityEffector.GravBodyData: The body object with the given data.</span>
+<span class="sd">        """</span>
+        <span class="c1"># The GravBodyData constructor supplies the default point-mass gravity</span>
+        <span class="c1"># model. This method fills in the independent parameters used to</span>
+        <span class="c1"># initialize that model when the simulation starts.</span>
+        <span class="n">gravBody</span> <span class="o">=</span> <span class="n">gravityEffector</span><span class="o">.</span><span class="n">GravBodyData</span><span class="p">()</span>
+        <span class="n">gravBody</span><span class="o">.</span><span class="n">planetName</span> <span class="o">=</span> <span class="n">label</span>
+        <span class="n">gravBody</span><span class="o">.</span><span class="n">mu</span> <span class="o">=</span> <span class="n">mu</span>
+        <span class="k">if</span> <span class="n">radEquator</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="n">gravBody</span><span class="o">.</span><span class="n">radEquator</span> <span class="o">=</span> <span class="n">radEquator</span>
+        <span class="k">if</span> <span class="n">radiusRatio</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="n">gravBody</span><span class="o">.</span><span class="n">radiusRatio</span> <span class="o">=</span> <span class="n">radiusRatio</span>
+        <span class="k">if</span> <span class="n">displayName</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="n">gravBody</span><span class="o">.</span><span class="n">displayName</span> <span class="o">=</span> <span class="n">displayName</span>
+        <span class="k">if</span> <span class="n">modelDictionaryKey</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="n">gravBody</span><span class="o">.</span><span class="n">modelDictionaryKey</span> <span class="o">=</span> <span class="s2">""</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="n">gravBody</span><span class="o">.</span><span class="n">modelDictionaryKey</span> <span class="o">=</span> <span class="n">modelDictionaryKey</span>
+
+        <span class="c1"># An empty frame lets SPICE select the frame for this slot.</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_registerBody</span><span class="p">(</span><span class="n">label</span><span class="p">,</span> <span class="n">gravBody</span><span class="p">,</span> <span class="n">planetFrame</span> <span class="ow">or</span> <span class="s2">""</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">gravBody</span></div>
+
+
+    <span class="c1"># The two overloads document the supported positional and keyword-only</span>
+    <span class="c1"># calling styles for type checkers. The third definition contains the</span>
+    <span class="c1"># runtime implementation shared by both styles.</span>
+    <span class="nd">@overload</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">createSpiceInterface</span><span class="p">(</span>
+        <span class="bp">self</span><span class="p">,</span>
+        <span class="n">path</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
+        <span class="n">time</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
+        <span class="n">spiceKernelFileNames</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">Iterable</span><span class="p">[</span><span class="n">KernelFile</span><span class="p">]]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="n">spicePlanetNames</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">Sequence</span><span class="p">[</span><span class="nb">str</span><span class="p">]]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="n">spicePlanetFrames</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">Sequence</span><span class="p">[</span><span class="nb">str</span><span class="p">]]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="n">epochInMsg</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
+    <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">spiceInterface</span><span class="o">.</span><span class="n">SpiceInterface</span><span class="p">:</span>
+        <span class="o">...</span>
+
+    <span class="nd">@overload</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">createSpiceInterface</span><span class="p">(</span>
+        <span class="bp">self</span><span class="p">,</span>
+        <span class="o">*</span><span class="p">,</span>
+        <span class="n">path</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"%BSK_PATH%/supportData/EphemerisData/"</span><span class="p">,</span>
+        <span class="n">time</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
+        <span class="n">spiceKernelFileNames</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">Iterable</span><span class="p">[</span><span class="n">KernelFile</span><span class="p">]]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="n">spicePlanetNames</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">Sequence</span><span class="p">[</span><span class="nb">str</span><span class="p">]]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="n">spicePlanetFrames</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">Sequence</span><span class="p">[</span><span class="nb">str</span><span class="p">]]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="n">epochInMsg</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
+    <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">spiceInterface</span><span class="o">.</span><span class="n">SpiceInterface</span><span class="p">:</span>
+        <span class="o">...</span>
+
+<div class="viewcode-block" id="gravBodyFactory.createSpiceInterface">
+<a class="viewcode-back" href="../Documentation/utilities/simIncludeGravBody.html#simIncludeGravBody.gravBodyFactory.createSpiceInterface">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">createSpiceInterface</span><span class="p">(</span>
+        <span class="bp">self</span><span class="p">,</span>
+        <span class="n">path</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"%BSK_PATH%/supportData/EphemerisData/"</span><span class="p">,</span>
+        <span class="n">time</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">""</span><span class="p">,</span>
+        <span class="n">spiceKernelFileNames</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">Iterable</span><span class="p">[</span><span class="n">KernelFile</span><span class="p">]]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="n">spicePlanetNames</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">Sequence</span><span class="p">[</span><span class="nb">str</span><span class="p">]]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="n">spicePlanetFrames</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">Sequence</span><span class="p">[</span><span class="nb">str</span><span class="p">]]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="n">epochInMsg</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
+        <span class="n">spiceKernalFileNames</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
+    <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">spiceInterface</span><span class="o">.</span><span class="n">SpiceInterface</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Configure a NAIF SPICE module for the simulation.</span>
+
+<span class="sd">        This method connects the factory's ``GravBodyData`` objects to the</span>
+<span class="sd">        corresponding SPICE planet-state messages. It must therefore be called</span>
+<span class="sd">        after the gravity bodies are created.</span>
+
+<span class="sd">        After setup, ``self.spiceKernelFileNames`` records the ordered support</span>
+<span class="sd">        data entries and absolute file paths for reuse with ``planetPositionVelocity()``.</span>
+<span class="sd">        For compatibility, files appended to this attribute before the first</span>
+<span class="sd">        call load before the defaults. An explicit argument takes precedence.</span>
+
+<span class="sd">        The default kernel set includes the planet-center segments required</span>
+<span class="sd">        by the selected targets. See :ref:`planetCenterOrBarycenter` for</span>
+<span class="sd">        coverage, target overrides and gravity-model guidance.</span>
+
+<span class="sd">        .. note::</span>
+
+<span class="sd">           ``spicePlanetFrames`` specifies the output frames used to compute</span>
+<span class="sd">           ``J20002Pfix`` for each planet state output message. If this argument is not</span>
+<span class="sd">           set, the method uses the frames gathered when bodies were created (typically</span>
+<span class="sd">           ``IAU_*`` frame names).</span>
+
+<span class="sd">           Alternatives to ``IAU_*`` can be provided as long as SPICE can resolve the</span>
+<span class="sd">           frame IDs from loaded kernels. For example, ``"ITRF93"`` can be used for</span>
+<span class="sd">           Earth-fixed outputs when Earth high precision kernels are available, and</span>
+<span class="sd">           ``"J2000"`` can be used to request an inertial-aligned output frame.</span>
+
+<span class="sd">           Earth frame-association FK kernels (for example ``earth_assoc_itrf93.tf``)</span>
+<span class="sd">           do not override ``spicePlanetFrames``.</span>
+
+<span class="sd">        Args:</span>
+<span class="sd">            path (str): Directory for relative kernel filenames. The default</span>
+<span class="sd">                is ``%BSK_PATH%/supportData/EphemerisData/``. Only bare filenames</span>
+<span class="sd">                may fall back to support data. Use a string such as</span>
+<span class="sd">                ``"./custom.bsp"`` to require a file in this directory.</span>
+<span class="sd">            time (str): The time string in a format that SPICE recognizes.</span>
+<span class="sd">            spiceKernelFileNames (Iterable, optional):</span>
+<span class="sd">                Supply a complete kernel list as support-data entries or file</span>
+<span class="sd">                paths, in load order. Omitting this argument selects DE442,</span>
+<span class="sd">                the standard time, mass and orientation kernels, and any</span>
+<span class="sd">                required planet-center segments. An explicit list disables</span>
+<span class="sd">                automatic kernel selection. Include all required files even</span>
+<span class="sd">                when another interface has loaded them. Choose at most one</span>
+<span class="sd">                of ``de430.bsp`` and ``de442.bsp``.</span>
+<span class="sd">            spicePlanetNames (Optional[Sequence[str]], optional):</span>
+<span class="sd">                SPICE targets in ``gravBodies`` insertion order. By default</span>
+<span class="sd">                the factory uses the body keys. Extra targets may follow</span>
+<span class="sd">                the factory bodies.</span>
+<span class="sd">            spicePlanetFrames (Optional[Sequence[str]], optional):</span>
+<span class="sd">                Override frames in output order. Remaining bodies keep their</span>
+<span class="sd">                configured frames. With default kernels, extra targets for Earth,</span>
+<span class="sd">                Mars and the giant planets use the corresponding IAU frame, including</span>
+<span class="sd">                numeric IDs and system barycenters. An explicit kernel list leaves</span>
+<span class="sd">                extra frames to SPICE lookup, as does an empty frame string.</span>
+<span class="sd">            epochInMsg (bool, optional):</span>
+<span class="sd">                If True, create and connect an epoch input message using the</span>
+<span class="sd">                interface's loaded time data, including meta-kernels. An empty</span>
+<span class="sd">                kernel list uses the standard leap seconds for the message only.</span>
+<span class="sd">                Defaults to False.</span>
+<span class="sd">            spiceKernalFileNames: Deprecated misspelling of</span>
+<span class="sd">                ``spiceKernelFileNames``.</span>
+
+<span class="sd">        Returns:</span>
+<span class="sd">            spiceInterface.SpiceInterface: The generated ``SpiceInterface``.</span>
+<span class="sd">                The same object is also available as ``self.spiceObject``.</span>
+<span class="sd">        """</span>
+        <span class="k">if</span> <span class="n">time</span> <span class="o">==</span> <span class="s2">""</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+                <span class="s2">"'time' must be provided as a valid SPICE time string"</span>
+            <span class="p">)</span>
+
+        <span class="c1"># Keep the historical misspelling working while directing users to the</span>
+        <span class="c1"># correctly spelled keyword.</span>
+        <span class="k">if</span> <span class="n">spiceKernalFileNames</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="n">spiceKernelFileNames</span> <span class="o">=</span> <span class="n">spiceKernalFileNames</span>
+            <span class="n">deprecationWarn</span><span class="p">(</span>
+                <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">gravBodyFactory</span><span class="o">.</span><span class="n">createSpiceInterface</span><span class="o">.</span><span class="vm">__qualname__</span><span class="si">}</span><span class="s2">.spiceKernalFileNames"</span><span class="p">,</span>
+                <span class="s2">"2024/11/24"</span><span class="p">,</span>
+                <span class="s2">"The argument 'spiceKernalFileNames' is deprecated. Use 'spiceKernelFileNames'"</span><span class="p">,</span>
+            <span class="p">)</span>
+
+        <span class="c1"># ``%BSK_PATH%`` is retained for compatibility with older scripts.</span>
+        <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">path</span><span class="p">,</span> <span class="nb">str</span><span class="p">)</span> <span class="ow">and</span> <span class="s2">"%BSK_PATH%"</span> <span class="ow">in</span> <span class="n">path</span><span class="p">:</span>
+            <span class="n">path</span> <span class="o">=</span> <span class="n">path</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="s2">"%BSK_PATH%"</span><span class="p">,</span> <span class="nb">list</span><span class="p">(</span><span class="n">__path__</span><span class="p">)[</span><span class="mi">0</span><span class="p">])</span>
+
+        <span class="n">path</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">path</span><span class="p">)</span><span class="o">.</span><span class="n">expanduser</span><span class="p">()</span><span class="o">.</span><span class="n">resolve</span><span class="p">()</span>
+
+        <span class="n">targets</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">spicePlanetNames</span> <span class="ow">or</span> <span class="bp">self</span><span class="o">.</span><span class="n">gravBodies</span><span class="p">)</span>
+        <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">targets</span><span class="p">)</span> <span class="o">&lt;</span> <span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">gravBodies</span><span class="p">):</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"spicePlanetNames must include a target for each gravity body"</span><span class="p">)</span>
+
+        <span class="c1"># Keep caller edits to the public frame list and align it with the</span>
+        <span class="c1"># remaining bodies if the dictionary was reordered or filtered.</span>
+        <span class="n">frames</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">spicePlanetFrames</span><span class="p">)</span>
+        <span class="k">if</span> <span class="nb">list</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_frameIndices</span><span class="p">)</span> <span class="o">!=</span> <span class="nb">list</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">gravBodies</span><span class="p">):</span>
+            <span class="n">by_name</span> <span class="o">=</span> <span class="nb">dict</span><span class="p">(</span><span class="nb">zip</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_frameIndices</span><span class="p">,</span> <span class="n">frames</span><span class="p">))</span>
+            <span class="n">frames</span> <span class="o">=</span> <span class="p">[</span><span class="n">by_name</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">key</span><span class="p">,</span> <span class="s2">""</span><span class="p">)</span> <span class="k">for</span> <span class="n">key</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">gravBodies</span><span class="p">]</span>
+        <span class="c1"># A caller-supplied kernel set may cover only translation. Keep SPICE</span>
+        <span class="c1"># frame lookup for extra targets unless the caller supplies a frame.</span>
+        <span class="k">if</span> <span class="n">spiceKernelFileNames</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="n">frames</span><span class="o">.</span><span class="n">extend</span><span class="p">(</span><span class="n">_TARGET_FRAMES</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">name</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span><span class="o">.</span><span class="n">lower</span><span class="p">(),</span> <span class="s2">""</span><span class="p">)</span> <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="n">targets</span><span class="p">[</span><span class="nb">len</span><span class="p">(</span><span class="n">frames</span><span class="p">):])</span>
+        <span class="k">if</span> <span class="n">spicePlanetFrames</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="n">frames</span><span class="p">[:</span><span class="nb">len</span><span class="p">(</span><span class="n">spicePlanetFrames</span><span class="p">)]</span> <span class="o">=</span> <span class="n">spicePlanetFrames</span>
+
+        <span class="n">spice</span> <span class="o">=</span> <span class="n">spiceInterface</span><span class="o">.</span><span class="n">SpiceInterface</span><span class="p">(</span><span class="n">auto_configure_kernels</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+        <span class="n">spice</span><span class="o">.</span><span class="n">ModelTag</span> <span class="o">=</span> <span class="s2">"SpiceInterfaceData"</span>
+        <span class="n">spice</span><span class="o">.</span><span class="n">SPICEDataPath</span> <span class="o">=</span> <span class="nb">str</span><span class="p">(</span><span class="n">Path</span><span class="p">(</span><span class="n">POOCH</span><span class="o">.</span><span class="n">abspath</span><span class="p">)</span> <span class="o">/</span> <span class="s2">"supportData"</span> <span class="o">/</span> <span class="s2">"EphemerisData"</span><span class="p">)</span> <span class="o">+</span> <span class="n">os</span><span class="o">.</span><span class="n">sep</span>
+        <span class="n">spice</span><span class="o">.</span><span class="n">addPlanetNames</span><span class="p">(</span><span class="n">targets</span><span class="p">)</span>
+        <span class="n">spice</span><span class="o">.</span><span class="n">UTCCalInit</span> <span class="o">=</span> <span class="n">time</span>
+        <span class="n">spice</span><span class="o">.</span><span class="n">planetFrames</span> <span class="o">=</span> <span class="n">frames</span>
+
+        <span class="k">if</span> <span class="n">spiceKernelFileNames</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="c1"># Older scripts append mission files before creating their first</span>
+            <span class="c1"># interface. Never carry an earlier interface's output list forward.</span>
+            <span class="n">supplemental</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">spiceKernelFileNames</span> <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">spiceObject</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="p">()</span>
+            <span class="n">entries</span> <span class="o">=</span> <span class="p">[</span><span class="o">*</span><span class="n">supplemental</span><span class="p">,</span> <span class="o">*</span><span class="n">DEFAULT_KERNELS</span><span class="p">,</span> <span class="o">*</span><span class="n">planet_center_kernels</span><span class="p">(</span><span class="n">targets</span><span class="p">)]</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="n">entries</span> <span class="o">=</span> <span class="n">spiceKernelFileNames</span>
+        <span class="n">kernels</span> <span class="o">=</span> <span class="n">resolve_kernels</span><span class="p">(</span><span class="n">entries</span><span class="p">,</span> <span class="n">path</span><span class="p">)</span>
+
+        <span class="c1"># SPICE gives later kernels priority. Preserve the requested order</span>
+        <span class="c1"># and unload by the same absolute path, including custom SPKs.</span>
+        <span class="n">paths</span> <span class="o">=</span> <span class="p">[]</span>
+        <span class="n">epoch</span> <span class="o">=</span> <span class="kc">None</span>
+        <span class="k">try</span><span class="p">:</span>
+            <span class="k">for</span> <span class="n">kernel</span> <span class="ow">in</span> <span class="n">kernels</span><span class="p">:</span>
+                <span class="k">if</span> <span class="n">spice</span><span class="o">.</span><span class="n">loadSpiceKernel</span><span class="p">(</span><span class="n">kernel</span><span class="o">.</span><span class="n">name</span><span class="p">,</span> <span class="nb">str</span><span class="p">(</span><span class="n">kernel</span><span class="o">.</span><span class="n">parent</span><span class="p">)):</span>
+                    <span class="k">raise</span> <span class="ne">RuntimeError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Unable to load SPICE kernel </span><span class="si">{</span><span class="n">kernel</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+                <span class="n">paths</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">kernel</span><span class="p">)</span>
+            <span class="k">if</span> <span class="n">epochInMsg</span><span class="p">:</span>
+                <span class="k">if</span> <span class="n">paths</span><span class="p">:</span>
+                    <span class="n">epoch</span> <span class="o">=</span> <span class="n">simHelpers</span><span class="o">.</span><span class="n">_epochMessage</span><span class="p">(</span><span class="n">spiceInterface</span><span class="o">.</span><span class="n">_epochUTC</span><span class="p">(</span><span class="n">time</span><span class="p">,</span> <span class="s2">""</span><span class="p">))</span>
+                <span class="k">else</span><span class="p">:</span>
+                    <span class="n">epoch</span> <span class="o">=</span> <span class="n">simHelpers</span><span class="o">.</span><span class="n">timeStringToGregorianUTCMsg</span><span class="p">(</span><span class="n">time</span><span class="p">)</span>
+                <span class="n">spice</span><span class="o">.</span><span class="n">epochInMsg</span><span class="o">.</span><span class="n">subscribeTo</span><span class="p">(</span><span class="n">epoch</span><span class="p">)</span>
+        <span class="k">except</span> <span class="ne">Exception</span><span class="p">:</span>
+            <span class="k">for</span> <span class="n">kernel</span> <span class="ow">in</span> <span class="nb">reversed</span><span class="p">(</span><span class="n">paths</span><span class="p">):</span>
+                <span class="n">spice</span><span class="o">.</span><span class="n">unloadSpiceKernel</span><span class="p">(</span><span class="n">kernel</span><span class="o">.</span><span class="n">name</span><span class="p">,</span> <span class="nb">str</span><span class="p">(</span><span class="n">kernel</span><span class="o">.</span><span class="n">parent</span><span class="p">))</span>
+            <span class="k">raise</span>
+
+        <span class="n">spice</span><span class="o">.</span><span class="n">SPICELoaded</span> <span class="o">=</span> <span class="kc">True</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">epochMsg</span> <span class="o">=</span> <span class="n">epoch</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">spiceObject</span> <span class="o">=</span> <span class="n">spice</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">spicePlanetNames</span> <span class="o">=</span> <span class="n">targets</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">spiceKernelFileNames</span> <span class="o">=</span> <span class="p">[</span>
+            <span class="n">entry</span> <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">entry</span><span class="p">,</span> <span class="n">DataFile</span><span class="o">.</span><span class="n">EphemerisData</span><span class="p">)</span> <span class="k">else</span> <span class="n">filename</span>
+            <span class="k">for</span> <span class="n">filename</span><span class="p">,</span> <span class="n">entry</span> <span class="ow">in</span> <span class="n">kernels</span><span class="o">.</span><span class="n">items</span><span class="p">()</span>
+        <span class="p">]</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_loadedKernelPaths</span> <span class="o">=</span> <span class="n">paths</span>
+
+        <span class="c1"># Connect each shared descriptor to the matching SPICE output. Both</span>
+        <span class="c1"># conventional GravityEffector and MuJoCo NBodyGravity later read this</span>
+        <span class="c1"># same ``planetBodyInMsg`` connection.</span>
+        <span class="k">for</span> <span class="n">c</span><span class="p">,</span> <span class="n">gravBodyDataItem</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">gravBodies</span><span class="o">.</span><span class="n">values</span><span class="p">()):</span>
+            <span class="n">gravBodyDataItem</span><span class="o">.</span><span class="n">planetBodyInMsg</span><span class="o">.</span><span class="n">subscribeTo</span><span class="p">(</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">spiceObject</span><span class="o">.</span><span class="n">planetStateOutMsgs</span><span class="p">[</span><span class="n">c</span><span class="p">]</span>
+            <span class="p">)</span>
+
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">spiceObject</span></div>
+
+
+<div class="viewcode-block" id="gravBodyFactory.unloadSpiceKernels">
+<a class="viewcode-back" href="../Documentation/utilities/simIncludeGravBody.html#simIncludeGravBody.gravBodyFactory.unloadSpiceKernels">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">unloadSpiceKernels</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""Unload this factory's SPICE kernels at the end of a simulation."""</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">spiceObject</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="k">return</span>
+        <span class="k">for</span> <span class="n">kernel</span> <span class="ow">in</span> <span class="nb">reversed</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_loadedKernelPaths</span><span class="p">):</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">spiceObject</span><span class="o">.</span><span class="n">unloadSpiceKernel</span><span class="p">(</span><span class="n">kernel</span><span class="o">.</span><span class="n">name</span><span class="p">,</span> <span class="nb">str</span><span class="p">(</span><span class="n">kernel</span><span class="o">.</span><span class="n">parent</span><span class="p">))</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_loadedKernelPaths</span><span class="o">.</span><span class="n">clear</span><span class="p">()</span></div>
+</div>
+
+
+
+<div class="viewcode-block" id="loadGravFromFile">
+<a class="viewcode-back" href="../Documentation/utilities/simIncludeGravBody.html#simIncludeGravBody.loadGravFromFile">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">loadGravFromFile</span><span class="p">(</span>
+    <span class="n">fileName</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
+    <span class="n">spherHarm</span><span class="p">:</span> <span class="n">gravityEffector</span><span class="o">.</span><span class="n">SphericalHarmonicsGravityModel</span><span class="p">,</span>
+    <span class="n">maxDeg</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">2</span><span class="p">,</span>
+<span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Load the gravitational body spherical harmonics coefficients from a file.</span>
+
+<span class="sd">    This wrapper delegates to ``gravityEffector.loadGravFromFile()``.</span>
+
+<span class="sd">    Args:</span>
+<span class="sd">        fileName (str): The full path to the specified data file.</span>
+<span class="sd">        spherHarm (gravityEffector.SphericalHarmonicsGravityModel):</span>
+<span class="sd">            The spherical harmonics container of the gravity body.</span>
+<span class="sd">        maxDeg (int, optional): Maximum degree of spherical harmonics to load.</span>
+<span class="sd">            Defaults to 2.</span>
+<span class="sd">    """</span>
+    <span class="n">loadGravFromFile_python</span><span class="p">(</span><span class="n">fileName</span><span class="p">,</span> <span class="n">spherHarm</span><span class="p">,</span> <span class="n">maxDeg</span><span class="p">)</span></div>
+
+
+
+<div class="viewcode-block" id="loadPolyFromFile">
+<a class="viewcode-back" href="../Documentation/utilities/simIncludeGravBody.html#simIncludeGravBody.loadPolyFromFile">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">loadPolyFromFile</span><span class="p">(</span><span class="n">fileName</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">poly</span><span class="p">:</span> <span class="n">gravityEffector</span><span class="o">.</span><span class="n">PolyhedralGravityModel</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Load the gravitational body polyhedral coefficients from a file.</span>
+
+<span class="sd">    Args:</span>
+<span class="sd">        fileName (str): The full path to the specified data file.</span>
+<span class="sd">        poly (gravityEffector.PolyhedralGravityModel):</span>
+<span class="sd">            The polyhedral gravity model container of the body.</span>
+<span class="sd">    """</span>
+    <span class="n">loadPolyFromFile_python</span><span class="p">(</span><span class="n">fileName</span><span class="p">,</span> <span class="n">poly</span><span class="p">)</span></div>
+
+</pre></div>
+
+           </div>
+          </div>
+          <footer>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2027, Autonomous Vehicle Systems (AVS) Laboratory.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(false);
+      });
+  </script> 
+
+</body>
+</html>

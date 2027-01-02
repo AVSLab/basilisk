@@ -1,0 +1,10 @@
+.. _thrusterMomentum:
+
+thrusterMomentum
+================
+
+.. bsk-module-guide-end::
+
+.. doxygenfile:: thrusterMomentum.h
+   :project: simulation/dynamics/Thrusters
+

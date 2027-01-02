@@ -1,0 +1,671 @@
+
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>scenarioGroundTelescope &mdash; Basilisk 2.13.0
+ documentation</title>
+      <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../_static/graphviz.css?v=4ae1632d" />
+      <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" type="text/css" href="../_static/css/custom.css?v=76b26ab1" />
+
+  
+      <script src="../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../_static/documentation_options.js?v=f5edd4dd"></script>
+      <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
+      <script src="../_static/copybutton.js?v=3cd7d658"></script>
+      <script src="../_static/js/sidebar.js?v=d885a88b"></script>
+      <script src="../_static/js/image-viewer.js?v=2f0cd447"></script>
+      <script src="../_static/js/sticky-tables.js?v=230b6c4d"></script>
+    <script src="../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search"  style="background: #CFB87C" >
+  
+
+          
+          
+          <a href="../index.html">
+            
+              <img src="../_static/Basilisk-Logo.png" class="logo" alt="Logo"/>
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+  
+  <nav class="bsk-version-switcher" aria-label="Documentation version">
+    <a href="https://avslab.github.io/basilisk/"
+       aria-current="true">Latest stable</a>
+    <a href="https://avslab.github.io/basilisk/develop/"
+       >Beta</a>
+  </nav>
+
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Basilisk:</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../Install.html">Install</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../Build.html">Building from Source</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../Learn.html">Learning Basilisk</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../Support.html">Support</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../Documentation/index.html">Documentation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../supportData.html">Support Data Files</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../ExternalSites.html">External Sites</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">BSK_SDK:</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../Extensions/overview.html">About Extensions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../Extensions/installing.html">Installing Basilisk Extensions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../Extensions/writing.html">Quick Start: Writing a Basilisk Extension</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">BSK_RL:</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference external" href="https://avslab.github.io/bsk_rl/">Documentation</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Vizard:</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../Vizard/Vizard.html">About Vizard</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../Vizard/VizardDownload.html">Download</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../Vizard/buildFromSource/index.html">Building from Source</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../Vizard/VizardReleaseNotes.html">Release Notes</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../Vizard/VizardGUI.html">User Guide</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../Vizard/vizardAdvanced/index.html">Advanced Features</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../Vizard/vizardGallery.html">Video Gallery</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu"  style="background: #CFB87C" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../index.html">Basilisk</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content style-external-links">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="index.html">Module code</a></li>
+      <li class="breadcrumb-item active">scenarioGroundTelescope</li>
+      <li class="wy-breadcrumbs-aside">
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <h1>Source code for scenarioGroundTelescope</h1><div class="highlight"><pre>
+<span></span><span class="c1"># ISC License</span>
+<span class="c1"># Copyright (c) 2026, Autonomous Vehicle Systems Lab, University of Colorado at Boulder</span>
+<span class="c1"># Permission to use, copy, modify, and/or distribute this software for any purpose</span>
+<span class="c1"># with or without fee is hereby granted, provided that the above copyright notice</span>
+<span class="c1"># and this permission notice appear in all copies.</span>
+<span class="c1"># THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH</span>
+<span class="c1"># REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF MERCHANTABILITY</span>
+<span class="c1"># AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR ANY SPECIAL, DIRECT,</span>
+<span class="c1"># INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES WHATSOEVER RESULTING FROM</span>
+<span class="c1"># LOSS OF USE, DATA OR PROFITS, WHETHER IN AN ACTION OF CONTRACT, NEGLIGENCE OR</span>
+<span class="c1"># OTHER TORTIOUS ACTION, ARISING OUT OF OR IN CONNECTION WITH THE USE OR</span>
+<span class="c1"># PERFORMANCE OF THIS SOFTWARE.</span>
+
+<span class="sd">"""</span>
+<span class="sd">Overview</span>
+<span class="sd">--------</span>
+
+<span class="sd">A spacecraft passes above the horizon for nearly 14 minutes, yet the telescope</span>
+<span class="sd">tracks it for only about 5 minutes. This example shows how sunlight, the</span>
+<span class="sd">direction of the Sun and the time needed to slew the mount shorten an</span>
+<span class="sd">observing window.</span>
+
+<span class="sd">Run the example from ``basilisk/examples`` to display the figure. When you</span>
+<span class="sd">close the plot window, the script prints the times of the state changes</span>
+<span class="sd">and the reasons the mount waits.</span>
+
+<span class="sd">.. code-block:: bash</span>
+
+<span class="sd">    python3 scenarioGroundTelescope.py</span>
+
+<span class="sd">Simulation setup</span>
+<span class="sd">----------------</span>
+
+<span class="sd">The default pass starts at 01:35 UTC on January 1, 2025, at a station near</span>
+<span class="sd">Boulder, Colorado. The simulation runs for 1200 s with a 0.05 s time step.</span>
+<span class="sd">SPICE supplies Earth's orientation and the Sun's position. ``DemoTarget``</span>
+<span class="sd">constructs a circular low Earth orbit with a radius of 7000 km so that the</span>
+<span class="sd">spacecraft moves away from the Sun in the station's sky and enters Earth's</span>
+<span class="sd">shadow during the pass. All positions use Earth-centered J2000 axes.</span>
+
+<span class="sd">At each time step, :ref:`groundLocation &lt;groundLocation&gt;` computes the</span>
+<span class="sd">target's azimuth, elevation and angular rates. It grants access when the</span>
+<span class="sd">target is above the horizon. The :ref:`eclipse &lt;eclipse&gt;` module computes</span>
+<span class="sd">the fraction of the solar disk visible from the spacecraft.</span>
+
+<span class="sd">The :ref:`groundOpticalVisibility &lt;groundOpticalVisibility&gt;` module opens</span>
+<span class="sd">the optical gate when all three conditions hold.</span>
+
+<span class="sd">* The Sun is at least 12 degrees below the station's horizon.</span>
+<span class="sd">* The target is at least 30 degrees from the Sun as seen from the station.</span>
+<span class="sd">* At least 99 percent of the solar disk is visible from the spacecraft.</span>
+
+<span class="sd">The :ref:`groundTelescope &lt;groundTelescope&gt;` mount needs both access and an</span>
+<span class="sd">open optical gate to move. It can slew at up to 0.1 rad/s on each axis.</span>
+<span class="sd">Once the pointing and angular rate errors are within tolerance, it reports</span>
+<span class="sd">``TRACKING``.</span>
+
+<span class="sd">Recording the pass</span>
+<span class="sd">------------------</span>
+
+<span class="sd">The script schedules the models and their recorders on a single task.</span>
+<span class="sd">Higher priorities run first, so the mount uses the current access and</span>
+<span class="sd">visibility messages. The recorders run last and sample the same time step.</span>
+
+<span class="sd">For published outputs, use a message recorder such as</span>
+<span class="sd">``telescope.azimuthOutMsg.recorder()``. For diagnostics available through</span>
+<span class="sd">getters, use a module logger such as ``telescope.logger(["status", "reason"])``.</span>
+<span class="sd">The script calls ``ExecuteSimulation()`` once, then reads the recorded</span>
+<span class="sd">histories and uses the recorder timestamps for the time axis.</span>
+
+<span class="sd">Reading the pass</span>
+<span class="sd">----------------</span>
+
+<span class="sd">The left column compares the mount and target directions. The plot shows</span>
+<span class="sd">the target azimuth nearest the mount within its travel limits. On longer</span>
+<span class="sd">runs, a break in the target line marks a change of one whole turn in the</span>
+<span class="sd">plotted angle. The right column shows the three optical conditions and the</span>
+<span class="sd">intervals when the target is above the horizon, the optical gate is open</span>
+<span class="sd">and the mount is tracking.</span>
+
+<span class="sd">.. image:: /_images/Scenarios/scenarioGroundTelescope1.svg</span>
+<span class="sd">   :align: center</span>
+<span class="sd">   :width: 100%</span>
+<span class="sd">   :alt: The telescope begins slewing after target rise and stops tracking at eclipse entry, well before the target sets.</span>
+
+<span class="sd">* **173 s** — The spacecraft rises. The station is dark enough, but the</span>
+<span class="sd">  target is still too close to the Sun in the sky.</span>
+<span class="sd">* **292 s** — The Sun separation reaches 30 degrees. The mount starts</span>
+<span class="sd">  slewing and the pointing error drops rapidly.</span>
+<span class="sd">* **316 s** — The mount acquires the target and starts tracking.</span>
+<span class="sd">* **622 s** — Earth begins to obscure enough of the Sun to close the</span>
+<span class="sd">  optical gate. The mount holds its last angles while the target continues</span>
+<span class="sd">  to move, so the plotted pointing error grows again.</span>
+<span class="sd">* **998 s** — The spacecraft sets below the horizon.</span>
+
+<span class="sd">To see how partial eclipse affects the end of the observing window, run</span>
+<span class="sd">the example again with a lower illumination threshold.</span>
+
+<span class="sd">.. code-block:: python</span>
+
+<span class="sd">    import scenarioGroundTelescope</span>
+
+<span class="sd">    scenarioGroundTelescope.run(show_plots=True, min_illumination_fraction=0.6)</span>
+<span class="sd">"""</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">math</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">contextlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">contextmanager</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">matplotlib.pyplot</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">plt</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">Basilisk.architecture</span><span class="w"> </span><span class="kn">import</span> <span class="n">messaging</span><span class="p">,</span> <span class="n">sysModel</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">Basilisk.simulation</span><span class="w"> </span><span class="kn">import</span> <span class="n">eclipse</span><span class="p">,</span> <span class="n">groundLocation</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">Basilisk.simulation.groundOpticalVisibility</span><span class="w"> </span><span class="kn">import</span> <span class="n">GroundOpticalVisibility</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">Basilisk.simulation.groundTelescope</span><span class="w"> </span><span class="kn">import</span> <span class="n">GroundTelescope</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">Basilisk.utilities</span><span class="w"> </span><span class="kn">import</span> <span class="n">SimulationBaseClass</span><span class="p">,</span> <span class="n">macros</span><span class="p">,</span> <span class="n">simIncludeGravBody</span>
+
+<span class="n">DEFAULT_STATION_LATITUDE</span> <span class="o">=</span> <span class="n">math</span><span class="o">.</span><span class="n">radians</span><span class="p">(</span><span class="mf">40.015</span><span class="p">)</span>  <span class="c1"># [rad] Boulder-area station</span>
+<span class="n">DEFAULT_STATION_LONGITUDE</span> <span class="o">=</span> <span class="n">math</span><span class="o">.</span><span class="n">radians</span><span class="p">(</span><span class="o">-</span><span class="mf">105.2705</span><span class="p">)</span>  <span class="c1"># [rad] east-positive longitude</span>
+
+
+<div class="viewcode-block" id="DemoTarget">
+<a class="viewcode-back" href="../examples/scenarioGroundTelescope.html#scenarioGroundTelescope.DemoTarget">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">DemoTarget</span><span class="p">(</span><span class="n">sysModel</span><span class="o">.</span><span class="n">SysModel</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Publish an analytic circular target in a fixed inertial orbit plane.</span>
+
+<span class="sd">    The initial plane uses the station and SPICE Sun geometry to construct a</span>
+<span class="sd">    near-overhead pass heading away from the Sun. It is a synthetic target,</span>
+<span class="sd">    not the ephemeris of an actual cataloged spacecraft.</span>
+<span class="sd">    """</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">latitude</span><span class="p">,</span> <span class="n">longitude</span><span class="p">,</span> <span class="n">initial_phase</span><span class="p">):</span>
+        <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">()</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">ModelTag</span> <span class="o">=</span> <span class="s2">"demoTarget"</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">spacecraftOutMsg</span> <span class="o">=</span> <span class="n">messaging</span><span class="o">.</span><span class="n">SCStatesMsg</span><span class="p">()</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">earthInMsg</span> <span class="o">=</span> <span class="n">messaging</span><span class="o">.</span><span class="n">SpicePlanetStateMsgReader</span><span class="p">()</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">sunInMsg</span> <span class="o">=</span> <span class="n">messaging</span><span class="o">.</span><span class="n">SpicePlanetStateMsgReader</span><span class="p">()</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">initialPhase</span> <span class="o">=</span> <span class="n">initial_phase</span>  <span class="c1"># [rad] position within the fixed orbit plane</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">stationUpFixed</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span>
+            <span class="p">[</span>
+                <span class="n">math</span><span class="o">.</span><span class="n">cos</span><span class="p">(</span><span class="n">latitude</span><span class="p">)</span> <span class="o">*</span> <span class="n">math</span><span class="o">.</span><span class="n">cos</span><span class="p">(</span><span class="n">longitude</span><span class="p">),</span>
+                <span class="n">math</span><span class="o">.</span><span class="n">cos</span><span class="p">(</span><span class="n">latitude</span><span class="p">)</span> <span class="o">*</span> <span class="n">math</span><span class="o">.</span><span class="n">sin</span><span class="p">(</span><span class="n">longitude</span><span class="p">),</span>
+                <span class="n">math</span><span class="o">.</span><span class="n">sin</span><span class="p">(</span><span class="n">latitude</span><span class="p">),</span>
+            <span class="p">]</span>
+        <span class="p">)</span>  <span class="c1"># [-] spherical station normal in IAU_EARTH coordinates</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">radial</span> <span class="o">=</span> <span class="kc">None</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">tangent</span> <span class="o">=</span> <span class="kc">None</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">Reset</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">CurrentSimNanos</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""Reconstruct the fixed orbit plane at the first scheduled update.</span>
+
+<span class="sd">        :param CurrentSimNanos: Simulation time [ns].</span>
+<span class="sd">        """</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">radial</span> <span class="o">=</span> <span class="kc">None</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">tangent</span> <span class="o">=</span> <span class="kc">None</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">UpdateState</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">CurrentSimNanos</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""Write target state after SPICE has published the current states.</span>
+
+<span class="sd">        :param CurrentSimNanos: Current simulation time [ns].</span>
+<span class="sd">        """</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">radial</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="k">if</span> <span class="ow">not</span> <span class="p">(</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">earthInMsg</span><span class="o">.</span><span class="n">isLinked</span><span class="p">()</span>
+                <span class="ow">and</span> <span class="bp">self</span><span class="o">.</span><span class="n">sunInMsg</span><span class="o">.</span><span class="n">isLinked</span><span class="p">()</span>
+                <span class="ow">and</span> <span class="bp">self</span><span class="o">.</span><span class="n">earthInMsg</span><span class="o">.</span><span class="n">isWritten</span><span class="p">()</span>
+                <span class="ow">and</span> <span class="bp">self</span><span class="o">.</span><span class="n">sunInMsg</span><span class="o">.</span><span class="n">isWritten</span><span class="p">()</span>
+            <span class="p">):</span>
+                <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"Schedule SPICE before DemoTarget"</span><span class="p">)</span>
+            <span class="n">earth</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">earthInMsg</span><span class="p">()</span>
+            <span class="n">up</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="n">earth</span><span class="o">.</span><span class="n">J20002Pfix</span><span class="p">)</span><span class="o">.</span><span class="n">T</span> <span class="o">@</span> <span class="bp">self</span><span class="o">.</span><span class="n">stationUpFixed</span>
+            <span class="n">sun</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">sunInMsg</span><span class="p">()</span><span class="o">.</span><span class="n">PositionVector</span><span class="p">)</span> <span class="o">-</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span>
+                <span class="n">earth</span><span class="o">.</span><span class="n">PositionVector</span>
+            <span class="p">)</span>
+            <span class="n">sun</span> <span class="o">/=</span> <span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">norm</span><span class="p">(</span><span class="n">sun</span><span class="p">)</span>
+            <span class="n">tangent</span> <span class="o">=</span> <span class="o">-</span><span class="p">(</span><span class="n">sun</span> <span class="o">-</span> <span class="n">np</span><span class="o">.</span><span class="n">dot</span><span class="p">(</span><span class="n">sun</span><span class="p">,</span> <span class="n">up</span><span class="p">)</span> <span class="o">*</span> <span class="n">up</span><span class="p">)</span>
+            <span class="n">length</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">norm</span><span class="p">(</span><span class="n">tangent</span><span class="p">)</span>
+            <span class="k">if</span> <span class="n">length</span> <span class="o">&lt;</span> <span class="mf">1e-10</span><span class="p">:</span>
+                <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"Choose an epoch away from solar zenith or nadir"</span><span class="p">)</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">tangent</span> <span class="o">=</span> <span class="n">tangent</span> <span class="o">/</span> <span class="n">length</span>
+            <span class="n">normal</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">cross</span><span class="p">(</span><span class="n">up</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">tangent</span><span class="p">)</span>
+            <span class="n">cross_track</span> <span class="o">=</span> <span class="n">math</span><span class="o">.</span><span class="n">radians</span><span class="p">(</span><span class="mf">2.0</span><span class="p">)</span>  <span class="c1"># [rad] avoid an exact zenith crossing</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">radial</span> <span class="o">=</span> <span class="n">math</span><span class="o">.</span><span class="n">cos</span><span class="p">(</span><span class="n">cross_track</span><span class="p">)</span> <span class="o">*</span> <span class="n">up</span> <span class="o">+</span> <span class="n">math</span><span class="o">.</span><span class="n">sin</span><span class="p">(</span><span class="n">cross_track</span><span class="p">)</span> <span class="o">*</span> <span class="n">normal</span>
+        <span class="n">now</span> <span class="o">=</span> <span class="n">CurrentSimNanos</span> <span class="o">*</span> <span class="mf">1e-9</span>  <span class="c1"># [s]</span>
+        <span class="n">radius</span> <span class="o">=</span> <span class="mf">7000e3</span>  <span class="c1"># [m]</span>
+        <span class="n">mu</span> <span class="o">=</span> <span class="mf">3.986004418e14</span>  <span class="c1"># [m^3/s^2]</span>
+        <span class="n">phase</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">initialPhase</span> <span class="o">+</span> <span class="n">math</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="n">mu</span> <span class="o">/</span> <span class="n">radius</span><span class="o">**</span><span class="mi">3</span><span class="p">)</span> <span class="o">*</span> <span class="n">now</span>  <span class="c1"># [rad]</span>
+        <span class="n">speed</span> <span class="o">=</span> <span class="n">math</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="n">mu</span> <span class="o">/</span> <span class="n">radius</span><span class="p">)</span>  <span class="c1"># [m/s]</span>
+        <span class="n">state</span> <span class="o">=</span> <span class="n">messaging</span><span class="o">.</span><span class="n">SCStatesMsgPayload</span><span class="p">()</span>
+        <span class="n">state</span><span class="o">.</span><span class="n">r_BN_N</span> <span class="o">=</span> <span class="p">(</span>
+            <span class="n">radius</span> <span class="o">*</span> <span class="p">(</span><span class="n">math</span><span class="o">.</span><span class="n">cos</span><span class="p">(</span><span class="n">phase</span><span class="p">)</span> <span class="o">*</span> <span class="bp">self</span><span class="o">.</span><span class="n">radial</span> <span class="o">+</span> <span class="n">math</span><span class="o">.</span><span class="n">sin</span><span class="p">(</span><span class="n">phase</span><span class="p">)</span> <span class="o">*</span> <span class="bp">self</span><span class="o">.</span><span class="n">tangent</span><span class="p">)</span>
+        <span class="p">)</span><span class="o">.</span><span class="n">tolist</span><span class="p">()</span>  <span class="c1"># [m]</span>
+        <span class="n">state</span><span class="o">.</span><span class="n">v_BN_N</span> <span class="o">=</span> <span class="p">(</span>
+            <span class="n">speed</span> <span class="o">*</span> <span class="p">(</span><span class="o">-</span><span class="n">math</span><span class="o">.</span><span class="n">sin</span><span class="p">(</span><span class="n">phase</span><span class="p">)</span> <span class="o">*</span> <span class="bp">self</span><span class="o">.</span><span class="n">radial</span> <span class="o">+</span> <span class="n">math</span><span class="o">.</span><span class="n">cos</span><span class="p">(</span><span class="n">phase</span><span class="p">)</span> <span class="o">*</span> <span class="bp">self</span><span class="o">.</span><span class="n">tangent</span><span class="p">)</span>
+        <span class="p">)</span><span class="o">.</span><span class="n">tolist</span><span class="p">()</span>  <span class="c1"># [m/s]</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">spacecraftOutMsg</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="n">state</span><span class="p">,</span> <span class="n">CurrentSimNanos</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">moduleID</span><span class="p">)</span></div>
+
+
+
+<div class="viewcode-block" id="spice_ephemeris">
+<a class="viewcode-back" href="../examples/scenarioGroundTelescope.html#scenarioGroundTelescope.spice_ephemeris">[docs]</a>
+<span class="nd">@contextmanager</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">spice_ephemeris</span><span class="p">(</span><span class="n">utc_start</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Load registered SPICE kernels and release them even if execution fails.</span>
+
+<span class="sd">    :param utc_start: Start epoch as a SPICE-compatible UTC string.</span>
+<span class="sd">    """</span>
+    <span class="n">factory</span> <span class="o">=</span> <span class="n">simIncludeGravBody</span><span class="o">.</span><span class="n">gravBodyFactory</span><span class="p">()</span>
+    <span class="k">try</span><span class="p">:</span>
+        <span class="n">spice</span> <span class="o">=</span> <span class="n">factory</span><span class="o">.</span><span class="n">createSpiceInterface</span><span class="p">(</span>
+            <span class="n">time</span><span class="o">=</span><span class="n">utc_start</span><span class="p">,</span>
+            <span class="n">spicePlanetNames</span><span class="o">=</span><span class="p">[</span><span class="s2">"earth"</span><span class="p">,</span> <span class="s2">"sun"</span><span class="p">],</span>
+            <span class="n">spicePlanetFrames</span><span class="o">=</span><span class="p">[</span><span class="s2">"IAU_EARTH"</span><span class="p">,</span> <span class="s2">"IAU_SUN"</span><span class="p">],</span>
+        <span class="p">)</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="n">spice</span><span class="o">.</span><span class="n">SPICELoaded</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">RuntimeError</span><span class="p">(</span><span class="s2">"Required SPICE kernels could not be loaded"</span><span class="p">)</span>
+        <span class="n">spice</span><span class="o">.</span><span class="n">zeroBase</span> <span class="o">=</span> <span class="s2">"earth"</span>
+        <span class="n">spice</span><span class="o">.</span><span class="n">referenceBase</span> <span class="o">=</span> <span class="s2">"J2000"</span>
+        <span class="k">yield</span> <span class="n">spice</span>
+    <span class="k">finally</span><span class="p">:</span>
+        <span class="n">factory</span><span class="o">.</span><span class="n">unloadSpiceKernels</span><span class="p">()</span></div>
+
+
+
+<div class="viewcode-block" id="run">
+<a class="viewcode-back" href="../examples/scenarioGroundTelescope.html#scenarioGroundTelescope.run">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">run</span><span class="p">(</span><span class="n">show_plots</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Simulate the pass and return the figure used in the example documentation.</span>
+
+<span class="sd">    :param show_plots: Display the figure interactively if true.</span>
+<span class="sd">    :param kwargs: Optional settings accepted by :func:`run_with_diagnostics`.</span>
+<span class="sd">    :return: Dictionary mapping the documentation figure name to the Matplotlib figure.</span>
+<span class="sd">    """</span>
+    <span class="n">_</span><span class="p">,</span> <span class="n">_</span><span class="p">,</span> <span class="n">figure</span> <span class="o">=</span> <span class="n">run_with_diagnostics</span><span class="p">(</span><span class="n">show_plots</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span>
+    <span class="n">plt</span><span class="o">.</span><span class="n">close</span><span class="p">(</span><span class="n">figure</span><span class="p">)</span>
+    <span class="k">return</span> <span class="p">{</span><span class="s2">"scenarioGroundTelescope1"</span><span class="p">:</span> <span class="n">figure</span><span class="p">}</span></div>
+
+
+
+<div class="viewcode-block" id="run_with_diagnostics">
+<a class="viewcode-back" href="../examples/scenarioGroundTelescope.html#scenarioGroundTelescope.run_with_diagnostics">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">run_with_diagnostics</span><span class="p">(</span>
+    <span class="n">show_plots</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+    <span class="o">*</span><span class="p">,</span>
+    <span class="n">duration</span><span class="o">=</span><span class="mf">1200.0</span><span class="p">,</span>  <span class="c1"># [s]</span>
+    <span class="n">step</span><span class="o">=</span><span class="mf">0.05</span><span class="p">,</span>  <span class="c1"># [s]</span>
+    <span class="n">min_illumination_fraction</span><span class="o">=</span><span class="mf">0.99</span><span class="p">,</span>  <span class="c1"># [-]</span>
+    <span class="n">utc_start</span><span class="o">=</span><span class="s2">"2025 JAN 01 01:35:00.000 (UTC)"</span><span class="p">,</span>
+    <span class="n">station_latitude</span><span class="o">=</span><span class="n">DEFAULT_STATION_LATITUDE</span><span class="p">,</span>
+    <span class="n">station_longitude</span><span class="o">=</span><span class="n">DEFAULT_STATION_LONGITUDE</span><span class="p">,</span>
+    <span class="n">station_altitude</span><span class="o">=</span><span class="mf">1600.0</span><span class="p">,</span>  <span class="c1"># [m] above the spherical reference surface</span>
+    <span class="n">initial_phase</span><span class="o">=-</span><span class="mf">0.6</span><span class="p">,</span>  <span class="c1"># [rad] start before rise; negative is the approach side</span>
+<span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Simulate the pass and retain the telescope and time histories for analysis.</span>
+
+<span class="sd">    :param show_plots: Display the plot interactively if true.</span>
+<span class="sd">    :param duration: Positive run duration [s], an integer multiple of step.</span>
+<span class="sd">    :param step: Positive task period [s], rounded to the nearest nanosecond.</span>
+<span class="sd">    :param min_illumination_fraction: Minimum unocculted Sun disk fraction [-].</span>
+<span class="sd">    :param utc_start: Start epoch as a SPICE-compatible UTC string.</span>
+<span class="sd">    :param station_latitude: Spherical station latitude [rad].</span>
+<span class="sd">    :param station_longitude: Station longitude, positive east [rad].</span>
+<span class="sd">    :param station_altitude: Station altitude above the spherical surface [m].</span>
+<span class="sd">    :param initial_phase: Initial target phase in its fixed orbit plane [rad].</span>
+<span class="sd">    :return: Telescope model, log dictionary and Matplotlib figure. The log</span>
+<span class="sd">        contains one sample per task update, including the initial time,</span>
+<span class="sd">        and a ``configuration`` entry describing the pass.</span>
+<span class="sd">    """</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="nb">all</span><span class="p">(</span><span class="n">math</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">value</span><span class="p">)</span> <span class="ow">and</span> <span class="n">value</span> <span class="o">&gt;</span> <span class="mi">0</span> <span class="k">for</span> <span class="n">value</span> <span class="ow">in</span> <span class="p">(</span><span class="n">duration</span><span class="p">,</span> <span class="n">step</span><span class="p">)):</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"Duration and step must be positive and finite"</span><span class="p">)</span>
+    <span class="n">step_ns</span> <span class="o">=</span> <span class="n">macros</span><span class="o">.</span><span class="n">sec2nano</span><span class="p">(</span><span class="n">step</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">step_ns</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"Task period rounds to zero nanoseconds"</span><span class="p">)</span>
+    <span class="n">intervals</span> <span class="o">=</span> <span class="nb">round</span><span class="p">(</span><span class="n">duration</span> <span class="o">/</span> <span class="n">step</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">intervals</span> <span class="o">&lt;</span> <span class="mi">1</span> <span class="ow">or</span> <span class="ow">not</span> <span class="n">math</span><span class="o">.</span><span class="n">isclose</span><span class="p">(</span><span class="n">intervals</span> <span class="o">*</span> <span class="n">step</span><span class="p">,</span> <span class="n">duration</span><span class="p">,</span> <span class="n">abs_tol</span><span class="o">=</span><span class="mf">1e-9</span><span class="p">):</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"Duration must be an integer multiple of step"</span><span class="p">)</span>
+    <span class="k">if</span> <span class="p">(</span>
+        <span class="ow">not</span> <span class="nb">all</span><span class="p">(</span>
+            <span class="n">math</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">x</span><span class="p">)</span>
+            <span class="k">for</span> <span class="n">x</span> <span class="ow">in</span> <span class="p">(</span><span class="n">station_latitude</span><span class="p">,</span> <span class="n">station_longitude</span><span class="p">,</span> <span class="n">station_altitude</span><span class="p">)</span>
+        <span class="p">)</span>
+        <span class="ow">or</span> <span class="ow">not</span> <span class="o">-</span><span class="n">math</span><span class="o">.</span><span class="n">pi</span> <span class="o">/</span> <span class="mi">2</span> <span class="o">&lt;=</span> <span class="n">station_latitude</span> <span class="o">&lt;=</span> <span class="n">math</span><span class="o">.</span><span class="n">pi</span> <span class="o">/</span> <span class="mi">2</span>
+        <span class="ow">or</span> <span class="n">station_altitude</span> <span class="o">&lt;=</span> <span class="o">-</span><span class="mf">6378.137e3</span>
+    <span class="p">):</span>  <span class="c1"># [m] station radius must be positive</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"Invalid spherical station location"</span><span class="p">)</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">math</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">initial_phase</span><span class="p">):</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"Initial target phase must be finite"</span><span class="p">)</span>
+
+    <span class="n">sim</span> <span class="o">=</span> <span class="n">SimulationBaseClass</span><span class="o">.</span><span class="n">SimBaseClass</span><span class="p">()</span>
+    <span class="n">task_name</span> <span class="o">=</span> <span class="s2">"groundTelescopeTask"</span>
+    <span class="n">process</span> <span class="o">=</span> <span class="n">sim</span><span class="o">.</span><span class="n">CreateNewProcess</span><span class="p">(</span><span class="s2">"groundTelescopeProcess"</span><span class="p">)</span>
+    <span class="n">process</span><span class="o">.</span><span class="n">addTask</span><span class="p">(</span><span class="n">sim</span><span class="o">.</span><span class="n">CreateNewTask</span><span class="p">(</span><span class="n">task_name</span><span class="p">,</span> <span class="n">step_ns</span><span class="p">))</span>
+
+    <span class="c1"># Schedule the producers first, then the optical gate and the mount.</span>
+    <span class="k">with</span> <span class="n">spice_ephemeris</span><span class="p">(</span><span class="n">utc_start</span><span class="p">)</span> <span class="k">as</span> <span class="n">spice</span><span class="p">:</span>
+        <span class="n">earth_msg</span><span class="p">,</span> <span class="n">sun_msg</span> <span class="o">=</span> <span class="n">spice</span><span class="o">.</span><span class="n">planetStateOutMsgs</span>
+        <span class="n">sim</span><span class="o">.</span><span class="n">AddModelToTask</span><span class="p">(</span><span class="n">task_name</span><span class="p">,</span> <span class="n">spice</span><span class="p">,</span> <span class="mi">50</span><span class="p">)</span>
+
+        <span class="n">target</span> <span class="o">=</span> <span class="n">DemoTarget</span><span class="p">(</span><span class="n">station_latitude</span><span class="p">,</span> <span class="n">station_longitude</span><span class="p">,</span> <span class="n">initial_phase</span><span class="p">)</span>
+        <span class="n">target</span><span class="o">.</span><span class="n">earthInMsg</span><span class="o">.</span><span class="n">subscribeTo</span><span class="p">(</span><span class="n">earth_msg</span><span class="p">)</span>
+        <span class="n">target</span><span class="o">.</span><span class="n">sunInMsg</span><span class="o">.</span><span class="n">subscribeTo</span><span class="p">(</span><span class="n">sun_msg</span><span class="p">)</span>
+        <span class="n">sim</span><span class="o">.</span><span class="n">AddModelToTask</span><span class="p">(</span><span class="n">task_name</span><span class="p">,</span> <span class="n">target</span><span class="p">,</span> <span class="mi">40</span><span class="p">)</span>
+
+        <span class="n">station</span> <span class="o">=</span> <span class="n">groundLocation</span><span class="o">.</span><span class="n">GroundLocation</span><span class="p">()</span>
+        <span class="n">station</span><span class="o">.</span><span class="n">ModelTag</span> <span class="o">=</span> <span class="s2">"stationGeometry"</span>
+        <span class="n">station</span><span class="o">.</span><span class="n">planetRadius</span> <span class="o">=</span> <span class="mf">6378.137e3</span>  <span class="c1"># [m]</span>
+        <span class="n">station</span><span class="o">.</span><span class="n">minimumElevation</span> <span class="o">=</span> <span class="mf">0.0</span>  <span class="c1"># [rad] horizon-only geometric access</span>
+        <span class="n">station</span><span class="o">.</span><span class="n">specifyLocation</span><span class="p">(</span><span class="n">station_latitude</span><span class="p">,</span> <span class="n">station_longitude</span><span class="p">,</span> <span class="n">station_altitude</span><span class="p">)</span>
+        <span class="n">station</span><span class="o">.</span><span class="n">planetInMsg</span><span class="o">.</span><span class="n">subscribeTo</span><span class="p">(</span><span class="n">earth_msg</span><span class="p">)</span>
+        <span class="n">station</span><span class="o">.</span><span class="n">addSpacecraftToModel</span><span class="p">(</span><span class="n">target</span><span class="o">.</span><span class="n">spacecraftOutMsg</span><span class="p">)</span>
+        <span class="n">sim</span><span class="o">.</span><span class="n">AddModelToTask</span><span class="p">(</span><span class="n">task_name</span><span class="p">,</span> <span class="n">station</span><span class="p">,</span> <span class="mi">30</span><span class="p">)</span>
+
+        <span class="n">eclipse_model</span> <span class="o">=</span> <span class="n">eclipse</span><span class="o">.</span><span class="n">Eclipse</span><span class="p">()</span>
+        <span class="n">eclipse_model</span><span class="o">.</span><span class="n">ModelTag</span> <span class="o">=</span> <span class="s2">"targetEclipse"</span>
+        <span class="n">eclipse_model</span><span class="o">.</span><span class="n">sunInMsg</span><span class="o">.</span><span class="n">subscribeTo</span><span class="p">(</span><span class="n">sun_msg</span><span class="p">)</span>
+        <span class="n">eclipse_model</span><span class="o">.</span><span class="n">addPlanetToModel</span><span class="p">(</span><span class="n">earth_msg</span><span class="p">)</span>
+        <span class="n">eclipse_model</span><span class="o">.</span><span class="n">addSpacecraftToModel</span><span class="p">(</span><span class="n">target</span><span class="o">.</span><span class="n">spacecraftOutMsg</span><span class="p">)</span>
+        <span class="n">sim</span><span class="o">.</span><span class="n">AddModelToTask</span><span class="p">(</span><span class="n">task_name</span><span class="p">,</span> <span class="n">eclipse_model</span><span class="p">,</span> <span class="mi">30</span><span class="p">)</span>
+
+        <span class="n">visibility</span> <span class="o">=</span> <span class="n">GroundOpticalVisibility</span><span class="p">()</span>
+        <span class="n">visibility</span><span class="o">.</span><span class="n">setMinIlluminationFraction</span><span class="p">(</span><span class="n">min_illumination_fraction</span><span class="p">)</span>
+        <span class="n">visibility</span><span class="o">.</span><span class="n">groundStateInMsg</span><span class="o">.</span><span class="n">subscribeTo</span><span class="p">(</span><span class="n">station</span><span class="o">.</span><span class="n">currentGroundStateOutMsg</span><span class="p">)</span>
+        <span class="n">visibility</span><span class="o">.</span><span class="n">targetStateInMsg</span><span class="o">.</span><span class="n">subscribeTo</span><span class="p">(</span><span class="n">target</span><span class="o">.</span><span class="n">spacecraftOutMsg</span><span class="p">)</span>
+        <span class="n">visibility</span><span class="o">.</span><span class="n">sunInMsg</span><span class="o">.</span><span class="n">subscribeTo</span><span class="p">(</span><span class="n">sun_msg</span><span class="p">)</span>
+        <span class="n">visibility</span><span class="o">.</span><span class="n">eclipseInMsg</span><span class="o">.</span><span class="n">subscribeTo</span><span class="p">(</span><span class="n">eclipse_model</span><span class="o">.</span><span class="n">eclipseOutMsgs</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span>
+        <span class="n">sim</span><span class="o">.</span><span class="n">AddModelToTask</span><span class="p">(</span><span class="n">task_name</span><span class="p">,</span> <span class="n">visibility</span><span class="p">,</span> <span class="mi">20</span><span class="p">)</span>
+
+        <span class="n">telescope</span> <span class="o">=</span> <span class="n">GroundTelescope</span><span class="p">()</span>
+        <span class="n">telescope</span><span class="o">.</span><span class="n">setAzimuthLimits</span><span class="p">([</span><span class="o">-</span><span class="mi">2</span> <span class="o">*</span> <span class="n">math</span><span class="o">.</span><span class="n">pi</span><span class="p">,</span> <span class="mi">2</span> <span class="o">*</span> <span class="n">math</span><span class="o">.</span><span class="n">pi</span><span class="p">])</span>  <span class="c1"># [rad]</span>
+        <span class="n">telescope</span><span class="o">.</span><span class="n">accessInMsg</span><span class="o">.</span><span class="n">subscribeTo</span><span class="p">(</span><span class="n">station</span><span class="o">.</span><span class="n">accessOutMsgs</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span>
+        <span class="n">telescope</span><span class="o">.</span><span class="n">visibilityInMsg</span><span class="o">.</span><span class="n">subscribeTo</span><span class="p">(</span><span class="n">visibility</span><span class="o">.</span><span class="n">visibilityOutMsg</span><span class="p">)</span>
+        <span class="n">sim</span><span class="o">.</span><span class="n">AddModelToTask</span><span class="p">(</span><span class="n">task_name</span><span class="p">,</span> <span class="n">telescope</span><span class="p">,</span> <span class="mi">10</span><span class="p">)</span>
+
+        <span class="c1"># Record the published messages at the task rate.</span>
+        <span class="n">access_rec</span> <span class="o">=</span> <span class="n">station</span><span class="o">.</span><span class="n">accessOutMsgs</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">recorder</span><span class="p">()</span>
+        <span class="n">azimuth_rec</span> <span class="o">=</span> <span class="n">telescope</span><span class="o">.</span><span class="n">azimuthOutMsg</span><span class="o">.</span><span class="n">recorder</span><span class="p">()</span>
+        <span class="n">elevation_rec</span> <span class="o">=</span> <span class="n">telescope</span><span class="o">.</span><span class="n">elevationOutMsg</span><span class="o">.</span><span class="n">recorder</span><span class="p">()</span>
+        <span class="n">gate_rec</span> <span class="o">=</span> <span class="n">visibility</span><span class="o">.</span><span class="n">visibilityOutMsg</span><span class="o">.</span><span class="n">recorder</span><span class="p">()</span>
+        <span class="n">sun_rec</span> <span class="o">=</span> <span class="n">sun_msg</span><span class="o">.</span><span class="n">recorder</span><span class="p">()</span>
+        <span class="n">earth_rec</span> <span class="o">=</span> <span class="n">earth_msg</span><span class="o">.</span><span class="n">recorder</span><span class="p">()</span>
+
+        <span class="c1"># Log the remaining diagnostics through the modules' getters.</span>
+        <span class="n">mount_log</span> <span class="o">=</span> <span class="n">telescope</span><span class="o">.</span><span class="n">logger</span><span class="p">([</span><span class="s2">"status"</span><span class="p">,</span> <span class="s2">"reason"</span><span class="p">])</span>
+        <span class="n">optical_log</span> <span class="o">=</span> <span class="n">visibility</span><span class="o">.</span><span class="n">logger</span><span class="p">(</span>
+            <span class="p">[</span>
+                <span class="s2">"sunElevation"</span><span class="p">,</span>
+                <span class="s2">"sunSeparation"</span><span class="p">,</span>
+                <span class="s2">"illuminationFraction"</span><span class="p">,</span>
+                <span class="s2">"phaseAngle"</span><span class="p">,</span>
+                <span class="s2">"darkEnough"</span><span class="p">,</span>
+                <span class="s2">"sunSeparated"</span><span class="p">,</span>
+                <span class="s2">"illuminatedEnough"</span><span class="p">,</span>
+                <span class="s2">"inputsValid"</span><span class="p">,</span>
+                <span class="s2">"reason"</span><span class="p">,</span>
+            <span class="p">]</span>
+        <span class="p">)</span>
+        <span class="c1"># The default priority places all recorders after the mount.</span>
+        <span class="k">for</span> <span class="n">recorder</span> <span class="ow">in</span> <span class="p">(</span>
+            <span class="n">access_rec</span><span class="p">,</span>
+            <span class="n">azimuth_rec</span><span class="p">,</span>
+            <span class="n">elevation_rec</span><span class="p">,</span>
+            <span class="n">gate_rec</span><span class="p">,</span>
+            <span class="n">sun_rec</span><span class="p">,</span>
+            <span class="n">earth_rec</span><span class="p">,</span>
+            <span class="n">mount_log</span><span class="p">,</span>
+            <span class="n">optical_log</span><span class="p">,</span>
+        <span class="p">):</span>
+            <span class="n">sim</span><span class="o">.</span><span class="n">AddModelToTask</span><span class="p">(</span><span class="n">task_name</span><span class="p">,</span> <span class="n">recorder</span><span class="p">)</span>
+
+        <span class="n">sim</span><span class="o">.</span><span class="n">InitializeSimulation</span><span class="p">()</span>
+        <span class="n">sim</span><span class="o">.</span><span class="n">ConfigureStopTime</span><span class="p">(</span><span class="n">intervals</span> <span class="o">*</span> <span class="n">step_ns</span><span class="p">)</span>  <span class="c1"># [ns] Use the rounded task period.</span>
+        <span class="n">sim</span><span class="o">.</span><span class="n">ExecuteSimulation</span><span class="p">()</span>
+
+    <span class="c1"># All recorders sample the same task, starting at simulation time zero.</span>
+    <span class="n">histories</span> <span class="o">=</span> <span class="p">{</span>
+        <span class="s2">"time"</span><span class="p">:</span> <span class="n">access_rec</span><span class="o">.</span><span class="n">times</span><span class="p">()</span> <span class="o">/</span> <span class="mi">1_000_000_000</span><span class="p">,</span>  <span class="c1"># [s]</span>
+        <span class="s2">"azimuth"</span><span class="p">:</span> <span class="n">azimuth_rec</span><span class="o">.</span><span class="n">theta</span><span class="p">,</span>
+        <span class="s2">"elevation"</span><span class="p">:</span> <span class="n">elevation_rec</span><span class="o">.</span><span class="n">theta</span><span class="p">,</span>
+        <span class="s2">"azimuth_rate"</span><span class="p">:</span> <span class="n">azimuth_rec</span><span class="o">.</span><span class="n">thetaDot</span><span class="p">,</span>
+        <span class="s2">"elevation_rate"</span><span class="p">:</span> <span class="n">elevation_rec</span><span class="o">.</span><span class="n">thetaDot</span><span class="p">,</span>
+        <span class="s2">"target_azimuth"</span><span class="p">:</span> <span class="n">access_rec</span><span class="o">.</span><span class="n">azimuth</span><span class="p">,</span>
+        <span class="s2">"target_elevation"</span><span class="p">:</span> <span class="n">access_rec</span><span class="o">.</span><span class="n">elevation</span><span class="p">,</span>
+        <span class="s2">"has_access"</span><span class="p">:</span> <span class="n">access_rec</span><span class="o">.</span><span class="n">hasAccess</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">bool</span><span class="p">),</span>
+        <span class="s2">"visible"</span><span class="p">:</span> <span class="n">gate_rec</span><span class="o">.</span><span class="n">deviceStatus</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">bool</span><span class="p">),</span>
+        <span class="s2">"status"</span><span class="p">:</span> <span class="n">mount_log</span><span class="o">.</span><span class="n">status</span><span class="p">,</span>
+        <span class="s2">"reason"</span><span class="p">:</span> <span class="n">mount_log</span><span class="o">.</span><span class="n">reason</span><span class="p">,</span>
+        <span class="s2">"sun_elevation"</span><span class="p">:</span> <span class="n">optical_log</span><span class="o">.</span><span class="n">sunElevation</span><span class="p">,</span>
+        <span class="s2">"sun_separation"</span><span class="p">:</span> <span class="n">optical_log</span><span class="o">.</span><span class="n">sunSeparation</span><span class="p">,</span>
+        <span class="s2">"illumination_fraction"</span><span class="p">:</span> <span class="n">optical_log</span><span class="o">.</span><span class="n">illuminationFraction</span><span class="p">,</span>
+        <span class="s2">"phase_angle"</span><span class="p">:</span> <span class="n">optical_log</span><span class="o">.</span><span class="n">phaseAngle</span><span class="p">,</span>
+        <span class="s2">"dark_enough"</span><span class="p">:</span> <span class="n">optical_log</span><span class="o">.</span><span class="n">darkEnough</span><span class="p">,</span>
+        <span class="s2">"sun_separated"</span><span class="p">:</span> <span class="n">optical_log</span><span class="o">.</span><span class="n">sunSeparated</span><span class="p">,</span>
+        <span class="s2">"illuminated_enough"</span><span class="p">:</span> <span class="n">optical_log</span><span class="o">.</span><span class="n">illuminatedEnough</span><span class="p">,</span>
+        <span class="s2">"inputs_valid"</span><span class="p">:</span> <span class="n">optical_log</span><span class="o">.</span><span class="n">inputsValid</span><span class="p">,</span>
+        <span class="s2">"visibility_reason"</span><span class="p">:</span> <span class="n">optical_log</span><span class="o">.</span><span class="n">reason</span><span class="p">,</span>
+        <span class="s2">"sun_position"</span><span class="p">:</span> <span class="n">sun_rec</span><span class="o">.</span><span class="n">PositionVector</span><span class="p">,</span>
+        <span class="s2">"earth_dcm"</span><span class="p">:</span> <span class="n">earth_rec</span><span class="o">.</span><span class="n">J20002Pfix</span><span class="p">,</span>
+    <span class="p">}</span>
+    <span class="n">log</span> <span class="o">=</span> <span class="p">{</span><span class="n">name</span><span class="p">:</span> <span class="n">values</span><span class="o">.</span><span class="n">tolist</span><span class="p">()</span> <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">values</span> <span class="ow">in</span> <span class="n">histories</span><span class="o">.</span><span class="n">items</span><span class="p">()}</span>
+
+    <span class="c1"># Plot the separation even while the mount is waiting and getPointingError() is NaN.</span>
+    <span class="n">mount_angles</span> <span class="o">=</span> <span class="nb">zip</span><span class="p">(</span><span class="n">log</span><span class="p">[</span><span class="s2">"azimuth"</span><span class="p">],</span> <span class="n">log</span><span class="p">[</span><span class="s2">"elevation"</span><span class="p">])</span>
+    <span class="n">target_angles</span> <span class="o">=</span> <span class="nb">zip</span><span class="p">(</span><span class="n">log</span><span class="p">[</span><span class="s2">"target_azimuth"</span><span class="p">],</span> <span class="n">log</span><span class="p">[</span><span class="s2">"target_elevation"</span><span class="p">])</span>
+    <span class="n">log</span><span class="p">[</span><span class="s2">"error"</span><span class="p">]</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span>
+        <span class="nb">map</span><span class="p">(</span><span class="n">GroundTelescope</span><span class="o">.</span><span class="n">angularSeparation</span><span class="p">,</span> <span class="n">mount_angles</span><span class="p">,</span> <span class="n">target_angles</span><span class="p">)</span>
+    <span class="p">)</span>
+    <span class="n">log</span><span class="p">[</span><span class="s2">"configuration"</span><span class="p">]</span> <span class="o">=</span> <span class="p">{</span>
+        <span class="s2">"utc_start"</span><span class="p">:</span> <span class="n">utc_start</span><span class="p">,</span>
+        <span class="s2">"station_latitude"</span><span class="p">:</span> <span class="n">station_latitude</span><span class="p">,</span>
+        <span class="s2">"station_longitude"</span><span class="p">:</span> <span class="n">station_longitude</span><span class="p">,</span>
+        <span class="s2">"station_altitude"</span><span class="p">:</span> <span class="n">station_altitude</span><span class="p">,</span>
+        <span class="s2">"initial_phase"</span><span class="p">:</span> <span class="n">initial_phase</span><span class="p">,</span>
+        <span class="s2">"duration"</span><span class="p">:</span> <span class="n">log</span><span class="p">[</span><span class="s2">"time"</span><span class="p">][</span><span class="o">-</span><span class="mi">1</span><span class="p">],</span>
+        <span class="s2">"step"</span><span class="p">:</span> <span class="n">step_ns</span> <span class="o">/</span> <span class="mi">1_000_000_000</span><span class="p">,</span>
+        <span class="s2">"reference_frame"</span><span class="p">:</span> <span class="s2">"J2000"</span><span class="p">,</span>
+        <span class="s2">"origin"</span><span class="p">:</span> <span class="s2">"earth"</span><span class="p">,</span>
+        <span class="s2">"earth_fixed_frame"</span><span class="p">:</span> <span class="s2">"IAU_EARTH"</span><span class="p">,</span>
+    <span class="p">}</span>
+    <span class="n">figure</span> <span class="o">=</span> <span class="n">_plot_pass</span><span class="p">(</span><span class="n">log</span><span class="p">,</span> <span class="n">telescope</span><span class="p">,</span> <span class="n">visibility</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">show_plots</span><span class="p">:</span>
+        <span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">(</span><span class="n">block</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">telescope</span><span class="p">,</span> <span class="n">log</span><span class="p">,</span> <span class="n">figure</span></div>
+
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_plot_pass</span><span class="p">(</span><span class="n">log</span><span class="p">,</span> <span class="n">telescope</span><span class="p">,</span> <span class="n">visibility</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Plot the recorded mount motion and the optical thresholds for this pass."""</span>
+    <span class="n">figure</span><span class="p">,</span> <span class="n">grid</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">subplots</span><span class="p">(</span><span class="mi">4</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mi">15</span><span class="p">,</span> <span class="mi">10</span><span class="p">),</span> <span class="n">sharex</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+    <span class="n">azimuth_axis</span><span class="p">,</span> <span class="n">elevation_axis</span><span class="p">,</span> <span class="n">error_axis</span><span class="p">,</span> <span class="n">state_axis</span> <span class="o">=</span> <span class="n">grid</span><span class="p">[:,</span> <span class="mi">0</span><span class="p">]</span>
+    <span class="n">sun_axis</span><span class="p">,</span> <span class="n">illumination_axis</span><span class="p">,</span> <span class="n">separation_axis</span><span class="p">,</span> <span class="n">windows_axis</span> <span class="o">=</span> <span class="n">grid</span><span class="p">[:,</span> <span class="mi">1</span><span class="p">]</span>
+    <span class="n">time</span> <span class="o">=</span> <span class="n">log</span><span class="p">[</span><span class="s2">"time"</span><span class="p">]</span>  <span class="c1"># [s]</span>
+
+    <span class="c1"># Compare equivalent azimuths on each pass. The station's original angle</span>
+    <span class="c1"># is always reachable within this example's travel range of +/- one turn.</span>
+    <span class="n">azimuth</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">log</span><span class="p">[</span><span class="s2">"target_azimuth"</span><span class="p">])</span>  <span class="c1"># [rad]</span>
+    <span class="n">turns</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">rint</span><span class="p">((</span><span class="n">log</span><span class="p">[</span><span class="s2">"azimuth"</span><span class="p">]</span> <span class="o">-</span> <span class="n">azimuth</span><span class="p">)</span> <span class="o">/</span> <span class="n">math</span><span class="o">.</span><span class="n">tau</span><span class="p">)</span>
+    <span class="n">nearest</span> <span class="o">=</span> <span class="n">azimuth</span> <span class="o">+</span> <span class="n">turns</span> <span class="o">*</span> <span class="n">math</span><span class="o">.</span><span class="n">tau</span>  <span class="c1"># [rad]</span>
+    <span class="n">lower</span><span class="p">,</span> <span class="n">upper</span> <span class="o">=</span> <span class="n">telescope</span><span class="o">.</span><span class="n">getAzimuthLimits</span><span class="p">()</span>  <span class="c1"># [rad]</span>
+    <span class="n">target_azimuth</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">where</span><span class="p">((</span><span class="n">lower</span> <span class="o">&lt;=</span> <span class="n">nearest</span><span class="p">)</span> <span class="o">&amp;</span> <span class="p">(</span><span class="n">nearest</span> <span class="o">&lt;=</span> <span class="n">upper</span><span class="p">),</span> <span class="n">nearest</span><span class="p">,</span> <span class="n">azimuth</span><span class="p">)</span>
+
+    <span class="c1"># Break the line at a change of turn without dropping any recorded samples.</span>
+    <span class="n">breaks</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">flatnonzero</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">diff</span><span class="p">(</span><span class="n">target_azimuth</span><span class="p">))</span> <span class="o">&gt;</span> <span class="n">math</span><span class="o">.</span><span class="n">pi</span><span class="p">)</span> <span class="o">+</span> <span class="mi">1</span>
+    <span class="n">azimuth_axis</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">time</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">degrees</span><span class="p">(</span><span class="n">log</span><span class="p">[</span><span class="s2">"azimuth"</span><span class="p">]),</span> <span class="n">label</span><span class="o">=</span><span class="s2">"Mount"</span><span class="p">)</span>
+    <span class="n">azimuth_axis</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span>
+        <span class="n">np</span><span class="o">.</span><span class="n">insert</span><span class="p">(</span><span class="n">time</span><span class="p">,</span> <span class="n">breaks</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">nan</span><span class="p">),</span>
+        <span class="n">np</span><span class="o">.</span><span class="n">insert</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">degrees</span><span class="p">(</span><span class="n">target_azimuth</span><span class="p">),</span> <span class="n">breaks</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">nan</span><span class="p">),</span>
+        <span class="s2">"--"</span><span class="p">,</span>
+        <span class="n">label</span><span class="o">=</span><span class="s2">"Target"</span><span class="p">,</span>
+    <span class="p">)</span>
+    <span class="n">azimuth_axis</span><span class="o">.</span><span class="n">set_ylabel</span><span class="p">(</span><span class="s2">"Azimuth [deg]"</span><span class="p">)</span>
+    <span class="n">azimuth_axis</span><span class="o">.</span><span class="n">legend</span><span class="p">(</span><span class="n">loc</span><span class="o">=</span><span class="s2">"lower right"</span><span class="p">)</span>
+
+    <span class="n">elevation_axis</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">time</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">degrees</span><span class="p">(</span><span class="n">log</span><span class="p">[</span><span class="s2">"elevation"</span><span class="p">]),</span> <span class="n">label</span><span class="o">=</span><span class="s2">"Mount"</span><span class="p">)</span>
+    <span class="n">elevation_axis</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">time</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">degrees</span><span class="p">(</span><span class="n">log</span><span class="p">[</span><span class="s2">"target_elevation"</span><span class="p">]),</span> <span class="s2">"--"</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="s2">"Target"</span><span class="p">)</span>
+    <span class="n">elevation_axis</span><span class="o">.</span><span class="n">axhline</span><span class="p">(</span><span class="mf">0.0</span><span class="p">,</span> <span class="n">linestyle</span><span class="o">=</span><span class="s2">":"</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="s2">"tab:red"</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="s2">"Horizon"</span><span class="p">)</span>
+    <span class="n">elevation_axis</span><span class="o">.</span><span class="n">set_ylabel</span><span class="p">(</span><span class="s2">"Elevation [deg]"</span><span class="p">)</span>
+    <span class="n">elevation_axis</span><span class="o">.</span><span class="n">legend</span><span class="p">(</span><span class="n">loc</span><span class="o">=</span><span class="s2">"upper left"</span><span class="p">)</span>
+
+    <span class="n">error_axis</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">time</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">degrees</span><span class="p">(</span><span class="n">log</span><span class="p">[</span><span class="s2">"error"</span><span class="p">]))</span>
+    <span class="n">error_axis</span><span class="o">.</span><span class="n">set_ylabel</span><span class="p">(</span><span class="s2">"Pointing error [deg]"</span><span class="p">)</span>
+
+    <span class="k">for</span> <span class="n">axis</span><span class="p">,</span> <span class="n">values</span><span class="p">,</span> <span class="n">limit</span><span class="p">,</span> <span class="n">label</span> <span class="ow">in</span> <span class="p">(</span>
+        <span class="p">(</span>
+            <span class="n">sun_axis</span><span class="p">,</span>
+            <span class="n">np</span><span class="o">.</span><span class="n">degrees</span><span class="p">(</span><span class="n">log</span><span class="p">[</span><span class="s2">"sun_elevation"</span><span class="p">]),</span>
+            <span class="n">math</span><span class="o">.</span><span class="n">degrees</span><span class="p">(</span><span class="n">visibility</span><span class="o">.</span><span class="n">getMaxSunElevation</span><span class="p">()),</span>
+            <span class="s2">"Sun elevation [deg]"</span><span class="p">,</span>
+        <span class="p">),</span>
+        <span class="p">(</span>
+            <span class="n">illumination_axis</span><span class="p">,</span>
+            <span class="n">log</span><span class="p">[</span><span class="s2">"illumination_fraction"</span><span class="p">],</span>
+            <span class="n">visibility</span><span class="o">.</span><span class="n">getMinIlluminationFraction</span><span class="p">(),</span>
+            <span class="s2">"Sunlight fraction [-]"</span><span class="p">,</span>
+        <span class="p">),</span>
+        <span class="p">(</span>
+            <span class="n">separation_axis</span><span class="p">,</span>
+            <span class="n">np</span><span class="o">.</span><span class="n">degrees</span><span class="p">(</span><span class="n">log</span><span class="p">[</span><span class="s2">"sun_separation"</span><span class="p">]),</span>
+            <span class="n">math</span><span class="o">.</span><span class="n">degrees</span><span class="p">(</span><span class="n">visibility</span><span class="o">.</span><span class="n">getMinSunSeparation</span><span class="p">()),</span>
+            <span class="s2">"Sun separation [deg]"</span><span class="p">,</span>
+        <span class="p">),</span>
+    <span class="p">):</span>
+        <span class="n">axis</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">time</span><span class="p">,</span> <span class="n">values</span><span class="p">)</span>
+        <span class="n">axis</span><span class="o">.</span><span class="n">axhline</span><span class="p">(</span><span class="n">limit</span><span class="p">,</span> <span class="n">linestyle</span><span class="o">=</span><span class="s2">"--"</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="s2">"tab:red"</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="s2">"Threshold"</span><span class="p">)</span>
+        <span class="n">axis</span><span class="o">.</span><span class="n">set_ylabel</span><span class="p">(</span><span class="n">label</span><span class="p">)</span>
+        <span class="n">axis</span><span class="o">.</span><span class="n">legend</span><span class="p">(</span><span class="n">loc</span><span class="o">=</span><span class="s2">"best"</span><span class="p">)</span>
+
+    <span class="c1"># Give overlapping intervals separate rows so the slew time is visible.</span>
+    <span class="n">windows</span> <span class="o">=</span> <span class="p">{</span>
+        <span class="s2">"Above horizon"</span><span class="p">:</span> <span class="n">log</span><span class="p">[</span><span class="s2">"has_access"</span><span class="p">],</span>
+        <span class="s2">"Optical gate"</span><span class="p">:</span> <span class="n">log</span><span class="p">[</span><span class="s2">"visible"</span><span class="p">],</span>
+        <span class="s2">"Tracking"</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="n">log</span><span class="p">[</span><span class="s2">"status"</span><span class="p">])</span> <span class="o">==</span> <span class="s2">"TRACKING"</span><span class="p">,</span>
+    <span class="p">}</span>
+    <span class="c1"># An interval still open at the last sample ends at the simulation stop time.</span>
+    <span class="n">edge_times</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">time</span><span class="p">,</span> <span class="n">time</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">])</span>  <span class="c1"># [s]</span>
+    <span class="k">for</span> <span class="n">row</span><span class="p">,</span> <span class="n">active</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">windows</span><span class="o">.</span><span class="n">values</span><span class="p">()):</span>
+        <span class="n">edges</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">flatnonzero</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">diff</span><span class="p">(</span><span class="n">active</span><span class="p">,</span> <span class="n">prepend</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">append</span><span class="o">=</span><span class="kc">False</span><span class="p">))</span>
+        <span class="n">starts</span><span class="p">,</span> <span class="n">stops</span> <span class="o">=</span> <span class="n">edge_times</span><span class="p">[</span><span class="n">edges</span><span class="p">]</span><span class="o">.</span><span class="n">reshape</span><span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">)</span><span class="o">.</span><span class="n">T</span>  <span class="c1"># [s]</span>
+        <span class="n">windows_axis</span><span class="o">.</span><span class="n">barh</span><span class="p">(</span><span class="n">row</span><span class="p">,</span> <span class="n">stops</span> <span class="o">-</span> <span class="n">starts</span><span class="p">,</span> <span class="n">left</span><span class="o">=</span><span class="n">starts</span><span class="p">,</span> <span class="n">height</span><span class="o">=</span><span class="mf">0.6</span><span class="p">)</span>
+    <span class="n">windows_axis</span><span class="o">.</span><span class="n">set_yticks</span><span class="p">(</span><span class="nb">range</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">windows</span><span class="p">)),</span> <span class="nb">list</span><span class="p">(</span><span class="n">windows</span><span class="p">))</span>
+    <span class="n">windows_axis</span><span class="o">.</span><span class="n">set_ylim</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">windows</span><span class="p">)</span> <span class="o">-</span> <span class="mf">0.5</span><span class="p">,</span> <span class="o">-</span><span class="mf">0.5</span><span class="p">)</span>
+    <span class="n">windows_axis</span><span class="o">.</span><span class="n">grid</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="s2">"x"</span><span class="p">,</span> <span class="n">alpha</span><span class="o">=</span><span class="mf">0.3</span><span class="p">)</span>
+
+    <span class="n">states</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"IDLE"</span><span class="p">,</span> <span class="s2">"WAITING"</span><span class="p">,</span> <span class="s2">"SLEWING"</span><span class="p">,</span> <span class="s2">"TRACKING"</span><span class="p">]</span>
+    <span class="n">state_axis</span><span class="o">.</span><span class="n">step</span><span class="p">(</span><span class="n">time</span><span class="p">,</span> <span class="p">[</span><span class="n">states</span><span class="o">.</span><span class="n">index</span><span class="p">(</span><span class="n">state</span><span class="p">)</span> <span class="k">for</span> <span class="n">state</span> <span class="ow">in</span> <span class="n">log</span><span class="p">[</span><span class="s2">"status"</span><span class="p">]],</span> <span class="n">where</span><span class="o">=</span><span class="s2">"post"</span><span class="p">)</span>
+    <span class="n">state_axis</span><span class="o">.</span><span class="n">set_yticks</span><span class="p">(</span><span class="nb">range</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">states</span><span class="p">)),</span> <span class="n">states</span><span class="p">)</span>
+    <span class="n">state_axis</span><span class="o">.</span><span class="n">set_ylim</span><span class="p">(</span><span class="o">-</span><span class="mf">0.2</span><span class="p">,</span> <span class="mf">3.2</span><span class="p">)</span>
+    <span class="n">state_axis</span><span class="o">.</span><span class="n">set_ylabel</span><span class="p">(</span><span class="s2">"Mount state"</span><span class="p">)</span>
+    <span class="k">for</span> <span class="n">axis</span> <span class="ow">in</span> <span class="n">grid</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]:</span>
+        <span class="n">axis</span><span class="o">.</span><span class="n">set_xlabel</span><span class="p">(</span><span class="s2">"Simulation time [s]"</span><span class="p">)</span>
+    <span class="n">figure</span><span class="o">.</span><span class="n">suptitle</span><span class="p">(</span><span class="s2">"Ground telescope: access, optical visibility, and eclipse"</span><span class="p">)</span>
+    <span class="n">figure</span><span class="o">.</span><span class="n">tight_layout</span><span class="p">()</span>
+    <span class="k">return</span> <span class="n">figure</span>
+
+
+<span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">"__main__"</span><span class="p">:</span>
+    <span class="n">model</span><span class="p">,</span> <span class="n">diagnostics</span><span class="p">,</span> <span class="n">_</span> <span class="o">=</span> <span class="n">run_with_diagnostics</span><span class="p">(</span><span class="n">show_plots</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+    <span class="n">previous</span> <span class="o">=</span> <span class="kc">None</span>
+    <span class="k">for</span> <span class="n">time</span><span class="p">,</span> <span class="n">status</span><span class="p">,</span> <span class="n">reason</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span>
+        <span class="n">diagnostics</span><span class="p">[</span><span class="s2">"time"</span><span class="p">],</span> <span class="n">diagnostics</span><span class="p">[</span><span class="s2">"status"</span><span class="p">],</span> <span class="n">diagnostics</span><span class="p">[</span><span class="s2">"reason"</span><span class="p">]</span>
+    <span class="p">):</span>
+        <span class="k">if</span> <span class="p">(</span><span class="n">status</span><span class="p">,</span> <span class="n">reason</span><span class="p">)</span> <span class="o">!=</span> <span class="n">previous</span><span class="p">:</span>
+            <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">time</span><span class="si">:</span><span class="s2">7.2f</span><span class="si">}</span><span class="s2"> s: </span><span class="si">{</span><span class="n">status</span><span class="si">}</span><span class="s2"> (</span><span class="si">{</span><span class="n">reason</span><span class="w"> </span><span class="ow">or</span><span class="w"> </span><span class="s1">'available'</span><span class="si">}</span><span class="s2">)"</span><span class="p">)</span>
+            <span class="n">previous</span> <span class="o">=</span> <span class="n">status</span><span class="p">,</span> <span class="n">reason</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Final mount state is </span><span class="si">{</span><span class="n">model</span><span class="o">.</span><span class="n">getStatus</span><span class="p">()</span><span class="si">}</span><span class="s2">."</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Access input linked = </span><span class="si">{</span><span class="n">model</span><span class="o">.</span><span class="n">accessInMsg</span><span class="o">.</span><span class="n">isLinked</span><span class="p">()</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+</pre></div>
+
+           </div>
+          </div>
+          <footer>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2026, Autonomous Vehicle Systems (AVS) Laboratory.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(false);
+      });
+  </script> 
+
+</body>
+</html>

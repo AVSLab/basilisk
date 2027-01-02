@@ -1,0 +1,293 @@
+
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>test_gravityThirdBody &mdash; Basilisk 2.13.0
+ documentation</title>
+      <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../_static/graphviz.css?v=4ae1632d" />
+      <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" type="text/css" href="../_static/css/custom.css?v=76b26ab1" />
+
+  
+      <script src="../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../_static/documentation_options.js?v=f5edd4dd"></script>
+      <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
+      <script src="../_static/copybutton.js?v=3cd7d658"></script>
+      <script src="../_static/js/sidebar.js?v=d885a88b"></script>
+      <script src="../_static/js/image-viewer.js?v=2f0cd447"></script>
+      <script src="../_static/js/sticky-tables.js?v=230b6c4d"></script>
+    <script src="../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search"  style="background: #CFB87C" >
+  
+
+          
+          
+          <a href="../index.html">
+            
+              <img src="../_static/Basilisk-Logo.png" class="logo" alt="Logo"/>
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+  
+  <nav class="bsk-version-switcher" aria-label="Documentation version">
+    <a href="https://avslab.github.io/basilisk/"
+       aria-current="true">Latest stable</a>
+    <a href="https://avslab.github.io/basilisk/develop/"
+       >Beta</a>
+  </nav>
+
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Basilisk:</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../Install.html">Install</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../Build.html">Building from Source</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../Learn.html">Learning Basilisk</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../Support.html">Support</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../Documentation/index.html">Documentation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../supportData.html">Support Data Files</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../ExternalSites.html">External Sites</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">BSK_SDK:</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../Extensions/overview.html">About Extensions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../Extensions/installing.html">Installing Basilisk Extensions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../Extensions/writing.html">Quick Start: Writing a Basilisk Extension</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">BSK_RL:</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference external" href="https://avslab.github.io/bsk_rl/">Documentation</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Vizard:</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../Vizard/Vizard.html">About Vizard</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../Vizard/VizardDownload.html">Download</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../Vizard/buildFromSource/index.html">Building from Source</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../Vizard/VizardReleaseNotes.html">Release Notes</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../Vizard/VizardGUI.html">User Guide</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../Vizard/vizardAdvanced/index.html">Advanced Features</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../Vizard/vizardGallery.html">Video Gallery</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu"  style="background: #CFB87C" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../index.html">Basilisk</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content style-external-links">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="index.html">Module code</a></li>
+      <li class="breadcrumb-item active">test_gravityThirdBody</li>
+      <li class="wy-breadcrumbs-aside">
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <h1>Source code for test_gravityThirdBody</h1><div class="highlight"><pre>
+<span></span><span class="c1"># ISC License</span>
+<span class="c1">#</span>
+<span class="c1"># Copyright (c) 2026, Autonomous Vehicle Systems Lab, University of Colorado at Boulder</span>
+<span class="c1">#</span>
+<span class="c1"># Permission to use, copy, modify, and/or distribute this software for any</span>
+<span class="c1"># purpose with or without fee is hereby granted, provided that the above</span>
+<span class="c1"># copyright notice and this permission notice appear in all copies.</span>
+<span class="c1">#</span>
+<span class="c1"># THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES</span>
+<span class="c1"># WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF</span>
+<span class="c1"># MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR</span>
+<span class="c1"># ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES</span>
+<span class="c1"># WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN</span>
+<span class="c1"># ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF</span>
+<span class="c1"># OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.</span>
+
+<span class="sd">"""Check third-body acceleration on the equator of a body with a nonzero C30 (issue 1755)."""</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">pytest</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">Basilisk.architecture</span><span class="w"> </span><span class="kn">import</span> <span class="n">messaging</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">Basilisk.simulation</span><span class="w"> </span><span class="kn">import</span> <span class="n">gravityEffector</span><span class="p">,</span> <span class="n">spacecraft</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">Basilisk.simulation.sphericalHarmonicsGravityModel</span><span class="w"> </span><span class="kn">import</span> <span class="n">SphericalHarmonicsGravityModel</span>
+
+
+<span class="n">MU</span> <span class="o">=</span> <span class="mf">1.0e6</span>  <span class="c1"># [m^3/s^2] for each body</span>
+<span class="n">RADIUS</span> <span class="o">=</span> <span class="mf">500.0</span>  <span class="c1"># [m]</span>
+<span class="n">DISTANCE</span> <span class="o">=</span> <span class="mf">1000.0</span>  <span class="c1"># [m]</span>
+<span class="n">C30</span> <span class="o">=</span> <span class="mf">0.01</span>  <span class="c1"># [-] fully normalized</span>
+<span class="n">ATOL</span> <span class="o">=</span> <span class="mf">1.0e-14</span>  <span class="c1"># [m/s^2]</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_planet_message</span><span class="p">(</span><span class="n">position_x</span><span class="p">,</span> <span class="n">spin_rate</span><span class="o">=</span><span class="mf">0.0</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Return an initially aligned planet ephemeris at a fixed position.</span>
+
+<span class="sd">    :param position_x: Inertial x coordinate in meters.</span>
+<span class="sd">    :param spin_rate: Angular rate about the inertial x axis in radians per second.</span>
+<span class="sd">    """</span>
+    <span class="n">payload</span> <span class="o">=</span> <span class="n">messaging</span><span class="o">.</span><span class="n">SpicePlanetStateMsgPayload</span><span class="p">()</span>
+    <span class="n">payload</span><span class="o">.</span><span class="n">PositionVector</span> <span class="o">=</span> <span class="p">[</span><span class="n">position_x</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">]</span>  <span class="c1"># [m]</span>
+    <span class="n">payload</span><span class="o">.</span><span class="n">J20002Pfix</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">eye</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span><span class="o">.</span><span class="n">tolist</span><span class="p">()</span>
+    <span class="c1"># At initial alignment the inertial-to-body rotation derivative is minus the spin cross-product matrix.</span>
+    <span class="n">payload</span><span class="o">.</span><span class="n">J20002Pfix_dot</span> <span class="o">=</span> <span class="p">[[</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">],</span> <span class="p">[</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="n">spin_rate</span><span class="p">],</span> <span class="p">[</span><span class="mf">0.0</span><span class="p">,</span> <span class="o">-</span><span class="n">spin_rate</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">]]</span>  <span class="c1"># [1/s]</span>
+    <span class="k">return</span> <span class="n">messaging</span><span class="o">.</span><span class="n">SpicePlanetStateMsg</span><span class="p">()</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="n">payload</span><span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_acceleration</span><span class="p">(</span><span class="n">spacecraft_x</span><span class="p">,</span> <span class="n">perturber_x</span><span class="p">,</span> <span class="n">c30</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">primary_x</span><span class="o">=</span><span class="mf">0.0</span><span class="p">,</span> <span class="n">relative</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">spin_rate</span><span class="o">=</span><span class="mf">0.0</span><span class="p">,</span> <span class="n">elapsed</span><span class="o">=</span><span class="mf">0.0</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Evaluate spacecraft gravity for two bodies on the inertial x axis without propagating the orbit.</span>
+
+<span class="sd">    :param spacecraft_x: Spacecraft x coordinate relative to the primary in meters.</span>
+<span class="sd">    :param perturber_x: Perturbing body x coordinate relative to the primary in meters.</span>
+<span class="sd">    :param c30: Normalized coefficient or ``None`` to use the default point-mass model.</span>
+<span class="sd">    :param primary_x: Inertial x coordinate of the primary in meters.</span>
+<span class="sd">    :param relative: Whether to designate the primary as the central body.</span>
+<span class="sd">    :param spin_rate: Perturber angular rate about the inertial x axis in radians per second.</span>
+<span class="sd">    :param elapsed: Seconds since the ephemerides were written.</span>
+<span class="sd">    :return: Acceleration in inertial components in meters per second squared.</span>
+<span class="sd">    """</span>
+    <span class="n">primary</span> <span class="o">=</span> <span class="n">gravityEffector</span><span class="o">.</span><span class="n">GravBodyData</span><span class="p">()</span>
+    <span class="n">primary</span><span class="o">.</span><span class="n">planetName</span> <span class="o">=</span> <span class="s2">"primary"</span>
+    <span class="n">primary</span><span class="o">.</span><span class="n">mu</span> <span class="o">=</span> <span class="n">MU</span>
+    <span class="n">primary</span><span class="o">.</span><span class="n">isCentralBody</span> <span class="o">=</span> <span class="n">relative</span>
+    <span class="n">primaryMsg</span> <span class="o">=</span> <span class="n">_planet_message</span><span class="p">(</span><span class="n">primary_x</span><span class="p">)</span>
+    <span class="n">primary</span><span class="o">.</span><span class="n">planetBodyInMsg</span><span class="o">.</span><span class="n">subscribeTo</span><span class="p">(</span><span class="n">primaryMsg</span><span class="p">)</span>
+
+    <span class="n">perturber</span> <span class="o">=</span> <span class="n">gravityEffector</span><span class="o">.</span><span class="n">GravBodyData</span><span class="p">()</span>
+    <span class="n">perturber</span><span class="o">.</span><span class="n">planetName</span> <span class="o">=</span> <span class="s2">"perturber"</span>
+    <span class="n">perturber</span><span class="o">.</span><span class="n">mu</span> <span class="o">=</span> <span class="n">MU</span>
+    <span class="n">perturberMsg</span> <span class="o">=</span> <span class="n">_planet_message</span><span class="p">(</span><span class="n">primary_x</span><span class="o">+</span><span class="n">perturber_x</span><span class="p">,</span> <span class="n">spin_rate</span><span class="p">)</span>
+    <span class="n">perturber</span><span class="o">.</span><span class="n">planetBodyInMsg</span><span class="o">.</span><span class="n">subscribeTo</span><span class="p">(</span><span class="n">perturberMsg</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">c30</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="n">model</span> <span class="o">=</span> <span class="n">SphericalHarmonicsGravityModel</span><span class="p">()</span>
+        <span class="n">model</span><span class="o">.</span><span class="n">radEquator</span> <span class="o">=</span> <span class="n">RADIUS</span>
+        <span class="n">model</span><span class="o">.</span><span class="n">maxDeg</span> <span class="o">=</span> <span class="mi">3</span>
+        <span class="n">model</span><span class="o">.</span><span class="n">cBar</span> <span class="o">=</span> <span class="p">[[</span><span class="mf">1.0</span><span class="p">],</span> <span class="p">[</span><span class="mf">0.0</span><span class="p">]</span><span class="o">*</span><span class="mi">2</span><span class="p">,</span> <span class="p">[</span><span class="mf">0.0</span><span class="p">]</span><span class="o">*</span><span class="mi">3</span><span class="p">,</span> <span class="p">[</span><span class="n">c30</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">]]</span>  <span class="c1"># [-]</span>
+        <span class="n">model</span><span class="o">.</span><span class="n">sBar</span> <span class="o">=</span> <span class="p">[[</span><span class="mf">0.0</span><span class="p">]</span><span class="o">*</span><span class="p">(</span><span class="n">degree</span><span class="o">+</span><span class="mi">1</span><span class="p">)</span> <span class="k">for</span> <span class="n">degree</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">4</span><span class="p">)]</span>  <span class="c1"># [-]</span>
+        <span class="n">perturber</span><span class="o">.</span><span class="n">gravityModel</span> <span class="o">=</span> <span class="n">model</span>
+
+    <span class="n">sc</span> <span class="o">=</span> <span class="n">spacecraft</span><span class="o">.</span><span class="n">Spacecraft</span><span class="p">()</span>
+    <span class="n">sc</span><span class="o">.</span><span class="n">hub</span><span class="o">.</span><span class="n">mHub</span> <span class="o">=</span> <span class="mf">1.0</span>  <span class="c1"># [kg]</span>
+    <span class="n">sc</span><span class="o">.</span><span class="n">hub</span><span class="o">.</span><span class="n">IHubPntBc_B</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">eye</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span><span class="o">.</span><span class="n">tolist</span><span class="p">()</span>  <span class="c1"># [kg m^2]</span>
+    <span class="n">sc</span><span class="o">.</span><span class="n">hub</span><span class="o">.</span><span class="n">r_CN_NInit</span> <span class="o">=</span> <span class="p">[</span><span class="n">spacecraft_x</span> <span class="k">if</span> <span class="n">relative</span> <span class="k">else</span> <span class="n">primary_x</span><span class="o">+</span><span class="n">spacecraft_x</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">]</span>  <span class="c1"># [m]</span>
+    <span class="n">sc</span><span class="o">.</span><span class="n">gravField</span><span class="o">.</span><span class="n">gravBodies</span> <span class="o">=</span> <span class="n">spacecraft</span><span class="o">.</span><span class="n">GravBodyVector</span><span class="p">([</span><span class="n">primary</span><span class="p">,</span> <span class="n">perturber</span><span class="p">])</span>
+    <span class="n">sc</span><span class="o">.</span><span class="n">Reset</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>  <span class="c1"># [ns]</span>
+    <span class="c1"># Load both ephemerides and resolve the central body before evaluating gravity.</span>
+    <span class="n">sc</span><span class="o">.</span><span class="n">gravField</span><span class="o">.</span><span class="n">UpdateState</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>  <span class="c1"># [ns]</span>
+    <span class="n">sc</span><span class="o">.</span><span class="n">equationsOfMotion</span><span class="p">(</span><span class="n">elapsed</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">)</span>  <span class="c1"># [s] Set the evaluation time without advancing the state.</span>
+    <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="n">sc</span><span class="o">.</span><span class="n">dynManager</span><span class="o">.</span><span class="n">getPropertyReference</span><span class="p">(</span><span class="s2">"g_N"</span><span class="p">))</span><span class="o">.</span><span class="n">reshape</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_equatorial_z</span><span class="p">(</span><span class="n">distance</span><span class="p">,</span> <span class="n">c30</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Return the analytical C30 acceleration along the polar axis in meters per second squared."""</span>
+    <span class="k">return</span> <span class="o">-</span><span class="mf">1.5</span><span class="o">*</span><span class="n">np</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="mf">7.0</span><span class="p">)</span><span class="o">*</span><span class="n">c30</span><span class="o">*</span><span class="n">MU</span><span class="o">*</span><span class="n">RADIUS</span><span class="o">**</span><span class="mi">3</span><span class="o">/</span><span class="n">distance</span><span class="o">**</span><span class="mi">5</span>
+
+
+<div class="viewcode-block" id="test_symmetric_third_body">
+<a class="viewcode-back" href="../Documentation/simulation/dynamics/gravityEffector/_UnitTest/test_gravityThirdBody.html#test_gravityThirdBody.test_symmetric_third_body">[docs]</a>
+<span class="nd">@pytest</span><span class="o">.</span><span class="n">mark</span><span class="o">.</span><span class="n">parametrize</span><span class="p">(</span><span class="s2">"c30"</span><span class="p">,</span> <span class="p">[</span><span class="n">C30</span><span class="p">,</span> <span class="o">-</span><span class="n">C30</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="kc">None</span><span class="p">],</span> <span class="n">ids</span><span class="o">=</span><span class="p">[</span><span class="s2">"positive"</span><span class="p">,</span> <span class="s2">"negative"</span><span class="p">,</span> <span class="s2">"zero"</span><span class="p">,</span> <span class="s2">"point-mass"</span><span class="p">])</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">test_symmetric_third_body</span><span class="p">(</span><span class="n">c30</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Equal and opposite displacements give identical C30 accelerations that cancel."""</span>
+    <span class="n">actual</span> <span class="o">=</span> <span class="n">_acceleration</span><span class="p">(</span><span class="mi">2</span><span class="o">*</span><span class="n">DISTANCE</span><span class="p">,</span> <span class="n">DISTANCE</span><span class="p">,</span> <span class="n">c30</span><span class="p">)</span>
+    <span class="n">expected</span> <span class="o">=</span> <span class="p">[</span><span class="o">-</span><span class="mf">2.25</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">]</span>  <span class="c1"># [m/s^2] primary plus both point-mass contributions</span>
+    <span class="n">np</span><span class="o">.</span><span class="n">testing</span><span class="o">.</span><span class="n">assert_allclose</span><span class="p">(</span><span class="n">actual</span><span class="p">,</span> <span class="n">expected</span><span class="p">,</span> <span class="n">rtol</span><span class="o">=</span><span class="mf">0.0</span><span class="p">,</span> <span class="n">atol</span><span class="o">=</span><span class="n">ATOL</span><span class="p">)</span></div>
+
+
+
+<div class="viewcode-block" id="test_unequal_distances">
+<a class="viewcode-back" href="../Documentation/simulation/dynamics/gravityEffector/_UnitTest/test_gravityThirdBody.html#test_gravityThirdBody.test_unequal_distances">[docs]</a>
+<span class="nd">@pytest</span><span class="o">.</span><span class="n">mark</span><span class="o">.</span><span class="n">parametrize</span><span class="p">(</span><span class="s2">"primary_x"</span><span class="p">,</span> <span class="p">[</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">3250.0</span><span class="p">])</span>  <span class="c1"># [m]</span>
+<span class="nd">@pytest</span><span class="o">.</span><span class="n">mark</span><span class="o">.</span><span class="n">parametrize</span><span class="p">(</span><span class="s2">"c30"</span><span class="p">,</span> <span class="p">[</span><span class="n">C30</span><span class="p">,</span> <span class="o">-</span><span class="n">C30</span><span class="p">],</span> <span class="n">ids</span><span class="o">=</span><span class="p">[</span><span class="s2">"positive"</span><span class="p">,</span> <span class="s2">"negative"</span><span class="p">])</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">test_unequal_distances</span><span class="p">(</span><span class="n">primary_x</span><span class="p">,</span> <span class="n">c30</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Check both signs of the field difference before and after translating the system."""</span>
+    <span class="n">actual</span> <span class="o">=</span> <span class="n">_acceleration</span><span class="p">(</span><span class="n">DISTANCE</span><span class="p">,</span> <span class="mi">2</span><span class="o">*</span><span class="n">DISTANCE</span><span class="p">,</span> <span class="n">c30</span><span class="p">,</span> <span class="n">primary_x</span><span class="o">=</span><span class="n">primary_x</span><span class="p">)</span>
+    <span class="c1"># The two point-mass fields at the spacecraft cancel, leaving the indirect x acceleration.</span>
+    <span class="n">expected</span> <span class="o">=</span> <span class="p">[</span><span class="o">-</span><span class="mf">0.25</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="n">_equatorial_z</span><span class="p">(</span><span class="n">DISTANCE</span><span class="p">,</span> <span class="n">c30</span><span class="p">)</span><span class="o">-</span><span class="n">_equatorial_z</span><span class="p">(</span><span class="mi">2</span><span class="o">*</span><span class="n">DISTANCE</span><span class="p">,</span> <span class="n">c30</span><span class="p">)]</span>  <span class="c1"># [m/s^2]</span>
+    <span class="n">np</span><span class="o">.</span><span class="n">testing</span><span class="o">.</span><span class="n">assert_allclose</span><span class="p">(</span><span class="n">actual</span><span class="p">,</span> <span class="n">expected</span><span class="p">,</span> <span class="n">rtol</span><span class="o">=</span><span class="mf">0.0</span><span class="p">,</span> <span class="n">atol</span><span class="o">=</span><span class="n">ATOL</span><span class="p">)</span></div>
+
+
+
+<div class="viewcode-block" id="test_rotating_third_body">
+<a class="viewcode-back" href="../Documentation/simulation/dynamics/gravityEffector/_UnitTest/test_gravityThirdBody.html#test_gravityThirdBody.test_rotating_third_body">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">test_rotating_third_body</span><span class="p">():</span>
+<span class="w">    </span><span class="sd">"""Both field evaluations must use the perturber's orientation after a quarter turn about x."""</span>
+    <span class="n">elapsed</span> <span class="o">=</span> <span class="mf">10.0</span>  <span class="c1"># [s]</span>
+    <span class="n">spin_rate</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">pi</span><span class="o">/</span><span class="p">(</span><span class="mi">2</span><span class="o">*</span><span class="n">elapsed</span><span class="p">)</span>  <span class="c1"># [rad/s]</span>
+    <span class="n">actual</span> <span class="o">=</span> <span class="n">_acceleration</span><span class="p">(</span><span class="n">DISTANCE</span><span class="p">,</span> <span class="mi">2</span><span class="o">*</span><span class="n">DISTANCE</span><span class="p">,</span> <span class="n">C30</span><span class="p">,</span> <span class="n">spin_rate</span><span class="o">=</span><span class="n">spin_rate</span><span class="p">,</span> <span class="n">elapsed</span><span class="o">=</span><span class="n">elapsed</span><span class="p">)</span>
+    <span class="c1"># The positive body z axis now points along negative inertial y. Both positions remain equatorial.</span>
+    <span class="n">polar_acceleration</span> <span class="o">=</span> <span class="n">_equatorial_z</span><span class="p">(</span><span class="n">DISTANCE</span><span class="p">,</span> <span class="n">C30</span><span class="p">)</span><span class="o">-</span><span class="n">_equatorial_z</span><span class="p">(</span><span class="mi">2</span><span class="o">*</span><span class="n">DISTANCE</span><span class="p">,</span> <span class="n">C30</span><span class="p">)</span>  <span class="c1"># [m/s^2]</span>
+    <span class="n">expected</span> <span class="o">=</span> <span class="p">[</span><span class="o">-</span><span class="mf">0.25</span><span class="p">,</span> <span class="o">-</span><span class="n">polar_acceleration</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">]</span>  <span class="c1"># [m/s^2]</span>
+    <span class="n">np</span><span class="o">.</span><span class="n">testing</span><span class="o">.</span><span class="n">assert_allclose</span><span class="p">(</span><span class="n">actual</span><span class="p">,</span> <span class="n">expected</span><span class="p">,</span> <span class="n">rtol</span><span class="o">=</span><span class="mf">0.0</span><span class="p">,</span> <span class="n">atol</span><span class="o">=</span><span class="n">ATOL</span><span class="p">)</span></div>
+
+
+
+<div class="viewcode-block" id="test_no_central_body">
+<a class="viewcode-back" href="../Documentation/simulation/dynamics/gravityEffector/_UnitTest/test_gravityThirdBody.html#test_gravityThirdBody.test_no_central_body">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">test_no_central_body</span><span class="p">():</span>
+<span class="w">    </span><span class="sd">"""Without a central body, only the fields at the spacecraft contribute."""</span>
+    <span class="n">actual</span> <span class="o">=</span> <span class="n">_acceleration</span><span class="p">(</span><span class="mi">2</span><span class="o">*</span><span class="n">DISTANCE</span><span class="p">,</span> <span class="n">DISTANCE</span><span class="p">,</span> <span class="n">C30</span><span class="p">,</span> <span class="n">relative</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+    <span class="n">expected</span> <span class="o">=</span> <span class="p">[</span><span class="o">-</span><span class="mf">1.25</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="n">_equatorial_z</span><span class="p">(</span><span class="n">DISTANCE</span><span class="p">,</span> <span class="n">C30</span><span class="p">)]</span>  <span class="c1"># [m/s^2]</span>
+    <span class="n">np</span><span class="o">.</span><span class="n">testing</span><span class="o">.</span><span class="n">assert_allclose</span><span class="p">(</span><span class="n">actual</span><span class="p">,</span> <span class="n">expected</span><span class="p">,</span> <span class="n">rtol</span><span class="o">=</span><span class="mf">0.0</span><span class="p">,</span> <span class="n">atol</span><span class="o">=</span><span class="n">ATOL</span><span class="p">)</span></div>
+
+
+
+<span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">"__main__"</span><span class="p">:</span>
+    <span class="k">raise</span> <span class="ne">SystemExit</span><span class="p">(</span><span class="n">pytest</span><span class="o">.</span><span class="n">main</span><span class="p">([</span><span class="vm">__file__</span><span class="p">]))</span>
+</pre></div>
+
+           </div>
+          </div>
+          <footer>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2026, Autonomous Vehicle Systems (AVS) Laboratory.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(false);
+      });
+  </script> 
+
+</body>
+</html>

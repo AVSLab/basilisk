@@ -1,0 +1,80 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="917" height="422" viewBox="0 0 917 422" role="img" id="dark">
+<title>solarArrayReference module input and output messages</title>
+<style>
+text { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Helvetica Neue", Arial, "Liberation Sans", sans-serif; }
+.module { fill: #61574e; }
+.message { fill: #fff; stroke: #c5ced5; }
+.name { fill: #1e252b; font-size: 15px; font-weight: 600; }
+.payload { fill: #525f69; font-size: 13px; }
+.optional { fill: #775a21; font-size: 11px; font-weight: 500; text-anchor: end; }
+.language { fill: #f2db9d; font-size: 11px; font-weight: 600; letter-spacing: 1.2px; }
+.module-name { fill: #fff; font-size: 17px; font-weight: 600; letter-spacing: -0.3px; }
+path { fill: none; stroke: #556675; stroke-width: 1.6; stroke-linejoin: round; stroke-linecap: round; }
+@media screen and (prefers-color-scheme: dark) {
+    svg .module { stroke: #e4dace; stroke-opacity: 0.55; }
+    svg .message { fill: #20262c; stroke: #52616d; }
+    svg .name { fill: #e3e9ee; }
+    svg .payload { fill: #b2c1cd; }
+    svg .optional { fill: #e8c685; }
+    svg path { stroke: #9aafbf; }
+}
+@media screen {
+    svg:target .module { stroke: #e4dace; stroke-opacity: 0.55; }
+    svg:target .message { fill: #20262c; stroke: #52616d; }
+    svg:target .name { fill: #e3e9ee; }
+    svg:target .payload { fill: #b2c1cd; }
+    svg:target .optional { fill: #e8c685; }
+    svg:target path { stroke: #9aafbf; }
+}
+</style>
+<g class="input">
+<rect class="message" x="12" y="12" width="260" height="58" rx="7"/>
+<text class="name" x="24" y="38">attNavInMsg</text>
+<text class="payload" x="24" y="57">NavAttMsgPayload</text>
+<path d="M277 41 C319 41 308 156 344 156 H352 m-6 -4 l6 4 -6 4"/>
+</g>
+<g class="input">
+<rect class="message" x="12" y="80" width="260" height="58" rx="7"/>
+<text class="name" x="24" y="106">attRefInMsg</text>
+<text class="payload" x="24" y="125">AttRefMsgPayload</text>
+<path d="M277 109 C319 109 308 178 344 178 H352 m-6 -4 l6 4 -6 4"/>
+</g>
+<g class="input">
+<rect class="message" x="12" y="148" width="260" height="58" rx="7"/>
+<text class="name" x="24" y="174">hingedRigidBodyInMsg</text>
+<text class="payload" x="24" y="193">HingedRigidBodyMsgPayload</text>
+<path d="M277 177 C319 177 308 200 344 200 H352 m-6 -4 l6 4 -6 4"/>
+</g>
+<g class="input">
+<rect class="message" x="12" y="216" width="260" height="58" rx="7"/>
+<text class="name" x="24" y="242">vehConfigInMsg</text>
+<text class="optional" x="260" y="242">Optional</text>
+<text class="payload" x="24" y="261">VehicleConfigMsgPayload</text>
+<path d="M277 245 C319 245 308 222 344 222 H352 m-6 -4 l6 4 -6 4"/>
+</g>
+<g class="input">
+<rect class="message" x="12" y="284" width="260" height="58" rx="7"/>
+<text class="name" x="24" y="310">rwConfigDataInMsg</text>
+<text class="optional" x="260" y="310">Optional</text>
+<text class="payload" x="24" y="329">RWArrayConfigMsgPayload</text>
+<path d="M277 313 C319 313 308 244 344 244 H352 m-6 -4 l6 4 -6 4"/>
+</g>
+<g class="input">
+<rect class="message" x="12" y="352" width="260" height="58" rx="7"/>
+<text class="name" x="24" y="378">rwSpeedsInMsg</text>
+<text class="optional" x="260" y="378">Optional</text>
+<text class="payload" x="24" y="397">RWSpeedMsgPayload</text>
+<path d="M277 381 C319 381 308 266 344 266 H352 m-6 -4 l6 4 -6 4"/>
+</g>
+<g text-anchor="middle">
+<rect class="module" x="358" y="139" width="218" height="144" rx="9"/>
+<text class="language" x="467" y="201">C MODULE</text>
+<text class="module-name" x="467" y="226">solarArrayReference</text>
+</g>
+<g class="output">
+<rect class="message" x="632" y="182" width="273" height="58" rx="7"/>
+<text class="name" x="644" y="208">hingedRigidBodyRefOutMsg</text>
+<text class="payload" x="644" y="227">HingedRigidBodyMsgPayload</text>
+<path d="M581 211 C608 211 597 211 618 211 H626 m-6 -4 l6 4 -6 4"/>
+</g>
+</svg>

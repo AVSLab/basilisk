@@ -1,0 +1,15 @@
+.. _messageConnectionSVG:
+
+messageConnectionSVG
+====================
+
+.. toctree::
+   :maxdepth: 1
+   :caption: Files:
+
+.. bsk-module-guide-end::
+
+.. automodule:: messageConnectionSVG
+   :members:
+   :show-inheritance:
+

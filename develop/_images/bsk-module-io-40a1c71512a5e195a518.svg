@@ -1,0 +1,80 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="867" height="422" viewBox="0 0 867 422" role="img" id="dark">
+<title>rateServoFullNonlinear module input and output messages</title>
+<style>
+text { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Helvetica Neue", Arial, "Liberation Sans", sans-serif; }
+.module { fill: #61574e; }
+.message { fill: #fff; stroke: #c5ced5; }
+.name { fill: #1e252b; font-size: 15px; font-weight: 600; }
+.payload { fill: #525f69; font-size: 13px; }
+.optional { fill: #775a21; font-size: 11px; font-weight: 500; text-anchor: end; }
+.language { fill: #f2db9d; font-size: 11px; font-weight: 600; letter-spacing: 1.2px; }
+.module-name { fill: #fff; font-size: 17px; font-weight: 600; letter-spacing: -0.3px; }
+path { fill: none; stroke: #556675; stroke-width: 1.6; stroke-linejoin: round; stroke-linecap: round; }
+@media screen and (prefers-color-scheme: dark) {
+    svg .module { stroke: #e4dace; stroke-opacity: 0.55; }
+    svg .message { fill: #20262c; stroke: #52616d; }
+    svg .name { fill: #e3e9ee; }
+    svg .payload { fill: #b2c1cd; }
+    svg .optional { fill: #e8c685; }
+    svg path { stroke: #9aafbf; }
+}
+@media screen {
+    svg:target .module { stroke: #e4dace; stroke-opacity: 0.55; }
+    svg:target .message { fill: #20262c; stroke: #52616d; }
+    svg:target .name { fill: #e3e9ee; }
+    svg:target .payload { fill: #b2c1cd; }
+    svg:target .optional { fill: #e8c685; }
+    svg:target path { stroke: #9aafbf; }
+}
+</style>
+<g class="input">
+<rect class="message" x="12" y="12" width="230" height="58" rx="7"/>
+<text class="name" x="24" y="38">guidInMsg</text>
+<text class="payload" x="24" y="57">AttGuidMsgPayload</text>
+<path d="M247 41 C289 41 278 156 314 156 H322 m-6 -4 l6 4 -6 4"/>
+</g>
+<g class="input">
+<rect class="message" x="12" y="80" width="230" height="58" rx="7"/>
+<text class="name" x="24" y="106">vehConfigInMsg</text>
+<text class="payload" x="24" y="125">VehicleConfigMsgPayload</text>
+<path d="M247 109 C289 109 278 178 314 178 H322 m-6 -4 l6 4 -6 4"/>
+</g>
+<g class="input">
+<rect class="message" x="12" y="148" width="230" height="58" rx="7"/>
+<text class="name" x="24" y="174">rwSpeedsInMsg</text>
+<text class="optional" x="230" y="174">Optional</text>
+<text class="payload" x="24" y="193">RWSpeedMsgPayload</text>
+<path d="M247 177 C289 177 278 200 314 200 H322 m-6 -4 l6 4 -6 4"/>
+</g>
+<g class="input">
+<rect class="message" x="12" y="216" width="230" height="58" rx="7"/>
+<text class="name" x="24" y="242">rwAvailInMsg</text>
+<text class="optional" x="230" y="242">Optional</text>
+<text class="payload" x="24" y="261">RWAvailabilityMsgPayload</text>
+<path d="M247 245 C289 245 278 222 314 222 H322 m-6 -4 l6 4 -6 4"/>
+</g>
+<g class="input">
+<rect class="message" x="12" y="284" width="230" height="58" rx="7"/>
+<text class="name" x="24" y="310">rwParamsInMsg</text>
+<text class="optional" x="230" y="310">Optional</text>
+<text class="payload" x="24" y="329">RWArrayConfigMsgPayload</text>
+<path d="M247 313 C289 313 278 244 314 244 H322 m-6 -4 l6 4 -6 4"/>
+</g>
+<g class="input">
+<rect class="message" x="12" y="352" width="230" height="58" rx="7"/>
+<text class="name" x="24" y="378">rateSteeringInMsg</text>
+<text class="payload" x="24" y="397">RateCmdMsgPayload</text>
+<path d="M247 381 C289 381 278 266 314 266 H322 m-6 -4 l6 4 -6 4"/>
+</g>
+<g text-anchor="middle">
+<rect class="module" x="328" y="139" width="246" height="144" rx="9"/>
+<text class="language" x="451" y="201">C MODULE</text>
+<text class="module-name" x="451" y="226">rateServoFullNonlinear</text>
+</g>
+<g class="output">
+<rect class="message" x="630" y="182" width="225" height="58" rx="7"/>
+<text class="name" x="642" y="208">cmdTorqueOutMsg</text>
+<text class="payload" x="642" y="227">CmdTorqueBodyMsgPayload</text>
+<path d="M579 211 C606 211 595 211 616 211 H624 m-6 -4 l6 4 -6 4"/>
+</g>
+</svg>

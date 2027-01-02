@@ -1,0 +1,89 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="952" height="354" viewBox="0 0 952 354" role="img" id="dark">
+<title>thrusterPlatformReference module input and output messages</title>
+<style>
+text { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Helvetica Neue", Arial, "Liberation Sans", sans-serif; }
+.module { fill: #61574e; }
+.message { fill: #fff; stroke: #c5ced5; }
+.name { fill: #1e252b; font-size: 15px; font-weight: 600; }
+.payload { fill: #525f69; font-size: 13px; }
+.optional { fill: #775a21; font-size: 11px; font-weight: 500; text-anchor: end; }
+.language { fill: #f2db9d; font-size: 11px; font-weight: 600; letter-spacing: 1.2px; }
+.module-name { fill: #fff; font-size: 17px; font-weight: 600; letter-spacing: -0.3px; }
+path { fill: none; stroke: #556675; stroke-width: 1.6; stroke-linejoin: round; stroke-linecap: round; }
+@media screen and (prefers-color-scheme: dark) {
+    svg .module { stroke: #e4dace; stroke-opacity: 0.55; }
+    svg .message { fill: #20262c; stroke: #52616d; }
+    svg .name { fill: #e3e9ee; }
+    svg .payload { fill: #b2c1cd; }
+    svg .optional { fill: #e8c685; }
+    svg path { stroke: #9aafbf; }
+}
+@media screen {
+    svg:target .module { stroke: #e4dace; stroke-opacity: 0.55; }
+    svg:target .message { fill: #20262c; stroke: #52616d; }
+    svg:target .name { fill: #e3e9ee; }
+    svg:target .payload { fill: #b2c1cd; }
+    svg:target .optional { fill: #e8c685; }
+    svg:target path { stroke: #9aafbf; }
+}
+</style>
+<g class="input">
+<rect class="message" x="12" y="46" width="218" height="58" rx="7"/>
+<text class="name" x="24" y="72">vehConfigInMsg</text>
+<text class="payload" x="24" y="91">VehicleConfigMsgPayload</text>
+<path d="M235 75 C271 75 260 144 290 144 H298 m-6 -4 l6 4 -6 4"/>
+</g>
+<g class="input">
+<rect class="message" x="12" y="114" width="218" height="58" rx="7"/>
+<text class="name" x="24" y="140">thrusterConfigFInMsg</text>
+<text class="payload" x="24" y="159">THRConfigMsgPayload</text>
+<path d="M235 143 C271 143 260 166 290 166 H298 m-6 -4 l6 4 -6 4"/>
+</g>
+<g class="input">
+<rect class="message" x="12" y="182" width="218" height="58" rx="7"/>
+<text class="name" x="24" y="208">rwConfigDataInMsg</text>
+<text class="payload" x="24" y="227">RWArrayConfigMsgPayload</text>
+<path d="M235 211 C271 211 260 188 290 188 H298 m-6 -4 l6 4 -6 4"/>
+</g>
+<g class="input">
+<rect class="message" x="12" y="250" width="218" height="58" rx="7"/>
+<text class="name" x="24" y="276">rwSpeedsInMsg</text>
+<text class="payload" x="24" y="295">RWSpeedMsgPayload</text>
+<path d="M235 279 C271 279 260 210 290 210 H298 m-6 -4 l6 4 -6 4"/>
+</g>
+<g text-anchor="middle">
+<rect class="module" x="304" y="116" width="273" height="122" rx="9"/>
+<text class="language" x="440" y="167">C MODULE</text>
+<text class="module-name" x="440" y="192">thrusterPlatformReference</text>
+</g>
+<g class="output">
+<rect class="message" x="657" y="12" width="283" height="58" rx="7"/>
+<text class="name" x="669" y="38">hingedRigidBodyRef1OutMsg</text>
+<text class="payload" x="669" y="57">HingedRigidBodyMsgPayload</text>
+<path d="M582 133 C621 133 610 41 643 41 H651 m-6 -4 l6 4 -6 4"/>
+</g>
+<g class="output">
+<rect class="message" x="657" y="80" width="283" height="58" rx="7"/>
+<text class="name" x="669" y="106">hingedRigidBodyRef2OutMsg</text>
+<text class="payload" x="669" y="125">HingedRigidBodyMsgPayload</text>
+<path d="M582 155 C621 155 610 109 643 109 H651 m-6 -4 l6 4 -6 4"/>
+</g>
+<g class="output">
+<rect class="message" x="657" y="148" width="283" height="58" rx="7"/>
+<text class="name" x="669" y="174">bodyHeadingOutMsg</text>
+<text class="payload" x="669" y="193">BodyHeadingMsgPayload</text>
+<path d="M582 177 C621 177 610 177 643 177 H651 m-6 -4 l6 4 -6 4"/>
+</g>
+<g class="output">
+<rect class="message" x="657" y="216" width="283" height="58" rx="7"/>
+<text class="name" x="669" y="242">thrusterTorqueOutMsg</text>
+<text class="payload" x="669" y="261">CmdTorqueBodyMsgPayload</text>
+<path d="M582 199 C621 199 610 245 643 245 H651 m-6 -4 l6 4 -6 4"/>
+</g>
+<g class="output">
+<rect class="message" x="657" y="284" width="283" height="58" rx="7"/>
+<text class="name" x="669" y="310">thrusterConfigBOutMsg</text>
+<text class="payload" x="669" y="329">THRConfigMsgPayload</text>
+<path d="M582 221 C621 221 610 313 643 313 H651 m-6 -4 l6 4 -6 4"/>
+</g>
+</svg>

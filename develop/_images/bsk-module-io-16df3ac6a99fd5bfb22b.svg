@@ -1,0 +1,81 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="825" height="227" viewBox="0 -77 825 227" role="group" id="dark">
+<title>downlinkHandling module input and output messages</title>
+<style>
+text { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Helvetica Neue", Arial, "Liberation Sans", sans-serif; }
+.module { fill: #325e80; }
+.message { fill: #fff; stroke: #c5ced5; }
+.name { fill: #1e252b; font-size: 15px; font-weight: 600; }
+.payload { fill: #525f69; font-size: 13px; }
+.optional { fill: #775a21; font-size: 11px; font-weight: 500; text-anchor: end; }
+.language { fill: #f2db9d; font-size: 11px; font-weight: 600; letter-spacing: 1.2px; }
+.module-name { fill: #fff; font-size: 17px; font-weight: 600; letter-spacing: -0.3px; }
+path { fill: none; stroke: #556675; stroke-width: 1.6; stroke-linejoin: round; stroke-linecap: round; }
+
+.base rect { fill: #f1f5f8; stroke: #acbdca; }
+.base text { fill: #355772; font-size: 13px; font-weight: 600; text-anchor: middle; }
+.base:is(:hover, :focus) rect { stroke: #246b9d; stroke-width: 2; }
+.base:is(:hover, :focus) text { text-decoration: underline; }
+.inheritance { stroke-width: 1.3; }
+@media screen and (prefers-color-scheme: dark) {
+    svg .module { stroke: #bcdcf4; stroke-opacity: 0.55; }
+    svg .message { fill: #20262c; stroke: #52616d; }
+    svg .name { fill: #e3e9ee; }
+    svg .payload { fill: #b2c1cd; }
+    svg .optional { fill: #e8c685; }
+    svg path { stroke: #9aafbf; }
+
+    svg .base rect { fill: #253340; stroke: #697f91; }
+    svg .base text { fill: #c4def2; }
+    svg .base:is(:hover, :focus) rect { stroke: #91cdfb; }
+}
+@media screen {
+    svg:target .module { stroke: #bcdcf4; stroke-opacity: 0.55; }
+    svg:target .message { fill: #20262c; stroke: #52616d; }
+    svg:target .name { fill: #e3e9ee; }
+    svg:target .payload { fill: #b2c1cd; }
+    svg:target .optional { fill: #e8c685; }
+    svg:target path { stroke: #9aafbf; }
+
+    svg:target .base rect { fill: #253340; stroke: #697f91; }
+    svg:target .base text { fill: #c4def2; }
+    svg:target .base:is(:hover, :focus) rect { stroke: #91cdfb; }
+}
+</style>
+<a class="base" href="../Documentation/architecture/_GeneralModuleFiles/sys_model.html" target="_blank" rel="noopener noreferrer" aria-label="DataNodeBase inherits from SysModel. Open SysModel documentation in a new tab"><title>DataNodeBase inherits from SysModel. Open SysModel documentation in a new tab</title>
+<rect x="365" y="-65" width="96" height="28" rx="5"/>
+<text x="413" y="-46">SysModel</text></a>
+<path class="inheritance" d="M413 -15 V-22 H413 V-27 m-5 0 l5 -8 5 8 Z"/>
+<a class="base" href="../Documentation/simulation/onboardDataHandling/_GeneralModuleFiles/dataNodeBase.html" target="_blank" rel="noopener noreferrer" aria-label="downlinkHandling inherits from DataNodeBase. Open DataNodeBase documentation in a new tab"><title>downlinkHandling inherits from DataNodeBase. Open DataNodeBase documentation in a new tab</title>
+<rect x="350" y="-15" width="126" height="28" rx="5"/>
+<text x="413" y="4">DataNodeBase</text></a>
+<path class="inheritance" d="M413 35 V28 H413 V23 m-5 0 l5 -8 5 8 Z"/>
+<g class="input">
+<rect class="message" x="12" y="12" width="241" height="58" rx="7"/>
+<text class="name" x="24" y="38">linkBudgetInMsg</text>
+<text class="payload" x="24" y="57">LinkBudgetMsgPayload</text>
+<path d="M258 41 C288 41 277 64 301 64 H309 m-6 -4 l6 4 -6 4"/>
+</g>
+<g class="input">
+<rect class="message" x="12" y="80" width="241" height="58" rx="7"/>
+<text class="name" x="24" y="106">storageUnitInMsgs</text>
+<text class="payload" x="24" y="125">DataStorageStatusMsgPayload</text>
+<path d="M258 109 C288 109 277 86 301 86 H309 m-6 -4 l6 4 -6 4"/>
+</g>
+<g text-anchor="middle">
+<rect class="module" x="315" y="35" width="197" height="80" rx="9"/>
+<text class="language" x="413" y="65">C++ MODULE</text>
+<text class="module-name" x="413" y="90">downlinkHandling</text>
+</g>
+<g class="output">
+<rect class="message" x="574" y="12" width="239" height="58" rx="7"/>
+<text class="name" x="586" y="38">nodeDataOutMsg</text>
+<text class="payload" x="586" y="57">DataNodeUsageMsgPayload</text>
+<path d="M517 64 C547 64 536 41 560 41 H568 m-6 -4 l6 4 -6 4"/>
+</g>
+<g class="output">
+<rect class="message" x="574" y="80" width="239" height="58" rx="7"/>
+<text class="name" x="586" y="106">downlinkOutMsg</text>
+<text class="payload" x="586" y="125">DownlinkHandlingMsgPayload</text>
+<path d="M517 86 C547 86 536 109 560 109 H568 m-6 -4 l6 4 -6 4"/>
+</g>
+</svg>

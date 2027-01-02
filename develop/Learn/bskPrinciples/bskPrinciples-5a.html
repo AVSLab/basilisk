@@ -1,0 +1,609 @@
+
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Visualizing Message Connections &mdash; Basilisk 2.14.0b0
+ documentation</title>
+      <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../../_static/graphviz.css?v=4ae1632d" />
+      <link rel="stylesheet" type="text/css" href="../../_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" type="text/css" href="../../_static/css/custom.css?v=35aa3d8f" />
+
+  
+      <script src="../../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../../_static/documentation_options.js?v=28616e24"></script>
+      <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
+      <script src="../../_static/copybutton.js?v=3cd7d658"></script>
+      <script src="../../_static/js/sidebar.js?v=d885a88b"></script>
+      <script src="../../_static/js/message-flow.js?v=a258c728"></script>
+      <script src="../../_static/js/image-viewer.js?v=95337d4d"></script>
+      <script src="../../_static/js/sticky-tables.js?v=230b6c4d"></script>
+    <script src="../../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../../genindex.html" />
+    <link rel="search" title="Search" href="../../search.html" />
+    <link rel="next" title="Setting and Recording Module Variables" href="bskPrinciples-6.html" />
+    <link rel="prev" title="Creating Stand-Alone Messages" href="bskPrinciples-5.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search"  style="background: #CFB87C" >
+  
+
+          
+          
+          <a href="../../index.html">
+            
+              <img src="../../_static/Basilisk-Logo.png" class="logo" alt="Logo"/>
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+  
+  <span class="beta-label bsk-logo-beta" role="img"
+        aria-label="Beta documentation for the upcoming Basilisk release"
+        title="Documentation for the upcoming Basilisk release">BETA</span>
+  
+  <nav class="bsk-version-switcher" aria-label="Documentation version">
+    <a href="https://avslab.github.io/basilisk/"
+       >Latest stable</a>
+    <a href="https://avslab.github.io/basilisk/develop/"
+       aria-current="true">Beta</a>
+  </nav>
+
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Basilisk:</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../../Install.html">Install</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../Build.html">Building from Source</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="../../Learn.html">Learning Basilisk</a><ul class="current">
+<li class="toctree-l2 current"><a class="reference internal" href="../bskPrinciples.html">Fundamentals of Basilisk Simulations</a><ul class="current">
+<li class="toctree-l3"><a class="reference internal" href="bskPrinciples-0.html">What is Basilisk</a></li>
+<li class="toctree-l3"><a class="reference internal" href="bskPrinciples-1.html">Basilisk Process and Task Creation</a></li>
+<li class="toctree-l3"><a class="reference internal" href="bskPrinciples-2.html">Adding Basilisk Modules</a></li>
+<li class="toctree-l3"><a class="reference internal" href="bskPrinciples-2a.html">Execution of Basilisk Modules</a></li>
+<li class="toctree-l3"><a class="reference internal" href="bskPrinciples-2b.html">Seeing the Order of Process, Task and Module Execution</a></li>
+<li class="toctree-l3"><a class="reference internal" href="bskPrinciples-3.html">Connecting Messages</a></li>
+<li class="toctree-l3"><a class="reference internal" href="bskPrinciples-4.html">Recording Messages</a></li>
+<li class="toctree-l3"><a class="reference internal" href="bskPrinciples-5.html">Creating Stand-Alone Messages</a></li>
+<li class="toctree-l3 current"><a class="current reference internal" href="#">Visualizing Message Connections</a></li>
+<li class="toctree-l3"><a class="reference internal" href="bskPrinciples-6.html">Setting and Recording Module Variables</a></li>
+<li class="toctree-l3"><a class="reference internal" href="bskPrinciples-6a.html">Importing External Data Sources</a></li>
+<li class="toctree-l3"><a class="reference internal" href="bskPrinciples-7.html">Advanced: Redirecting Module Output to Stand-Alone Message</a></li>
+<li class="toctree-l3"><a class="reference internal" href="bskPrinciples-8.html">Advanced: Enabling and Disabling Tasks</a></li>
+<li class="toctree-l3"><a class="reference internal" href="bskPrinciples-9.html">Advanced: Using <code class="docutils literal notranslate"><span class="pre">DynamicObject</span></code> Basilisk Modules</a></li>
+<li class="toctree-l3"><a class="reference internal" href="bskPrinciples-10.html">Advanced: Handling <code class="docutils literal notranslate"><span class="pre">BasiliskError</span></code> in Simulations</a></li>
+<li class="toctree-l3"><a class="reference internal" href="bskPrinciples-11.html">Advanced: Effector Module Branching</a></li>
+<li class="toctree-l3"><a class="reference internal" href="bskPrinciples-12.html">Advanced: Stochastic Integration</a></li>
+<li class="toctree-l3"><a class="reference internal" href="bskPrinciples-13.html">Advanced: Multithreaded Simulations</a></li>
+<li class="toctree-l3"><a class="reference internal" href="bskPrinciples-multiSim.html">Advanced: Naming Effector States</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../examples/index.html">Integrated Example Scripts</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../makingModules.html">Basics of Writing Basilisk Modules</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../Support.html">Support</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../Documentation/index.html">Documentation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../supportData.html">Support Data Files</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../ExternalSites.html">External Sites</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">BSK_SDK:</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../Extensions/overview.html">About Extensions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../Extensions/installing.html">Installing Basilisk Extensions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../Extensions/writing.html">Quick Start: Writing a Basilisk Extension</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">BSK_RL:</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference external" href="https://avslab.github.io/bsk_rl/">Documentation</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Vizard:</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../Vizard/Vizard.html">About Vizard</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../Vizard/VizardDownload.html">Download</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../Vizard/buildFromSource/index.html">Building from Source</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../Vizard/VizardReleaseNotes.html">Release Notes</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../Vizard/VizardGUI.html">User Guide</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../Vizard/vizardAdvanced/index.html">Advanced Features</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../Vizard/vizardGallery.html">Video Gallery</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu"  style="background: #CFB87C" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../index.html">Basilisk</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content style-external-links">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../../Learn.html">Learning Basilisk</a></li>
+          <li class="breadcrumb-item"><a href="../bskPrinciples.html">Fundamentals of Basilisk Simulations</a></li>
+      <li class="breadcrumb-item active">Visualizing Message Connections</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../../_sources/Learn/bskPrinciples/bskPrinciples-5a.rst.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="visualizing-message-connections">
+<span id="bskprinciples-5a"></span><h1>Visualizing Message Connections<a class="headerlink" href="#visualizing-message-connections" title="Link to this heading"></a></h1>
+<details class="bsk-page-navigation">
+  <summary>On this page</summary>
+  <nav aria-label="On this page">
+    <ul>
+      
+      <li>
+        <a href="#comparing-the-three-views">Comparing the Three Views</a>
+      </li>
+      
+      <li class="bsk-page-navigation-subsection">
+        <a href="#built-in-svg">Built-in SVG</a>
+      </li>
+      
+      <li class="bsk-page-navigation-subsection">
+        <a href="#matplotlib">Matplotlib</a>
+      </li>
+      
+      <li class="bsk-page-navigation-subsection">
+        <a href="#graphviz">Graphviz</a>
+      </li>
+      
+      <li>
+        <a href="#creating-the-figure">Creating the Figure</a>
+      </li>
+      
+      <li>
+        <a href="#creating-and-showing-a-graphviz-diagram">Creating and Showing a Graphviz Diagram</a>
+      </li>
+      
+      <li>
+        <a href="#extracting-the-graph">Extracting the Graph</a>
+      </li>
+      
+    </ul>
+  </nav>
+</details>
+<aside class="sidebar">
+<p class="sidebar-title">Source Code</p>
+<p>The Python code shown below can be downloaded <a class="reference download internal" download="" href="../../_downloads/16d2d80febb9d6a775cd6ff5fd95c4f3/bsk-5a.py"><code class="xref download docutils literal notranslate"><span class="pre">here</span></code></a>.</p>
+</aside>
+<p>The previous tutorial, <a class="reference internal" href="bskPrinciples-5.html#bskprinciples-5"><span class="std std-ref">Creating Stand-Alone Messages</span></a>, shows how to create stand-alone messages and subscribe
+module input messages to them.  Once a simulation grows beyond a few modules it can be difficult to
+verify that every input is subscribed to the expected output or stand-alone message.  The
+<a class="reference internal" href="../../Documentation/utilities/SimulationBaseClass.html#simulationbaseclass"><span class="std std-ref">SimulationBaseClass</span></a> helper <code class="docutils literal notranslate"><span class="pre">ShowMessageConnectionFigure</span></code> offers three ways to inspect the
+same subscriptions.</p>
+<ul class="simple">
+<li><p>Use <strong>SVG</strong> to trace individual messages in a browser or share a diagram with the simulation documentation.</p></li>
+<li><p>Use <strong>Matplotlib</strong> (the default) to edit the plot in Python or return it in a scenario’s <code class="docutils literal notranslate"><span class="pre">figureList</span></code>.</p></li>
+<li><p>Use <strong>Graphviz</strong> to customize the DOT source or export a PDF, PNG, or SVG file.</p></li>
+</ul>
+<p>The message flow diagram is an inspection tool.  It does not change task execution, message
+connections, message logging, or the simulation results.  It can be called after the simulation
+objects have been created and added to tasks, either before or after the simulation is executed.</p>
+<p>The sample script below creates a module, connects a stand-alone input message, and records the
+module output message.  The stand-alone input message is supplied through <code class="docutils literal notranslate"><span class="pre">extraMessages</span></code> so the
+diagram can draw where the module input is connected. A downloaded copy writes the SVG and
+optional Graphviz files beside the script. Running the sample from the repository’s
+<code class="docutils literal notranslate"><span class="pre">docs/source/codeSamples</span></code> directory puts them in <code class="docutils literal notranslate"><span class="pre">docs/source/_images/Scenarios</span></code>.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="linenos"> 1</span>
+<span class="linenos"> 2</span><span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
+<span class="linenos"> 3</span><span class="kn">import</span><span class="w"> </span><span class="nn">shutil</span>
+<span class="linenos"> 4</span>
+<span class="linenos"> 5</span><span class="kn">import</span><span class="w"> </span><span class="nn">matplotlib.pyplot</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">plt</span>
+<span class="linenos"> 6</span><span class="kn">from</span><span class="w"> </span><span class="nn">Basilisk.architecture</span><span class="w"> </span><span class="kn">import</span> <span class="n">messaging</span>
+<span class="linenos"> 7</span><span class="kn">from</span><span class="w"> </span><span class="nn">Basilisk.moduleTemplates</span><span class="w"> </span><span class="kn">import</span> <span class="n">cppModuleTemplate</span>
+<span class="linenos"> 8</span><span class="kn">from</span><span class="w"> </span><span class="nn">Basilisk.utilities</span><span class="w"> </span><span class="kn">import</span> <span class="n">SimulationBaseClass</span>
+<span class="linenos"> 9</span><span class="kn">from</span><span class="w"> </span><span class="nn">Basilisk.utilities</span><span class="w"> </span><span class="kn">import</span> <span class="n">macros</span>
+<span class="linenos">10</span><span class="kn">from</span><span class="w"> </span><span class="nn">Basilisk.utilities</span><span class="w"> </span><span class="kn">import</span> <span class="n">simHelpers</span>
+<span class="linenos">11</span>
+<span class="linenos">12</span>
+<span class="linenos">13</span><span class="k">def</span><span class="w"> </span><span class="nf">figure_path</span><span class="p">(</span><span class="n">name</span><span class="p">):</span>
+<span class="linenos">14</span><span class="w">    </span><span class="sd">"""Save figures beside a downloaded script or in the checkout's documentation."""</span>
+<span class="linenos">15</span>    <span class="n">folder</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="vm">__file__</span><span class="p">)</span><span class="o">.</span><span class="n">resolve</span><span class="p">()</span><span class="o">.</span><span class="n">parent</span>
+<span class="linenos">16</span>    <span class="k">if</span> <span class="n">folder</span><span class="o">.</span><span class="n">parts</span><span class="p">[</span><span class="o">-</span><span class="mi">3</span><span class="p">:]</span> <span class="o">==</span> <span class="p">(</span><span class="s2">"docs"</span><span class="p">,</span> <span class="s2">"source"</span><span class="p">,</span> <span class="s2">"codeSamples"</span><span class="p">):</span>
+<span class="linenos">17</span>        <span class="k">return</span> <span class="n">simHelpers</span><span class="o">.</span><span class="n">getScenarioFigureFileName</span><span class="p">(</span><span class="n">name</span><span class="p">,</span> <span class="n">folder</span><span class="p">)</span>
+<span class="linenos">18</span>    <span class="k">return</span> <span class="nb">str</span><span class="p">(</span><span class="n">folder</span> <span class="o">/</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2">.svg"</span><span class="p">)</span>
+<span class="linenos">19</span>
+<span class="linenos">20</span>
+<span class="linenos">21</span><span class="k">def</span><span class="w"> </span><span class="nf">run</span><span class="p">(</span><span class="n">show_plots</span><span class="o">=</span><span class="kc">False</span><span class="p">):</span>
+<span class="linenos">22</span><span class="w">    </span><span class="sd">"""Illustrate Basilisk message connection visualization."""</span>
+<span class="linenos">23</span>
+<span class="linenos">24</span>    <span class="c1"># Create a simulation container.</span>
+<span class="linenos">25</span>    <span class="n">scSim</span> <span class="o">=</span> <span class="n">SimulationBaseClass</span><span class="o">.</span><span class="n">SimBaseClass</span><span class="p">()</span>
+<span class="linenos">26</span>
+<span class="linenos">27</span>    <span class="c1"># Create the simulation process and task.</span>
+<span class="linenos">28</span>    <span class="n">dynProcess</span> <span class="o">=</span> <span class="n">scSim</span><span class="o">.</span><span class="n">CreateNewProcess</span><span class="p">(</span><span class="s2">"dynamicsProcess"</span><span class="p">)</span>
+<span class="linenos">29</span>    <span class="n">simulationTimeStep</span> <span class="o">=</span> <span class="n">macros</span><span class="o">.</span><span class="n">sec2nano</span><span class="p">(</span><span class="mf">1.0</span><span class="p">)</span>  <span class="c1"># [ns]</span>
+<span class="linenos">30</span>    <span class="n">dynProcess</span><span class="o">.</span><span class="n">addTask</span><span class="p">(</span><span class="n">scSim</span><span class="o">.</span><span class="n">CreateNewTask</span><span class="p">(</span><span class="s2">"dynamicsTask"</span><span class="p">,</span> <span class="n">simulationTimeStep</span><span class="p">))</span>
+<span class="linenos">31</span>
+<span class="linenos">32</span>    <span class="c1"># Create a module with one input message and one output message.</span>
+<span class="linenos">33</span>    <span class="n">mod1</span> <span class="o">=</span> <span class="n">cppModuleTemplate</span><span class="o">.</span><span class="n">CppModuleTemplate</span><span class="p">()</span>
+<span class="linenos">34</span>    <span class="n">mod1</span><span class="o">.</span><span class="n">ModelTag</span> <span class="o">=</span> <span class="s2">"cppModule1"</span>
+<span class="linenos">35</span>    <span class="n">scSim</span><span class="o">.</span><span class="n">AddModelToTask</span><span class="p">(</span><span class="s2">"dynamicsTask"</span><span class="p">,</span> <span class="n">mod1</span><span class="p">)</span>
+<span class="linenos">36</span>
+<span class="linenos">37</span>    <span class="c1"># Create a stand-alone input message and connect it to the module input.</span>
+<span class="linenos">38</span>    <span class="n">msgData</span> <span class="o">=</span> <span class="n">messaging</span><span class="o">.</span><span class="n">CModuleTemplateMsgPayload</span><span class="p">(</span><span class="n">dataVector</span><span class="o">=</span><span class="p">[</span><span class="mf">1.0</span><span class="p">,</span> <span class="mf">2.0</span><span class="p">,</span> <span class="mf">3.0</span><span class="p">])</span>
+<span class="linenos">39</span>    <span class="n">inputMsg</span> <span class="o">=</span> <span class="n">messaging</span><span class="o">.</span><span class="n">CModuleTemplateMsg</span><span class="p">()</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="n">msgData</span><span class="p">)</span>
+<span class="linenos">40</span>    <span class="n">mod1</span><span class="o">.</span><span class="n">dataInMsg</span><span class="o">.</span><span class="n">subscribeTo</span><span class="p">(</span><span class="n">inputMsg</span><span class="p">)</span>
+<span class="linenos">41</span>
+<span class="linenos">42</span>    <span class="c1"># Add a recorder so the diagram also shows a regular module output link.</span>
+<span class="linenos">43</span>    <span class="n">msgRec</span> <span class="o">=</span> <span class="n">mod1</span><span class="o">.</span><span class="n">dataOutMsg</span><span class="o">.</span><span class="n">recorder</span><span class="p">()</span>
+<span class="linenos">44</span>    <span class="n">scSim</span><span class="o">.</span><span class="n">AddModelToTask</span><span class="p">(</span><span class="s2">"dynamicsTask"</span><span class="p">,</span> <span class="n">msgRec</span><span class="p">)</span>
+<span class="linenos">45</span>
+<span class="linenos">46</span>    <span class="c1"># The message connection figure is optional and inspects the setup without</span>
+<span class="linenos">47</span>    <span class="c1"># changing the simulation execution or logging behavior.</span>
+<span class="linenos">48</span>    <span class="n">figureList</span> <span class="o">=</span> <span class="p">{}</span>
+<span class="linenos">49</span>    <span class="n">figureList</span><span class="p">[</span><span class="s2">"bsk-5a"</span><span class="p">]</span> <span class="o">=</span> <span class="n">scSim</span><span class="o">.</span><span class="n">ShowMessageConnectionFigure</span><span class="p">(</span>
+<span class="linenos">50</span>        <span class="n">show_plots</span><span class="o">=</span><span class="n">show_plots</span><span class="p">,</span>
+<span class="linenos">51</span>        <span class="n">extraMessages</span><span class="o">=</span><span class="p">{</span><span class="s2">"inputMsg"</span><span class="p">:</span> <span class="n">inputMsg</span><span class="p">},</span>
+<span class="linenos">52</span>        <span class="n">includeUnlinked</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
+<span class="linenos">53</span>        <span class="n">includeRecorders</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+<span class="linenos">54</span>    <span class="p">)</span>
+<span class="linenos">55</span>
+<span class="linenos">56</span>    <span class="c1"># Write a standalone SVG with selectable message ports.</span>
+<span class="linenos">57</span>    <span class="n">scSim</span><span class="o">.</span><span class="n">ShowMessageConnectionFigure</span><span class="p">(</span>
+<span class="linenos">58</span>        <span class="n">renderer</span><span class="o">=</span><span class="s2">"svg"</span><span class="p">,</span>
+<span class="linenos">59</span>        <span class="n">fileName</span><span class="o">=</span><span class="n">figure_path</span><span class="p">(</span><span class="s2">"bsk-5a-flow"</span><span class="p">),</span>
+<span class="linenos">60</span>        <span class="n">show_plots</span><span class="o">=</span><span class="n">show_plots</span><span class="p">,</span>
+<span class="linenos">61</span>        <span class="n">extraMessages</span><span class="o">=</span><span class="p">{</span><span class="s2">"inputMsg"</span><span class="p">:</span> <span class="n">inputMsg</span><span class="p">},</span>
+<span class="linenos">62</span>        <span class="n">includeUnlinked</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
+<span class="linenos">63</span>        <span class="n">includeRecorders</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+<span class="linenos">64</span>    <span class="p">)</span>
+<span class="linenos">65</span>
+<span class="linenos">66</span>    <span class="c1"># Also write the Graphviz version when dot is installed.</span>
+<span class="linenos">67</span>    <span class="k">if</span> <span class="n">shutil</span><span class="o">.</span><span class="n">which</span><span class="p">(</span><span class="s2">"dot"</span><span class="p">)</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+<span class="linenos">68</span>        <span class="n">scSim</span><span class="o">.</span><span class="n">ShowMessageConnectionFigure</span><span class="p">(</span>
+<span class="linenos">69</span>            <span class="n">renderer</span><span class="o">=</span><span class="s2">"graphviz"</span><span class="p">,</span>
+<span class="linenos">70</span>            <span class="n">fileName</span><span class="o">=</span><span class="n">figure_path</span><span class="p">(</span><span class="s2">"bsk-5a-graphviz"</span><span class="p">),</span>
+<span class="linenos">71</span>            <span class="n">show_plots</span><span class="o">=</span><span class="n">show_plots</span><span class="p">,</span>
+<span class="linenos">72</span>            <span class="n">extraMessages</span><span class="o">=</span><span class="p">{</span><span class="s2">"inputMsg"</span><span class="p">:</span> <span class="n">inputMsg</span><span class="p">},</span>
+<span class="linenos">73</span>            <span class="n">includeUnlinked</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
+<span class="linenos">74</span>            <span class="n">includeRecorders</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+<span class="linenos">75</span>        <span class="p">)</span>
+<span class="linenos">76</span>    <span class="n">plt</span><span class="o">.</span><span class="n">close</span><span class="p">(</span><span class="s2">"all"</span><span class="p">)</span>
+<span class="linenos">77</span>
+<span class="linenos">78</span>    <span class="k">return</span> <span class="n">figureList</span>
+<span class="linenos">79</span>
+<span class="linenos">80</span>
+<span class="linenos">81</span><span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">"__main__"</span><span class="p">:</span>
+<span class="linenos">82</span>    <span class="n">run</span><span class="p">(</span><span class="kc">True</span><span class="p">)</span>
+</pre></div>
+</div>
+<section id="comparing-the-three-views">
+<h2>Comparing the Three Views<a class="headerlink" href="#comparing-the-three-views" title="Link to this heading"></a></h2>
+<section id="built-in-svg">
+<h3>Built-in SVG<a class="headerlink" href="#built-in-svg" title="Link to this heading"></a></h3>
+<p><strong>Try the interactive diagram.</strong> Select <code class="docutils literal notranslate"><span class="pre">dataOutMsg</span></code> to trace the solid arrow to
+the recorder. Select <code class="docutils literal notranslate"><span class="pre">dataInMsg</span></code> to follow the dashed arrow back to <code class="docutils literal notranslate"><span class="pre">inputMsg</span></code>.</p>
+<template class="bsk-flow-template"><svg role="group" data-bsk-flow="1" width="740" height="170" viewBox="0 0 740 170"><title>Basilisk message connections</title><desc>Numbers show execution order. Focus a connected port to trace its message. Hover for payload and connection details.</desc><style>
+text{font-family:-apple-system,BlinkMacSystemFont,'Helvetica Neue',Arial,sans-serif;
+ font-size:13px;font-weight:500;fill:#202f3a}
+.name,.large{font-size:15px;font-weight:600}
+.name{fill:white}
+.order,.kicker{font-size:11px;font-weight:700;letter-spacing:.6px}
+.order{fill:#f6dfa3}
+.minor,.kicker,.task,.legend{fill:#506272}
+.task{font-size:14px;font-weight:600}
+.minor,.legend{font-size:11px;font-weight:400}
+.cpp{fill:#325e80}.c{fill:#61574e}.python{fill:#36644c}.rust{fill:#963c2b}.unknown{fill:#4b5965}
+.body,.paper,.unused .pin{fill:white}
+.body,.recorder{stroke:#c5cfd6}
+.source{fill:#fdf7ea;stroke:#c19b5d}.recorder{fill:#f2f6f9}
+.pin{fill:#49657b;stroke:white;stroke-width:1.5}
+.unused .pin{stroke:#8796a0}.missing .pin,.stand .pin,.amber{fill:#8c631e}
+.question{font-size:10px;font-weight:700;fill:white}
+.red{fill:#ad4e43}.ring{fill:none;stroke:#ad4e43;stroke-width:1.3}
+.wire,.halo,.arrow{fill:none;stroke-width:1.85;stroke-linecap:round;stroke-linejoin:round}
+.halo{stroke:white;stroke-width:5}
+.normal{stroke:#49657b}.return{stroke:#147769}.external{stroke:#8c631e}
+.wire.external{stroke-dasharray:4 4}
+.port[tabindex]{cursor:pointer}
+@media screen{
+ .header:hover path,.header:focus-visible path{filter:brightness(1.13)}
+}
+@media print{
+ .port:focus,.header:focus{outline:none}
+}
+@media screen and (prefers-color-scheme:dark){
+ text{fill:#f6f6f5}.minor,.task,.kicker,.legend{fill:#c4d2db}
+ .body,.paper,.unused .pin{fill:#1b1d20}.body,.recorder{stroke:#56616b}
+ .recorder{fill:#283038}.source{fill:#332b1d;stroke:#c19b5d}
+ .cpp{fill:#bcdcf4}.c{fill:#e4dace}.python{fill:#b4e6c9}.rust{fill:#fac7bb}.unknown{fill:#d5dde3}
+ .name,.order,.question{fill:#28231f}.red{fill:#ff9e99}.ring{stroke:#ff9e99}
+ .pin{fill:#b6cddd;stroke:#1b1d20}.unused .pin{stroke:#8796a0}
+ .halo{stroke:#1b1d20}.normal{stroke:#b6cddd}.return{stroke:#69d5c1}.external{stroke:#f6cf80}
+ .missing .pin,.stand .pin,.amber{fill:#f6cf80}
+}
+
+svg{display:block;width:100%;height:auto}
+a.header{cursor:pointer}
+.open-guide{opacity:0}
+.port{cursor:pointer}
+@media screen{
+ a.header:is(:hover,:focus-visible) .open-guide{opacity:1}
+ a.header:is(:hover,:focus-visible) .name{text-decoration:underline}
+ svg.tracing :is(.port,.edge):not(.active){opacity:.18}
+ .edge.active :is(.wire,.arrow){stroke-width:2.6}
+ .port.current .pin{stroke:#cf9a31;stroke-width:3}
+ .port.current .label{font-weight:700}
+ .port:focus-visible,.header:focus-visible{outline:2px solid #ce9c38;outline-offset:3px}
+}
+@media screen and (prefers-reduced-motion:no-preference){
+ .arrived .pin{animation:locate .45s ease-out 2}
+ @keyframes locate{from{stroke:#cf9a31;stroke-width:9}}
+}
+</style><rect class="paper" width="740" height="170" /><g transform="translate(4 42)"><text x="10" y="-14" class="task" text-anchor="start">dynamicsProcess  ›  dynamicsTask    1 s</text><g class="edge m01 s0" data-signal="s0"><path class="halo" d="M217,52C238,52 238,52 259,52" /><path class="wire external" d="M217,52C238,52 238,52 259,52" /><path class="arrow external" d="M253 48l6 4-6 4" /></g><g class="edge m01 s2" data-signal="s2"><path class="halo" d="M489,52C510,52 510,52 531,52" /><path class="wire normal" d="M489,52C510,52 510,52 531,52" /><path class="arrow normal" d="M525 48l6 4-6 4" /></g><g class="card" transform="translate(267 1)" data-name="cppModule1" data-task="dynamicsProcess  ›  dynamicsTask    1 s" data-order="01" data-module="Basilisk.moduleTemplates.cppModuleTemplate" data-class="CppModuleTemplate"><rect width="222" height="68" rx="8" class="body" /><a class="header" href="../../Documentation/moduleTemplates/cppModuleTemplate/cppModuleTemplate.html" target="_blank" rel="noopener noreferrer" tabindex="0" aria-label="01 cppModule1, Open cppModuleTemplate documentation in a new tab"><title>Open cppModuleTemplate documentation in a new tab</title><path d="M0 8Q0 0 8 0H214Q222 0 222 8V26Q222 34 214 34H8Q0 34 0 26ZM0 24h222v10H0Z" class="cpp" /><text x="12" y="22" class="order" text-anchor="start">01</text><text x="105.0" y="22" class="name" text-anchor="middle">cppModule1</text><text x="210" y="22" class="order" text-anchor="end">C++</text><text class="order open-guide" x="33" y="22">↗</text></a><g class="port linked m01 s0" data-name="dataInMsg" data-payload="CModuleTemplateMsgPayload" data-direction="input" tabindex="0" data-signal="s0" data-guide="../../Documentation/architecture/msgPayloadDefC/CModuleTemplateMsgPayload.html"><title>01 cppModule1 · dataInMsg · CModuleTemplateMsgPayload
+← inputMsg.inputMsg</title><text x="15" y="55.0" class="label" text-anchor="start">dataInMsg</text><circle class="pin" cx="0" cy="51.0" r="5" /></g><g class="port linked m01 s2" data-name="dataOutMsg" data-payload="CModuleTemplateMsgPayload" data-direction="output" tabindex="0" data-signal="s2" data-guide="../../Documentation/architecture/msgPayloadDefC/CModuleTemplateMsgPayload.html"><title>01 cppModule1 · dataOutMsg · CModuleTemplateMsgPayload
+→ 02 Rec:CModuleTemplateMsg.recordedMsg</title><text x="207" y="55.0" class="label" text-anchor="end">dataOutMsg</text><circle class="pin" cx="222" cy="51.0" r="5" /></g></g><g class="card" transform="translate(539 17)" data-name="Rec:CModuleTemplateMsg" data-task="dynamicsProcess  ›  dynamicsTask    1 s" data-order="02"><rect width="164" height="70" rx="8" class="recorder" /><g class="port linked m01 s2" data-name="recordedMsg" data-payload="CModuleTemplateMsgPayload" data-direction="input" tabindex="0" data-signal="s2" data-guide="../../Documentation/architecture/msgPayloadDefC/CModuleTemplateMsgPayload.html"><title>02 Rec:CModuleTemplateMsg · recordedMsg · CModuleTemplateMsgPayload
+← 01 cppModule1.dataOutMsg</title><circle class="ring" cx="49.0" cy="14" r="5" /><circle class="red" cx="49.0" cy="14" r="2.5" /><text x="37.0" y="18" class="kicker" text-anchor="end">02</text><text x="60.0" y="18" class="kicker" text-anchor="start">RECORDER</text><text x="82.0" y="39" class="label large" text-anchor="middle">recordedMsg</text><text x="82.0" y="56" class="minor" text-anchor="middle">CModuleTemplateMsg</text><circle class="pin" cx="0" cy="35" r="5" /></g></g><g class="card" transform="translate(10 17)" data-name="inputMsg"><rect width="207" height="70" rx="8" class="source" /><g class="port stand m01 s0" data-name="inputMsg" data-payload="CModuleTemplateMsgPayload" data-direction="output" tabindex="0" data-signal="s0" data-guide="../../Documentation/architecture/msgPayloadDefC/CModuleTemplateMsgPayload.html"><title>inputMsg · inputMsg · CModuleTemplateMsgPayload
+→ 01 cppModule1.dataInMsg</title><text x="103.5" y="18" class="kicker amber" text-anchor="middle">STAND-ALONE</text><text x="103.5" y="39" class="label large" text-anchor="middle">inputMsg</text><text x="103.5" y="56" class="minor" text-anchor="middle">CModuleTemplateMsgPayload</text><circle class="pin" cx="207" cy="35" r="5" /></g></g></g><path class="wire normal" d="M16 152h20" /><text x="43" y="156" class="legend" text-anchor="start">Module link</text><path class="wire external" d="M131 152h20" /><text x="158" y="156" class="legend" text-anchor="start">Stand-alone</text></svg></template><object aria-label="The stand-alone input feeds cppModule1, whose output feeds the recorder." class="bsk-message-flow" data="../../_images/bsk-5a-flow.svg" data-natural-width="740" type="image/svg+xml"><img alt="The stand-alone input feeds cppModule1, whose output feeds the recorder." class="align-center bsk-message-flow no-scaled-link" src="../../_images/bsk-5a-flow.svg" />
+</object>
+<ul class="simple">
+<li><p><strong>Explore a module.</strong> Hover over the colored <code class="docutils literal notranslate"><span class="pre">cppModule1</span></code> header to highlight
+only the arrows entering or leaving this module. Move away to restore your selection.
+Select the header to open the <a class="reference internal" href="../../Documentation/moduleTemplates/cppModuleTemplate/cppModuleTemplate.html#cppmoduletemplate"><span class="std std-ref">C++ Module: cppModuleTemplate</span></a> guide in a new tab.
+In that guide, the module I/O diagram shows <code class="docutils literal notranslate"><span class="pre">SysModel</span></code> above the module.
+Select the <code class="docutils literal notranslate"><span class="pre">SysModel</span></code> box to open the base class documentation.
+The simulation header links to the module implementation, even when the simulation assigns a different
+<code class="docutils literal notranslate"><span class="pre">ModelTag</span></code>. A subclass that inherits <code class="docutils literal notranslate"><span class="pre">UpdateState</span></code> links to the guide for the
+class that implements it. Headers without a matching guide have no link.</p></li>
+<li><p><strong>Inspect a message.</strong> Hover over a port to preview its payload type. Select it to
+highlight every branch carrying the message. The panel below lists the publisher,
+subscribers, recording details and task periods.
+Select <code class="docutils literal notranslate"><span class="pre">CModuleTemplateMsgPayload</span></code> to open the payload definition in a new tab.</p></li>
+<li><p><strong>Follow a connection.</strong> Select an endpoint in the panel to bring its port into view.
+In <a class="reference internal" href="../../examples/BskSim/scenarios/scenario_FeedbackRW.html#scenario-feedbackrw"><span class="std std-ref">scenario_FeedbackRW</span></a>, select <code class="docutils literal notranslate"><span class="pre">rwSpeedOutMsg</span></code> on <strong>01 RWA</strong> near the top
+of the diagram. Under <strong>Subscriber</strong>, select <code class="docutils literal notranslate"><span class="pre">mrpFeedbackRWs.rwSpeedsInMsg</span></code> to jump
+to card <strong>29</strong> near the bottom. Under <strong>Publisher</strong>, select <code class="docutils literal notranslate"><span class="pre">RWA.rwSpeedOutMsg</span></code>
+to return.</p></li>
+</ul>
+<p>Use Tab to explore headers and ports. To continue reading without tabbing through
+each port, use <strong>Skip diagram</strong>, which appears when it receives keyboard focus.
+Screen reader labels include the execution number and model tag to distinguish
+modules that share a tag. Press Enter on a port to move into the details panel.
+Press Escape or select <strong>×</strong> to clear the selection and return focus to the port.
+You can also click the diagram background to clear the selection.</p>
+<p>When a diagram is scaled down, select <strong>Expand diagram</strong> above it to see it at its original size.
+Use <strong>−</strong> and <strong>+</strong> to zoom, or select the percentage to reset the zoom. Select <strong>Close</strong>
+to return to the page. The diagram keeps your selection as you expand and close it.</p>
+<p>The guide links, details panel and navigation are part of the HTML documentation.
+The standalone SVG supports port tracing and module highlighting without JavaScript.
+Both versions print all connections at full contrast, even with a port selected.
+Printing with the viewer open includes the full diagram in its original position
+on the page and preserves your zoom and selection.</p>
+<p>This renderer uses the Python standard library. It writes a single scalable file and returns
+its path. For example, to stack the same three cards vertically, use:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">outputPath</span> <span class="o">=</span> <span class="n">scSim</span><span class="o">.</span><span class="n">ShowMessageConnectionFigure</span><span class="p">(</span>
+    <span class="n">renderer</span><span class="o">=</span><span class="s2">"svg"</span><span class="p">,</span>
+    <span class="n">fileName</span><span class="o">=</span><span class="s2">"messageFlow.svg"</span><span class="p">,</span>
+    <span class="n">svgLayout</span><span class="o">=</span><span class="s2">"vertical"</span><span class="p">,</span>
+    <span class="n">extraMessages</span><span class="o">=</span><span class="p">{</span><span class="s2">"inputMsg"</span><span class="p">:</span> <span class="n">inputMsg</span><span class="p">},</span>
+    <span class="n">includeUnlinked</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
+<span class="p">)</span>
+</pre></div>
+</div>
+<p>The heading gives the process, task and period. Numbers on the cards show the order in the
+configured schedule, even when a message source is placed before its reader for clarity.
+Inputs are on the left or top and outputs on the right or bottom. A teal return path runs
+around the outside of the diagram to an earlier row or column. Hollow ports indicate
+unsubscribed inputs or outputs with no direct subscriber or recorder shown.
+A question mark identifies a linked input whose source could not be resolved.
+If the same publisher runs in several tasks, selecting
+a subscriber highlights all occurrences of its source.</p>
+<p><strong>No direct subscriber shown</strong> means the diagram found no direct connection for
+that output. The simulation may still use it through a gateway message or a hidden
+recorder. For example, in <a class="reference internal" href="../../examples/BskSim/scenarios/scenario_FeedbackRW.html#scenario-feedbackrw"><span class="std std-ref">scenario_FeedbackRW</span></a>, <code class="docutils literal notranslate"><span class="pre">mrpFeedbackRWs.cmdTorqueOutMsg</span></code>
+writes to the gateway <code class="docutils literal notranslate"><span class="pre">cmdTorqueMsg</span></code> through <code class="docutils literal notranslate"><span class="pre">CmdTorqueBodyMsg_C_addAuthor</span></code>.
+The diagram shows the subscribers to <code class="docutils literal notranslate"><span class="pre">cmdTorqueMsg</span></code> but does not trace the
+gateway back to its authors.</p>
+<p>In larger simulations, a red ring marks the exact input or output being recorded.
+Selecting a compact recorder in the panel takes you to that port.</p>
+</section>
+<section id="matplotlib">
+<h3>Matplotlib<a class="headerlink" href="#matplotlib" title="Link to this heading"></a></h3>
+<p>The default call returns the following Matplotlib figure. Connected ports are orange.
+You can use the figure’s <code class="docutils literal notranslate"><span class="pre">savefig</span></code> method or modify its axes before saving it.</p>
+<img alt="../../_images/bsk-5a.svg" class="align-center" src="../../_images/bsk-5a.svg" />
+</section>
+<section id="graphviz">
+<h3>Graphviz<a class="headerlink" href="#graphviz" title="Link to this heading"></a></h3>
+<p>If Graphviz is installed, the sample also writes the following diagram and its DOT source
+alongside the built-in SVG.</p>
+<img alt="../../_images/bsk-5a-graphviz.svg" class="align-center" src="../../_images/bsk-5a-graphviz.svg" />
+</section>
+</section>
+<section id="creating-the-figure">
+<h2>Creating the Figure<a class="headerlink" href="#creating-the-figure" title="Link to this heading"></a></h2>
+<p>The figure is created with:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">fig</span> <span class="o">=</span> <span class="n">scSim</span><span class="o">.</span><span class="n">ShowMessageConnectionFigure</span><span class="p">(</span>
+    <span class="n">show_plots</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
+    <span class="n">extraMessages</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
+    <span class="n">includeUnlinked</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+    <span class="n">includeRecorders</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+    <span class="n">renderer</span><span class="o">=</span><span class="s2">"matplotlib"</span><span class="p">,</span>
+    <span class="n">fileName</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
+    <span class="n">graphvizFormat</span><span class="o">=</span><span class="s2">"svg"</span><span class="p">,</span>
+    <span class="n">graphvizLayout</span><span class="o">=</span><span class="s2">"vertical"</span><span class="p">,</span>
+    <span class="n">svgLayout</span><span class="o">=</span><span class="s2">"auto"</span><span class="p">,</span>
+    <span class="n">svgRecorders</span><span class="o">=</span><span class="s2">"auto"</span><span class="p">,</span>
+<span class="p">)</span>
+</pre></div>
+</div>
+<p>The options are:</p>
+<dl class="simple">
+<dt><code class="docutils literal notranslate"><span class="pre">show_plots</span></code></dt><dd><p>If this is <code class="docutils literal notranslate"><span class="pre">True</span></code>, display the Matplotlib figure, open the built-in SVG in a browser,
+or open the rendered Graphviz file in its default viewer.</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">extraMessages</span></code></dt><dd><p>Optional stand-alone source messages to include in the graph.  This can be a dictionary such as
+<code class="docutils literal notranslate"><span class="pre">{&quot;vehicleConfigMsg&quot;:</span> <span class="pre">vcMsg}</span></code>, or a list of dictionaries such as
+<code class="docutils literal notranslate"><span class="pre">[{&quot;vehicleConfigMsg&quot;:</span> <span class="pre">vcMsg},</span> <span class="pre">{&quot;rwConfigMsg&quot;:</span> <span class="pre">fswRwParamMsg}]</span></code>.  The dictionary keys become
+the labels used in the figure.  Use this option for stand-alone messages that are not owned by a
+module, such as vehicle configuration messages, reaction wheel configuration messages, commanded
+torque messages, or an epoch message.  Connections from these supplied messages are drawn with
+dashed lines.</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">includeUnlinked</span></code></dt><dd><p>If this is <code class="docutils literal notranslate"><span class="pre">True</span></code>, input message fields that are not subscribed to a source are shown as hollow
+ports in the built-in SVG or gray ports in the other views.  This is useful when checking whether a setup forgot to connect an input message.  If it
+is <code class="docutils literal notranslate"><span class="pre">False</span></code>, these unused input message fields are hidden to reduce clutter.  Linked inputs
+whose source message cannot be found remain in the graph and are listed in the programmatic
+graph output as <code class="docutils literal notranslate"><span class="pre">unresolvedInputs</span></code>. This includes recorders whose recorded input
+was unsubscribed and hidden.</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">includeRecorders</span></code></dt><dd><p>If this is <code class="docutils literal notranslate"><span class="pre">True</span></code>, message recorder modules created with <code class="docutils literal notranslate"><span class="pre">.recorder()</span></code> are included in the
+diagram.  This is useful when verifying that the desired message is being recorded.  If it is
+<code class="docutils literal notranslate"><span class="pre">False</span></code>, recorder modules are hidden so the figure focuses on the regular Basilisk modules.
+Use <code class="docutils literal notranslate"><span class="pre">svgRecorders</span></code> to choose how the built-in SVG displays the recorders.</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">renderer</span></code></dt><dd><p>The default <code class="docutils literal notranslate"><span class="pre">&quot;matplotlib&quot;</span></code> returns a figure. Both <code class="docutils literal notranslate"><span class="pre">&quot;svg&quot;</span></code> and <code class="docutils literal notranslate"><span class="pre">&quot;graphviz&quot;</span></code> write
+a file and return its path.</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">fileName</span></code></dt><dd><p>Output path for SVG or Graphviz. The built-in renderer accepts an <code class="docutils literal notranslate"><span class="pre">.svg</span></code> extension or
+adds it if omitted. For Graphviz, the extension selects the format and defaults to
+<code class="docutils literal notranslate"><span class="pre">graphvizFormat</span></code>. If the path is omitted, the file is written to a temporary directory.</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">svgLayout</span></code></dt><dd><p>The default <code class="docutils literal notranslate"><span class="pre">&quot;auto&quot;</span></code> uses a horizontal layout for small, single-task diagrams and
+a vertical layout for larger ones. Use <code class="docutils literal notranslate"><span class="pre">&quot;horizontal&quot;</span></code> or <code class="docutils literal notranslate"><span class="pre">&quot;vertical&quot;</span></code> to set the direction.</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">svgRecorders</span></code></dt><dd><p>With <code class="docutils literal notranslate"><span class="pre">&quot;expanded&quot;</span></code>, each recorder has its own card. With <code class="docutils literal notranslate"><span class="pre">&quot;compact&quot;</span></code>, recorders with a
+single identified source appear as rings on the recorded ports. The default <code class="docutils literal notranslate"><span class="pre">&quot;auto&quot;</span></code>
+uses compact marks when the graph has more than three scheduled modules, including recorders.</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">graphvizFormat</span></code></dt><dd><p>Output format used by the Graphviz renderer when <code class="docutils literal notranslate"><span class="pre">fileName</span></code> does not provide an extension.
+Common values are <code class="docutils literal notranslate"><span class="pre">&quot;svg&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;png&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;pdf&quot;</span></code>, and <code class="docutils literal notranslate"><span class="pre">&quot;dot&quot;</span></code>.  The <code class="docutils literal notranslate"><span class="pre">&quot;dot&quot;</span></code> value writes
+only the Graphviz source file and does not run the Graphviz layout command.</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">graphvizLayout</span></code></dt><dd><p>Module layout direction used by the Graphviz renderer.  The default value <code class="docutils literal notranslate"><span class="pre">&quot;vertical&quot;</span></code>
+stacks the modules from top to bottom to keep large scenarios narrower.  The value
+<code class="docutils literal notranslate"><span class="pre">&quot;horizontal&quot;</span></code> draws the execution order from left to right, matching the original
+Graphviz layout style.  The aliases <code class="docutils literal notranslate"><span class="pre">&quot;TB&quot;</span></code> and <code class="docutils literal notranslate"><span class="pre">&quot;LR&quot;</span></code> can also be used.</p>
+</dd>
+</dl>
+</section>
+<section id="creating-and-showing-a-graphviz-diagram">
+<h2>Creating and Showing a Graphviz Diagram<a class="headerlink" href="#creating-and-showing-a-graphviz-diagram" title="Link to this heading"></a></h2>
+<p>For larger simulations, Graphviz can route the connection lines around module boxes more cleanly
+than the Matplotlib renderer.  The default Graphviz layout is vertical, which is usually more
+compact for documentation pages than a wide left-to-right module chain.  Because Graphviz is
+file-oriented, the result must be written to a file.  If <code class="docutils literal notranslate"><span class="pre">show_plots</span></code> is <code class="docutils literal notranslate"><span class="pre">True</span></code>, Basilisk opens
+that rendered file with the operating system’s default viewer after it is written.</p>
+<p>For example, this writes an SVG message-flow diagram, opens it with the default viewer, and returns
+the SVG path:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">outputPath</span> <span class="o">=</span> <span class="n">scSim</span><span class="o">.</span><span class="n">ShowMessageConnectionFigure</span><span class="p">(</span>
+    <span class="n">show_plots</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+    <span class="n">renderer</span><span class="o">=</span><span class="s2">"graphviz"</span><span class="p">,</span>
+    <span class="n">fileName</span><span class="o">=</span><span class="s2">"messageConnections.svg"</span><span class="p">,</span>
+    <span class="n">graphvizLayout</span><span class="o">=</span><span class="s2">"vertical"</span><span class="p">,</span>
+    <span class="n">extraMessages</span><span class="o">=</span><span class="p">{</span><span class="s2">"inputMsg"</span><span class="p">:</span> <span class="n">inputMsg</span><span class="p">},</span>
+    <span class="n">includeUnlinked</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
+    <span class="n">includeRecorders</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+<span class="p">)</span>
+</pre></div>
+</div>
+<p>The Graphviz renderer also writes the intermediate <code class="docutils literal notranslate"><span class="pre">messageConnections.dot</span></code> file next to the SVG
+file.  This DOT file can be useful when debugging the layout or when a user wants to run Graphviz
+manually with custom command line options.</p>
+<p>The Graphviz renderer requires the <code class="docutils literal notranslate"><span class="pre">dot</span></code> executable to be installed and available on the system
+path.  The Python <code class="docutils literal notranslate"><span class="pre">graphviz</span></code> package is not required because Basilisk writes the DOT source
+directly.</p>
+</section>
+<section id="extracting-the-graph">
+<h2>Extracting the Graph<a class="headerlink" href="#extracting-the-graph" title="Link to this heading"></a></h2>
+<p>If the connections are needed for a unit test or custom analysis, use <code class="docutils literal notranslate"><span class="pre">GetMessageConnectionGraph</span></code>
+instead of drawing a figure:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">graph</span> <span class="o">=</span> <span class="n">scSim</span><span class="o">.</span><span class="n">GetMessageConnectionGraph</span><span class="p">(</span>
+    <span class="n">extraMessages</span><span class="o">=</span><span class="p">{</span><span class="s2">"inputMsg"</span><span class="p">:</span> <span class="n">inputMsg</span><span class="p">},</span>
+    <span class="n">includeUnlinked</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
+    <span class="n">includeRecorders</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+<span class="p">)</span>
+</pre></div>
+</div>
+<p>This method uses the same <code class="docutils literal notranslate"><span class="pre">extraMessages</span></code>, <code class="docutils literal notranslate"><span class="pre">includeUnlinked</span></code>, and <code class="docutils literal notranslate"><span class="pre">includeRecorders</span></code> options.
+It returns a dictionary with the following entries:</p>
+<dl class="simple">
+<dt><code class="docutils literal notranslate"><span class="pre">modules</span></code></dt><dd><p>The ordered module records, including process, task, priority, period, class name,
+Python module path (<code class="docutils literal notranslate"><span class="pre">modulePath</span></code>), implementation language (when known), inputs,
+and outputs. A subclass that inherits <code class="docutils literal notranslate"><span class="pre">UpdateState</span></code> keeps its own <code class="docutils literal notranslate"><span class="pre">className</span></code>
+and <code class="docutils literal notranslate"><span class="pre">modulePath</span></code>. Its <code class="docutils literal notranslate"><span class="pre">inheritedFrom</span></code> entry gives the class name and module
+path used for the language badge and documentation link.</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">standaloneMessages</span></code></dt><dd><p>The stand-alone messages provided through <code class="docutils literal notranslate"><span class="pre">extraMessages</span></code>.</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">inputs</span></code> and <code class="docutils literal notranslate"><span class="pre">outputs</span></code></dt><dd><p>The endpoint records found on modules and supplied stand-alone messages.</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">edges</span></code></dt><dd><p>The discovered source-to-target message connections.</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">unlinkedInputs</span></code></dt><dd><p>Input endpoints that are not connected, included only when <code class="docutils literal notranslate"><span class="pre">includeUnlinked</span></code> is <code class="docutils literal notranslate"><span class="pre">True</span></code>.</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">unresolvedInputs</span></code></dt><dd><p>Linked input endpoints whose source message was not found among module outputs or
+<code class="docutils literal notranslate"><span class="pre">extraMessages</span></code>.</p>
+</dd>
+</dl>
+<p>The corresponding Graphviz DOT source can be retrieved without rendering a file using:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">dotText</span> <span class="o">=</span> <span class="n">scSim</span><span class="o">.</span><span class="n">GetMessageConnectionDot</span><span class="p">(</span>
+    <span class="n">extraMessages</span><span class="o">=</span><span class="p">{</span><span class="s2">"inputMsg"</span><span class="p">:</span> <span class="n">inputMsg</span><span class="p">},</span>
+    <span class="n">includeUnlinked</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
+    <span class="n">includeRecorders</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+    <span class="n">graphvizLayout</span><span class="o">=</span><span class="s2">"vertical"</span><span class="p">,</span>
+<span class="p">)</span>
+</pre></div>
+</div>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="bskPrinciples-5.html" class="btn btn-neutral float-left" title="Creating Stand-Alone Messages" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="bskPrinciples-6.html" class="btn btn-neutral float-right" title="Setting and Recording Module Variables" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2027, Autonomous Vehicle Systems (AVS) Laboratory.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(false);
+      });
+  </script> 
+
+</body>
+</html>
