@@ -17,12 +17,12 @@
 
  */
 
-#ifndef _ModuleIdGenerator_HH_
-#define _ModuleIdGenerator_HH_
+#ifndef BSK_MODULE_ID_GENERATOR_H
+#define BSK_MODULE_ID_GENERATOR_H
 
-#include <inttypes.h>
+#include <stdint.h>
 
-/*! @brief module ID generating class */
+/** @brief Allocate positive module IDs across native models in one process. */
 #ifdef _WIN32
 class __declspec(dllexport) ModuleIdGenerator
 #else
@@ -30,17 +30,23 @@ class ModuleIdGenerator
 #endif
 {
   public:
-    int64_t checkoutModuleID();              //! -- Assigns next integer module ID
-    static ModuleIdGenerator* GetInstance(); //! -- returns a pointer to the sim instance of ModuleIdGenerator
+    /**
+     * @brief Allocate an ID atomically across threads.
+     * @return A positive ID.
+     */
+    int64_t checkoutModuleID() noexcept;
+
+    /**
+     * @brief Access the shared generator.
+     * @return A non-owning pointer valid for the process lifetime.
+     */
+    static ModuleIdGenerator* GetInstance() noexcept;
 
   private:
-    int64_t nextModuleID; //!< the next module ID to give out when a module (SysModel sub-class) comes online
-    static ModuleIdGenerator* TheInstance; //!< instance of simulation module
-
-    ModuleIdGenerator();
-    ~ModuleIdGenerator();
-    ModuleIdGenerator(ModuleIdGenerator const&) {};
-    ModuleIdGenerator& operator=(ModuleIdGenerator const&) { return (*this); };
+    ModuleIdGenerator() = default;
+    ~ModuleIdGenerator() = default;
+    ModuleIdGenerator(const ModuleIdGenerator&) = delete;
+    ModuleIdGenerator& operator=(const ModuleIdGenerator&) = delete;
 };
 
-#endif /* _ModuleIdGenerator_HH_ */
+#endif

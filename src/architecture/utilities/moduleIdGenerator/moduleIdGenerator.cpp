@@ -17,47 +17,18 @@
 
  */
 #include "moduleIdGenerator.h"
-#include <stdio.h>
 
-/*!
- * This constructor for TheInstance just sets it NULL
- */
-ModuleIdGenerator* ModuleIdGenerator::TheInstance = NULL;
+#include <atomic>
 
-/*!
- * This constructor for ModuleIdGenerator initializes things
- */
-ModuleIdGenerator::ModuleIdGenerator()
+ModuleIdGenerator* ModuleIdGenerator::GetInstance() noexcept
 {
-    this->nextModuleID = 1;
+    static ModuleIdGenerator instance;
+    return &instance;
 }
 
-/*!
- * This desturctor for ModuleIdGenerator free memory
- */
-
-ModuleIdGenerator::~ModuleIdGenerator()
+int64_t ModuleIdGenerator::checkoutModuleID() noexcept
 {
-    delete TheInstance;
-    TheInstance = NULL;
-}
-/*!
- * This gives a pointer to the messaging system to whoever asks for it.
- * @return ModuleIdGenerator* TheInstance
- */
-ModuleIdGenerator* ModuleIdGenerator::GetInstance()
-{
-    if (TheInstance == NULL) {
-        TheInstance = new ModuleIdGenerator();
-    }
-    return (TheInstance);
-}
-
-/*!
- * This method assigns a module ID to a new module and increments the NextModuleID counter
- * @return uint64_t nextModuleID the newly minted module ID
- */
-int64_t ModuleIdGenerator::checkoutModuleID()
-{
-    return (this->nextModuleID++);
+    // Only uniqueness is required. Allocating an ID does not publish model state.
+    static std::atomic<int64_t> nextModuleID{ 1 };
+    return nextModuleID.fetch_add(1, std::memory_order_relaxed);
 }
