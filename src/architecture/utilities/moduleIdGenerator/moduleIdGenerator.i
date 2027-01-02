@@ -22,7 +22,21 @@
 %default_bsk_exception();
 
 %{
-   #include "moduleIdGenerator.h"
+#include "moduleIdApi.h"
+#include "moduleIdGenerator.h"
+
+static BskModuleIdApiV1 allocator{[]() noexcept -> int64_t {
+    return ModuleIdGenerator::GetInstance()->checkoutModuleID();
+}};
+
+#ifdef _WIN32
+// CPython releases the GIL around LoadLibraryExW. A static model in a
+// loading extension needs the same table before it can inspect the capsule.
+extern "C" __declspec(dllexport) const BskModuleIdApiV1* BskGetModuleIdApiV1() noexcept
+{
+    return &allocator;
+}
+#endif
 %}
 %include "stdint.i"
 
@@ -32,7 +46,23 @@ from Basilisk.architecture.swig_common_model import *
 
 %include "moduleIdGenerator.h"
 
+%init %{
+{
+    PyObject* api = PyCapsule_New(&allocator, BskModuleIdApiV1::capsuleName, nullptr);
+    if (!api || PyModule_AddObject(m, "_C_API_v1", api) < 0) {
+        Py_XDECREF(api);
+#if SWIG_VERSION >= 0x040500
+        return -1;
+#else
+        return nullptr;
+#endif
+    }
+}
+%}
+
 %pythoncode %{
+_C_API_v1 = _moduleIdGenerator._C_API_v1
+
 import sys
 protectAllClasses(sys.modules[__name__])
 %}
